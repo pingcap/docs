@@ -97,7 +97,7 @@ If an alert condition remains unchanged, the alert sends notifications every thr
 
 ## Webhook payload
 
-TiDB Cloud sends each alert notification to your webhook URL as an HTTP `POST` request with a JSON body. The payload is compatible with the [Alertmanager webhook format](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config).
+TiDB Cloud sends each alert notification to your webhook URL as an HTTP `POST` request with a JSON body. The payload structure is similar to the [Alertmanager webhook format](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config). For the fields sent by TiDB Cloud, see [Payload fields](#payload-fields).
 
 ### Endpoint requirements
 
@@ -127,6 +127,8 @@ TiDB Cloud sends each alert notification to your webhook URL as an HTTP `POST` r
 | `dryRun` | Boolean | Whether the request is a connection test. Only available in test notifications, with the value `true`. |
 
 ### Payload example
+
+The following example is for a TiDB Cloud Dedicated cluster. The `project` field is not included in payloads for TiDB Cloud Essential or Premium instances.
 
 ```json
 {
@@ -166,7 +168,7 @@ TiDB Cloud sends each alert notification to your webhook URL as an HTTP `POST` r
 
 - When an alert is triggered, TiDB Cloud sends a notification with `status` set to `firing`. If the alert condition remains unchanged, the notification is sent again every three hours.
 - When an alert is resolved, TiDB Cloud sends a notification with `status` set to `resolved`.
-- If a request fails due to a network error, or the endpoint returns `429` or `5xx`, TiDB Cloud retries the request up to two times. Your endpoint might receive the same notification more than once.
+- If a request fails due to a network error or the endpoint returns `429` or `5xx`, TiDB Cloud retries the request up to two times. Your endpoint might receive the same notification more than once.
 - When you save a webhook subscriber, TiDB Cloud sends a test notification with `dryRun` set to `true`. The subscriber is saved only if the test succeeds.
 
 ## Unsubscribe from alert notifications
