@@ -49,7 +49,9 @@ TiDB Cloud provides the following authentication methods for Organization SSO.
 - OIDC
 - SAML
 
-When you enable Cloud Organization SSO, the first four methods are enabled by default. If you want to enforce the use of SSO for your organization, you can disable the username and password authentication method. If you keep username and password authentication enabled, you can also [enforce organization-level MFA](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization) to require MFA for password sign-in on your custom login page. Google, GitHub, Microsoft, OIDC, and SAML sign-ins do not receive an additional TiDB Cloud MFA prompt; configure MFA in their identity providers.
+When you enable Cloud Organization SSO, the first four methods are enabled by default. If you want to enforce the use of SSO for your organization, you can disable the username and password authentication method.
+
+If you keep username and password authentication enabled, you can also [enforce organization-level MFA](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization) to require MFA for password sign-in on your custom login page. Google, GitHub, Microsoft, OIDC, and SAML sign-ins do not receive an additional TiDB Cloud MFA prompt; configure MFA in their identity providers.
 
 All the enabled authentication methods will be displayed on your custom TiDB Cloud login page, so you need to decide which authentication methods to be enabled or disabled in advance.
 

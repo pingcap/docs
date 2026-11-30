@@ -138,16 +138,16 @@ MFA enforcement is determined by the authentication method of your current sessi
 | Public or organization's custom login page | Google, GitHub, or Microsoft | Does not add a TiDB Cloud MFA prompt. Configure MFA in the corresponding identity provider. |
 | Organization's custom login page | OIDC or SAML | Does not add a TiDB Cloud MFA prompt. Configure MFA in your enterprise identity provider (IdP). |
 
-- **Member sign-in flow**: When a password-authenticated member enters or switches to an organization that enforces MFA, TiDB Cloud checks their MFA status. Members without [personal MFA](#enable-mfa) are prompted to set up an authenticator app before entering; members with personal MFA enabled verify with a 6-digit authenticator code (or their saved one-time recovery code) if their current session is not yet verified.
+- **Member sign-in flow**: When a password-authenticated member enters or switches to an organization that enforces MFA, TiDB Cloud checks their MFA status. Members without [personal MFA](#enable-mfa) are prompted to set up an authenticator app before entering; members with personal MFA enabled verify with a 6-digit authenticator code (or their saved one-time recovery code) if their current session is not yet verified. The requirement also applies to existing password-authenticated sessions on their next console action or page refresh, without waiting for the next sign-in.
 - **Multi-organization accounts**: Personal MFA enrollment is shared across your TiDB Cloud account, while MFA enforcement applies per organization. Before completing MFA for a protected organization, you can still switch to another organization you have access to, contact support, or sign out.
 - **Console scope**: This setting applies to TiDB Cloud console access only. It does not affect database connections or API requests authenticated with TiDB Cloud API keys.
 
 ### Enable or disable organization-level MFA
 
-Before enabling organization-level MFA, make sure you meet both prerequisites:
+Before enabling organization-level MFA, make sure you meet the following prerequisites:
 
 - You have the `Organization Owner` role in the target organization. Other members can view the setting in read-only mode.
-- You have [enabled personal MFA](#enable-mfa) on your own TiDB Cloud account in **Account Settings**. MFA configured only in an external identity provider does not satisfy this prerequisite.
+- If you sign in with an email address and password, you must first [enable personal MFA](#enable-mfa) in **Account Settings**; otherwise, **Enable** is unavailable and the console directs you to **Account Settings**. Organization owners who sign in with Google, GitHub, Microsoft, OIDC, or SAML can enable this setting directly.
 
 To enable organization-level MFA:
 
