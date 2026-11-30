@@ -121,67 +121,44 @@ Multi-factor authentication (MFA) adds additional security by requiring an Authe
 > **Note:**
 >
 > - Disabling MFA reduces the security of your account. Proceed with caution.
-> - If you belong to an organization with [Organization Enforcement MFA](#enforce-multi-factor-authentication-for-an-organization) enabled, disabling personal MFA blocks your password-authenticated access to that organization until you re-enable MFA.
+> - If you belong to an organization that [enforces MFA](#enforce-multi-factor-authentication-for-an-organization), disabling personal MFA blocks your password-authenticated access to that organization until you enable MFA again.
 
 ## Enforce multi-factor authentication for an organization
 
-**Organization Enforcement MFA** lets an `Organization Owner` require all members who sign in with an email address and password to set up and verify MFA before accessing the organization in the TiDB Cloud console. This setting is disabled by default and works independently of [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md).
+An `Organization Owner` can enforce multi-factor authentication (MFA) at the organization level so that all members who sign in with a password must set up and verify MFA before accessing the organization in the TiDB Cloud console. This setting is disabled by default and works alongside [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md).
 
-### Scope and sign-in methods
+### How organization-level MFA works
 
-Enforcement depends on the authentication method used by your current session, not just the login URL or whether Cloud Organization SSO is enabled.
+MFA enforcement is determined by the authentication method of your current session rather than the login URL alone:
 
-| Login entry point | Authentication method | Organization Enforcement MFA behavior |
+| Login entry point | Authentication method | MFA enforcement behavior |
 | --- | --- | --- |
-| Public TiDB Cloud login page | Email and password | Requires MFA setup or verification before you can access an organization that enforces MFA. |
-| Organization's custom login page | Username and password | Enforces the same MFA requirement when password authentication is allowed by the organization. Enabling Cloud Organization SSO does not exempt password sessions. |
-| Public or organization's custom login page | Google, GitHub, or Microsoft | Does not add a TiDB Cloud MFA requirement. Configure MFA with the corresponding identity provider. |
-| Organization's custom login page | OIDC or SAML | Does not add a TiDB Cloud MFA requirement. Configure MFA with your enterprise identity provider (IdP). |
+| Public TiDB Cloud login page | Email and password | Requires MFA setup or verification before accessing the organization. |
+| Organization's custom login page | Username and password | Requires MFA setup or verification when password authentication is allowed, even if Cloud Organization SSO is enabled. |
+| Public or organization's custom login page | Google, GitHub, or Microsoft | Does not add a TiDB Cloud MFA prompt. Configure MFA in the corresponding identity provider. |
+| Organization's custom login page | OIDC or SAML | Does not add a TiDB Cloud MFA prompt. Configure MFA in your enterprise identity provider (IdP). |
 
-- The requirement applies to all password-authenticated members, including organization owners, existing members, and new members.
-- TiDB Cloud checks the target organization's requirement when you access it, including through direct links, organization switches, and requests from existing console sessions. Signing in does not by itself grant access to a protected organization.
-- Personal MFA enrollment is shared across your account. Each organization applies its own requirement; a session that already satisfies MFA verification does not need an additional challenge.
-- **Organization Enforcement MFA** and **Cloud Organization SSO** can be enabled together. MFA enforcement does not enable a sign-in method that your organization has disabled or bypass the requirement to use your organization's custom login URL.
-- This setting protects console access and requests authenticated by console sessions. It does not apply to database connections or requests authenticated with independent TiDB Cloud API keys.
+- **Member sign-in flow**: When a password-authenticated member enters or switches to an organization that enforces MFA, TiDB Cloud checks their MFA status. Members without [personal MFA](#enable-mfa) are prompted to set up an authenticator app before entering; members with personal MFA enabled verify with a 6-digit authenticator code (or their saved one-time recovery code) if their current session is not yet verified.
+- **Multi-organization accounts**: Personal MFA enrollment is shared across your TiDB Cloud account, while MFA enforcement applies per organization. Before completing MFA for a protected organization, you can still switch to another organization you have access to, contact support, or sign out.
+- **Console scope**: This setting applies to TiDB Cloud console access only. It does not affect database connections or API requests authenticated with TiDB Cloud API keys.
 
-### Enable Organization Enforcement MFA
+### Enable or disable organization-level MFA
 
-Before you begin, make sure you meet the following prerequisites:
+Before enabling organization-level MFA, make sure you meet both prerequisites:
 
-- You have the `Organization Owner` role in your organization. Other organization members have read-only access to this setting.
-- You have [enabled personal MFA](#enable-mfa) on your own TiDB Cloud account. Otherwise, the **Enable** button is unavailable and the console directs you to **Account Settings** to enable MFA first. MFA configured only in an external identity provider does not meet this prerequisite.
+- You have the `Organization Owner` role in the target organization. Other members can view the setting in read-only mode.
+- You have [enabled personal MFA](#enable-mfa) on your own TiDB Cloud account in **Account Settings**. MFA configured only in an external identity provider does not satisfy this prerequisite.
 
-To enable **Organization Enforcement MFA**, take the following steps:
+To enable organization-level MFA:
 
-1. In the [TiDB Cloud console](https://tidbcloud.com), switch to your target organization using the combo box in the upper-left corner.
+1. Sign in to the [TiDB Cloud console](https://tidbcloud.com) (or your organization's custom login URL if [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md) is enabled) and switch to your target organization using the combo box in the upper-left corner.
 
 2. In the left navigation pane, click **Organization Settings** > **Authentication**.
 
-3. In the **Organization Enforcement MFA** section, click **Enable**.
+3. In the **Organization Enforcement MFA** section, click **Enable**, and then confirm the change in the dialog.
 
-4. In the **Enable Organization Enforcement MFA** confirmation dialog, click **Enable**.
-
-### Disable Organization Enforcement MFA
-
-If you have the `Organization Owner` role in your organization, you can disable **Organization Enforcement MFA** as follows:
-
-1. In the [TiDB Cloud console](https://tidbcloud.com), switch to your target organization using the combo box in the upper-left corner.
-
-2. In the left navigation pane, click **Organization Settings** > **Authentication**.
-
-3. In the **Organization Enforcement MFA** section, click **Disable**.
-
-4. In the **Disable Organization Enforcement MFA** confirmation dialog, click **I understand, disable it**.
+To disable organization-level MFA later, go to **Organization Settings** > **Authentication**, click **Disable** in the **Organization Enforcement MFA** section, and follow the prompt in the dialog to confirm.
 
 > **Note:**
 >
-> Disabling **Organization Enforcement MFA** does not disable personal MFA for individual members.
-
-### Member experience when MFA is enforced
-
-When **Organization Enforcement MFA** is enabled for an organization, password-authenticated members experience the following behavior:
-
-- **Personal MFA not enabled**: Access to the organization is blocked. Follow the prompt to complete the existing [personal MFA setup](#enable-mfa) flow. After verification succeeds, access is granted and you return to your target page.
-- **Personal MFA already enabled**: If your current session is already MFA-verified, you access the organization normally without extra prompts. Otherwise, you must complete MFA verification before accessing the organization.
-- **Actions available while blocked**: You can switch to another organization you are authorized to access, contact support, or sign out. These actions do not grant access to the protected organization.
-- **Disabling personal MFA**: If you disable your personal MFA while an organization requires MFA, password-authenticated access to that organization is blocked again until you re-enable MFA.
+> Disabling organization-level MFA enforcement does not turn off personal MFA for individual members.
