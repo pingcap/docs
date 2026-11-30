@@ -356,8 +356,6 @@ The `TiDB / Memory Arbitrator` panel is added to `Grafana` monitoring, containin
 
 ### Best practices
 
-The default value `80%` of the `tidb_server_memory_limit` system variable is relatively small. After enabling memory arbitrator mode, it is recommended to set it to `95%`.
-
 In single-node TiDB deployment scenarios:
 
 - If `priority` mode is enabled, it is recommended to bind OLTP-related SQL or business-critical SQL to high-priority resource groups, and bind other SQL to medium-priority or low-priority resource groups as needed
@@ -383,6 +381,5 @@ You can take the following measures to ensure the execution of important SQL:
 - Use `tidb_mem_arbitrator_query_reserved` to pre-subscribe memory quota for important SQL, enhancing its memory resource isolation.
 - Bind important SQL to high-priority resource groups.
 - Set `tidb_mem_quota_query` to a larger value to reduce the probability that a single SQL is interrupted because it exceeds the memory quota.
-- If you can accept the OOM risk, set `tidb_mem_arbitrator_wait_averse` to `nolimit` so that the related SQL bypasses the memory arbitrator limitation.
 
 </CustomContent>
