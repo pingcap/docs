@@ -142,17 +142,20 @@ TiDB also limits the number of concurrent TTL tasks at the cluster level. You ca
 
 ### Scan expired rows using an index
 
-To use an index scan, the TTL column must be the first column of the index. This allows TiDB to scan the index range that can contain expired rows without scanning unexpired index entries.
+<span class="version-mark">New in v9.0.0 for TiDB Self-Managed and TiDB Cloud Dedicated, and in CLOUD.202609.1 for TiDB Cloud Essential and Premium</span>
 
-By default, TiDB automatically selects an eligible index for this scan. This behavior is controlled by the [`tidb_ttl_enable_index_scan`](/system-variables.md#tidb_ttl_enable_index_scan) global variable, which is enabled by default. When this variable is disabled or no eligible index is available, TiDB falls back to scanning in table-key order and prevents the optimizer from selecting a secondary index for that scan. For a table with a clustered primary key, the table-key scan uses that primary key.
+When the [`tidb_ttl_enable_index_scan`](/system-variables.md#tidb_ttl_enable_index_scan) variable is set to `ON` (the default), TiDB automatically selects an eligible index with the TTL column as its first column when creating a TTL job. TiDB then uses the index ordering and the job's expiration time to identify and scan only the index range that might contain expired rows, reducing the amount of data scanned and improving TTL scan efficiency.
 
-In addition to starting with the TTL column, an eligible index must meet the following requirements:
+If `tidb_ttl_enable_index_scan` is set to `OFF`, or no eligible index is available, TiDB falls back to scanning rows in table-key order. For a table with a clustered primary key, this scan uses the clustered primary key. Otherwise, it uses the internal row ID (`_tidb_rowid`).
 
+To allow TiDB to use an index for TTL scans, the index must meet the following requirements:
+
+- The TTL column is the first column of the index.
 - It is a visible secondary index or a non-clustered primary key index. It is not a partial index, global index, multi-valued index, vector search index, or full-text index.
 - Each index column indexes the full column value. Prefix indexes and expression indexes are not supported.
-- For a unique index that contains multiple columns, all columns except the TTL column are `NOT NULL`.
+- For a unique index, all index columns other than the TTL column must be `NOT NULL`.
 - A non-unique index meets the following requirements:
-    - It includes either all primary key columns or none of them. It cannot include only some columns of a composite primary key.
+    - It includes either all table key columns or none of them. It cannot include only some columns of a composite table key.
     - If the table has a clustered primary key consisting of a single unsigned integer column, the index includes that primary key column.
     - If any column of the clustered primary key is defined with a prefix length, the index includes all primary key columns.
 - Index columns cannot use the `SET`, `FLOAT`, or `DOUBLE` data type. For a non-unique index that does not include primary key columns, the primary key columns cannot use these data types either.
