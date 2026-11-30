@@ -3999,9 +3999,9 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_mem_arbitrator_mode <span class="version-mark">New in CLOUD.202609.1</span>
 
-> **Warning:**
+> **Note:**
 >
-> The feature controlled by this variable is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you encounter any bugs, report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+> This variable is read-only for TiDB Cloud Starter and TiDB Cloud Essential instances.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
@@ -4016,9 +4016,9 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_mem_arbitrator_query_reserved <span class="version-mark">New in CLOUD.202609.1</span>
 
-> **Warning:**
+> **Note:**
 >
-> The feature controlled by this variable is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you encounter any bugs, report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+> This variable is read-only for TiDB Cloud Starter and TiDB Cloud Essential instances.
 
 - Scope: SESSION
 - Is controlled by the Hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): Yes
@@ -4030,9 +4030,9 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_mem_arbitrator_soft_limit <span class="version-mark">New in CLOUD.202609.1</span>
 
-> **Warning:**
+> **Note:**
 >
-> The feature controlled by this variable is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you encounter any bugs, report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+> This variable is read-only for TiDB Cloud Starter and TiDB Cloud Essential instances.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
@@ -4047,9 +4047,9 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_mem_arbitrator_wait_averse <span class="version-mark">New in CLOUD.202609.1</span>
 
-> **Warning:**
+> **Note:**
 >
-> The feature controlled by this variable is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you encounter any bugs, report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+> This variable is read-only for TiDB Cloud Starter and TiDB Cloud Essential instances.
 
 - Scope: SESSION
 - Is controlled by the Hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
