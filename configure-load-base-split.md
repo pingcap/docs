@@ -94,23 +94,23 @@ Accordingly, you can view the configuration by either of the following two metho
 
 <CustomContent platform="tidb-cloud">
 
-### Load Base Split in Cloud Storage Engine
-
 Starting from Cloud.2609.1 for TiDB Cloud Essential and Premium, TiDB Cloud Storage Engine supports Load Base Split. 
 
 Currently, Load Base Split for Cloud Storage Engine is in private preview. During the private preview, Load Base Split is disabled by default. To request enablement for your instance, contact [TiDB Cloud Support](https://docs.pingcap.com/tidbcloud/tidb-cloud-support).
 
-When enabled, CSE collects read request statistics over multiple detection rounds to identify sustained hotspots. It first selects a split position from sampled query ranges, aiming to balance read load and reduce queries that span both resulting Regions.
+When enabled, Cloud Storage Engine collects read-request statistics across multiple detection rounds to identify sustained hotspots. It uses sampled query ranges to select a split position, aiming to balance read load between the resulting Regions and reduce the number of queries that access both Regions.
 
-If sampling cannot find a suitable position, CSE can use a CPU-based fallback for expensive scans. This requires a busy local read thread pool, substantial CPU usage by both the Region and the scan, and spare capacity in the gRPC request-handling threads. CSE looks for bucket, SST file, or block boundaries within the hot range, and can fall back to a boundary elsewhere in the Region. The selection uses storage metadata and indexes without scanning data rows.
+If sampling does not produce a suitable split position, Cloud Storage Engine can use a CPU-based fallback for CPU-intensive scans. This requires a busy local read thread pool, substantial CPU usage by both the Region and the scan, and spare capacity in the gRPC request-handling threads.
 
-Before applying the split, CSE checks that the Region state and split position are still valid. PD can then schedule the resulting Regions to distribute read load.
+Cloud Storage Engine first looks for available storage boundaries, such as bucket, SST-file, or block boundaries, within the hot range. If none is suitable, it can use a boundary elsewhere in the Region. Cloud Storage Engine selects the split position using storage metadata and indexes, without scanning the Region's data rows.
 
-Consider the following limitations:
+Before applying a split, Cloud Storage Engine revalidates the Region state and split position. After the split, PD can schedule the resulting Regions across nodes to help distribute the read load.
 
-- Splitting cannot distribute the load of a single hot key across Regions.
-- A split can increase network requests and coordination work for queries that access both resulting Regions.
-- The CPU fallback uses local read thread pool CPU usage. It does not include remote coprocessor CPU usage or evaluate CPU usage relative to each keyspace's quota.
-- A fallback split does not guarantee equal load between the resulting Regions. Performance gains depend on the access pattern, available node capacity, and subsequent scheduling.
+The following limitations apply:
+
+- A split cannot distribute the load of a single hot key across multiple Regions.
+- Queries that access both resulting Regions can generate additional network requests and coordination overhead, potentially increasing query latency.
+- The CPU-based fallback uses CPU usage in the local read thread pool as a signal. It does not account for CPU usage on remote coprocessor workers or evaluate CPU usage relative to each keyspace's CPU quota.
+- A fallback split does not guarantee balanced load between the resulting Regions. Performance gains depend on the access pattern, available node capacity, and subsequent scheduling.
 
 </CustomContent>
