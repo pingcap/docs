@@ -78,7 +78,7 @@ If you forget your password, you can reset it by email as follows:
 
 3. In the **Password** section, click **Change Password**, and then check your email for TiDB Cloud to reset the password.
 
-## Manage personal multi-factor authentication {#manage-multi-factor-authentication-optional}
+## Manage personal multi-factor authentication
 
 > **Note:**
 >
