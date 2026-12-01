@@ -8,6 +8,26 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 1, 2026
+
+**General changes**
+
+- **TiDB Cloud Essential and Premium**
+
+    - Support restoring Essential backups to Premium instances.
+
+        You can now use **Cross Plan Restore** to restore a backup snapshot from an active or deleted TiDB Cloud Essential instance to a new TiDB Cloud Premium instance, making it easier to migrate workloads from Essential to Premium or recover data in Premium. This feature supports Essential instances hosted on AWS and running TiDB version `CLOUD.202603.x` or later.
+
+        For more information, see [Restore backups from a different plan type](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type).
+
+- **Console changes**
+
+    - TiDB Cloud now supports organization-level multi-factor authentication (MFA) enforcement for password sign-in.
+
+        Organization owners can enable this setting in **Organization Settings** > **Authentication** to require members who sign in with a password to set up personal MFA or complete MFA verification before accessing the organization in the TiDB Cloud console.
+
+        For more information, see [Enforce multi-factor authentication for an organization](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization).
+
 ## November 24, 2026
 
 **General changes**
