@@ -296,7 +296,11 @@ If a TiKV node fails, PD defaults to setting the corresponding node to the **dow
 
 Practically, if a node failure is considered unrecoverable, you can immediately take it offline. This makes PD replenish replicas soon in another node and reduces the risk of data loss. In contrast, if a node is considered recoverable, but the recovery cannot be done in 30 minutes, you can temporarily adjust `max-store-down-time` to a larger value to avoid unnecessary replenishment of the replicas and resources waste after the timeout.
 
+<<<<<<< HEAD
 Starting from TiDB v5.2.0, TiKV introduces a mechanism to detect slow-disk nodes. By sampling the requests in TiKV, this mechanism works out a score ranging from 1 to 100 and reports `SlowScore` to PD in store heartbeats. The calculation of `SlowScore` is affected by [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval). From v5.2.0 to v7.5.x, you can add [`evict-slow-store-scheduler`](/pd-control.md#scheduler-show--add--remove--pause--resume--config--describe) manually to schedule slow nodes. Starting from v7.6.0, PD adds this scheduler to the default scheduler list. When `SlowScore` is greater than or equal to 80, PD identifies the TiKV node as a slow node. Only when exactly one TiKV node is detected as slow and its `SlowScore` reaches 100 does PD evict the Leaders on that node (similar to the effect of `evict-leader-scheduler`).
+=======
+Starting from TiDB v5.2.0, TiKV introduces a mechanism to detect slow-disk nodes. By sampling the requests in TiKV, this mechanism works out a score ranging from 1 to 100 and reports `SlowScore` to PD in store heartbeats. The calculation of `SlowScore` is affected by [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval). From v5.2.0 to v7.5.x, you can add [`evict-slow-store-scheduler`](/pd-control.md#scheduler-show--add--remove--pause--resume--config--describe) manually to schedule slow nodes. When `SlowScore` is greater than or equal to 80, PD identifies the TiKV node as a slow node. Only when exactly one TiKV node is detected as slow and its `SlowScore` reaches 100 does PD evict the Leaders on that node (similar to the effect of `evict-leader-scheduler`).
+>>>>>>> d6fa9749a0 ([release-7.5] docs: clarify slow store detection behavior (#24786))
 
 > **Note:**
 >
