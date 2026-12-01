@@ -125,7 +125,9 @@ Multi-factor authentication (MFA) adds additional security by requiring an Authe
 
 ## Enforce multi-factor authentication for an organization
 
-An `Organization Owner` can enforce multi-factor authentication (MFA) at the organization level so that all members who sign in with a password must set up and verify MFA before accessing the organization in the TiDB Cloud console. This setting is disabled by default and works alongside [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md).
+Organization-level multi-factor authentication (MFA) is disabled by default. 
+
+An `Organization Owner` can enable MFA enforcement for the organization regardless of whether [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md) is enabled. When organization-level MFA is enabled, all members who sign in with a password must set up MFA and complete MFA verification before accessing the organization in the TiDB Cloud console.
 
 ### How organization-level MFA works
 
