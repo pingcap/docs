@@ -155,7 +155,7 @@ Before enabling organization-level MFA, make sure you meet the following prerequ
 - You have the `Organization Owner` role in the target organization. Other members can view the setting in read-only mode.
 - If you sign in with an email address and password, you must first [enable personal MFA](#enable-mfa) in **Account Settings**; otherwise, the **Enable** option is unavailable, and the console directs you to **Account Settings**. If you sign in with Google, GitHub, Microsoft, OIDC, or SAML, you can follow the same steps below to enable organization-level MFA without first enabling personal MFA.
 
-To enable organization-level MFA:
+To enable organization-level MFA, take the following steps:
 
 1. Sign in to the [TiDB Cloud console](https://tidbcloud.com) (or your organization's custom login URL if [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md) is enabled) and switch to your target organization using the combo box in the upper-left corner.
 
