@@ -833,22 +833,15 @@ The state of the scheduler can be one of the following:
 - `pending`: the scheduler cannot generate scheduling operators. For a scheduler in the `pending` state, brief diagnostic information is returned. The brief information describes the state of stores and explains why these stores cannot be selected for scheduling.
 - `normal`: there is no need to generate scheduling operators.
 
-<<<<<<< HEAD
-=======
 ### `scheduler config evict-slow-store-scheduler`
 
 The `evict-slow-store-scheduler` limits PD from scheduling Leaders to abnormal TiKV nodes and actively evicts Leaders when necessary, thereby reducing the impact of slow nodes on the cluster when TiKV nodes experience disk I/O or network jitter.
 
->>>>>>> d6fa9749a0 ([release-7.5] docs: clarify slow store detection behavior (#24786))
 #### Slow-disk nodes
 
 Starting from TiDB v5.2.0, TiKV reports a `SlowScore` in store heartbeats to PD. This score is calculated based on disk I/O conditions and ranges from 1 to 100. A higher value indicates a higher possibility of disk performance anomalies on that node. The calculation of `SlowScore` is affected by [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval).
 
-<<<<<<< HEAD
 From v5.2.0 to v7.5.x, if you want to evict Leaders from slow-disk nodes, you need to add `evict-slow-store-scheduler` manually. Starting from v7.6.0, PD adds this scheduler to the default scheduler list, so no additional configuration is required.
-=======
-From v5.2.0 to v7.5.x, if you want to evict Leaders from slow-disk nodes, you need to add `evict-slow-store-scheduler` manually.
->>>>>>> d6fa9749a0 ([release-7.5] docs: clarify slow store detection behavior (#24786))
 
 ### `scheduler config balance-leader-scheduler`
 
