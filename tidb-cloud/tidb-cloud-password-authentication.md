@@ -144,6 +144,8 @@ MFA enforcement is determined by the authentication method of your current sessi
     - Members who have not enabled [personal MFA](#enable-mfa) are prompted to set up an authenticator app before accessing the organization.
     - Members who have enabled personal MFA verify with a 6-digit authenticator code or their saved one-time recovery code if their current session is not yet verified.
 
+The following additional details apply when organization-level MFA is enabled:
+
     This requirement also applies to existing password-authenticated sessions on their next console action or page refresh, without waiting for the next sign-in.
 - **Multi-organization accounts**: Personal MFA enrollment is shared across your TiDB Cloud account, while MFA enforcement applies per organization. Before completing MFA for a protected organization, you can still switch to another organization you have access to, contact support, or sign out.
 - **Console scope**: This setting applies to TiDB Cloud console access only. It does not affect database connections or API requests authenticated with TiDB Cloud API keys.
