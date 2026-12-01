@@ -133,12 +133,12 @@ An `Organization Owner` can enable MFA enforcement for the organization regardle
 
 MFA enforcement is determined by the authentication method of your current session rather than the login URL alone:
 
-| Login entry point | Authentication method | MFA enforcement behavior |
+| Login entry point | Authentication method | How MFA is enforced |
 | --- | --- | --- |
-| Public TiDB Cloud login page | Email and password | Requires MFA setup or verification before accessing the organization. |
-| Organization's custom login page | Username and password | Requires MFA setup or verification when password authentication is allowed, even if Cloud Organization SSO is enabled. |
-| Public or organization's custom login page | Google, GitHub, or Microsoft | Does not add a TiDB Cloud MFA prompt. Configure MFA in the corresponding identity provider. |
-| Organization's custom login page | OIDC or SAML | Does not add a TiDB Cloud MFA prompt. Configure MFA in your enterprise identity provider (IdP). |
+| Public TiDB Cloud login page | Email and password | When organization-level MFA is enabled, TiDB Cloud requires members to set up MFA or complete MFA verification before accessing the organization. |
+| Organization's custom login page | Username and password | When organization-level MFA is enabled, TiDB Cloud requires members to set up MFA or complete MFA verification before accessing the organization, even if Cloud Organization SSO is enabled. |
+| Public or organization's custom login page | Google, GitHub, or Microsoft | TiDB Cloud does not enforce additional MFA for these sign-ins. To require MFA, configure it through the corresponding identity provider. |
+| Organization's custom login page | OIDC or SAML | TiDB Cloud does not enforce additional MFA for these sign-ins. To require MFA, configure an MFA policy in your enterprise identity provider (IdP). |
 
 - **Member sign-in flow**: When a password-authenticated member enters or switches to an organization that enforces MFA, TiDB Cloud checks their MFA status. Members without [personal MFA](#enable-mfa) are prompted to set up an authenticator app before entering; members with personal MFA enabled verify with a 6-digit authenticator code (or their saved one-time recovery code) if their current session is not yet verified. The requirement also applies to existing password-authenticated sessions on their next console action or page refresh, without waiting for the next sign-in.
 - **Multi-organization accounts**: Personal MFA enrollment is shared across your TiDB Cloud account, while MFA enforcement applies per organization. Before completing MFA for a protected organization, you can still switch to another organization you have access to, contact support, or sign out.
