@@ -131,6 +131,11 @@ An `Organization Owner` can enable MFA enforcement for the organization regardle
 
 ### How organization-level MFA works
 
+Depending on whether [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md) is enabled for your organization, the login URL varies:
+
+- If Cloud Organization SSO is enabled, use your organization's custom login URL.
+- Otherwise, use the public TiDB Cloud login page.
+
 MFA enforcement is determined by the authentication method of your current session rather than the login URL alone:
 
 | Login entry point | Authentication method | How MFA is enforced |
