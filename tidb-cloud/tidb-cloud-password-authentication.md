@@ -125,7 +125,7 @@ Multi-factor authentication (MFA) adds additional security by requiring an Authe
 
 ## Enforce multi-factor authentication for an organization
 
-Organization-level multi-factor authentication (MFA) is disabled by default. 
+Organization-level multi-factor authentication (MFA) is disabled by default.
 
 An `Organization Owner` can enable MFA enforcement for the organization regardless of whether [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md) is enabled. When organization-level MFA is enabled, all members who sign in with a password must set up MFA and complete MFA verification before accessing the organization in the TiDB Cloud console.
 
@@ -150,7 +150,9 @@ The following additional details apply when organization-level MFA is enabled:
 - **Member sign-in flow**: When a member signs in with a password and accesses or switches to an organization that enforces MFA, TiDB Cloud checks their MFA status:
     - Members who have not enabled [personal MFA](#enable-mfa) are prompted to set up an authenticator app before accessing the organization.
     - Members who have enabled personal MFA verify with a 6-digit authenticator code or their saved one-time recovery code if their current session is not yet verified.
-  This requirement also applies to existing password-authenticated sessions on their next console action or page refresh, without waiting for the next sign-in.
+
+    This requirement also applies to existing password-authenticated sessions on their next console action or page refresh, without waiting for the next sign-in.
+
 - **Multi-organization accounts**: Personal MFA enrollment is shared across your TiDB Cloud account, while MFA enforcement applies per organization. Before completing MFA for a protected organization, you can still switch to another organization you have access to, contact support, or sign out.
 - **Console scope**: This setting applies to TiDB Cloud console access only. It does not affect database connections or API requests authenticated with TiDB Cloud API keys.
 
