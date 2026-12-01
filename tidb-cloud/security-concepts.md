@@ -31,7 +31,7 @@ TiDB Cloud user accounts are the foundation for managing identity and access to 
 
     - Users create accounts with an email address and password.
 
-    - Supports personal MFA and organization-level MFA enforcement for password sign-in.
+    - TiDB Cloud supports personal MFA and organization-level MFA enforcement for password sign-ins.
 
     - Suitable for small teams or individuals without an external identity provider.
 
