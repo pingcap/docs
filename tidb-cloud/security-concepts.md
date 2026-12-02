@@ -31,7 +31,11 @@ TiDB Cloud user accounts are the foundation for managing identity and access to 
 
     - Users create accounts with an email address and password.
 
+    - TiDB Cloud supports personal MFA and organization-level MFA enforcement for password sign-ins.
+
     - Suitable for small teams or individuals without an external identity provider.
+
+    - For more information, see [Password Authentication](/tidb-cloud/tidb-cloud-password-authentication.md).
 
 - **Standard SSO authentication**
 
@@ -47,7 +51,7 @@ TiDB Cloud user accounts are the foundation for managing identity and access to 
 
     - Integrates with corporate identity providers (IdPs) using OIDC or SAML protocols.
 
-    - Enables features like MFA enforcement, password expiration policies, and domain restrictions.
+    - Supports email domain restrictions in TiDB Cloud, while MFA and password policies for OIDC and SAML sign-ins are configured in your identity provider.
 
     - **Best practice**: Ideal for larger organizations with advanced security and compliance requirements.
 
