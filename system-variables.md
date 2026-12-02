@@ -4055,11 +4055,10 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 - Is controlled by the Hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Enum
 - Default value: `0`
-- Possible values: `0`, `1`, `nolimit`
+- Possible values: `0`, `1`
 - When [memory arbitrator mode](/configure-memory-usage.md#memory-arbitrator-mode) is enabled, this variable controls the behavior of SQL when waiting for memory resources. For more information, see [TiDB memory control](/configure-memory-usage.md#memory-arbitrator-mode).
     - `0` (default): Disables this feature, and the variable does not take effect.
     - `1`: Takes effect only in `priority` mode. SQL is automatically bound to high priority when subscribing to memory resources. When global memory resources are insufficient, the SQL execution is terminated instead of being blocked waiting.
-    - `nolimit`: The memory usage of SQL is not limited by the arbitrator. This value might increase the risk of OOM on the TiDB instance.
 
 </CustomContent>
 
