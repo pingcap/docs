@@ -82,7 +82,7 @@ In addition, TiDB also provides the following aggregate functions:
 
 + `MAX_COUNT([ALL] expr)` and `MIN_COUNT([ALL] expr)`
 
-    These functions are TiDB-specific aggregate functions that count occurrences of the maximum or minimum value in a group. `MAX_COUNT(expr)` returns the number of rows whose value equals the maximum non-`NULL` value of `expr` in the current group. `MIN_COUNT(expr)` returns the number of rows whose value equals the minimum non-`NULL` value of `expr` in the current group.
+    These TiDB-specific aggregate functions count the occurrences of the maximum or minimum value in each group. `MAX_COUNT(expr)` returns the number of rows whose value equals the maximum non-`NULL` value of `expr` in the current group. `MIN_COUNT(expr)` returns the number of rows whose value equals the minimum non-`NULL` value of `expr` in the current group.
 
     These functions ignore `NULL` values by default. If there are no non-`NULL` values in the current group, they return `0`. The return type is `BIGINT`. These functions support omitting `ALL` or explicitly specifying `ALL`, but do not support `DISTINCT`. For example, `MAX_COUNT(DISTINCT expr)` and `MIN_COUNT(DISTINCT expr)` return a syntax error. These functions can also be used as [window functions](/functions-and-operators/window-functions.md).
 
