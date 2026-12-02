@@ -229,7 +229,7 @@ You can use the **Cross Plan Restore** feature to restore a backup snapshot from
 
 > **Note:**
 >
-> You can also restore a backup snapshot from an {{{ .essential }}} instance running TiDB version `CLOUD.202603.x` or later and hosted on AWS to a new {{{ .premium }}} instance. For more information, see [Restore backups from a different plan type to Premium](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type).
+> You can also restore a backup snapshot from a {{{ .essential }}} instance running TiDB version `CLOUD.202603.x` or later and hosted on AWS to a new {{{ .premium }}} instance. For more information, see [Restore backups from a different plan type to Premium](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type).
 
 </CustomContent>
 
