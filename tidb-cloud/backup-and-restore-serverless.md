@@ -201,7 +201,7 @@ To restore a deleted {{{ .essential }}} instance from the Recycle Bin, take the 
 
 ### Restore backups from a different plan type
 
-You can use **Cross Plan Restore** to restore a backup snapshot from an active or deleted {{{ .dedicated }}} cluster hosted on AWS to a new {{{ .essential }}} instance. The new instance must use the same cloud provider and region as the backup.
+You can use the **Cross Plan Restore** feature to restore a backup snapshot from an active or deleted {{{ .dedicated }}} cluster hosted on AWS to a new {{{ .essential }}} instance. The new instance must use the same cloud provider and region as the backup.
 
 1. On the [**My TiDB**](https://tidbcloud.com/tidbs) page, click **...** in the upper-right corner, and then click **Cross Plan Restore**.
 
