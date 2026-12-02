@@ -7,7 +7,7 @@ summary: Learn how to use column masking policies in TiDB to control sensitive q
 
 Masking policies control how sensitive column values appear in query results. You can replace a value with a fully masked value, preserve selected characters, return `NULL`, or mask date components. A policy can use the current user or active roles to decide whether to return the original value.
 
-<!-- TODO: Confirm the first TiDB release that includes masking policies. The source PRs target release-8.5. -->
+Masking policies are supported starting from TiDB v8.5.9.
 
 Masking does not change stored data. TiDB applies policies when producing query results, while ordinary filtering, joins, grouping, and sorting use original values. Use masking policies to limit exposure of phone numbers, identifiers, and other sensitive fields in applications that share a database.
 
