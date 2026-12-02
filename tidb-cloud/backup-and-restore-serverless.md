@@ -208,9 +208,9 @@ You can use the **Cross Plan Restore** feature to restore a backup snapshot from
 2. In the **Select Backup** step, configure the following fields, and then click **Next**:
 
     - **Plan**: select **Dedicated**.
-    - **Status**: select **Active** for an existing cluster or **Recycle Bin (Deleted)** for a deleted cluster.
+    - **Status**: select **Active (From My TiDB)** for an existing cluster or **Deleted (From Recycle Bin)** for a deleted cluster.
     - **Cloud Provider**: this field is fixed to **AWS**.
-    - **Project**: select the project that contains the source cluster.
+    - **Project**: select the project that contains the source cluster. If the source backup is from a deleted {{{ .dedicated }}} cluster in the Recycle Bin, this field is optional and is used only to filter clusters based on the selected project.
     - **Cluster Name**: select the source cluster.
     - **Backup Snapshot**: select the snapshot to restore.
 
