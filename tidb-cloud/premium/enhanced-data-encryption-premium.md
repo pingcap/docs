@@ -117,7 +117,12 @@ When you restore a {{{ .premium }}} backup, TiDB Cloud checks its encryption met
 
 For a CMEK-protected {{{ .premium }}} backup, you cannot select another key or disable CMEK for the restored instance, and the restore must stay in the original cloud provider and region.
 
-When restoring a CMEK-protected {{{ .dedicated }}} backup to a new {{{ .premium }}} instance (cross-plan restore) in the same cloud provider and region, TiDB Cloud uses the original {{{ .dedicated }}} key to decrypt the source backup and re-encrypts the data with a registered {{{ .premium }}} key for the new instance. Keep the original {{{ .dedicated }}} key active and authorized for decryption, and select a registered {{{ .premium }}} key in the same cloud provider and region (which can be the same key or a different key). For more information about supported restore sources and steps, see [Backup and Restore for {{{ .premium }}}](/tidb-cloud/premium/backup-and-restore-premium.md).
+For a cross-plan restore from a {{{ .essential }}} or {{{ .dedicated }}} backup to a new {{{ .premium }}} instance in the same AWS region, the source plan determines how the new instance is encrypted:
+
+- **{{{ .essential }}}**: the new instance inherits the backup's database-layer encryption setting. If the backup uses a service-managed encryption key (SMEK), the new instance uses the same key. You cannot select a different key during restore, including a customer-managed encryption key (CMEK). If database-layer encryption was off, it stays off during restore.
+- **{{{ .dedicated }}}**: if the source backup uses a CMEK, keep the original key enabled and authorized so TiDB Cloud can read the backup, regardless of the encryption setting selected for the new instance. You can leave Enhanced Data Encryption off on the new instance and use only the default storage-layer encryption, or enable database-layer encryption. To use CMEK on the new instance, select a key registered for {{{ .premium }}} in the same AWS region. You can register and authorize the original key for {{{ .premium }}} or select a different registered key.
+
+For the restore steps, see [Restore backups from a different plan type](/tidb-cloud/premium/backup-and-restore-premium.md#restore-backups-from-a-different-plan-type).
 
 > **Warning:**
 >
