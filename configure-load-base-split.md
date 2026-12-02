@@ -6,7 +6,7 @@ aliases: ['/docs/dev/configure-load-base-split/']
 
 # Load Base Split
 
-Load Base Split is a new feature introduced in TiDB 4.0. It aims to solve the hotspot issue caused by unbalanced access between Regions, such as full table scans for small tables.
+The Load Base Split feature aims to solve the hotspot issue caused by unbalanced access between Regions, such as full table scans for small tables.
 
 ## Scenarios
 
