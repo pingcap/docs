@@ -1,11 +1,11 @@
 ---
 title: 密码认证
-summary: 了解如何在 TiDB Cloud 控制台中管理密码和启用多因素认证（MFA）。
+summary: 了解如何在 TiDB Cloud 中管理密码、配置个人多因素认证（MFA）以及在组织级别强制实施 MFA。
 ---
 
 # 密码认证
 
-本文档介绍如何在 TiDB Cloud 控制台中管理密码和启用多因素认证（MFA）。本文档仅适用于使用邮箱和密码[注册](https://tidbcloud.com/free-trial) TiDB Cloud 的用户。
+本文档介绍如何在 TiDB Cloud 控制台中管理密码、启用个人多因素认证（MFA），以及针对密码登录在组织级别强制实施 MFA。密码和个人 MFA 管理仅适用于使用邮箱地址和密码[注册](https://tidbcloud.com/free-trial) TiDB Cloud 的用户。
 
 ## 注册
 
@@ -78,7 +78,7 @@ TiDB Cloud 为注册用户设置了默认密码策略。如果你的密码不符
 
 3. 在**密码**部分，点击**更改密码**，然后检查你的邮箱获取 TiDB Cloud 重置密码的链接。
 
-## 管理多因素认证（可选）
+## 管理个人多因素认证 {#manage-personal-multi-factor-authentication}
 
 > **注意：**
 >
@@ -120,4 +120,59 @@ TiDB Cloud 为注册用户设置了默认密码策略。如果你的密码不符
 
 > **注意：**
 >
-> 禁用 MFA 会降低你的账号安全性。请谨慎操作。
+> - 禁用 MFA 会降低你的账号安全性。请谨慎操作。
+> - 如果你属于某个[强制实施 MFA](#enforce-multi-factor-authentication-for-an-organization) 的组织，禁用个人 MFA 将阻止你通过密码认证访问该组织，直到你重新启用 MFA。
+
+## 在组织级别强制实施多因素认证 {#enforce-multi-factor-authentication-for-an-organization}
+
+默认情况下，组织级别的多因素认证（MFA）处于禁用状态。
+
+无论是否启用了 [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)，`Organization Owner` 都可以为组织启用 MFA 强制实施。启用组织级别 MFA 后，所有使用密码登录的成员都必须先设置 MFA 并完成 MFA 验证，然后才能在 TiDB Cloud 控制台中访问该组织。
+
+### 组织级别 MFA 的工作方式 {#how-organization-level-mfa-works}
+
+根据你的组织是否启用了 [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)，登录 URL 会有所不同：
+
+- 如果启用了 Cloud Organization SSO，请使用你组织的自定义登录 URL。
+- 否则，请使用公开的 TiDB Cloud 登录页面。
+
+MFA 强制实施取决于当前会话的认证方法，而不只是登录 URL：
+
+| 登录入口 | 认证方法 | MFA 强制实施方式 |
+| --- | --- | --- |
+| 公开的 TiDB Cloud 登录页面 | 邮箱和密码 | 启用组织级别 MFA 后，TiDB Cloud 要求成员在访问组织之前设置 MFA 或完成 MFA 验证。 |
+| 组织的自定义登录页面 | 用户名和密码 | 启用组织级别 MFA 后，TiDB Cloud 要求成员在访问组织之前设置 MFA 或完成 MFA 验证，即使已启用 Cloud Organization SSO 也是如此。 |
+| 公开登录页面或组织的自定义登录页面 | Google、GitHub 或 Microsoft | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需启用 MFA，请通过相应的身份提供商进行配置。 |
+| 组织的自定义登录页面 | OIDC 或 SAML | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需启用 MFA，请在你的企业身份提供商（IdP）中配置 MFA 策略。 |
+
+启用组织级别 MFA 后，还适用以下附加说明：
+
+- **成员登录流程**：当成员使用密码登录并访问或切换到强制实施 MFA 的组织时，TiDB Cloud 会检查其 MFA 状态：
+    - 尚未启用[个人 MFA](#enable-mfa) 的成员会在访问组织之前被提示设置认证器应用。
+    - 已启用个人 MFA 的成员，如果其当前会话尚未完成验证，则需使用 6 位认证器验证码或其保存的一次性恢复码进行验证。
+
+    此要求也适用于现有的密码认证会话：在其下一次控制台操作或页面刷新时即会生效，无需等到下一次登录。
+
+- **多组织账户**：个人 MFA 注册在你的 TiDB Cloud 账户中是共享的，而 MFA 强制实施则按组织分别生效。在完成受保护组织的 MFA 之前，你仍然可以切换到你有权访问的其他组织、联系支持或退出登录。
+- **控制台作用域**：此设置仅适用于 TiDB Cloud 控制台访问。它不会影响数据库连接或使用 TiDB Cloud API 密钥认证的 API 请求。
+
+### 启用或禁用组织级别 MFA {#enable-or-disable-organization-level-mfa}
+
+在启用组织级别 MFA 之前，请确保满足以下前提条件：
+
+- 你在目标组织中拥有 `Organization Owner` 角色。其他成员可以只读方式查看此设置。
+- 如果你使用邮箱地址和密码登录，则必须先在**账号设置**中[启用个人 MFA](#enable-mfa)；否则，**Enable** 选项不可用，控制台会引导你前往**账号设置**。如果你使用 Google、GitHub、Microsoft、OIDC 或 SAML 登录，则无需先启用个人 MFA，也可以按照以下相同步骤启用组织级别 MFA。
+
+如需启用组织级别 MFA，请执行以下步骤：
+
+1. 登录 [TiDB Cloud 控制台](https://tidbcloud.com)（如果启用了 [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)，则登录你组织的自定义登录 URL），然后使用左上角的下拉框切换到目标组织。
+
+2. 在左侧导航栏中，点击 **Organization Settings** > **Authentication**。
+
+3. 在 **Organization Enforcement MFA** 部分，点击 **Enable**，然后在对话框中确认更改。
+
+如需稍后禁用组织级别 MFA，请前往 **Organization Settings** > **Authentication**，在 **Organization Enforcement MFA** 部分点击 **Disable**，然后按照对话框中的提示进行确认。
+
+> **注意：**
+>
+> 禁用组织级别 MFA 强制实施不会关闭各个成员的个人 MFA。

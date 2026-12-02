@@ -201,15 +201,16 @@ TiDB Cloud 支持将数据恢复到新的 TiDB Cloud Starter 或 Essential 实�
 
 ### 从不同套餐类型恢复备份 {#restore-backups-from-a-different-plan-type}
 
-你可以使用 **Cross Plan Restore**，将托管在 AWS 上的活动或已删除 {{{ .dedicated }}} 集群中的备份快照恢复到一个新的 {{{ .essential }}} 实例。新实例必须与该备份使用相同的云服务提供商和 Region。目前，仅支持将 {{{ .dedicated }}} 集群的备份作为源进行恢复。
+你可以使用 **Cross Plan Restore** 功能，将托管在 AWS 上的活动或已删除 {{{ .dedicated }}} 集群中的备份快照恢复到一个新的 {{{ .essential }}} 实例。新实例必须与该备份使用相同的云服务提供商和 Region。
 
 1. 在 [**My TiDB**](https://tidbcloud.com/tidbs) 页面，点击右上角的 **...**，然后点击 **Cross Plan Restore**。
 
 2. 在 **Select Backup** 步骤中，配置以下字段，然后点击 **Next**：
 
-    - **From**：对于现有集群，选择 **Active**；对于已删除的集群，选择 **Recycle Bin (Deleted)**。
-    - **Plan** 和 **Cloud Provider**：这些字段固定为 **Dedicated** 和 **AWS**。
-    - **Project**：选择包含源集群的项目。
+    - **Plan**：选择 **Dedicated**。
+    - **Status**：对于现有集群，选择 **Active (From My TiDB)**；对于已删除的集群，选择 **Deleted (From Recycle Bin)**。
+    - **Cloud Provider**：该字段固定为 **AWS**。
+    - **Project**：选择包含源集群的项目。如果源备份来自 Recycle Bin 中已删除的 {{{ .dedicated }}} 集群，则此字段为可选，仅用于根据所选项目筛选集群。
     - **Cluster Name**：选择源集群。
     - **Backup Snapshot**：选择要恢复的快照。
 
@@ -225,6 +226,10 @@ TiDB Cloud 支持将数据恢复到新的 TiDB Cloud Starter 或 Essential 实�
     > 如果所选备份所在的 Region 不支持 {{{ .essential }}}，则无法继续执行恢复。请联系 [TiDB Cloud 支持](/tidb-cloud/tidb-cloud-support.md) 以在该 Region 启用 {{{ .essential }}}，或点击 **Previous** 并选择其他备份。
 
 4. 查看预估月费和配置信息，然后点击 **Restore**，开始将备份恢复到新实例。
+
+> **Note:**
+>
+> 你还可以将运行 TiDB 版本 `CLOUD.202603.x` 或更高版本且托管在 AWS 上的 {{{ .essential }}} 实例中的备份快照恢复到一个新的 {{{ .premium }}} 实例。更多信息，请参见 [从不同套餐类型恢复备份到 Premium](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)。
 
 </CustomContent>
 

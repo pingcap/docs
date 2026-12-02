@@ -31,7 +31,11 @@ TiDB Cloud 用户账户是管理资源身份和访问的基础。每个账户代
 
     - 用户通过邮箱地址和密码创建账户。
 
+    - TiDB Cloud 支持针对密码登录的个人 MFA 和组织级别 MFA 强制执行。
+
     - 适用于没有外部身份提供方的小型团队或个人。
+
+    - 详细信息参见 [密码认证](/tidb-cloud/tidb-cloud-password-authentication.md)。
 
 - **Standard SSO authentication**
 
@@ -47,7 +51,7 @@ TiDB Cloud 用户账户是管理资源身份和访问的基础。每个账户代
 
     - 通过 OIDC 或 SAML 协议与企业身份提供方（IdP）集成。
 
-    - 支持如 MFA 强制、密码过期策略和域名限制等功能。
+    - 支持在 TiDB Cloud 中限制邮箱域名，而 OIDC 和 SAML 登录的 MFA 和密码策略则在你的身份提供方中配置。
 
     - **Best practice**：适用于有高级安全和合规要求的大型组织。
 

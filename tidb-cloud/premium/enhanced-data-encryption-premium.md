@@ -117,7 +117,12 @@ aliases: ['/zh/tidbcloud/dual-layer-data-encryption-premium']
 
 对于受 CMEK 保护的 {{{ .premium }}} 备份，你不能为恢复出的实例选择其他密钥，也不能禁用 CMEK，并且恢复必须保持在原始云服务商和 Region 中。
 
-当将受 CMEK 保护的 {{{ .dedicated }}} 备份恢复到同一云服务商和 Region 中新的 {{{ .premium }}} 实例（跨套餐恢复）时，TiDB Cloud 会使用原始 {{{ .dedicated }}} 密钥解密源备份，并使用一个已注册的 {{{ .premium }}} 密钥为新实例重新加密数据。请保持原始 {{{ .dedicated }}} 密钥处于激活并已授权可用于解密的状态，并在同一云服务商和 Region 中选择一个已注册的 {{{ .premium }}} 密钥（可以是同一个密钥，也可以是不同密钥）。有关支持的恢复源和操作步骤的更多信息，请参见 [Backup and Restore for {{{ .premium }}}](/tidb-cloud/premium/backup-and-restore-premium.md)。
+对于在同一 AWS Region 中将 {{{ .essential }}} 或 {{{ .dedicated }}} 备份跨套餐恢复到新的 {{{ .premium }}} 实例，源套餐决定新实例的加密方式：
+
+- **{{{ .essential }}}**：新实例会继承备份的数据库层加密设置。如果备份使用 service-managed encryption key (SMEK)，新实例会使用相同的密钥。你不能在恢复期间选择不同的密钥，包括 customer-managed encryption key (CMEK)。如果数据库层加密原本处于关闭状态，则在恢复期间会保持关闭。
+- **{{{ .dedicated }}}**：如果源备份使用 CMEK，请保持原始密钥处于启用并已授予权限的状态，以便 TiDB Cloud 能够读取备份，而不受为新实例选择的加密设置影响。你可以让新实例保持关闭增强数据加密，并仅使用默认的存储层加密，也可以启用数据库层加密。若要在新实例上使用 CMEK，请选择一个在同一 AWS Region 中为 {{{ .premium }}} 注册的密钥。你可以为 {{{ .premium }}} 注册并授予原始密钥权限，也可以选择另一个已注册的密钥。
+
+有关恢复步骤，请参见 [从不同套餐类型恢复备份](/tidb-cloud/premium/backup-and-restore-premium.md#restore-backups-from-a-different-plan-type)。
 
 > **Warning:**
 >

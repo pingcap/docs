@@ -68,6 +68,7 @@
     - [内置指标](/tidb-cloud/premium/built-in-monitoring-premium.md)
     - [Statement Insight](/tidb-cloud/statement-insight.md) ![PREVIEW](/media/tidb-cloud/blank_transparent_placeholder.png)
     - [内置告警](/tidb-cloud/monitor-built-in-alerting.md)
+    - [与 Prometheus 和 Grafana 集成](/tidb-cloud/byoc/metrics-integration.md)
     - 订阅告警通知
       - [通过电子邮件订阅](/tidb-cloud/monitor-alert-email.md)
       - [通过 Slack 订阅](/tidb-cloud/monitor-alert-slack.md)
