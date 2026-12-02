@@ -1,7 +1,6 @@
 ---
 title: Connect to TiDB with VisuaLeaf
 summary: Learn how to connect to TiDB using VisuaLeaf.
-aliases: ['/tidb/stable/dev-guide-gui-visualeaf/','/tidb/dev/dev-guide-gui-visualeaf/','/tidbcloud/dev-guide-gui-visualeaf/']
 ---
 
 # Connect to TiDB with VisuaLeaf
