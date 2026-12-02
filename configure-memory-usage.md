@@ -326,7 +326,7 @@ TiDB internally caches the historical maximum memory usage of some SQL statement
 
 ### Monitoring and observability metrics
 
-The `TiDB / Memory Arbitrator` panel is added to `Grafana` monitoring, containing the following metrics:
+The `TiDB-Cluster / Memory Arbitrator` panel is added to `Grafana` monitoring, containing the following metrics:
 
 - `Work Mode`: the memory management mode of the TiDB instance
 - `Arbitration Exec`: statistics on the arbitrator processing various requests
