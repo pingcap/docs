@@ -207,8 +207,8 @@ You can use the **Cross Plan Restore** feature to restore a backup snapshot from
 
 2. In the **Select Backup** step, configure the following fields, and then click **Next**:
 
-    - **From**: select **Active** for an existing cluster or **Recycle Bin (Deleted)** for a deleted cluster.
     - **Plan**: select **Dedicated**.
+    - **Status**: select **Active** for an existing cluster or **Recycle Bin (Deleted)** for a deleted cluster.
     - **Cloud Provider**: this field is fixed to **AWS**.
     - **Project**: select the project that contains the source cluster.
     - **Cluster Name**: select the source cluster.
