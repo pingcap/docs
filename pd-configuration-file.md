@@ -495,6 +495,8 @@ pd-server関連の設定項目
 > **Note:**
 >
 > バージョン5.2以降、ラベル関連の設定項目は非推奨となりました。レプリカポリシーの設定には[配置ルール](/configure-placement-rules.md#scenario-2-place-five-replicas-in-three-data-centers-in-the-proportion-of-221-and-the-leader-should-not-be-in-the-third-data-center)を使用することをお勧めします。
+>
+> PD マイクロサービスモードでは、`scheduling` マイクロサービスは `label-property` をサポートしていません。代わりに [配置ルール](/configure-placement-rules.md) または `evict-leader-scheduler` を使用してください。
 
 ### `key` （非推奨） {#key-deprecated}
 

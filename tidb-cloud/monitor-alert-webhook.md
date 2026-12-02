@@ -15,7 +15,7 @@ TiDB Cloud では、[汎用webhook](/tidb-cloud/monitor-alert-webhook.md)、[メ
 
 - webhook経由での購読機能は、**Enterprise** または **Premium** サポートプランを契約している組織でのみ利用できます。
 
-- アラート通知の受信先となるプラットフォームの webhook URL が必要です（たとえば、Telegram、Microsoft Teams、または JSON ペイロード付きの HTTP POST リクエストを受け付ける独自のオンコールシステムなど）。現在、TiDB Cloud はリクエストヘッダーやペイロード形式のカスタマイズをサポートしていません。
+- アラート通知の受信先となるプラットフォームの webhook URL が必要です（たとえば、Telegram、Microsoft Teams、または JSON ペイロード付きの HTTP POST リクエストを受け付ける独自のオンコールシステムなど）。現在、TiDB Cloud はリクエストヘッダーやペイロード形式のカスタマイズをサポートしていません。ペイロード形式については、[Webhook ペイロード](#webhook-payload) を参照してください。
 
 <CustomContent plan="dedicated">
 
@@ -94,6 +94,82 @@ TiDB Cloud では、[汎用webhook](/tidb-cloud/monitor-alert-webhook.md)、[メ
 </CustomContent>
 
 アラート条件が変わらない場合、アラートは 3時間ごとに通知を送信します。
+
+## Webhook ペイロード {#webhook-payload}
+
+TiDB Cloud は、各アラート通知を JSON ボディを含む HTTP `POST` リクエストとして webhook URL に送信します。ペイロード構造は [Alertmanager webhook format](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config) に似ています。TiDB Cloud から送信されるフィールドについては、[ペイロードのフィールド](#payload-fields) を参照してください。
+
+### エンドポイントの要件 {#endpoint-requirements}
+
+- webhook URL は `http` または `https` を使用し、パブリックインターネットからアクセス可能で、255 文字以内である必要があります。
+- webhook URL にユーザー名またはパスワードを含めることはできません。
+- エンドポイントは 15 秒以内に `2xx` ステータスコードを返す必要があります。リダイレクトは追跡されません。
+
+### ペイロードのフィールド {#payload-fields}
+
+| フィールド | 型 | 説明 |
+|:---|:---|:---|
+| `receiver` | String | レシーバー名。値は常に `webhook` です。 |
+| `status` | String | アラートのステータス。有効な値は `firing` と `resolved` です。 |
+| `alerts` | Array | アラートのリスト。各リクエストにはちょうど 1 つのアラートが含まれます。 |
+| `alerts[].status` | String | アラートのステータス。`status` と同じです。 |
+| `alerts[].labels.cluster` | String | クラスターまたはインスタンスの名前。 |
+| `alerts[].labels.severity` | String | アラートの重大度。`critical`、`warning`、`info` などがあります。 |
+| `alerts[].labels.project` | String | プロジェクトの名前。TiDB Cloud Dedicated クラスターでのみ使用できます。 |
+| `alerts[].annotations.alertname` | String | アラートのタイトル。 |
+| `alerts[].annotations.message` | String | アラートの詳細。値には HTML タグが含まれる場合があります。 |
+| `alerts[].startsAt` | String | アラートがトリガーされた時刻。RFC 3339 形式です。 |
+| `alerts[].endsAt` | String | アラートが解決された時刻。RFC 3339 形式です。`status` が `resolved` の場合にのみ使用できます。 |
+| `groupKey` | String | アラートの識別子。同じアラートの通知は同じ値を共有します。省略可能です。 |
+| `groupLabels` | Object | `project` を除き、`alerts[].labels` と同じです。 |
+| `commonLabels` | Object | `project` を除き、`alerts[].labels` と同じです。 |
+| `commonAnnotations` | Object | `message` を除き、`alerts[].annotations` と同じです。 |
+| `dryRun` | Boolean | リクエストが接続テストかどうか。テスト通知でのみ使用でき、値は `true` です。 |
+
+### ペイロードの例 {#payload-example}
+
+次の例は TiDB Cloud Dedicated クラスターのものです。TiDB Cloud Essential または Premium インスタンスのペイロードには `project` フィールドは含まれません。
+
+```json
+{
+  "receiver": "webhook",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "cluster": "Cluster0",
+        "severity": "warning",
+        "project": "default project"
+      },
+      "annotations": {
+        "alertname": "Total TiKV CPU usage is too high",
+        "message": "The total CPU usage of TiKV nodes in cluster Cluster0 has exceeded 80% for 10 minutes."
+      },
+      "startsAt": "2026-10-10T08:00:00Z"
+    }
+  ],
+  "groupKey": "a1b2c3d4e5f60718",
+  "groupLabels": {
+    "cluster": "Cluster0",
+    "severity": "warning"
+  },
+  "commonLabels": {
+    "cluster": "Cluster0",
+    "severity": "warning"
+  },
+  "commonAnnotations": {
+    "alertname": "Total TiKV CPU usage is too high"
+  }
+}
+```
+
+### 通知の動作 {#notification-behavior}
+
+- アラートがトリガーされると、TiDB Cloud は `status` を `firing` に設定した通知を送信します。アラート条件が変わらない場合、通知は 3 時間ごとに再送信されます。
+- アラートが解決されると、TiDB Cloud は `status` を `resolved` に設定した通知を送信します。
+- ネットワークエラーによりリクエストが失敗した場合、またはエンドポイントが `429` または `5xx` を返した場合、TiDB Cloud はリクエストを最大 2 回再試行します。エンドポイントが同じ通知を複数回受信する可能性があります。
+- webhook サブスクライバーを保存すると、TiDB Cloud は `dryRun` を `true` に設定したテスト通知を送信します。サブスクライバーはテストが成功した場合にのみ保存されます。
 
 ## アラート通知の購読を解除する {#unsubscribe-from-alert-notifications}
 

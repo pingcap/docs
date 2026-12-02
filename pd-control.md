@@ -975,9 +975,9 @@ TiDB v6.3.0以降、PDは`balance-region-scheduler`と`balance-leader-scheduler`
 
 #### 低速ディスクノード {#slow-disk-nodes}
 
-v6.2.0以降、TiKVはPDにストアハートビートスコア`SlowScore`を報告します。このスコアはディスクI/O状態に基づいて計算され、1から100の範囲となります。値が高いほど、そのノードでディスクパフォーマンスの異常が発生している可能性が高くなります。
+TiDB v5.2.0以降、TiKVはPDにストアハートビートスコア`SlowScore`を報告します。このスコアはディスクI/O状態に基づいて計算され、1から100の範囲となります。値が高いほど、そのノードでディスクパフォーマンスの異常が発生している可能性が高くなります。`SlowScore`の計算は[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)の影響を受けます。
 
-低速ディスクノードの場合、TiKV での検出と PD 上の`evict-slow-store-scheduler`経由のスケジュールがデフォルトで有効になっているため、追加の構成は必要ありません。
+v5.2.0からv7.5.xまでは、低速ディスクノードからLeaderを退避させるには、`evict-slow-store-scheduler`を手動で追加する必要があります。v7.6.0以降、PDはこのスケジューラをデフォルトのスケジューラリストに追加するため、追加の構成は必要ありません。
 
 #### 低速ネットワークノード {#slow-network-nodes}
 

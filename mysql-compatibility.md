@@ -187,14 +187,18 @@ TiDBでは、サポートされているすべてのDDL変更をオンライン�
 - `CLUSTERED`タイプの主キーの追加/削除はサポートされていません。 `CLUSTERED`タイプの主キーの詳細については、[クラスター化インデックス](/clustered-indexes.md)を参照してください。
 - 異なるタイプのインデックス（ `HASH|BTREE|RTREE|FULLTEXT` ）はサポートされておらず、指定されても解析されて無視されます。
 - TiDB は`HASH` 、 `RANGE` 、 `LIST` 、および`KEY`パーティションタイプをサポートしています。サポートされていないパーティションタイプの場合、TiDB は`Warning: Unsupported partition type %s, treat as normal table`を返します。ここで、 `%s`はサポートされていない特定のパーティションタイプです。
-- レンジ、レンジCOLUMNS、リスト、およびリストCOLUMNSパーティションテーブルは、 `ADD` 、 `DROP` 、 `TRUNCATE` 、および`REORGANIZE`操作をサポートします。その他のパーティション操作は無視されます。
-- ハッシュおよびキーパーティションテーブルは`ADD` 、 `COALESCE` 、および`TRUNCATE`操作をサポートします。その他のパーティション操作は無視されます。
-- パーティションテーブルでは、以下の構文はサポートされていません。
+- TiDB は以下のパーティション操作をサポートしておらず、これらに対してエラーを返します。
 
-    - `SUBPARTITION`
-    - `{CHECK|OPTIMIZE|REPAIR|IMPORT|DISCARD|REBUILD} PARTITION`
+    - `REORGANIZE PARTITION` on `HASH` and `KEY` partitioned tables
+    - `EXCHANGE PARTITION` on `KEY` partitioned tables, or on partitioned tables that contain [global indexes](/global-indexes.md#limitations-of-global-indexes)
+    - `{CHECK|OPTIMIZE|REPAIR|REBUILD} PARTITION`
+    - `{DISCARD|IMPORT} PARTITION ... TABLESPACE`
+    - 同じ `ALTER TABLE` 文内で他の変更と組み合わせた `PARTITION BY` または `REMOVE PARTITIONING`
 
-    パーティショニングの詳細については、[パーティショニング](/partitioned-table.md)を参照してください。
+  パーティショニングの詳細については、[パーティショニング](/partitioned-table.md)を参照してください。
+
+- TiDB は `SUBPARTITION` 定義を無視し、警告を返します。
+- TiDB は `LINEAR HASH` および `LINEAR KEY` パーティショニング内の `LINEAR` を無視し、警告を返します。また、TiDB は `KEY` パーティショニングに対して MySQL とは異なるハッシュアルゴリズムを使用します。そのため、行が MySQL とは異なるパーティションに配置される可能性があり、これはパーティション選択、`TRUNCATE PARTITION`、および `EXCHANGE PARTITION` に影響します。詳細については、[キーパーティショニング](/partitioned-table.md#key-partitioning) および [TiDBが線形ハッシュパーティションを処理する方法](/partitioned-table.md#how-tidb-handles-linear-hash-partitions) を参照してください。
 
 ### 表の分析 {#analyzing-tables}
 

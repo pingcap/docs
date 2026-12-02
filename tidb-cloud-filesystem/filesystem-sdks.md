@@ -3,7 +3,7 @@ title: TiDB Cloud Filesystem SDKs
 summary: TiDB Cloud Filesystem と Drive9 ワークスペースエンジンの関係を理解し、6 つのプログラミング言語向けクライアント SDK ドキュメントを確認します。
 ---
 
-# TiDB Cloud Filesystem SDKs <!--Corresponding EN commit: 3c4b2ba9808bc99ad09a2c8355fe16365bfa72b9-->
+# TiDB Cloud Filesystem SDKs
 
 TiDB Cloud Filesystem は、ファイルシステム操作を実行するために Drive9 ワークスペースエンジンを使用します。TiDB Cloud Filesystem は、TiDB Cloud 上で提供される PingCAP 公式のホスト型 Drive9 サービスです。Drive9 は PingCAP が所有するオープンソースのコミュニティベースプロジェクトであり、TiDB Cloud Filesystem はそのマネージドクラウドサービスです。API レイヤーおよび SDK レイヤーでは、TiDB Cloud Filesystem サービスによって公開される drive9 エンドポイントを直接呼び出します。
 

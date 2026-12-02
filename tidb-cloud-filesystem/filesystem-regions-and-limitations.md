@@ -3,7 +3,7 @@ title: TiDB Cloud Filesystem のリージョンと制限事項
 summary: サポートされている TiDB Cloud Filesystem のリージョン、マウントプラットフォーム要件、耐久性の境界、および現在の製品上の制限事項を確認します。
 ---
 
-# TiDB Cloud Filesystem のリージョンと制限事項 <!--Corresponding EN commit: 3c4b2ba9808bc99ad09a2c8355fe16365bfa72b9-->
+# TiDB Cloud Filesystem のリージョンと制限事項
 
 TiDB Cloud Filesystem は、以下に示すリージョンと環境でのみ利用できます。ファイルシステムを作成したり、そのデータへのアクセス方法を選択したりする前に、これらの境界を確認してください。
 

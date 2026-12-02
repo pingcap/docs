@@ -37,6 +37,7 @@ PDマイクロサービスは通常、PDにおけるパフォーマンスのボ�
 - マイクロサービスは[データレプリケーション自動同期（DR自動同期）](/two-data-centers-in-one-city-deployment.md)機能と互換性がありません。
 - マイクロサービスは TiDB システム変数[`tidb_enable_tso_follower_proxy`](/system-variables.md#tidb_enable_tso_follower_proxy-new-in-v530)と互換性がありません。
 - [休止状態領域](/tikv-configuration-file.md#hibernate-regions)がクラスター内に存在する可能性があるため、 `scheduling`マイクロサービスのプライマリおよびセカンダリの切り替え中に、冗長なスケジュールを回避するために、クラスターのスケジュール機能が一定期間 (最大[`peer-stale-state-check-interval`](/tikv-configuration-file.md#peer-stale-state-check-interval) 、デフォルトでは 5分) 使用できなくなる可能性があります。
+- `scheduling`マイクロサービスは非推奨の`label-property`設定をサポートしていないため、`scheduling`マイクロサービスが有効な場合、`reject-leader`ラベルプロパティは有効になりません。特定のストアに Leader を配置しないようにするには、[配置ルール](/configure-placement-rules.md)または`evict-leader-scheduler`を使用してください。利用可能な`scheduling`マイクロサービスがなく、`enable-scheduling-fallback`が`true`（デフォルト）の場合、PD 自身がスケジューリングを提供し、`label-property`は再び有効になります。
 
 ## 使用法 {#usage}
 
@@ -81,7 +82,7 @@ TiUP Playground を使用して TiDB ローカルクラスターに PD マイク
 PD マイクロサービスをデプロイして使用する場合、次の点に注意してください。
 
 - マイクロサービスを有効にしてクラスターのPDを再起動すると、PDはクラスターへのTSOの割り当てを停止します。そのため、マイクロサービスを有効にする際には、クラスターに`tso`マイクロサービスをデプロイする必要があります。
-- `scheduling`マイクロサービスがクラスターにデプロイされている場合、クラスターのスケジューリング機能は`scheduling`マイクロサービスによって提供されます。`scheduling`マイクロサービスがデプロイされていない場合でも、クラスターのスケジューリング機能はPDによって提供されます。
+- `scheduling`マイクロサービスがクラスターにデプロイされている場合、クラスターのスケジューリング機能は`scheduling`マイクロサービスによって提供されます。`scheduling`マイクロサービスがデプロイされておらず、`enable-scheduling-fallback`が`true`（デフォルト）の場合、クラスターのスケジューリング機能は引き続きPDによって提供されます。
 - `scheduling`マイクロサービスは動的スイッチングをサポートしており、これはデフォルトで有効になっています（ `enable-scheduling-fallback`はデフォルトで`true`に設定されています）。`scheduling`サービスのプロセスが終了した場合、PD はデフォルトでクラスターのスケジューリングサービスを継続します。
 
     `scheduling`マイクロサービスと PD のバイナリバージョンが異なる場合、スケジューリングロジックの変更を防ぐため、 `pd-ctl config set enable-scheduling-fallback false`を実行して`scheduling`マイクロサービスの動的切り替え機能を無効化できます。この機能を無効化すると、 `scheduling`マイクロサービスのプロセスが終了しても PD はスケジューリングサービスを引き継ぎません。つまり、 `scheduling`マイクロサービスが再起動されるまで、クラスターのスケジューリングサービスは利用できなくなります。
