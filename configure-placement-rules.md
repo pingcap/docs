@@ -128,7 +128,7 @@ pd-ctl config placement-rules disable
 
 Host isolation places replicas of the same Region on different physical hosts. Configure it as follows:
 
-1. Configure topology labels for each TiKV store so that they match the actual deployment. All stores on the same physical host must use the same `host` value, and different physical hosts must use different `host` values. If you also use upper-level labels such as `zone` or `rack`, make sure those labels also reflect the physical topology accurately.
+1. Configure topology labels for each TiKV store so that they match the actual deployment. For more information, see [Configure `labels` for TiKV, TiFlash, and TiDB](/schedule-replicas-by-topology-labels.md#configure-labels-for-tikv-tiflash-and-tidb). All stores on the same physical host must use the same `host` value, and different physical hosts must use different `host` values. If you also use upper-level labels such as `zone` or `rack`, make sure those labels also reflect the physical topology accurately.
 2. Configure the replica placement policy according to how you use Placement Rules:
 
     | Scenario | Configuration |
@@ -137,7 +137,7 @@ Host isolation places replicas of the same Region on different physical hosts. C
     | Placement Rules enabled with only the default rule | Include `host` in `replication.location-labels` and set `replication.isolation-level = "host"`. PD then updates the default rule automatically. |
     | Placement Rules enabled with custom rules | Include `host` in each relevant rule's `location_labels` and set `isolation_level = "host"`. Cluster-level replication settings do not override custom rules. |
 
-Each rule's isolation settings apply only to the replicas matched by that rule and do not automatically guarantee isolation across rules. If voter replicas of the same Region are managed by multiple rules, you can use `label_constraints` to restrict each rule to a non-overlapping set of hosts so that host isolation also holds across rules.
+Each rule's isolation settings apply only to the replicas matched by that rule and do not automatically guarantee isolation across rules. If voter replicas of the same Region are managed by multiple rules, you can use `label_constraints` to restrict which hosts each rule can select based on store labels. For example, if one rule can select only `host-a` and `host-b`, and another can select only `host-c` and `host-d`, replicas managed by the two rules cannot share a host.
 
 > **Note:**
 >
