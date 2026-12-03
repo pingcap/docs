@@ -3,7 +3,7 @@ title: TiDB Cloud CLI のリージョン、セキュリティ、および制限�
 summary: サポートされるリージョン、認証の境界、セキュリティのベストプラクティス、および現在の TiDB Cloud CLI の制限事項について参照します。
 ---
 
-# TiDB Cloud CLI のリージョン、セキュリティ、および制限事項 <!--Corresponding EN commit: 3c4b2ba9808bc99ad09a2c8355fe16365bfa72b9-->
+# TiDB Cloud CLI のリージョン、セキュリティ、および制限事項
 
 このリファレンスでは、TiDB Cloud CLI の現在のリージョン、認証、プラットフォーム、およびプレビューに関する境界について説明します。ファイルシステムのリージョンと制限事項については、[TiDB Cloud Filesystem のリージョンと制限事項](/tidb-cloud-filesystem/filesystem-regions-and-limitations.md) を参照してください。
 

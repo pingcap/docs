@@ -1,7 +1,7 @@
 ---
 title: TiDB の AI 統合
 summary: Auto Embedding プロバイダー、AI フレームワーク、ORM ライブラリ、クラウドサービス、MCP サーバーサポートを含む、TiDB の AI 統合の概要。
-aliases: ['/ja/tidb/stable/vector-search-integration-overview/','/ja/tidb/dev/vector-search-integration-overview/','/ja/tidbcloud/vector-search-integration-overview/']
+aliases: ['/ja/tidb/stable/vector-search-integration-overview/','/ja/tidb/dev/vector-search-integration-overview/','/ja/tidbcloud/vector-search-integration-overview/','/ja/tidb/stable/vector-search-integrate-with-langchain/','/ja/tidb/dev/vector-search-integrate-with-langchain/','/ja/tidbcloud/vector-search-integrate-with-langchain/','/ja/ai/vector-search-integrate-with-langchain/']
 ---
 
 # TiDB の AI 統合

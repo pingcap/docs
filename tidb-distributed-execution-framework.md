@@ -44,6 +44,8 @@ DXF では、同時にスケジュールできるのは最大 16 個のタスク
 
 ## 前提条件 {#prerequisites}
 
+DXF を使用する場合、[`tidb_service_scope`](/system-variables.md#tidb_service_scope-new-in-v740) の設定に関係なく、クラスター内のすべての TiDB ノードで同じ CPU コア数と同じメモリ容量を使用してください。これは、DXF スケジューラがこれらのノードのリソース容量が同じであることを前提としているためです。
+
 DXF を使用して[`ADD INDEX`](/sql-statements/sql-statement-add-index.md)タスクを実行する前に、 [高速オンラインDDL](/system-variables.md#tidb_ddl_enable_fast_reorg-new-in-v630)モードを有効にする必要があります。
 
 <CustomContent platform="tidb">

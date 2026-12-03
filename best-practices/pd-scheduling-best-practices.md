@@ -293,7 +293,7 @@ TiKV ノードに障害が発生した場合、PD はデフォルトで、対応
 
 実用的には、ノード障害が回復不可能と判断された場合、直ちにオフラインにできます。これにより、PDはすぐに別のノードにレプリカを補充し、データ損失のリスクを軽減します。一方、ノードが回復可能と判断されたものの、30分以内に回復できない場合は、タイムアウト後にレプリカの不必要な補充とリソースの浪費を回避するために、一時的に`max-store-down-time`を大きく調整できます。
 
-TiDB v5.2.0以降、TiKVは低速ディスクノードを検出するメカニズムを導入しました。このメカニズムは、TiKV内のリクエストをサンプリングすることで、1から100までのスコアを算出します。スコアが80以上のTiKVノードは低速としてマークされます。[`evict-slow-store-scheduler`](/pd-control.md#scheduler-show--add--remove--pause--resume--config--describe)を追加することで、低速ノードをスケジュールできます。低速と検出されたTiKVノードが1つだけで、その低速スコアが上限（デフォルトでは80）に達した場合、そのノードのリーダーは排除されます（ `evict-leader-scheduler`を加算した場合と同様の効果）。
+TiDB v5.2.0以降、TiKVは低速ディスクノードを検出するメカニズムを導入しました。このメカニズムは、TiKV内のリクエストをサンプリングすることで、1から100までのスコアを算出し、storeのハートビートで`SlowScore`をPDに報告します。`SlowScore`の計算は[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)の影響を受けます。v5.2.0からv7.5.xまでは、[`evict-slow-store-scheduler`](/pd-control.md#scheduler-show--add--remove--pause--resume--config--describe)を手動で追加して低速ノードをスケジュールできます。v7.6.0以降、PDはこのスケジューラをデフォルトのスケジューラリストに追加します。`SlowScore`が80以上の場合、PDはそのTiKVノードを低速ノードとして識別します。低速と検出されたTiKVノードがちょうど1つだけで、その`SlowScore`が100に達した場合にのみ、PDはそのノード上のLeaderを排除します（ `evict-leader-scheduler`を加算した場合と同様の効果）。
 
 v8.5.5以降、TiKVは低速ネットワークノードを検出するメカニズムを導入しました。低速ディスクノード検出と同様に、このメカニズムはTiKVノード間のネットワークレイテンシーをプローブし、スコアを計算することで低速ノードを特定します。このメカニズムを有効にするには[`enable-network-slow-store`](/pd-control.md#scheduler-config-evict-slow-store-scheduler)を指定します（デフォルトでは無効）。
 

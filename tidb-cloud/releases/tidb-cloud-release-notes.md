@@ -8,6 +8,26 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 このページには、2026年の[TiDB Cloud](https://www.pingcap.com/tidb-cloud/)のリリースノートが掲載されています。
 
+## 2026年12月1日 {#december-1-2026}
+
+**一般的な変更**
+
+- **TiDB Cloud Essential と Premium**
+
+    - Essential バックアップの Premium インスタンスへの復元をサポートしました。
+
+        **Cross Plan Restore** を使用して、アクティブまたは削除済みの TiDB Cloud Essential インスタンスのバックアップスナップショットを、新しい TiDB Cloud Premium インスタンスに復元できるようになりました。これにより、Essential から Premium へのワークロード移行や、Premium でのデータ復旧が容易になります。この機能は、AWS でホストされ、TiDB バージョン `CLOUD.202603.x` 以降を実行している Essential インスタンスをサポートします。
+
+        詳細は、[異なるプランタイプからバックアップを復元する](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type) を参照してください。
+
+- **コンソールの変更**
+
+    - TiDB Cloud で、パスワードサインインに対する組織レベルの多要素認証（MFA）の強制がサポートされるようになりました。
+
+        組織オーナーは、**Organization Settings** > **Authentication** でこの設定を有効にすることで、パスワードでサインインするメンバーに対し、TiDB Cloud コンソールで組織にアクセスする前に、個人用 MFA の設定または MFA 検証の完了を必須にできます。
+
+        詳細は、[組織に対して多要素認証を強制する](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization) を参照してください。
+
 ## 2026年11月24日 {#november-24-2026}
 
 **全般的な変更**

@@ -68,6 +68,7 @@
     - [組み込みメトリクス](/tidb-cloud/premium/built-in-monitoring-premium.md)
     - [Statement Insight](/tidb-cloud/statement-insight.md) ![PREVIEW](/media/tidb-cloud/blank_transparent_placeholder.png)
     - [組み込みアラート](/tidb-cloud/monitor-built-in-alerting.md)
+    - [Prometheus および Grafana と統合する](/tidb-cloud/byoc/metrics-integration.md)
     - アラート通知を購読する
       - [メールで購読する](/tidb-cloud/monitor-alert-email.md)
       - [Slack で購読する](/tidb-cloud/monitor-alert-slack.md)

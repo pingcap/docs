@@ -11,7 +11,7 @@ TiDB Cloudは、データライフサイクルのあらゆる段階を網羅す�
 
 TiDB Cloud は[メールアドレスとパスワードでログイン](/tidb-cloud/tidb-cloud-password-authentication.md)、 [標準SSO](/tidb-cloud/tidb-cloud-sso-authentication.md) 、 [組織レベルのSSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)の複数の認証方法をサポートしています。
 
-TiDB Cloudは階層化された役割と権限管理を提供し、多要素認証（MFA）を有効にすることでアカウントのセキュリティを強化できます。柔軟な[IDとアクセス制御](/tidb-cloud/manage-user-access.md)により、プロジェクトとリソースへのアクセスをきめ細かな権限で管理でき、最小権限の原則を維持できます。
+TiDB Cloudは階層化された役割と権限管理を提供します。パスワードでサインインするユーザーは、個人の多要素認証（MFA）を有効にできます。組織のオーナーは、アカウントのセキュリティを強化するために、[組織へのパスワードサインインに対してMFAを強制する](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization)こともできます。柔軟な[IDとアクセス制御](/tidb-cloud/manage-user-access.md)により、プロジェクトとリソースへのアクセスをきめ細かな権限で管理でき、最小権限の原則を維持できます。
 
 ## ネットワークのセキュリティと分離 {#network-security-and-isolation}
 

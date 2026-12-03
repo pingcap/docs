@@ -202,15 +202,16 @@ Recycle Bin から削除されたTiDB Cloud Essentialインスタンスを復元
 
 ### 異なるプランタイプからバックアップを復元する {#restore-backups-from-a-different-plan-type}
 
-**Cross Plan Restore** を使用すると、AWS でホストされているアクティブまたは削除済みの {{{ .dedicated }}} クラスターのバックアップスナップショットを、新しい {{{ .essential }}} インスタンスに復元できます。新しいインスタンスは、バックアップと同じクラウドプロバイダーおよびリージョンを使用する必要があります。現在、ソースとしてサポートされているのは {{{ .dedicated }}} クラスターのバックアップのみです。
+**Cross Plan Restore** 機能を使用すると、AWS でホストされているアクティブまたは削除済みの {{{ .dedicated }}} クラスターのバックアップスナップショットを、新しい {{{ .essential }}} インスタンスに復元できます。新しいインスタンスは、バックアップと同じクラウドプロバイダーおよびリージョンを使用する必要があります。
 
 1. [**My TiDB**](https://tidbcloud.com/tidbs) ページで、右上隅の **...** をクリックし、**Cross Plan Restore** をクリックします。
 
 2. **Select Backup** ステップで、以下のフィールドを設定し、**Next** をクリックします。
 
-    - **From**: 既存のクラスターの場合は **Active** を、削除済みクラスターの場合は **Recycle Bin (Deleted)** を選択します。
-    - **Plan** と **Cloud Provider**: これらのフィールドは **Dedicated** と **AWS** に固定されています。
-    - **Project**: ソースクラスターを含むプロジェクトを選択します。
+    - **Plan**: **Dedicated** を選択します。
+    - **Status**: 既存のクラスターの場合は **Active (From My TiDB)** を、削除済みクラスターの場合は **Deleted (From Recycle Bin)** を選択します。
+    - **Cloud Provider**: このフィールドは **AWS** に固定されています。
+    - **Project**: ソースクラスターを含むプロジェクトを選択します。ソースバックアップが Recycle Bin 内の削除済み {{{ .dedicated }}} クラスターのものである場合、このフィールドは任意であり、選択したプロジェクトに基づいてクラスターをフィルタリングするためにのみ使用されます。
     - **Cluster Name**: ソースクラスターを選択します。
     - **Backup Snapshot**: 復元するスナップショットを選択します。
 
@@ -226,6 +227,10 @@ Recycle Bin から削除されたTiDB Cloud Essentialインスタンスを復元
     > 選択したバックアップのリージョンで {{{ .essential }}} を利用できない場合、復元を続行できません。そのリージョンで {{{ .essential }}} を有効にするには [TiDB Cloudサポート](/tidb-cloud/tidb-cloud-support.md) にお問い合わせいただくか、**Previous** をクリックして別のバックアップを選択してください。
 
 4. 推定月額料金と設定を確認し、**Restore** をクリックして、新しいインスタンスへのバックアップの復元を開始します。
+
+> **Note:**
+>
+> AWS でホストされ、TiDB バージョン `CLOUD.202603.x` 以降を実行している {{{ .essential }}} インスタンスのバックアップスナップショットを、新しい {{{ .premium }}} インスタンスに復元することもできます。詳細は、[異なるプランタイプから Premium にバックアップを復元する](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type) を参照してください。
 
 </CustomContent>
 
