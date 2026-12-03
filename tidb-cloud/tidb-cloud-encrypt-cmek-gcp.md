@@ -175,17 +175,21 @@ You can configure [automatic key rotation](https://cloud.google.com/kms/docs/key
 
 If you need to temporarily revoke TiDB Cloud's access to the CMEK key, follow these steps:
 
+> **Note:**
+>
+> Step 2 pauses the affected clusters. You cannot pause a cluster that has [changefeeds](/tidb-cloud/changefeed-overview.md) or [Point-in-Time Restore (PITR)](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) enabled, so delete the changefeeds or turn off PITR first. For details, see [Limitations](/tidb-cloud/pause-or-resume-tidb-cluster.md#limitations).
+
 1. In the [Google Cloud console](https://console.cloud.google.com/), remove the `roles/cloudkms.cryptoKeyEncrypterDecrypter` role bindings that you granted in [Step 2](#step-2-add-the-cmek-configuration).
 
     > **Note:**
     >
-    > Removing the role bindings revokes access to all versions of the key at once. If you disable key versions in Cloud KMS instead, disable every enabled version, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. Record which versions you disable so that you can re-enable them when you restore access.
+    > Removing the key-level role bindings revokes access to all versions of the key at once, provided that neither service agent also holds a decrypt-capable role granted at the key ring or project level. If such an inherited grant exists, remove it at that level as well. Alternatively, disable every enabled version of the key, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. Record which versions you disable so that you can re-enable them when you restore access.
 
 2. In the TiDB Cloud console, pause the clusters that use this key, that is, the clusters in the region of the key. Clusters in other regions use their own regional keys and are not affected.
 
 > **Note:**
 >
-> After you revoke TiDB Cloud's access to the CMEK key, TiDB Cloud can no longer decrypt the data of the clusters that use this key. As a result, operations that require access to the key, such as resuming a paused cluster, creating a backup, and restoring a backup, fail until you restore the access.
+> After you revoke TiDB Cloud's access to the CMEK key, Compute Engine disks attached to running VMs remain accessible until the VMs shut down. After you pause the clusters that use this key, TiDB Cloud can no longer decrypt their data. As a result, operations that require access to the key, such as resuming a paused cluster, creating a backup, and restoring a backup, fail until you restore the access.
 
 After revoking TiDB Cloud's access to the CMEK key, if you need to restore the access, follow these steps:
 
