@@ -86,13 +86,26 @@ For hot regions scheduling, use `hot-region-scheduler`. Since TiDB v3.0, the pro
 
 For hot write regions, `hot-region-scheduler` attempts to redistribute both region peers and leaders; for hot read regions, `hot-region-scheduler` only redistributes region leaders.
 
-> **Note:**
->
-> - For hot write scheduling, moving a hot peer follows replica placement constraints. When Placement Rules are disabled, PD uses `location-labels` for this peer-replacement path. When Placement Rules are enabled, PD follows the matching placement rule.
-> - `move-hot-read-leader` and `move-hot-write-leader` are leader-oriented paths. When Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level` when it selects a target store. When Placement Rules are enabled, these leader-oriented paths check the applicable placement rule only when the target store does not already have a peer. Transferring the leader among existing voter peers does not upgrade or repair replica isolation.
-> - If you need host-level replica isolation after hotspot scheduling, configure a `host` label on every TiKV store. Then use one of the following methods:
->     - If Placement Rules are disabled, set `replication.location-labels` to include `host`, set `replication.isolation-level` to `host`, and keep `schedule.enable-location-replacement` enabled so PD can replace peers to improve isolation.
->     - If Placement Rules are enabled, either keep only the default rule and set `replication.location-labels` and `replication.isolation-level` so PD generates a default rule whose `location_labels` include `host` and whose `isolation_level` is `host`, or configure `location_labels` and `isolation_level` explicitly in each relevant placement rule. Do not rely on hot leader transfer alone to repair an existing non-isolated replica layout.
+#### Hot region scheduling and replica isolation
+
+If you need to place replicas of the same Region on different physical hosts, see [Configure host-level replica isolation](/configure-placement-rules.md#configure-host-level-replica-isolation) to set TiKV store labels and the replica placement policy. However, when multiple TiKV stores are deployed on the same physical host, these settings still cannot guarantee host isolation after every hot-region migration. The limitations are as follows.
+
+`move-hot-read-leader` and `move-hot-write-leader` both migrate the replica that currently serves as the leader. Whether Placement Rules are enabled affects the isolation result after the migration:
+
+- When Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level`. `move-hot-write-leader` chooses a target according to `location-labels`, but does not directly check `isolation-level`. Therefore, setting only `isolation-level = "host"` cannot guarantee host isolation after the migration.
+- When Placement Rules are enabled, both migration paths consider the matching rule's label constraints and replica distribution. But if you configure multiple topology levels, PD might place two replicas on the same host in order to improve zone-level distribution. You cannot rely on `isolation_level = "host"` alone to guarantee host isolation after the migration.
+
+Transferring the leader only to an existing voter peer does not change replica placement and does not repair an existing isolation problem. When Placement Rules are disabled, enabling `schedule.enable-location-replacement` lets PD try to improve replica layout, but it still cannot prevent hot-read migration from producing replicas on the same host.
+
+#### Configuration when only host isolation is required
+
+If you only need host isolation and do not need replicas distributed across zones or racks, configure the cluster as follows so that leader and peer migrations for hot regions keep voter replicas on different hosts:
+
+1. Configure an accurate `host` label for every store, make sure the number of available hosts is at least the number of voter replicas, and confirm that existing voter replicas are already distributed across different hosts.
+2. Enable Placement Rules so that all voter replicas of the same Region are managed by the same `voter` rule.
+3. Set that rule's `location_labels` to `["host"]` and `isolation_level` to `"host"`. If you use only the default rule, the corresponding cluster configuration is `replication.location-labels = ["host"]` and `replication.isolation-level = "host"`.
+
+With this configuration, PD no longer prioritizes distributing replicas across different zones or racks. If your cluster already requires cross-zone or cross-rack disaster recovery, or uses a multi-rule layout, evaluate the impact on the existing replica policy before you apply it.
 
 ### Cluster topology awareness
 

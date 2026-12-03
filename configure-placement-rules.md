@@ -109,7 +109,6 @@ PD also generates default rules based on the `max-replicas`, `location-labels`, 
 >
 > - When Placement Rules are enabled and multiple rules exist, the previously configured `max-replicas`, `location-labels`, and `isolation-level` no longer take effect. To adjust the replica policy, use the interface related to Placement Rules.
 > - When Placement Rules are enabled and only one default rule exists, TiDB will automatically update this default rule when `max-replicas`, `location-labels`, or `isolation-level` configurations are changed.
-> - To require host-level replica isolation when Placement Rules are enabled, configure a `host` label on every TiKV store. Then either keep only the default rule and set `replication.location-labels` to include `host` plus `replication.isolation-level = "host"`, or set `location_labels` and `isolation_level` explicitly in each relevant placement rule. Cluster-level replication settings do not override custom rules.
 
 ### Disable Placement Rules
 
@@ -124,8 +123,25 @@ pd-ctl config placement-rules disable
 > **Note:**
 >
 > After disabling Placement Rules, PD uses the original `max-replicas`, `location-labels`, and `isolation-level` configurations. The modification of rules (when Placement Rules is enabled) will not update these three configurations in real time. In addition, all the rules that have been configured remain in PD and will be used the next time you enable Placement Rules.
+
+### Configure host-level replica isolation
+
+Host isolation places replicas of the same Region on different physical hosts. Configure it as follows:
+
+1. Configure topology labels for each TiKV store so that they match the actual deployment. All stores on the same physical host must use the same `host` value, and different physical hosts must use different `host` values. If you also use upper-level labels such as `zone` or `rack`, make sure those labels also reflect the physical topology accurately.
+2. Configure the replica placement policy according to how you use Placement Rules:
+
+    | Scenario | Configuration |
+    | --- | --- |
+    | Placement Rules disabled | Include `host` in `replication.location-labels` and set `replication.isolation-level = "host"` |
+    | Placement Rules enabled with only the default rule | Include `host` in `replication.location-labels` and set `replication.isolation-level = "host"`. PD then updates the default rule automatically. |
+    | Placement Rules enabled with custom rules | Include `host` in each relevant rule's `location_labels` and set `isolation_level = "host"`. Cluster-level replication settings do not override custom rules. |
+
+Each rule's isolation settings apply only to the replicas matched by that rule and do not automatically guarantee isolation across rules. If voter replicas of the same Region are managed by multiple rules, you can use `label_constraints` to restrict each rule to a non-overlapping set of hosts so that host isolation also holds across rules.
+
+> **Note:**
 >
-> To require host-level replica isolation after disabling Placement Rules, configure a `host` label on every TiKV store, set `replication.location-labels` to include `host`, set `replication.isolation-level` to `host`, and keep `schedule.enable-location-replacement` enabled if you want PD to repair a non-isolated replica layout.
+> Even after you complete this configuration, hot-region migration can still place multiple replicas of the same Region on the same host. For the detailed limitations and the configuration that applies when you need only host isolation, see [Hot region scheduling and replica isolation](/best-practices/pd-scheduling-best-practices.md#hot-region-scheduling-and-replica-isolation).
 
 ### Set rules using pd-ctl
 
