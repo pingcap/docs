@@ -1,7 +1,6 @@
 ---
 title: Connect to TiDB with Beekeeper Studio
 summary: Learn how to connect to TiDB using Beekeeper Studio.
-aliases: ['/tidb/stable/dev-guide-gui-beekeeper-studio/','/tidb/dev/dev-guide-gui-beekeeper-studio/','/tidbcloud/dev-guide-gui-beekeeper-studio/']
 ---
 
 # Connect to TiDB with Beekeeper Studio
