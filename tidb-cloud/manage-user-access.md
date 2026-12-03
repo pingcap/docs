@@ -103,7 +103,7 @@ TiDB Cloud 定义了不同的用户角色，用于管理组织、项目和实例
 
 | 权限  | `Organization Owner` | `Organization Billing Manager` | `Organization Billing Viewer` | `Organization Console Audit Manager` | `Organization Viewer` |
 |---|---|---|---|---|---|
-| 管理组织设置，如项目、API 密钥和时区。 | ✅ | ❌ | ❌ | ❌ | ❌ |
+| 管理组织设置，如项目、API 密钥、身份验证设置和时区。 | ✅ | ❌ | ❌ | ❌ | ❌ |
 | 邀请用户加入或移除用户出组织，并编辑用户的组织角色。 | ✅ | ❌ | ❌ | ❌ | ❌ |
 | 拥有该组织下所有项目的 `Project Owner` 权限，以及该组织下所有 TiDB X 实例的 TiDB X 实例角色的所有权限。 | ✅ | ❌ | ❌ | ❌ | ❌ |
 | 创建启用客户管理加密密钥（CMEK）的项目。 | ✅ | ❌ | ❌ | ❌ | ❌ |

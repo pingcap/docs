@@ -271,20 +271,26 @@ TiDB Cloud 支持将数据恢复到新实例。
 
 ### 从不同套餐类型恢复备份 {#restore-backups-from-a-different-plan-type}
 
-你可以使用 **Cross Plan Restore** 将托管在 AWS 上、处于活动或已删除状态的 {{{ .dedicated }}} 集群中的备份快照恢复到新的 {{{ .premium }}} 实例。新实例必须使用与备份相同的云服务提供商和 region。目前，仅支持将 {{{ .dedicated }}} 集群的备份作为源。
+你可以使用 **Cross Plan Restore** 功能，将以下任一来源的备份快照恢复到新的 {{{ .premium }}} 实例：
 
-对于受 CMEK 保护的 {{{ .dedicated }}} 备份，请将其恢复到位于相同云服务提供商和 region 中的新 {{{ .premium }}} 实例。TiDB Cloud 使用原始 {{{ .dedicated }}} 密钥解密源备份，并使用为新实例注册的 {{{ .premium }}} 密钥重新加密数据。请保持原始 {{{ .dedicated }}} 密钥处于激活状态并已授予解密权限，同时在相同云服务提供商和 region 中选择一个已注册的 {{{ .premium }}} 密钥（可以是同一个密钥，也可以是不同的密钥）。如果备份未使用数据库层加密，你也可以通过选择一个已注册的密钥，为新实例选择性启用 CMEK。更多信息，请参见 [从加密备份恢复](/tidb-cloud/premium/enhanced-data-encryption-premium.md#restore-from-an-encrypted-backup)。
+- 托管在 AWS 上、处于活动或已删除状态的 {{{ .dedicated }}} 集群中的备份快照
+- 运行 TiDB 版本 `CLOUD.202603.x` 或更高版本且托管在 AWS 上、处于活动或已删除状态的 {{{ .essential }}} 实例中的备份快照
 
-如需恢复由 {{{ .dedicated }}} 集群生成的备份，请执行以下步骤：
+新实例必须使用与备份相同的云服务提供商和 region。
+
+如需将由 {{{ .dedicated }}} 集群或 {{{ .essential }}} 实例生成的备份恢复到新的 {{{ .premium }}} 实例，请执行以下步骤：
 
 1. 在 [**My TiDB**](https://tidbcloud.com/tidbs) 页面右上角点击 **...**，然后点击 **Cross Plan Restore**。
 
 2. 在 **Select Backup** 步骤中，配置以下字段，然后点击 **Next**：
 
-    - **From**：对于现有集群，选择 **Active**；对于已删除的集群，选择 **Recycle Bin (Deleted)**。
-    - **Plan** 和 **Cloud Provider**：这两个字段固定为 **Dedicated** 和 **AWS**。
-    - **Project**：选择包含源集群的项目。
-    - **Cluster Name**：选择源集群。
+    - **Plan**：选择 **Dedicated** 或 **Essential**，以匹配备份来源。
+    - **Status**：对于现有集群或实例，选择 **Active (From My TiDB)**；对于已删除的集群或实例，选择 **Deleted (From Recycle Bin)**。
+    - **Cloud Provider**：此字段固定为 **AWS**。
+    - **Project**：选择包含源集群或实例的项目。注意以下事项：
+        - 如果源备份来自处于活动状态的 {{{ .essential }}} 实例，或来自 Recycle Bin 中已删除的 {{{ .dedicated }}} 集群，则此字段为可选，仅用于根据所选项目筛选实例或集群。
+        - 如果源备份来自 Recycle Bin 中已删除的 {{{ .essential }}} 实例，则此字段不是必填项，且不会在控制台中显示。
+    - **Cluster Name** 或 **Instance Name**（取决于所选源套餐）：选择源集群或实例。
     - **Backup Snapshot**：选择要恢复的快照。
 
 3. 查看 **Backup Information**，然后配置 **Restore to New Instance**：
@@ -292,7 +298,11 @@ TiDB Cloud 支持将数据恢复到新实例。
     - **Plan**：选择 **Premium**。
     - **Project** 和 **Instance Name**：根据需要选择目标项目并输入新实例的名称。如果你的角色是 `Organization Owner`，则选择项目是可选的。如果你的角色是 `Project Owner`，则必须选择你拥有的项目。
     - **Cloud Provider** 和 **Region**：这两个字段继承自备份，无法更改。
-    - 根据需要配置容量、加密和高可用。更多信息，请参见 [创建 {{{ .premium }}} 实例](/tidb-cloud/premium/create-tidb-instance-premium.md)。
+    - 根据需要配置容量和高可用。更多信息，请参见 [创建 {{{ .premium }}} 实例](/tidb-cloud/premium/create-tidb-instance-premium.md)。
+    - 根据源备份为新实例配置加密。更多信息，请参见 [增强数据加密](/tidb-cloud/premium/enhanced-data-encryption-premium.md#restore-from-an-encrypted-backup)。
+
+        - **{{{ .essential }}} 备份**：新实例会继承备份的数据库层加密设置。如果备份使用服务管理的加密密钥（SMEK），新实例会使用相同的密钥。你无法在恢复期间选择其他密钥，包括客户管理的加密密钥（CMEK）。如果数据库层加密处于关闭状态，则在恢复期间会保持关闭。
+        - **{{{ .dedicated }}} 备份**：你可以为新实例选择是否启用数据库层加密，而不受源备份加密设置的影响。保持增强数据加密关闭，则仅使用默认的存储层加密；启用后，则会额外添加数据库层加密。要使用 CMEK，请选择在相同 AWS region 中为 {{{ .premium }}} 注册的密钥。如果源备份使用 CMEK，请保持原始密钥处于启用状态并已授予权限，以便 TiDB Cloud 能够读取备份，而不受为新实例选择的加密设置影响。
 
     > **Note:**
     >

@@ -51,6 +51,8 @@ TiDB Cloud 为组织 SSO 提供以下认证方式：
 
 启用云组织 SSO 时，前四种方式默认启用。如果你希望强制组织成员使用 SSO，可以禁用用户名和密码认证方式。
 
+如果你保持启用用户名和密码认证，还可以[强制实施组织级别的 MFA](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization)，要求用户在自定义登录页面使用密码登录时进行 MFA。Google、GitHub、Microsoft、OIDC 和 SAML 登录不会收到额外的 TiDB Cloud MFA 提示；请在其身份提供商中配置 MFA。
+
 所有已启用的认证方式都会显示在你的自定义 TiDB Cloud 登录页面上，因此你需要提前决定哪些认证方式需要启用或禁用。
 
 ### 决定是否启用自动加入（Auto-provision）
@@ -79,7 +81,7 @@ TiDB Cloud 为组织 SSO 提供以下认证方式：
 
 1. 以拥有 `Organization Owner` 角色的用户身份登录 [TiDB Cloud 控制台](https://tidbcloud.com)，然后通过左上角的下拉框切换到目标组织。
 2. 在左侧导航栏，点击 **Organization Settings** > **Authentication**。
-3. 在 **Authentication** 页面，点击 **Enable**。
+3. 在 **Authentication** 页面中的 **Organization SSO** 部分，点击 **Enable**。
 4. 在弹窗中输入你组织的自定义 URL，该 URL 在 TiDB Cloud 中必须唯一。
 
     > **注意：**

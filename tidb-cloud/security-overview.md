@@ -11,7 +11,7 @@ TiDB Cloud 提供了全面且灵活的安全框架，覆盖数据生命周期的
 
 TiDB Cloud 支持多种身份验证方式，包括 [邮箱和密码登录](/tidb-cloud/tidb-cloud-password-authentication.md)、[标准 SSO](/tidb-cloud/tidb-cloud-sso-authentication.md) 和 [组织级 SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)。
 
-TiDB Cloud 提供分层的角色与权限管理，并且你可以启用多因素认证（MFA）以增强账户安全性。灵活的 [身份与访问控制](/tidb-cloud/manage-user-access.md) 让你能够通过细粒度权限管理项目和资源访问，确保你可以始终遵循最小权限原则。
+TiDB Cloud 提供分层的角色与权限管理。使用密码登录的用户可以启用个人多因素认证（MFA）。组织所有者还可以[对其组织中的密码登录强制启用 MFA](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization)以增强账户安全性。灵活的 [身份与访问控制](/tidb-cloud/manage-user-access.md) 让你能够通过细粒度权限管理项目和资源访问，确保你可以始终遵循最小权限原则。
 
 ## 网络安全与隔离
 

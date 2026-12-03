@@ -8,6 +8,26 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 本页面列出了 [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) 在 2026 年的发布说明。
 
+## 2026 年 12 月 1 日 {#december-1-2026}
+
+**常规变更**
+
+- **TiDB Cloud Essential 和 Premium**
+
+    - 支持将 Essential 备份恢复到 Premium 实例。
+
+        你现在可以使用 **Cross Plan Restore** 将活动或已删除的 TiDB Cloud Essential 实例中的备份快照恢复到新的 TiDB Cloud Premium 实例，从而更轻松地将工作负载从 Essential 迁移到 Premium，或在 Premium 中恢复数据。此功能支持托管在 AWS 上且运行 TiDB 版本 `CLOUD.202603.x` 或更高版本的 Essential 实例。
+
+        更多信息，请参见[从不同套餐类型恢复备份](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)。
+
+- **控制台变更**
+
+    - TiDB Cloud 现已支持针对密码登录强制实施组织级别的多因素认证（MFA）。
+
+        组织所有者可以在 **Organization Settings** > **Authentication** 中启用此设置，以要求使用密码登录的成员在访问 TiDB Cloud 控制台中的组织之前设置个人 MFA 或完成 MFA 验证。
+
+        更多信息，请参见[在组织级别强制实施多因素认证](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization)。
+
 ## 2026 年 11 月 24 日 {#november-24-2026}
 
 **常规变更**

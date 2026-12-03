@@ -3,7 +3,7 @@ title: 使用 AWS IAM Role 进行认证
 summary: 云原生身份委派（AWS IAM Role、Azure Managed Identity、Google Service Account federation 等）使 {{{ .lake }}} 能够在无需处理原始访问密钥的情况下，获取访问对象存储的短期凭证。这样可以将数据平面的访问控制保留在云服务提供商的控制平面内，同时你仍然拥有每一项权限的所有权。
 ---
 
-# 使用 AWS IAM Role 进行认证 <!--Corresponding EN commit: 3c4b2ba9808bc99ad09a2c8355fe16365bfa72b9-->
+# 使用 AWS IAM Role 进行认证
 
 云原生身份委派（AWS IAM Role、Azure Managed Identity、Google Service Account federation 等）使 {{{ .lake }}} 能够在无需处理原始访问密钥的情况下，获取访问对象存储的短期凭证。这样可以将数据平面的访问控制保留在云服务提供商的控制平面内，同时你仍然拥有每一项权限的所有权。
 

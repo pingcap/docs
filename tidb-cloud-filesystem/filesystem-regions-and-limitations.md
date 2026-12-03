@@ -3,7 +3,7 @@ title: TiDB Cloud Filesystem 区域与限制
 summary: 了解 TiDB Cloud Filesystem 支持的区域、挂载平台要求、持久性边界以及当前产品限制。
 ---
 
-# TiDB Cloud Filesystem 区域与限制 <!--Corresponding EN commit: 3c4b2ba9808bc99ad09a2c8355fe16365bfa72b9-->
+# TiDB Cloud Filesystem 区域与限制
 
 TiDB Cloud Filesystem 仅在下列区域和环境中可用。在创建文件系统或选择如何访问其数据之前，请先确认这些边界条件。
 

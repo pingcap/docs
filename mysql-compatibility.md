@@ -166,14 +166,18 @@ TiDB 支持大多数 MySQL 的内置函数，但并非全部。你可以使用 [
 * 不支持对 `CLUSTERED` 类型的主键进行添加/删除。关于 `CLUSTERED` 类型主键的更多信息，参见 [聚簇索引](/clustered-indexes.md)。
 * 不支持不同类型的索引（`HASH|BTREE|RTREE|FULLTEXT`），指定时会被解析并忽略。
 * TiDB 支持 `HASH`、`RANGE`、`LIST` 和 `KEY` 分区类型。对于不支持的分区类型，TiDB 返回 `Warning: Unsupported partition type %s, treat as normal table`，其中 `%s` 为具体不支持的分区类型。
-* Range、Range COLUMNS、List 和 List COLUMNS 分区表支持 `ADD`、`DROP`、`TRUNCATE` 和 `REORGANIZE` 操作。其他分区操作会被忽略。
-* Hash 和 Key 分区表支持 `ADD`、`COALESCE` 和 `TRUNCATE` 操作。其他分区操作会被忽略。
-* 分区表不支持以下语法：
+* TiDB 不支持以下分区操作，并会对此返回错误：
 
-    - `SUBPARTITION`
-    - `{CHECK|OPTIMIZE|REPAIR|IMPORT|DISCARD|REBUILD} PARTITION`
+    - `HASH` 和 `KEY` 分区表上的 `REORGANIZE PARTITION`
+    - `KEY` 分区表上的 `EXCHANGE PARTITION`，或包含[全局索引](/global-indexes.md#全局索引的限制)的分区表上的 `EXCHANGE PARTITION`
+    - `{CHECK|OPTIMIZE|REPAIR|REBUILD} PARTITION`
+    - `{DISCARD|IMPORT} PARTITION ... TABLESPACE`
+    - 在同一条 `ALTER TABLE` 语句中将 `PARTITION BY` 或 `REMOVE PARTITIONING` 与其他变更组合使用
 
-    更多分区相关内容，参见 [分区表](/partitioned-table.md)。
+  更多分区相关内容，参见 [分区](/partitioned-table.md)。
+
+* TiDB 会忽略 `SUBPARTITION` 定义并返回警告。
+* TiDB 会忽略 `LINEAR HASH` 和 `LINEAR KEY` 分区中的 `LINEAR` 并返回警告。对于 `KEY` 分区，TiDB 使用的哈希算法也与 MySQL 不同。因此，行可能会被放置到与 MySQL 不同的分区中，这会影响分区选择、`TRUNCATE PARTITION` 和 `EXCHANGE PARTITION`。更多信息，参见 [Key 分区](/partitioned-table.md#key-分区) 和 [TiDB 如何处理 Linear Hash 分区](/partitioned-table.md#tidb-如何处理-linear-hash-分区)。
 
 ### 表分析
 

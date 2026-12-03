@@ -44,6 +44,8 @@ DXF 最多只能同时调度 16 个任务（包括 [`ADD INDEX`](/sql-statements
 
 ## 前提条件
 
+使用 DXF 时，无论 [`tidb_service_scope`](/system-variables.md#tidb_service_scope-从-v740-版本开始引入) 设置如何，集群中所有 TiDB 节点都应使用相同数量的 CPU 核心和相同大小的内存。这是因为 DXF 调度器假定这些节点具有相同的资源容量。
+
 在使用 DXF 执行 [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) 任务前，需要开启 [Fast Online DDL](/system-variables.md#tidb_ddl_enable_fast_reorg-new-in-v630) 模式。
 
 <CustomContent platform="tidb">
