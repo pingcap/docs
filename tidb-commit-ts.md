@@ -79,20 +79,20 @@ You can read the column while filtering or computing values in `UPDATE`, `INSERT
 ```sql
 UPDATE t
 SET value = CONCAT(value, '-updated')
-WHERE _tidb_commit_ts > 0;
+WHERE _tidb_commit_ts > 1712345678;
 
 CREATE TABLE t_copy (id INT, commit_ts BIGINT UNSIGNED);
 
 INSERT INTO t_copy
 SELECT id, _tidb_commit_ts
 FROM t
-WHERE _tidb_commit_ts > 0;
+WHERE _tidb_commit_ts > 1712345678;
 
 DELETE FROM t
-WHERE _tidb_commit_ts = 0;
+WHERE _tidb_commit_ts = 1712345678;
 ```
 
-The last statement does not delete rows when no row has a zero commit timestamp. You can use a range predicate, such as `_tidb_commit_ts > 0`, to delete rows whose commit timestamps meet your retention condition.
+The last statement does not delete rows when no row has a zero commit timestamp. You can use a range predicate, such as `_tidb_commit_ts > 1712345678`, to delete rows whose commit timestamps meet your retention condition.
 
 ## Restrictions
 
