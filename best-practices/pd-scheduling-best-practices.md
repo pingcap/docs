@@ -92,10 +92,14 @@ If you need to place replicas of the same Region on different physical hosts, se
 
 `move-hot-read-leader` and `move-hot-write-leader` both migrate the replica that currently serves as the leader. Whether Placement Rules are enabled affects the isolation result after the migration:
 
-- When Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level`. `move-hot-write-leader` chooses a target according to `location-labels`, but does not directly check `isolation-level`. Therefore, setting only `isolation-level = "host"` cannot guarantee host isolation after the migration.
+- When Placement Rules are disabled, both migration paths choose a target according to `location-labels`, but do not directly check `isolation-level`. Therefore, setting only `isolation-level = "host"` cannot guarantee host isolation after the migration.
 - When Placement Rules are enabled, both migration paths check the label constraints of the matching rule. However, if you configure multiple topology levels, PD might still place two replicas on the same host to distribute replicas across different zones. Therefore, setting `isolation_level = "host"` in the rule alone cannot guarantee host isolation after the migration.
 
-Transferring the leader only to an existing voter peer does not change replica placement and does not repair an existing isolation problem. When Placement Rules are disabled, enabling `schedule.enable-location-replacement` lets PD try to improve replica layout, but it still cannot prevent hot-read migration from producing replicas on the same host.
+Transferring the leader only to an existing voter peer does not change replica placement and does not repair an existing isolation problem.
+
+> **Note:**
+>
+> In TiDB v8.5, when Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level`. Enabling `schedule.enable-location-replacement` lets PD try to improve replica placement, but cannot prevent these migrations from placing replicas on the same host.
 
 #### Configuration when only host isolation is required
 
