@@ -22,11 +22,11 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 - **控制台变更**
 
-    - TiDB Cloud 现已支持针对密码登录强制实施组织级别的多重身份验证（MFA）。
+    - TiDB Cloud 现已支持针对密码登录强制实施组织级别的多因素认证（MFA）。
 
         组织所有者可以在 **Organization Settings** > **Authentication** 中启用此设置，以要求使用密码登录的成员在访问 TiDB Cloud 控制台中的组织之前设置个人 MFA 或完成 MFA 验证。
 
-        更多信息，请参见[为组织强制实施多重身份验证](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization)。
+        更多信息，请参见[在组织级别强制实施多因素认证](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization)。
 
 ## 2026 年 11 月 24 日 {#november-24-2026}
 

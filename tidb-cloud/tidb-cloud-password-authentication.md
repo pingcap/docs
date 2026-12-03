@@ -87,7 +87,7 @@ TiDB Cloud 为注册用户设置了默认密码策略。如果你的密码不符
 
 多因素认证（MFA）通过要求使用认证器应用程序生成一次性验证码来增加额外的安全性。登录时，TiDB Cloud 会同时验证你的密码和 MFA 验证码。你可以使用 iOS 或 Android 应用商店中的任何认证器应用程序生成此密码，例如 Google Authenticator 和 Authy。
 
-### 启用 MFA
+### 启用 MFA {#enable-mfa}
 
 1. 点击 TiDB Cloud 控制台左下角的 <MDSvgIcon name="icon-top-account-settings" />。
 
@@ -127,7 +127,7 @@ TiDB Cloud 为注册用户设置了默认密码策略。如果你的密码不符
 
 默认情况下，组织级别的多因素认证（MFA）处于禁用状态。
 
-无论是否启用了 [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)，`Organization Owner` 都可以为组织启用 MFA 强制实施。启用组织级别 MFA 后，所有使用密码登录的成员都必须先设置 MFA 并完成 MFA 验证，然后才能在 TiDB Cloud 控制台中访问该组织。
+无论是否启用了 [Cloud Organization SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)，`Organization Owner` 都可以为组织强制启用 MFA。启用组织级别 MFA 后，所有使用密码登录的成员都必须先设置 MFA 并完成 MFA 验证，然后才能在 TiDB Cloud 控制台中访问该组织。
 
 ### 组织级别 MFA 的工作方式 {#how-organization-level-mfa-works}
 
@@ -136,14 +136,14 @@ TiDB Cloud 为注册用户设置了默认密码策略。如果你的密码不符
 - 如果启用了 Cloud Organization SSO，请使用你组织的自定义登录 URL。
 - 否则，请使用公开的 TiDB Cloud 登录页面。
 
-MFA 强制实施取决于当前会话的认证方法，而不只是登录 URL：
+是否强制要求 MFA 取决于当前会话的认证方式，而不只是登录 URL：
 
 | 登录入口 | 认证方法 | MFA 强制实施方式 |
 | --- | --- | --- |
 | 公开的 TiDB Cloud 登录页面 | 邮箱和密码 | 启用组织级别 MFA 后，TiDB Cloud 要求成员在访问组织之前设置 MFA 或完成 MFA 验证。 |
 | 组织的自定义登录页面 | 用户名和密码 | 启用组织级别 MFA 后，TiDB Cloud 要求成员在访问组织之前设置 MFA 或完成 MFA 验证，即使已启用 Cloud Organization SSO 也是如此。 |
-| 公开登录页面或组织的自定义登录页面 | Google、GitHub 或 Microsoft | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需启用 MFA，请通过相应的身份提供商进行配置。 |
-| 组织的自定义登录页面 | OIDC 或 SAML | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需启用 MFA，请在你的企业身份提供商（IdP）中配置 MFA 策略。 |
+| 公开登录页面或组织的自定义登录页面 | Google、GitHub 或 Microsoft | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需强制要求 MFA，请通过相应的身份提供商进行配置。 |
+| 组织的自定义登录页面 | OIDC 或 SAML | TiDB Cloud 不会对此类登录强制实施额外的 MFA。如需强制要求 MFA，请在你的企业身份提供商（IdP）中配置 MFA 策略。 |
 
 启用组织级别 MFA 后，还适用以下附加说明：
 
@@ -153,8 +153,8 @@ MFA 强制实施取决于当前会话的认证方法，而不只是登录 URL：
 
     此要求也适用于现有的密码认证会话：在其下一次控制台操作或页面刷新时即会生效，无需等到下一次登录。
 
-- **多组织账户**：个人 MFA 注册在你的 TiDB Cloud 账户中是共享的，而 MFA 强制实施则按组织分别生效。在完成受保护组织的 MFA 之前，你仍然可以切换到你有权访问的其他组织、联系支持或退出登录。
-- **控制台作用域**：此设置仅适用于 TiDB Cloud 控制台访问。它不会影响数据库连接或使用 TiDB Cloud API 密钥认证的 API 请求。
+- **多组织账户**：个人 MFA 设置在你的 TiDB Cloud 账户下的所有组织间共享，而 MFA 强制实施则按组织分别生效。在完成受保护组织的 MFA 之前，你仍然可以切换到你有权访问的其他组织、联系支持或退出登录。
+- **控制台访问范围**：此设置仅适用于 TiDB Cloud 控制台访问。它不会影响数据库连接或使用 TiDB Cloud API 密钥认证的 API 请求。
 
 ### 启用或禁用组织级别 MFA {#enable-or-disable-organization-level-mfa}
 

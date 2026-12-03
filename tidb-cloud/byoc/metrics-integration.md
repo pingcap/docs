@@ -1,11 +1,11 @@
 ---
 title: 将 TiDB Cloud BYOC 与 Prometheus 和 Grafana 集成
-summary: 了解如何将 Grafana 连接到 TiDB Cloud BYOC 的 metrics 端点，并导入仪表板以监控实例和资源池。
+summary: 了解如何将 Grafana 连接到 TiDB Cloud BYOC 的指标端点，并导入仪表板以监控实例和资源池。
 ---
 
 # 将 TiDB Cloud BYOC 与 Prometheus 和 Grafana 集成
 
-TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 metrics 端点。你可以将 Grafana 直接连接到该端点，以监控你的 BYOC 实例和资源池。
+TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的指标端点。你可以将 Grafana 直接连接到该端点，以监控你的 BYOC 实例和资源池。
 
 单个 Prometheus 数据源即可访问实例、资源池和基础设施指标。本文介绍如何为 AWS 上的部署配置网络连通性、在 Grafana 中添加数据源，以及导入 BYOC 仪表板。
 
@@ -14,20 +14,20 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
 开始之前，请确保你具备以下条件：
 
 - 一个运行版本为 10 或更高版本的 Grafana 实例。建议使用 11.3.1 或更高版本。
-- 具备查看承载 BYOC 部署的账户和 Region 中负载均衡器的 AWS 权限，包括 `elasticloadbalancing:DescribeLoadBalancers`。
-- 如果尚未配置网络连通性，还需要具备配置相关 VPC peering 或 PrivateLink 资源、路由表、安全组和网络 ACL 的 AWS 权限。
-- 你的 Grafana 环境能够通过 TCP 端口 `443` 上的 HTTPS 访问 BYOC metrics 端点。
+- 具备查看承载 BYOC 部署的账户和区域中负载均衡器的 AWS 权限，包括 `elasticloadbalancing:DescribeLoadBalancers`。
+- 如果尚未配置网络连通性，还需要具备配置相关 VPC 对等连接或 PrivateLink 资源、路由表、安全组和网络 ACL 的 AWS 权限。
+- 你的 Grafana 环境能够通过 TCP 端口 `443` 上的 HTTPS 访问 BYOC 指标端点。
 
-## 步骤 1：获取 metrics 端点 {#step-1-get-the-metrics-endpoint}
+## 步骤 1：获取指标端点 {#step-1-get-the-metrics-endpoint}
 
-每个 AWS BYOC 部署 Region 都有一个区域级 metrics 读负载均衡器，其名称以前缀 `ngx-r-` 开头。你可以使用 AWS 控制台或 AWS CLI 查找其 DNS 名称。
+每个 AWS BYOC 部署区域都有一个区域级指标读取负载均衡器，其名称以前缀 `ngx-r-` 开头。你可以使用 AWS 控制台或 AWS CLI 查找其 DNS 名称。
 
-请选择承载目标 BYOC 部署的 AWS 账户和 Region。你无需知道完整的负载均衡器名称。
+请选择承载目标 BYOC 部署的 AWS 账户和区域。你无需知道完整的负载均衡器名称。
 
 <SimpleTab>
 <div label="AWS Console">
 
-1. 登录承载你的 BYOC 部署的 AWS 账户，并选择目标 AWS Region。
+1. 登录承载你的 BYOC 部署的 AWS 账户，并选择目标 AWS 区域。
 2. 打开 **EC2** 控制台。在导航窗格中，找到 **Load Balancing**，然后选择 **Load Balancers**。
 3. 按名称筛选负载均衡器列表，并搜索前缀 `ngx-r-`。
 4. 选择匹配的负载均衡器，并确认其状态为 **Active**。
@@ -38,7 +38,7 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
 
 请确保已安装 AWS CLI，并已使用承载你的 BYOC 部署的账户凭证完成配置。
 
-1. 设置 AWS CLI profile 和目标 Region：
+1. 设置 AWS CLI 配置（Profile）和目标区域：
 
     ```bash
     BYOC_AWS_PROFILE="<your-aws-profile>"
@@ -61,37 +61,37 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
 </div>
 </SimpleTab>
 
-如果没有返回匹配的负载均衡器，请验证 AWS 账户、Region 以及你是否具有查看负载均衡器的权限。
+如果没有返回匹配的负载均衡器，请验证 AWS 账户、区域以及你是否具有查看负载均衡器的权限。
 
 如果列出了多个匹配的负载均衡器，请结合它们的 VPC ID 和部署信息来识别正确的负载均衡器，或者请你的 BYOC 管理员协助确认。
 
 ## 步骤 2：配置网络连通性 {#step-2-configure-network-connectivity}
 
-你的 Grafana 环境必须能够解析 metrics 端点的 DNS 名称，并通过 TCP 端口 `443` 上的 HTTPS 访问该端点。
+你的 Grafana 环境必须能够解析指标端点的 DNS 名称，并通过 TCP 端口 `443` 上的 HTTPS 访问该端点。
 
-请仅允许受信任的监控环境访问 metrics 端点。配置安全组和网络连通性时，只允许所需的监控流量，不要将该端点暴露到公共互联网。
+请仅允许受信任的监控环境访问指标端点。配置安全组和网络连通性时，只允许所需的监控流量，不要将该端点暴露到公共互联网。
 
 ### 同一 VPC {#same-vpc}
 
 如果 Grafana 和 BYOC 可观测性（O11Y）端点位于同一个 VPC 中：
 
-- 允许 Grafana 向 metrics 端点发起 TCP `443` 出站流量。
+- 允许 Grafana 向指标端点发起 TCP `443` 出站流量。
 - 确保网络 ACL 允许请求流量和返回流量。
 
 ### 跨 VPC：相同或不同 AWS 账户 {#cross-vpc-same-or-different-aws-accounts}
 
 请选择以下连接方式之一：
 
-- **VPC Peering**：在 Grafana 所在 VPC 与承载 BYOC metrics 端点的 VPC 之间建立对等连接。修改两侧的路由表，以允许相关子网之间的流量通信。
-- **AWS PrivateLink**：使用私有端点连接访问 BYOC metrics 服务。对于具有严格网络隔离要求的环境，推荐使用此选项。
+- **VPC Peering**：在 Grafana 所在 VPC 与承载 BYOC 指标端点的 VPC 之间建立对等连接。修改两侧的路由表，以允许相关子网之间的流量通信。
+- **AWS PrivateLink**：使用私有端点连接访问 BYOC 指标服务。对于具有严格网络隔离要求的环境，推荐使用此选项。
 
 无论使用哪种方式，都请确保：
 
-- 你的 Grafana 环境能够将 metrics 端点 DNS 名称解析为可通过已配置连接访问的地址。
+- 你的 Grafana 环境能够将指标端点 DNS 名称解析为可通过已配置连接访问的地址。
 - 安全组允许所需的 HTTPS 出站流量。
 - 网络 ACL 允许请求流量和返回流量。
 
-在默认的 PingCAP 托管 BYOC 配置中，你无需修改 O11Y 侧托管的 ingress 安全组。
+在默认的 PingCAP 托管 BYOC 配置中，你无需修改 O11Y 侧托管的入口安全组。
 
 ## 步骤 3：验证连通性 {#step-3-verify-connectivity}
 
@@ -105,7 +105,7 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
 
     确认该名称能够解析为你的 Grafana 环境可访问的地址。
 
-2. 验证 metrics 读端点：
+2. 验证指标读取端点：
 
     ```bash
     curl -sS -G \
@@ -113,7 +113,7 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
       --data-urlencode 'query=count(tidb_server_maxprocs) by (component)'
     ```
 
-    请求成功时会返回 HTTP `200`，以及一个与 Prometheus 兼容、包含 `"status": "success"` 的 JSON 响应。若 `result` 为空，表示该查询未匹配到任何 metric 序列，并不表示网络连接失败。
+    请求成功时会返回 HTTP `200`，以及一个与 Prometheus 兼容、包含 `"status": "success"` 的 JSON 响应。若 `result` 为空，表示该查询未匹配到任何指标序列，并不表示网络连接失败。
 
 如果 DNS 解析或请求失败，请先检查网络连接、路由表、安全组和网络 ACL，然后再继续。
 
@@ -122,7 +122,7 @@ TiDB Cloud BYOC 会在你的云环境中提供一个与 Prometheus 兼容的 met
 1. 在 Grafana 中，进入 **Connections** > **Data sources** > **Add data source**。
 2. 选择 **Prometheus**。
 3. 为该数据源输入一个名称。
-4. 将 Prometheus server URL 设置为：
+4. 将 Prometheus 服务器 URL 设置为：
 
     ```text
     https://<metrics-ingress-host>/multitenant/metrics
@@ -163,9 +163,9 @@ BYOC 仪表板 JSON 模板包含预定义的面板、查询和过滤器。将它
 
 ## 故障排查 {#troubleshooting}
 
-### Grafana 无法连接到 metrics 端点 {#grafana-cannot-connect-to-the-metrics-endpoint}
+### Grafana 无法连接到指标端点 {#grafana-cannot-connect-to-the-metrics-endpoint}
 
-请验证 Grafana 环境能够解析该端点的 DNS 名称，并且 HTTPS 流量可以到达该端点。对于跨 VPC 连接，请检查 VPC peering 或 PrivateLink 配置、适用的路由表、安全组以及网络 ACL。
+请验证 Grafana 环境能够解析该端点的 DNS 名称，并且 HTTPS 流量可以到达该端点。对于跨 VPC 连接，请检查 VPC 对等连接或 PrivateLink 配置、适用的路由表、安全组以及网络 ACL。
 
 ### 仪表板未显示数据 {#the-dashboard-shows-no-data}
 
