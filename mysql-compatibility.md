@@ -189,8 +189,8 @@ TiDBでは、サポートされているすべてのDDL変更をオンライン�
 - TiDB は`HASH` 、 `RANGE` 、 `LIST` 、および`KEY`パーティションタイプをサポートしています。サポートされていないパーティションタイプの場合、TiDB は`Warning: Unsupported partition type %s, treat as normal table`を返します。ここで、 `%s`はサポートされていない特定のパーティションタイプです。
 - TiDB は以下のパーティション操作をサポートしておらず、これらに対してエラーを返します。
 
-    - `REORGANIZE PARTITION` on `HASH` and `KEY` partitioned tables
-    - `EXCHANGE PARTITION` on `KEY` partitioned tables, or on partitioned tables that contain [global indexes](/global-indexes.md#limitations-of-global-indexes)
+    - `HASH` および `KEY` パーティションテーブルに対する `REORGANIZE PARTITION`
+    - `KEY` パーティションテーブル、または[グローバルインデックス](/global-indexes.md#limitations-of-global-indexes)を含むパーティションテーブルに対する `EXCHANGE PARTITION`
     - `{CHECK|OPTIMIZE|REPAIR|REBUILD} PARTITION`
     - `{DISCARD|IMPORT} PARTITION ... TABLESPACE`
     - 同じ `ALTER TABLE` 文内で他の変更と組み合わせた `PARTITION BY` または `REMOVE PARTITIONING`
