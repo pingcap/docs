@@ -86,6 +86,14 @@ For hot regions scheduling, use `hot-region-scheduler`. Since TiDB v3.0, the pro
 
 For hot write regions, `hot-region-scheduler` attempts to redistribute both region peers and leaders; for hot read regions, `hot-region-scheduler` only redistributes region leaders.
 
+> **Note:**
+>
+> - For hot write scheduling, moving a hot peer follows replica placement constraints. When Placement Rules are disabled, PD uses `location-labels` for this peer-replacement path. When Placement Rules are enabled, PD follows the matching placement rule.
+> - `move-hot-read-leader` and `move-hot-write-leader` are leader-oriented paths. When Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level` when it selects a target store. When Placement Rules are enabled, these leader-oriented paths check the applicable placement rule only when the target store does not already have a peer. Transferring the leader among existing voter peers does not upgrade or repair replica isolation.
+> - If you need host-level replica isolation after hotspot scheduling, configure a `host` label on every TiKV store. Then use one of the following methods:
+>     - If Placement Rules are disabled, set `replication.location-labels` to include `host`, set `replication.isolation-level` to `host`, and keep `schedule.enable-location-replacement` enabled so PD can replace peers to improve isolation.
+>     - If Placement Rules are enabled, either keep only the default rule and set `replication.location-labels` and `replication.isolation-level` so PD generates a default rule whose `location_labels` include `host` and whose `isolation_level` is `host`, or configure `location_labels` and `isolation_level` explicitly in each relevant placement rule. Do not rely on hot leader transfer alone to repair an existing non-isolated replica layout.
+
 ### Cluster topology awareness
 
 Cluster topology awareness enables PD to distribute replicas of a region as much as possible. This is how TiKV ensures high availability and disaster recovery capability. PD continuously scans all regions in the background. When PD finds that the distribution of regions is not optimal, it generates an operator to replace peers and redistribute regions.
