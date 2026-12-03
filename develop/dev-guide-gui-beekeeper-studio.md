@@ -84,7 +84,7 @@ Connect to TiDB depending on the TiDB deployment option you've selected.
 
 7. Launch Beekeeper Studio. On the connections screen, click **New Connection**, select **TiDB** from the **Connection Type** list, and fill in the connection form: copy and paste the **Host**, **Port**, and **Username** from the connection dialog, and enter the password of the {{{ .premium }}} instance.
 
-    With only **Enable SSL** turned on, Beekeeper Studio encrypts the connection but does not verify the server's certificate. To check the certificate against a CA, click the arrow next to **Enable SSL** to expand the section, click **CA Cert** in the connection dialog to download the certificate, select the downloaded file in **CA Cert (optional)**, and make sure **Reject Unauthorized** is checked. Beekeeper Studio then checks the server certificate against this CA, but it does not check that the certificate matches the host name.
+    With only **Enable SSL** turned on, Beekeeper Studio encrypts the connection but does not verify the server's certificate. To check the certificate against a CA, click the arrow next to **Enable SSL** to expand the section, click **CA cert** in the TiDB Cloud connection dialog to download the certificate, select the downloaded file in **CA Cert (optional)**, and make sure **Reject Unauthorized** is checked. Beekeeper Studio then checks the server certificate against this CA, but it does not check that the certificate matches the host name.
 
 8. Click **Test** to validate the connection to the {{{ .premium }}} instance.
 
