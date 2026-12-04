@@ -61,18 +61,16 @@ These commands configure optional providers for extracting content from media fi
 
 ## Layer and portability commands
 
+The layer commands below apply to `ti` v0.2.12 and the LayerFS v36 runtime.
+
 | Command | Description |
 | --- | --- |
 | [`create-layer`](/ai/ti/reference/ti-fs-create-layer.md) | Creates an isolated writable layer. |
 | [`list-layers`](/ai/ti/reference/ti-fs-list-layers.md) | Lists layers in a file system. |
-| [`fork-layer`](/ai/ti/reference/ti-fs-fork-layer.md) | Forks a child layer from a parent tip or checkpoint. |
-| [`list-layer-chain`](/ai/ti/reference/ti-fs-list-layer-chain.md) | Lists the pinned ancestry of a layer. |
-| [`describe-layer`](/ai/ti/reference/ti-fs-describe-layer.md) | Describes a layer by ID. |
-| [`diff-layer`](/ai/ti/reference/ti-fs-diff-layer.md) | Lists changes recorded in a layer. |
-| [`create-layer-checkpoint`](/ai/ti/reference/ti-fs-create-layer-checkpoint.md) | Creates a durable checkpoint in a layer. |
-| [`delete-layer`](/ai/ti/reference/ti-fs-delete-layer.md) | Logically abandons a layer. |
-| [`rollback-layer`](/ai/ti/reference/ti-fs-rollback-layer.md) | Rolls a layer back without committing its changes. |
-| [`commit-layer`](/ai/ti/reference/ti-fs-commit-layer.md) | Applies a layer's changes to the base file system. |
+| [`fork-layer`](/ai/ti/reference/ti-fs-fork-layer.md) | Forks a child layer from a current state of a parent layer. |
+| [`describe-layer`](/ai/ti/reference/ti-fs-describe-layer.md) | Describes a layer by ID, unique name, or tag. |
+| [`delete-layer`](/ai/ti/reference/ti-fs-delete-layer.md) | Deletes a layer. |
+| [`merge-layer`](/ai/ti/reference/ti-fs-merge-layer.md) | Applies a layer's changes to the base file system. |
 | [`pack-file-system`](/ai/ti/reference/ti-fs-pack-file-system.md) | Archives selected local overlay state to the file system. |
 | [`unpack-file-system`](/ai/ti/reference/ti-fs-unpack-file-system.md) | Restores local overlay state from an archive. |
 
@@ -104,6 +102,7 @@ The following `ti fs` commands have Unix-style aliases. For example, `ti fs cp` 
 
 | Alias | Canonical command |
 | --- | --- |
+| `commit-layer` | `merge-layer` |
 | `cp` | `copy-file` |
 | `cat` | `read-file` |
 | `ls` | `list-files` |

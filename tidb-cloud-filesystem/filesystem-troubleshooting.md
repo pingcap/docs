@@ -236,7 +236,7 @@ On Linux, if `XDG_CACHE_HOME` is set, check `$XDG_CACHE_HOME/drive9/mount-logs` 
 If any of these appear:
 
 1. Treat the result as an abnormal shutdown and keep the machine and local cache available.
-2. Verify required layer files with direct CLI reads using `--layer-id`. For committed changes, read the base file system without selecting a layer. To verify a checkpoint, mount it at a new local path with the same `--layer-ref` and `--checkpoint-id` and read its required files again. You can also remount a writable layer at a new path to verify its contents independently of the previous mount.
+2. With CLI v0.2.12 and LayerFS v36, remount the layer and read its files through the mount. For committed changes, read the base file system without selecting a layer. On an older runtime that supports checkpoints, mount the checkpoint at a new local path with the same `--layer-ref` and `--checkpoint-id` and read its required files again. You can also remount a writable layer at a new path to verify its contents independently of the previous mount.
 3. Do not commit or discard the layer, or delete local state, until verification completes. Include the CLI version and redacted mount log when reporting the problem.
 
 ## Exit codes

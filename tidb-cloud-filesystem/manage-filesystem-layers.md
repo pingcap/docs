@@ -1,12 +1,12 @@
 ---
-title: Manage File System Layers and Checkpoints
-summary: Learn how to create file system layers, checkpoint and fork changes, verify isolation, and commit or discard your work.
+title: Manage File System Layers
+summary: Create a layer, verify isolated file changes, fork a layer, and merge or discard your work.
 aliases: ['/ai/manage-filesystem-layers']
 ---
 
-# Manage File System Layers and Checkpoints
+# Manage File System Layers
 
-In TiDB Cloud Filesystem, a layer isolates file changes from the base file system until you commit them. You can use checkpoints to preserve intermediate states and forks to explore changes independently. For the underlying concepts, see [Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md).
+This workflow uses TiDB Cloud CLI v0.2.12 with the LayerFS v36 runtime. A layer isolates your file changes until you merge them into the base file system.
 
 ## Prerequisites
 
@@ -33,13 +33,12 @@ Then create a layer:
 ti fs create-layer \
   --base-root-path "$base_path" \
   --layer-name agent-task \
-  --durability-mode restore-safe \
   --tag task=review
 ```
 
 `--base-root-path` determines which part of the base file system the layer overlays.
 
-`restore-safe` is the only `--durability-mode` value accepted by the current CLI. For all available options, see the [`create-layer` command reference](/ai/ti/reference/ti-fs-create-layer.md).
+For all available options, see the [`create-layer` command reference](/ai/ti/reference/ti-fs-create-layer.md).
 
 Save the returned `layer_id` for the remaining commands:
 
@@ -64,7 +63,6 @@ Inspect the layer and its changes:
 
 ```shell
 ti fs describe-layer --layer-id "$layer_id"
-ti fs diff-layer --layer-id "$layer_id"
 ```
 
 List all layers in the selected file system:
@@ -75,19 +73,11 @@ ti fs list-layers --output text
 
 Changes that have not been committed remain in the layer. File operations that do not select the layer access the base file system and do not show its uncommitted changes.
 
-Only `copy-file`, `find-files`, and `search-file-content` take `--layer-id`. `read-file`, `list-files`, `describe-file`, `delete-file`, `move-file`, and `create-directory` always act on the base file system. To read the contents of a file in a layer, mount the layer as described in [Mount a writable layer](#mount-a-writable-layer) or [verify a checkpoint's file contents](#create-a-checkpoint).
-
-> **Note:**
->
-> `copy-file` with `--layer-id` does not support recursive copy. To copy a directory tree into a layer, [mount the layer](#mount-a-writable-layer) as a writable FUSE mount and copy files through the mount path.
->
-> Do not mount the same writable layer at multiple local paths concurrently. Reuse its existing mount, or unmount it before mounting the layer elsewhere.
->
-> The mount command identifies the layer with `--layer-ref`, while the file commands above take `--layer-id`. Both accept the same layer identifier value.
+Use `copy-file --recursive --layer-id` to copy a directory into the layer. To read or search layer files, mount the layer and use local tools.
 
 ### Mount a writable layer
 
-To use local tools, complete the [FUSE prerequisites](/tidb-cloud-filesystem/filesystem-mount.md#choose-a-mount-method) and mount the layer. WebDAV does not support layers or checkpoints.
+To use local tools, complete the [FUSE prerequisites](/tidb-cloud-filesystem/filesystem-mount.md#choose-a-mount-method) and mount the layer. WebDAV does not support layers.
 
 ```shell
 layer_mount="$(mktemp -d "$HOME/ti-fs-layer.XXXXXX")"
@@ -107,146 +97,27 @@ ti fs read-file --path "$base_path/proposal.md"
 
 Expect a not-found error because the layer has not been committed. If the file is visible in the base, stop and inspect the layer selection before proceeding.
 
-## Create a checkpoint
-
-A checkpoint preserves a point in the layer's durable history.
-
-If the layer has a writable FUSE mount, stop writes, close open files, and drain the mount before creating the checkpoint:
-
-```shell
-ti fs drain-file-system \
-  --mount-path "$layer_mount"
-```
-
-Then create the checkpoint:
-
-```shell
-ti fs create-layer-checkpoint \
-  --layer-id "$layer_id" \
-  --checkpoint-id seed \
-  --label "before review"
-```
-
-To verify the checkpoint's file contents, mount it at a separate local path:
-
-```shell
-checkpoint_mount="$(mktemp -d "$HOME/ti-fs-checkpoint.XXXXXX")"
-ti fs mount-file-system \
-  --mount-path "$checkpoint_mount" \
-  --remote-path "$base_path" \
-  --layer-ref "$layer_id" \
-  --checkpoint-id seed \
-  --driver fuse
-cat "$checkpoint_mount/proposal.md"
-ti fs unmount-file-system --mount-path "$checkpoint_mount"
-```
-
-Expected output: `Layer review proposal`. Checkpoint mounts are read-only. If a read hangs, follow [mount troubleshooting](/tidb-cloud-filesystem/filesystem-troubleshooting.md#mount-succeeds-but-file-access-hangs).
-
-> **Warning:**
->
-> In `ti` v0.2.6, and in v0.2.7 installations using bundled runtime `60b63d6`, checkpoint unmount can return `unmounted` even when the background process exited abnormally. Check the mount log before continuing; if shutdown was abnormal, keep the cache and re-verify the checkpoint's contents. For log locations and recovery steps, see [Unmount returns success but the mount process exits abnormally](/tidb-cloud-filesystem/filesystem-troubleshooting.md#unmount-returns-success-but-the-mount-process-exits-abnormally).
-
 ## Fork a layer
 
-If you want to continue working independently from the checkpoint, fork a new writable layer. Otherwise, skip to [Commit or discard layer changes](#commit-or-discard-layer-changes).
+Close files and unmount the parent before forking so the child starts from the changes you have written.
 
 ```shell
-ti fs fork-layer \
-  --parent-layer-ref "$layer_id" \
-  --layer-name experiment \
-  --checkpoint-id seed
+ti fs unmount-file-system --mount-path "$layer_mount"
+ti fs fork-layer --parent-layer-ref "$layer_id" --layer-name experiment --ttl 1h
 ```
 
-Save the fork's returned `layer_id` separately:
+The command returns the child’s `layer_id`. Use it to mount or inspect the child independently. To discard the child, delete it by its returned ID.
+
+## Merge or discard changes
+
+To publish the parent’s changes, merge it and verify the resulting file in the base file system:
 
 ```shell
-forked_layer_id="<returned-forked-layer-id>"
-```
-
-To inspect the fork's pinned ancestry:
-
-```shell
-ti fs list-layer-chain --layer-ref "$forked_layer_id"
-```
-
-After a fork is created, changes made to the parent and child layers are independent.
-
-## Commit or discard layer changes
-
-If the layer has a writable FUSE mount, stop writers, close open files, and unmount it before choosing an outcome:
-
-```shell
-ti fs unmount-file-system \
-  --mount-path "$layer_mount"
-```
-
-A graceful unmount drains pending writes automatically.
-
-> **Warning:**
->
-> In `ti` v0.2.6, and in v0.2.7 installations using bundled runtime `60b63d6`, layer unmount can return `unmounted` even when the background process exited abnormally. Check the mount log before committing or discarding the layer; if shutdown was abnormal, keep the cache and verify required files first. For log locations and recovery steps, see [Unmount returns success but the mount process exits abnormally](/tidb-cloud-filesystem/filesystem-troubleshooting.md#unmount-returns-success-but-the-mount-process-exits-abnormally).
-
-Choose one outcome: **commit** applies the changes to the base file system; **rollback** discards them. To commit:
-
-```shell
-ti fs commit-layer --layer-id "$layer_id"
-```
-
-After a successful commit, verify the content through the base file system:
-
-```shell
+ti fs merge-layer --layer-id "$layer_id"
 ti fs read-file --path "$base_path/proposal.md"
 ```
 
-Expected output: `Layer review proposal`.
-
-A commit applies the layer's effective changes to the base file system. If the layer was created by forking another layer, committing it does not merge the changes back into its parent layer.
-
-If the base file system contains conflicting changes, the commit can fail instead of automatically merging them. Keep the layer and inspect its changes and the base file system before deciding how to proceed.
-
-If you chose to discard the changes, run this command instead of committing:
-
-```shell
-ti fs rollback-layer --layer-id "$layer_id"
-```
-
-Rollback discards the current layer changes. It does not reset the layer to an earlier checkpoint. To continue from a checkpoint, fork a new layer from that checkpoint.
-
-## Delete a layer
-
-If you created a fork, delete it before its parent:
-
-```shell
-ti fs delete-layer --layer-ref "$forked_layer_id"
-```
-
-Then delete the parent layer:
-
-```shell
-ti fs delete-layer --layer-ref "$layer_id"
-```
-
-Deleting a layer abandons it without immediately erasing all of its history. If the layer has live descendants, the command fails by default.
-
-Alternatively, to abandon a layer and all of its live descendants together, use `--cascade`:
-
-```shell
-ti fs delete-layer \
-  --layer-ref "$layer_id" \
-  --cascade
-```
-
-Use `--cascade` only when you intend to abandon the descendant layers as well.
-
-After unmounting the example mounts and deleting the example layers, remove the base directory:
-
-```shell
-ti fs delete-file --path "${base_path:?Set the example directory first}" --recursive
-ti fs describe-file --path "$base_path"
-```
-
-Expect a not-found error from `describe-file`. After successful unmount, remove the local directories you created with `rmdir "$layer_mount"` and `rmdir "$checkpoint_mount"`. Deleting the example files does not erase the abandoned layers' history immediately.
+The expected output is `Layer review proposal`. If you want to discard the parent’s changes instead, run `ti fs delete-layer --layer-ref "$layer_id"` before merging.
 
 ## What's next
 
