@@ -5,9 +5,7 @@ summary: Learn how to set individual TiDB databases to read-only for migration a
 
 # Database-Level Read-Only Mode
 
-Database-level read-only mode restricts writes to an individual database while keeping ordinary queries available. Use it for migration cutover or validation while other databases remain writable.
-
-<!-- TODO: Confirm the first release that includes database-level read-only mode and the SQL sequence restore fix. -->
+Starting from v8.5.9, TiDB supports database-level read-only mode, which restricts writes to an individual database while keeping ordinary queries available. Use it for migration cutover or validation while other databases remain writable.
 
 New databases are writable. The setting persists across TiDB nodes and restarts. For cluster-wide control, use [`tidb_super_read_only`](/system-variables.md#tidb_super_read_only-new-in-v531) or [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
 
