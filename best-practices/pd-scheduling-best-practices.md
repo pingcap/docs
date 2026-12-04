@@ -86,6 +86,31 @@ For hot regions scheduling, use `hot-region-scheduler`. Since TiDB v3.0, the pro
 
 For hot write regions, `hot-region-scheduler` attempts to redistribute both region peers and leaders; for hot read regions, `hot-region-scheduler` only redistributes region leaders.
 
+#### Hot region scheduling and replica isolation
+
+If you need to place replicas of the same Region on different physical hosts, see [Configure host-level replica isolation](/configure-placement-rules.md#configure-host-level-replica-isolation) to set TiKV store labels and the replica placement policy. However, when multiple TiKV stores are deployed on the same physical host, these settings still cannot guarantee host isolation after every hot-region migration. The limitations are as follows.
+
+`move-hot-read-leader` and `move-hot-write-leader` both migrate the replica that currently serves as the leader. Whether Placement Rules are enabled affects the isolation result after the migration:
+
+- When Placement Rules are disabled, both migration paths choose a target according to `location-labels`, but do not directly check `isolation-level`. Therefore, setting only `isolation-level = "host"` cannot guarantee host isolation after the migration.
+- When Placement Rules are enabled, both migration paths check the label constraints of the matching rule. However, if you configure multiple topology levels, PD might still place two replicas on the same host to distribute replicas across different zones. Therefore, setting `isolation_level = "host"` in the rule alone cannot guarantee host isolation after the migration.
+
+Transferring the leader only to an existing voter peer does not change replica placement and does not repair an existing isolation problem.
+
+> **Note:**
+>
+> In TiDB v8.5, when Placement Rules are disabled, `move-hot-read-leader` does not check `location-labels` or `isolation-level`. Enabling `schedule.enable-location-replacement` lets PD try to improve replica placement, but cannot prevent these migrations from placing replicas on the same host.
+
+#### Configuration when only host isolation is required
+
+If you only need host isolation and do not need replicas distributed across zones or racks, configure the cluster as follows so that leader and peer migrations for hot regions keep voter replicas on different hosts:
+
+1. Configure an accurate `host` label for every store, make sure the number of available hosts is at least the number of voter replicas, and confirm that existing voter replicas are already distributed across different hosts.
+2. Enable Placement Rules so that all voter replicas of the same Region are managed by the same `voter` rule.
+3. Set that rule's `location_labels` to `["host"]` and `isolation_level` to `"host"`. If you use only the default rule, the corresponding cluster configuration is `replication.location-labels = ["host"]` and `replication.isolation-level = "host"`.
+
+With this configuration, PD no longer prioritizes distributing replicas across different zones or racks. If your cluster already requires cross-zone or cross-rack disaster recovery, or uses a multi-rule layout, evaluate the impact on the existing replica policy before you apply it.
+
 ### Cluster topology awareness
 
 Cluster topology awareness enables PD to distribute replicas of a region as much as possible. This is how TiKV ensures high availability and disaster recovery capability. PD continuously scans all regions in the background. When PD finds that the distribution of regions is not optimal, it generates an operator to replace peers and redistribute regions.
