@@ -289,7 +289,7 @@ Other requirements for the target machine include:
 
 - The `root` user and its password are required.
 - [Stop the firewall service of the target machine](/check-before-deployment.md#check-the-firewall-service-of-target-machines), or open the ports needed by the TiDB cluster nodes.
-- Currently, the TiUP cluster supports deploying TiDB on the x86_64 (AMD64) and ARM architectures. For supported operating system and CPU architecture combinations, see [OS and platform requirements](/hardware-and-software-requirements.md#os-and-platform-requirements).
+- Currently, the TiUP cluster supports deploying TiDB on the x86_64 (AMD64) and ARM 64 architectures. For supported operating system and CPU architecture combinations, see [OS and platform requirements](/hardware-and-software-requirements.md#os-and-platform-requirements).
 
 ### Deploy
 
@@ -473,7 +473,7 @@ Other requirements for the target machine include:
         tiup cluster stop <cluster-name>
         ```
 
-    2. Destroy the cluster after it is stopped:
+    2. Destroy the cluster after it is stopped. This command deletes the log, deployment, and data directories of each service in the cluster. If you want to keep the cluster data, skip this step.
 
         ```shell
         tiup cluster destroy <cluster-name>
