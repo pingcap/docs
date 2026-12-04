@@ -174,8 +174,10 @@ For more information, see [Event filter rules](/ticdc/ticdc-filter.md#event-filt
 
 #### `write-key-threshold`
 
-- Default value: `0`, which disables traffic-based allocation by default.
-- In the [TiCDC new architecture](/ticdc/ticdc-architecture.md), this value is measured in sink DML event bytes per second. When `scheduler.enable-table-across-nodes = true`, any positive value smaller than `10485760` (10 MiB) is automatically adjusted to `10485760`.
+- Default value: `0`, which disables splitting table replication tasks based on write traffic.
+- In the [TiCDC new architecture](/ticdc/ticdc-architecture.md), this parameter sets the threshold for splitting table replication tasks based on the write traffic of a table. The write traffic of a table is calculated from the estimated size of DML events that the sink has finished writing, measured in bytes per second. In most cases, keep this parameter at `0`.
+    - When `scheduler.enable-table-across-nodes = true`, if you set `scheduler.write-key-threshold` to a positive value smaller than `10485760`, TiCDC automatically adjusts it to `10485760`, using 10 MiB/s as the write traffic threshold.
+    - When `scheduler.enable-table-across-nodes = true`, if you set `scheduler.write-key-threshold` to a value greater than or equal to `10485760`, TiCDC uses the configured value as the write traffic threshold.
 - In the [TiCDC classic architecture](/ticdc/ticdc-classic-architecture.md), this value is the threshold for the upstream PD Region `written_keys` statistics used by classic table splitting.
 
 ### sink
