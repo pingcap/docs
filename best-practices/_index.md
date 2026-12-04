@@ -44,12 +44,11 @@ Find operational best practices for running TiDB in production, such as traffic 
 | Best practice topic | Description |
 | ------------------- | ----------- |
 | [Use HAProxy for Load Balancing](/best-practices/haproxy-best-practices.md) | Best practices for configuring HAProxy to distribute application traffic across multiple TiDB nodes. |
-| [Use Read-Only Storage Nodes](/best-practices/readonly-nodes.md) | Best practices for using read-only nodes to isolate analytical or heavy read workloads from OLTP traffic. |
 | [Monitor TiDB Using Grafana](/best-practices/grafana-monitor-best-practices.md) | Best practices for using key metrics and dashboard configurations for proactive troubleshooting. |
 
 ## Performance tuning
 
-Understand how to tune TiDB components such as TiKV and PD, and how to use features like read-only storage nodes to improve performance under different workloads.
+Understand how to tune TiDB components such as TiKV and PD to improve performance under different workloads.
 
 | Best practice topic | Description |
 | ------------------- | ----------- |
