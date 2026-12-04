@@ -43,7 +43,7 @@ Native mounting is not supported on Windows. For platform requirements and alter
 
 Yes. When mounted, TiDB Cloud Filesystem provides POSIX-compatible access: applications and agents can read and write files through normal local paths, shell commands, and file system APIs.
 
-Mount capabilities differ by platform and driver. For example, layer and checkpoint mounts require FUSE. See [Mount platform support](/tidb-cloud-filesystem/filesystem-regions-and-limitations.md#mount-platform-support).
+Mount capabilities differ by platform and driver. For example, layer mounts require FUSE. See [Mount platform support](/tidb-cloud-filesystem/filesystem-regions-and-limitations.md#mount-platform-support).
 
 ## Are SDKs available for TiDB Cloud Filesystem?
 
@@ -65,11 +65,7 @@ For setup, see [Configure AI Providers for a File System](/tidb-cloud-filesystem
 
 ## Does the public preview support checkpoints and rollback?
 
-Yes. A layer lets you change files without changing the shared base file system until you commit the layer. Use `ti fs create-layer-checkpoint` to save a point in the layer's history. Use `ti fs rollback-layer` to discard its uncommitted changes.
-
-Rollback does not restore an earlier checkpoint. To continue working from a checkpoint, fork it into a new writable layer. A checkpoint preserves layer history, but does not freeze the entire base file system or replace a backup. Complex layer histories have additional limitations during public preview; see [Boundaries and limitations](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md#boundaries-and-limitations).
-
-For concepts and limitations, see [Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md). For commands, see [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md).
+TiDB Cloud CLI v0.2.12 with LayerFS v36 supports forks from the current parent layer. To preserve an experiment, fork before making changes. Merge the chosen layer or delete it to discard the experiment. The v36 CLI has no checkpoint or rollback commands. See [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 ## Is a service-level agreement (SLA) available during public preview?
 
