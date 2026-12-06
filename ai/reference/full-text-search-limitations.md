@@ -17,7 +17,7 @@ This document describes the known limitations of full-text search in TiDB.
 - On a single column, the same type of parser can appear only once. You cannot define multiple parsers of the same type with different parameters on one column.
 - Parser attributes (`multilingual`, `ngram`) and filter attributes (`exact`, `path_hierarchy`) cannot coexist on the same column. A column is either a scored column or a filter column.
 - Syntax sugar mode does not support filter columns. To define filter columns, use column-property mode.
-- Declaring more than one parser attribute on a single column of the same index, such as `content_text WITH (multilingual, ngram(...))`, succeeds but does not give you both matching behaviors: a query runs on one of the parsers and cannot select the other. Create one full-text index per parser instead.
+- When a column declares more than one parser attribute, a query uses the parser named by `WITH PARSER`, or the first parser attribute in the index definition when the clause is absent. A query that expects the other parser without naming it returns the results of the parser it landed on, with no warning. See [Select a parser for a scored column](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column).
 - A TiFlash replica and the full-text indexes on it are built asynchronously. A successful `CREATE TABLE` or `ALTER TABLE` statement does not mean the index is queryable, and a query that runs before the index is ready returns no rows rather than an error. Before you rely on the result, confirm that the replica is available and run a query whose match you know:
 
     ```sql
@@ -73,7 +73,7 @@ This document describes the known limitations of full-text search in TiDB.
     WHERE s.score > 0.5;
     ```
 
-- When `FTS_MATCH_WORD()` appears in the `SELECT` list, the `WHERE` clause must contain the same call, and `ORDER BY` must either repeat that call or reference its alias:
+- When `FTS_MATCH_WORD()` appears in the `SELECT` list, the `WHERE` clause must contain the same call, including any `WITH PARSER` clause, and `ORDER BY` must either repeat that call or reference its alias:
 
     ```sql
     SELECT id, FTS_MATCH_WORD('database', content_text) AS score
@@ -86,7 +86,9 @@ This document describes the known limitations of full-text search in TiDB.
     Otherwise TiDB returns `ERROR 1221 (HY000): 'FTS_MATCH_WORD()' in SELECT requires a matching 'FTS_MATCH_WORD()' in WHERE.`
 
 - Applying `NOT` directly to `FTS_MATCH_WORD()` in the `WHERE` clause returns `ERROR 1221 (HY000): scored pure-negative FTS match expression is not supported`. To exclude matching rows, use `EXCEPT`, or place `NOT` inside an `OR` branch alongside a positive term.
-- Calling `FTS_MATCH_WORD()` on a column that carries the `exact` attribute returns `ERROR 1221 (HY000): FTS_MATCH_WORD does not support fields using the EXACT parser; use = or IN predicates instead`. Filter columns take `=` and `IN` predicates.
+- Calling `FTS_MATCH_WORD()` on a column that carries the `exact` attribute returns `ERROR 1221 (HY000): FTS_MATCH_WORD does not support fields using the EXACT parser; use = or IN predicates instead`. Filter columns take `=` and `IN` predicates. A `WITH PARSER` clause on such a column is rejected for the same reason.
+- The `WITH PARSER` clause in `FTS_MATCH_WORD()` takes a parser name only. Parameters such as `WITH PARSER ngram(min_gram=5)` are not accepted, because gram sizes belong to the index definition. Naming a parser that the column does not have returns an error rather than falling back to another parser.
+- In a multi-column `FTS_MATCH_WORD()` call, the parsers named for the scored columns must all exist in one full-text index. When no single index satisfies them, TiDB returns an error instead of scanning one index per column and merging the scores outside the index.
 - A query term shorter than the `min_gram` of an NGRAM index matches no rows, because the index holds no shorter tokens. Wildcards such as `%` have no special meaning inside `FTS_MATCH_WORD()`; such a query returns no rows instead of an error.
 - `EXCEPT ALL` and `INTERSECT ALL` are not supported. Use `EXCEPT` and `INTERSECT`, which eliminate duplicate rows:
 
@@ -94,7 +96,10 @@ This document describes the known limitations of full-text search in TiDB.
     ERROR 1105 (HY000): TiDB do not support except all
     ```
 
-- The default `mysql` client strips optimizer hints such as `USE_INDEX`, which silently changes the index and therefore the parser a query uses. Run the client with `-c` or `--comments` when you test hinted full-text queries, and check `SHOW WARNINGS` or the `EXPLAIN` output to confirm that a hint takes effect.
+- The default `mysql` client strips optimizer hints such as `USE_INDEX`, which silently changes the index and therefore the parser a query uses. Run the client with `-c` or `--comments` when you test hinted full-text queries, and check `SHOW WARNINGS` or the `EXPLAIN` output to confirm that a hint takes effect. A `WITH PARSER` clause is part of the function argument list and is not stripped.
+
+<!-- TODO(docs-fv830): confirm the exact error code and message text for (1) WITH PARSER with parameters, (2) a parser the column does not have, (3) parsers across scored columns that no single index satisfies -->
+
 - Exact phrase matching, where all query tokens must appear consecutively and in the specified order, is not supported yet.
 - Only `INNER JOIN` is supported with full-text search. Outer joins (`LEFT`, `RIGHT`, and `FULL`) and comma-separated table lists, which form an implicit `CROSS JOIN`, are not supported yet.
 - In compound statements (`UNION`, `UNION ALL`, `EXCEPT`, and `INTERSECT`), each branch matches its full-text index independently. Branches do not share a single index scan, and the outer `ORDER BY` and `LIMIT` are not pushed into the full-text scans.

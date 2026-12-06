@@ -240,7 +240,7 @@ FROM code_files
     ORDER BY fts_match_word('handle', content_text) DESC LIMIT 10;
 ```
 
-A table can have multiple full-text indexes, and the same column can participate in several of them with different parsers. Specify the index with the `USE_INDEX` hint, because the hinted index determines the parser and therefore the result set. Without a hint, the optimizer selects an index automatically and does not compare parsers. For parameters and query semantics, see [The NGRAM parser](/ai/reference/full-text-search-index.md#the-ngram-parser) and [Choose a full-text index at query time](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time).
+A table can have multiple full-text indexes, and the same column can participate in several of them with different parsers. To search a column with a specific parser, follow the column with a `WITH PARSER parser_name` clause in the query. Alternatively, when each parser has its own index, select the index with the `USE_INDEX` hint, because the hinted index determines the parser and therefore the result set. Without either, the optimizer selects an index automatically and does not compare parsers. For parameters and query semantics, see [The NGRAM parser](/ai/reference/full-text-search-index.md#the-ngram-parser), [Select a parser for a scored column](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column), and [Choose a full-text index at query time](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time).
 
 #### Filter pushdown
 

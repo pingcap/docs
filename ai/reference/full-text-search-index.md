@@ -72,7 +72,7 @@ Attributes fall into two categories:
 Rules for column attributes:
 
 - A column can have multiple attributes, separated by commas inside `WITH (...)`. For example, `path WITH (exact, path_hierarchy)` makes the column support both equality filters and path prefix filters.
-- Assign one parser attribute to each scored column. Declaring two parsers on one column, such as `content_text WITH (multilingual, ngram(...))`, creates the index without an error, but a query can run on only one of them and there is no way to select the other, so a query that expects the unused parser returns no rows. To search one column with several parsers, create a separate full-text index for each parser. See [Multiple indexes on one table](#multiple-indexes-on-one-table).
+- A scored column can declare more than one parser attribute, such as `content_text WITH (multilingual, ngram(...))`. A query selects one of them with the `WITH PARSER` clause that follows the column in `FTS_MATCH_WORD()`. Without the clause, the column uses the first parser attribute in the index definition. See [Select a parser for a scored column](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column).
 - The same type of parser can appear only once per column. You cannot define two parsers of the same type with different parameters on one column.
 - Parser attributes and filter attributes cannot coexist on the same column. A column is either a scored column or a filter column, not both.
 - Attribute parameters have default values. You can omit any parameter to use its default. See [Column attribute reference](#column-attribute-reference).
@@ -164,7 +164,7 @@ To search across multiple scored columns, list them in the `FTS_MATCH_WORD()` ca
 
 ## Multiple indexes on one table
 
-A table can have multiple full-text indexes. The same column can participate in multiple full-text indexes, each with a different parser.
+A table can have multiple full-text indexes. The same column can participate in multiple full-text indexes, each with a different parser. A single index can also declare several parser attributes on one column, which avoids duplicating the filter columns of that index.
 
 ```sql
 ALTER TABLE t ADD FULLTEXT INDEX idx_fts_ml
@@ -174,7 +174,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts_ng
     (content_text) WITH PARSER NGRAM(min_gram=3, max_gram=3);
 ```
 
-At query time, select the index with the `USE_INDEX` or `IGNORE_INDEX` optimizer hint. When indexes on the same column use different parsers, specify the index explicitly: automatic selection does not compare parsers, so the matching behavior of the query is not what you intend. See [Choose a full-text index at query time](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time).
+At query time, select the index with the `USE_INDEX` or `IGNORE_INDEX` optimizer hint, or select the parser with the `WITH PARSER` clause in `FTS_MATCH_WORD()`. When the available parsers are not named by the query, automatic index selection does not compare them, so the matching behavior of the query is not what you intend. See [Select a parser for a scored column](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column) and [Choose a full-text index at query time](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time).
 
 ### Index naming
 
