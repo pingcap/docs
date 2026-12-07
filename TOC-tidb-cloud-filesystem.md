@@ -25,6 +25,7 @@
 - [Work with Files and Directories](/tidb-cloud-filesystem/work-with-filesystem-data.md)
 - [Share a File System](/tidb-cloud-filesystem/filesystem-sharing.md)
 - [Manage Usage Limits](/tidb-cloud-filesystem/manage-filesystem-limits.md)
+- [Events](/tidb-cloud-filesystem/tidb-cloud-filesystem-events.md)
 - [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [Manage Git Workspaces](/tidb-cloud-filesystem/manage-git-workspaces.md)
 - [Use Journals in a File System](/tidb-cloud-filesystem/use-filesystem-journals.md)
