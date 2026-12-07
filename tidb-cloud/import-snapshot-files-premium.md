@@ -1,0 +1,206 @@
+---
+title: Import Snapshot Files from Cloud Storage into {{{ .premium }}}
+summary: Learn how to import Amazon Aurora or RDS for MySQL snapshot files exported to Amazon S3 into {{{ .premium }}}.
+---
+
+# Import Snapshot Files from Cloud Storage into {{{ .premium }}}
+
+You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL into {{{ .premium }}}. Export the snapshot from AWS to Amazon S3 as Parquet files, and then import the exported files into {{{ .premium }}}.
+
+> **Note:**
+>
+> - For {{{ .starter }}} or Essential, see [Import Snapshot Files into {{{ .starter }}} or Essential](/tidb-cloud/import-snapshot-files-serverless.md). For {{{ .dedicated }}}, see [Import Snapshot Files into {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md).
+> - A snapshot export contains table data only. It does not include the database or table schemas. Before importing, you must create the target databases and tables in {{{ .premium }}}, and make sure that every target table is empty.
+> - Aurora snapshot exports are encrypted with AWS Key Management Service (KMS). In addition to Amazon S3 permissions, the IAM role or IAM user that TiDB Cloud uses must have the `kms:Decrypt` and `kms:DescribeKey` permissions on the KMS key used for the export.
+
+## Step 1. Export the snapshot to Amazon S3
+
+1. In AWS, create or select the Aurora or RDS for MySQL snapshot that you want to import.
+
+2. Export the snapshot to an Amazon S3 bucket in Parquet format. For more information, see [Exporting DB snapshot data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html) for RDS for MySQL, or [Exporting DB cluster data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/export-cluster-data.html) for Aurora.
+
+3. Wait for the export task to complete, and then record the export task root URI. The root URI is in the `s3://[bucket_name]/[prefix]/[export_identifier]/` format, where `[prefix]` is optional. You need this URI in [Step 3](#step-3-import-snapshot-files).
+
+4. Verify that the export contains the expected table folders. AWS writes each table to the `[export_identifier]/[db_name]/[db_name].[table_name]/` folder. The folder can contain Parquet files directly or in batch index subfolders. TiDB Cloud maps all Parquet files under a table folder to the `${db_name}.${table_name}` table.
+
+    For more information about the folder structure and file naming, see [Naming Conventions for Data Import](/tidb-cloud/naming-conventions-for-data-import.md#aurora-snapshot).
+
+5. Record the KMS key ARN used for the export. You need this ARN when you add the KMS permissions in [Step 3](#step-3-import-snapshot-files).
+
+> **Tip:**
+>
+> If you need the database and table schemas, capture the DDL from an instance whose schema matches the snapshot. If the source schema has changed since the snapshot was created, restore the snapshot to a temporary Aurora or RDS instance, and then extract the DDL from that instance.
+
+## Step 2. Create the target table schemas
+
+Because Aurora and RDS snapshot exports do not include schema files, {{{ .premium }}} cannot create the target tables for you. Before importing, create the target databases and tables, and make sure that their names match the source database and table names in the export folder structure.
+
+1. Review the DDL captured from the source, and adapt it for TiDB compatibility.
+
+2. In {{{ .premium }}}, create the target databases and tables.
+
+3. Verify that each target table is empty. If a table contains data, truncate it or prepare a new empty table.
+
+> **Note:**
+>
+> Each target table must exist and be empty before the import starts. If a target table is missing or not empty, the import job fails. Create every target table and make sure that it is empty first.
+
+## Step 3. Import snapshot files
+
+To import the snapshot files into {{{ .premium }}}, take the following steps:
+
+1. Open the **Import** page for your target {{{ .premium }}} instance.
+
+    1. Log in to the [TiDB Cloud console](https://tidbcloud.com/) and navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page.
+
+        > **Tip:**
+        >
+        > If you are in multiple organizations, use the combo box in the upper-left corner to switch to your target organization first.
+
+    2. Click the name of your target {{{ .premium }}} instance to go to its overview page.
+
+    3. In the left navigation panel, click **Data** > **Import** to open the **Import** page.
+
+2. Click **Import data from Cloud Storage**.
+
+3. On the **Source and Target Connection** page, provide the following information:
+
+    - **Import Task Name**: enter a name for the import task. If you leave it blank, TiDB Cloud uses `import-task-{timestamp}` as the default name.
+    - **Cloud Storage Provider**: select **Amazon S3**.
+    - **Source Files URI**: enter the export task root S3 URI. For example, `s3://sampledata/export-261125-1600/`.
+
+        > **Note:**
+        >
+        > Enter the export task root, not an individual Parquet file or table folder. TiDB Cloud needs the complete folder structure to detect the Aurora or RDS snapshot layout and map all tables.
+
+    - **Access Type**: select **AWS Role ARN** or **AWS Access Key**.
+
+        If you select **AWS Role ARN**, use one of the following methods:
+
+        <SimpleTab>
+        <div label="AWS CloudFormation (recommended)">
+
+        Use AWS CloudFormation to create the role ARN:
+
+        1. Under **Role ARN**, click **Learn how to create a new IAM role in AWS**.
+        2. In the **Add New Role ARN** dialog, click **AWS Console with CloudFormation Template**.
+        3. On the AWS CloudFormation **Quick create stack** page, enter a **Role Name**.
+        4. Acknowledge that CloudFormation might create IAM resources, and then click **Create stack**.
+        5. Wait until the stack status becomes `CREATE_COMPLETE`.
+        6. Open the IAM role that CloudFormation created. On the **Permissions** tab, open the permission policy, click **Edit**, and add the following statement to the policy:
+
+            ```json
+            {
+              "Sid": "ReadExportKmsKey",
+              "Effect": "Allow",
+              "Action": [
+                "kms:Decrypt",
+                "kms:DescribeKey"
+              ],
+              "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
+            }
+            ```
+
+            Replace the KMS key ARN with the key that was used for the export, and save the policy.
+
+        7. On the **Outputs** tab, copy the **Role ARN** value.
+
+        8. Return to TiDB Cloud, paste the value into the **Role ARN** field, and click **Test Access**.
+
+        </div>
+        <div label="Manual setup">
+
+        Create the role ARN manually:
+
+        1. In the **Add New Role ARN** dialog, expand **Having trouble? Create Role ARN manually**, and copy the **TiDB Cloud Account ID** and **TiDB Cloud External ID**.
+
+        2. In the IAM console, create a policy for the export bucket. Open the [IAM console](https://console.aws.amazon.com/iam/), click **Policies**, click **Create policy**, and then click the **JSON** tab. Enter the following policy. Replace the bucket name, export prefix, and KMS key ARN with your values.
+
+            ```json
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "ReadExportObjects",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetObjectVersion"
+                  ],
+                  "Resource": "arn:aws:s3:::your-bucket/your-export-prefix/*"
+                },
+                {
+                  "Sid": "ListExportBucket",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": "arn:aws:s3:::your-bucket"
+                },
+                {
+                  "Sid": "ReadExportKmsKey",
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:Decrypt",
+                    "kms:DescribeKey"
+                  ],
+                  "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
+                }
+              ]
+            }
+            ```
+
+            Click **Next**, enter a policy name, and click **Create policy**.
+
+        3. Create a role and attach the policy:
+
+            - In the IAM console, click **Roles**, and then click **Create role**.
+            - For **Trusted entity type**, select **AWS account**.
+            - Select **Another AWS account**, and enter the TiDB Cloud account ID.
+            - Select **Require external ID**, and enter the TiDB Cloud external ID.
+            - Click **Next**, select the policy that you created, and click **Next**.
+            - Enter a role name, and click **Create role**.
+
+        4. Open the role, and copy the role ARN.
+
+        5. Return to TiDB Cloud, paste the role ARN into the **Role ARN** field, and click **Test Access**.
+
+        For more information about creating a role ARN manually, see [Configure Amazon S3 access using a Role ARN](/tidb-cloud/configure-external-storage-access.md#configure-amazon-s3-access-using-a-role-arn).
+
+        </div>
+        </SimpleTab>
+
+        If you select **AWS Access Key**, enter the access key ID and secret access key. The IAM user must have the same Amazon S3 and KMS permissions as the role. Click **Test Access**.
+
+    - **Target Connection**: provide current TiDB SQL username and password for the import job. Click **Test Connection** to validate the credentials.
+
+        > **Note:**
+        >
+        > Enter the TiDB user credentials for this import job.
+        >
+        > - If target tables already exist, they must be empty, and the user must have `SELECT`, `INSERT`, `UPDATE`, and `DELETE` privileges.
+        > - If the job needs to create schemas, the user also requires `CREATE` and `INDEX` privileges (if indexes are created).
+
+4. Click **Connect and Next**.
+
+5. On the **Source-Target Mapping** page, keep **Automatic Mapping** selected, and then click **Scan and Pre-Check Mapping**. {{{ .premium }}} scans the export root and proposes a mapping for each table folder.
+
+    Automatic mapping combines all Parquet files under each table folder into a single mapping, so you do not need to map the individual `part-*` files.
+
+    > **Note:**
+    >
+    > If a warning banner says that Aurora and RDS snapshot exports do not include schema files, confirm that the mapped target tables already exist and are empty before you continue. If the banner reports missing KMS permissions, add the `ReadExportKmsKey` statement to the role's permission policy.
+
+6. Review the **Pre-check Mapping Results**. For each table, check the source folder, the target database and table, the **Target Readiness** status, and the **Files count**. The **Data Format** column shows **Aurora Snapshot** for a detected snapshot export.
+
+    - **Ready** indicates that the target table exists and is empty.
+    - If a target is missing or not empty, create or empty the table as described in [Step 2](#step-2-create-the-target-table-schemas) before you start the import.
+
+7. If the scan detects an Aurora Snapshot, the **Complete Following Steps for Aurora Snapshot** section appears below the **Pre-check Mapping Results** table. Complete the following steps in that section:
+
+    - Under **Create Empty Target Tables**, confirm that all mapped target databases and tables exist and are empty, and then select **I confirm that all target tables exist and are empty**.
+    - Under **Grant KMS Permissions**, copy the policy snippet and add the required KMS permissions to your import IAM role in AWS, and then select **I confirm that the required KMS permissions have been added to my import IAM role**.
+
+8. After you complete the confirmations, click **Start Import**.
+
+9. When the import progress shows **Completed**, check the imported tables.
