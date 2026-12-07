@@ -127,7 +127,7 @@ Description of configuration parameters:
 
     When using this configuration, note the following:
 
-    - TiCDC does not filter out an `UPDATE` event if it changes a primary key or unique key column, even if the column is included in the list.
+    - If the changed columns include a primary key or unique key column, TiCDC does not filter out the `UPDATE` event, regardless of whether the column is in the list.
     - The `case-sensitive` changefeed configuration item controls whether column name matching is case-sensitive.
     - If a column in the list does not exist in a matching table, TiCDC outputs a warning log and ignores the column. Other valid columns in the list are still used to determine whether to filter out the event.
     - For non-Kafka downstreams, TiCDC accepts this configuration but does not filter events based on it.
