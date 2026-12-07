@@ -1,9 +1,11 @@
 """Check dependency pinning in GitHub Actions workflows."""
 
+import json
 from pathlib import Path
 import re
 import shlex
 import unittest
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -18,6 +20,73 @@ HASHED_REQUIREMENT = re.compile(
 
 
 class WorkflowDependenciesTest(unittest.TestCase):
+    def test_automation_files_require_automation_approvers(self):
+        maintainers = {"lilin90", "qiancai", "shhdgit"}
+
+        def prow_approvers(path):
+            result = set()
+            for directory in Path(path).parents:
+                owners = ROOT / directory / "OWNERS"
+                if not owners.exists():
+                    continue
+                policy = yaml.safe_load(owners.read_text())
+                result.update(policy.get("approvers", []))
+                relative = Path(path).relative_to(directory).as_posix()
+                for pattern, config in policy.get("filters", {}).items():
+                    if re.search(pattern, relative):
+                        result.update(config.get("approvers", []))
+                if policy.get("options", {}).get("no_parent_owners"):
+                    break
+            return result
+
+        codeowners = {
+            parts[0]: set(parts[1:])
+            for line in (ROOT / ".github/CODEOWNERS").read_text().splitlines()
+            if (parts := line.split()) and not parts[0].startswith("#")
+        }
+        restricted_root_files = (
+            "OWNERS", "OWNERS_ALIASES", "AGENTS.md", ".coderabbit.yaml",
+            ".lycheeignore", ".markdownlint.yaml", ".vale.ini", "doc-review-prompt.txt",
+            "latest_translation_commit.json", "package.json", "package-lock.json",
+        )
+        codeowner_logins = {"@" + name for name in maintainers}
+        for path in restricted_root_files:
+            with self.subTest(path=path):
+                self.assertEqual(prow_approvers(path), maintainers)
+                self.assertEqual(codeowners["/" + path], codeowner_logins)
+        for directory, example in (
+            (".github", "workflows/ci.yaml"),
+            (".agents", "shared/repo-conventions.md"),
+            ("scripts", "verify-links.sh"),
+        ):
+            with self.subTest(directory=directory):
+                self.assertEqual(codeowners[f"/{directory}/"], codeowner_logins)
+                self.assertEqual(prow_approvers(f"{directory}/OWNERS"), maintainers)
+                self.assertEqual(prow_approvers(f"{directory}/{example}"), maintainers)
+
+        for path in ("README.md", "AI.md", "AGENT.md", "AGENTS-example.md", "resources/example.md"):
+            self.assertEqual(prow_approvers(path), {"sig-community-approvers"}, path)
+
+    def test_npm_lock_uses_reviewed_registries_and_integrity(self):
+        lock = json.loads((ROOT / "package-lock.json").read_text())
+        packages = {name: data for name, data in lock["packages"].items() if name}
+        self.assertTrue(packages)
+        registries = {"registry.npmjs.org", "registry.npmmirror.com"}
+        for name, package in packages.items():
+            with self.subTest(package=name):
+                url = urlsplit(package["resolved"])
+                self.assertEqual(url.scheme, "https")
+                self.assertIn(url.netloc, registries)
+                integrity = package["integrity"]
+                # Allow the existing legacy digest only for this exact release.
+                if (
+                    name == "node_modules/wrappy"
+                    and package["version"] == "1.0.2"
+                    and integrity == "sha1-tSQ9jz7BqjXxNkYFvA0QNuMKtp8="
+                ):
+                    continue
+                self.assertRegex(integrity, r"\Asha512-[A-Za-z0-9+/]{86}==\Z")
+
     def test_external_uses_are_pinned(self):
         for path in sorted(WORKFLOW_DIR.iterdir()):
             if path.suffix not in {".yaml", ".yml"}:

@@ -1,0 +1,17 @@
+# Request review from automation maintainers for workflows and their inputs.
+# Tide is required on master. Keep Prow OWNERS aligned because GitHub does not
+# require code-owner approval on master.
+/.github/ @lilin90 @qiancai @shhdgit
+/scripts/ @lilin90 @qiancai @shhdgit
+/.agents/ @lilin90 @qiancai @shhdgit
+/AGENTS.md @lilin90 @qiancai @shhdgit
+/OWNERS @lilin90 @qiancai @shhdgit
+/OWNERS_ALIASES @lilin90 @qiancai @shhdgit
+/package.json @lilin90 @qiancai @shhdgit
+/package-lock.json @lilin90 @qiancai @shhdgit
+/doc-review-prompt.txt @lilin90 @qiancai @shhdgit
+/.coderabbit.yaml @lilin90 @qiancai @shhdgit
+/.lycheeignore @lilin90 @qiancai @shhdgit
+/.markdownlint.yaml @lilin90 @qiancai @shhdgit
+/.vale.ini @lilin90 @qiancai @shhdgit
+/latest_translation_commit.json @lilin90 @qiancai @shhdgit
