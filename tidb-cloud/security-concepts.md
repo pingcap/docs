@@ -31,7 +31,11 @@ TiDB Cloud user accounts are the foundation for managing identity and access to 
 
     - Users create accounts with an email address and password.
 
+    - TiDB Cloud supports personal MFA and organization-level MFA enforcement for password sign-ins.
+
     - Suitable for small teams or individuals without an external identity provider.
+
+    - For more information, see [Password Authentication](/tidb-cloud/tidb-cloud-password-authentication.md).
 
 - **Standard SSO authentication**
 
@@ -47,7 +51,7 @@ TiDB Cloud user accounts are the foundation for managing identity and access to 
 
     - Integrates with corporate identity providers (IdPs) using OIDC or SAML protocols.
 
-    - Enables features like MFA enforcement, password expiration policies, and domain restrictions.
+    - Supports email domain restrictions in TiDB Cloud, while MFA and password policies for OIDC and SAML sign-ins are configured in your identity provider.
 
     - **Best practice**: Ideal for larger organizations with advanced security and compliance requirements.
 
@@ -233,7 +237,7 @@ TiDB Cloud safeguards static data with advanced encryption capabilities, ensurin
 
 - Encrypts static data and backups with CMEK keys when enabled.
 
-- For TiDB Cloud Dedicated clusters without CMEK, TiDB Cloud uses escrow keys; {{{ .starter }}} and {{{ .essential }}} instances rely exclusively on escrow keys.
+- For TiDB Cloud Dedicated clusters without CMEK, TiDB Cloud uses escrow keys; {{{ .essential }}} instances rely exclusively on escrow keys.
 
 **Dual-layer encryption**
 
@@ -243,7 +247,7 @@ TiDB Cloud safeguards static data with advanced encryption capabilities, ensurin
 
     - On top of the cloud provider's encryption, TiDB Cloud adds a second encryption layer by automatically encrypting data at rest using either customer-managed encryption keys (CMEK) or escrow keys.
 
-- Dual-layer encryption is [**disabled** by default](/tidb-cloud/ticloud-cluster-create.md#flags) for {{{ .starter }}} instances and **enabled** by default for {{{ .essential }}} instances.
+- Dual-layer encryption is [**enabled** by default](/tidb-cloud/ticloud-cluster-create.md#flags) for {{{ .essential }}} instances and is not supported for {{{ .starter }}} instances.
 
 - {{{ .dedicated }}} clusters **always use** dual-layer encryption. If CMEK is not enabled, TiDB Cloud uses an escrow key to encrypt all data in your cluster at rest.
 
@@ -261,15 +265,17 @@ For more information, see [Encryption at Rest Using Customer-Managed Encryption 
 
 <CustomContent plan="premium">
 
-**Dual-Layer Data Encryption**
+**Enhanced Data Encryption**
 
-- Combines storage-layer encryption (provided by the cloud provider) with database-layer encryption to add an additional layer of data-at-rest protection for {{{ .premium }}} instances hosted on AWS.
+- Adds database-layer encryption on top of storage-layer encryption for {{{ .premium }}} instances, with support for AWS KMS and Alibaba Cloud KMS.
 
-- Encrypts data stored by TiKV, changefeed data, and backup data when enabled.
+- Protects database data and backup data at rest when enabled.
 
-- Lets you choose between a Customer-Managed Encryption Key (CMEK) and a Service-Managed Encryption Key, depending on your security and operational requirements.
+- Lets you register a Customer-Managed Encryption Key (CMEK) once in your organization and reuse it across instances in the same cloud provider and region.
 
-For more information, see [Dual-Layer Data Encryption](/tidb-cloud/premium/dual-layer-data-encryption-premium.md).
+- Tracks key status and usage, and prevents removal of keys that are still required by instances, backup snapshots, or in-progress restores.
+
+For more information, see [Enhanced Data Encryption](/tidb-cloud/premium/enhanced-data-encryption-premium.md).
 
 </CustomContent>
 

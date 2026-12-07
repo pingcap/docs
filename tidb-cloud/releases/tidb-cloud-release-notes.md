@@ -8,6 +8,65 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 1, 2026
+
+**General changes**
+
+- **TiDB Cloud Essential and Premium**
+
+    - Support restoring Essential backups to Premium instances.
+
+        You can now use **Cross Plan Restore** to restore a backup snapshot from an active or deleted TiDB Cloud Essential instance to a new TiDB Cloud Premium instance, making it easier to migrate workloads from Essential to Premium or recover data in Premium. This feature supports Essential instances hosted on AWS and running TiDB version `CLOUD.202603.x` or later.
+
+        For more information, see [Restore backups from a different plan type](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type).
+
+- **Console changes**
+
+    - TiDB Cloud now supports organization-level multi-factor authentication (MFA) enforcement for password sign-in.
+
+        Organization owners can enable this setting in **Organization Settings** > **Authentication** to require members who sign in with a password to set up personal MFA or complete MFA verification before accessing the organization in the TiDB Cloud console.
+
+        For more information, see [Enforce multi-factor authentication for an organization](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization).
+
+## November 24, 2026
+
+**General changes**
+
+- **TiDB Cloud Premium**
+
+    - TiDB Cloud Premium introduces organization-level management for Customer-Managed Encryption Keys (CMEK) on AWS and Alibaba Cloud. In addition, the **Dual-Layer Data Encryption** option is now renamed to **Enhanced Data Encryption** in the console.
+
+        - You can register and authorize a CMEK once under **Organization Settings** > **CMEK**, and then reuse this CMEK for **Enhanced Data Encryption** in the same cloud provider and region.
+        - You can enable **Enhanced Data Encryption** when creating a TiDB Cloud Premium instance or on an existing TiDB Cloud Premium instance.
+
+      When restoring a CMEK-protected Premium backup, TiDB Cloud automatically matches the original key, which must be registered and available in the original cloud provider and region. TiDB Cloud also prevents you from removing a key while it is still required by an instance, backup snapshot, or in-progress restore.
+
+      For more information, see [Enhanced Data Encryption](https://docs.pingcap.com/tidbcloud/enhanced-data-encryption-premium/?plan=premium).
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated supports skipping pre-import compatibility checks on a per-import basis.
+
+        - For each import, you can enable the **Ignore compatibility checks** option on the import page to skip CDC and Point-in-time Restore (PITR) compatibility checks without requesting a cluster-level workaround from TiDB Cloud Support.
+        - The **Ignore compatibility checks** option is disabled by default and applies only to the import in which it is enabled.
+
+      For more information, see the import documentation:
+
+        - [Import Sample Data (SQL Files) from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-sample-data/)
+        - [Import CSV Files from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-csv-files/)
+        - [Import Apache Parquet Files from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-parquet-files/)
+
+**Console changes**
+
+- TiDB Cloud now streamlines the Cross-Plan Restore experience with a unified entry point and a simplified two-step workflow.
+
+    You can easily restore backups from an active or deleted TiDB Cloud Dedicated cluster hosted on AWS to a new TiDB Cloud Essential or Premium instance. Select a backup, configure the destination instance's capacity, encryption, and high availability, and review the estimated monthly price before restoring.
+
+    For more information, see the following documentation:
+
+    - [Restore backups from a different plan type to a new TiDB Cloud Essential instance](https://docs.pingcap.com/tidbcloud/backup-and-restore-serverless/?plan=essential#restore-backups-from-a-different-plan-type)
+    - [Restore backups from a different plan type to a new TiDB Cloud Premium instance](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)
+
 ## November 10, 2026
 
 **Console changes**
@@ -615,7 +674,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         You can use your own keys in Alibaba Cloud Key Management Service (KMS) to encrypt data at rest, giving you greater control over data security and compliance.
 
-        This feature is now available upon request. For more information, see [Dual-Layer Data Encryption](/tidb-cloud/premium/dual-layer-data-encryption-premium.md).
+        This feature is now available upon request. For more information, see [Enhanced Data Encryption](/tidb-cloud/premium/enhanced-data-encryption-premium.md).
 
     - Provide two new TTL monitoring metrics on the **Metrics** page (**Instance Overview** tab) for TiDB Cloud Premium instances.
 
