@@ -76,7 +76,8 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
         - **Push filters into full-text index scans.** Add filter columns to the index to apply filters before selecting the top-ranked results. The `exact` attribute supports `=` and `IN`. The `path_hierarchy` attribute supports `LIKE` prefix filters that end at a path delimiter, such as `path LIKE '/src/%'`.
         - **Match prefixes and substrings with the `NGRAM` parser.** For example, an index defined with `WITH PARSER NGRAM(min_gram=3, max_gram=3)` lets a search for `handle` match `HandleRequest`, `RequestHandler`, and `handle_error`.
         - **Search multiple columns with a single full-text index.** `FTS_MATCH_WORD('query', col1, col2)` matches rows in which any of the specified columns matches the query and combines their BM25 scores.
-        - **Create multiple full-text indexes on the same table.** The same column can use different parsers across indexes. Use the `USE_INDEX` optimizer hint to select an index and its parser, or `IGNORE_INDEX` to exclude an index. Without a hint, the optimizer selects an index automatically without comparing parsers.
+        - **Choose a parser for each scored column at query time.** Define multiple parsers for a column in one full-text index, then specify the parser by name after the column in the query, for example, `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`. In a multi-column query, one index must provide all the requested column and parser combinations.
+        - **Create multiple full-text indexes on the same table.** The same column can use different parsers across indexes. Use the `USE_INDEX` optimizer hint to select an index or `IGNORE_INDEX` to exclude one.
 
       For more information, see [Full-Text Search with SQL](/ai/guides/vector-search-full-text-search-sql.md).
 
