@@ -1,6 +1,7 @@
 ---
 title: TiDB Best Practices
 summary: Learn the best practices for deploying, configuring, and using TiDB effectively.
+aliases: ['/best-practices/readonly-nodes/','/tidb/stable/readonly-nodes/','/tidb/dev/readonly-nodes/']
 ---
 
 # TiDB Best Practices
