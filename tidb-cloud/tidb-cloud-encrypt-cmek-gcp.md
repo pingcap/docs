@@ -83,7 +83,7 @@ If you are in the `Organization Owner` role of your organization, you can create
     </div>
     <div label="Use gcloud CLI" value="cli">
 
-    Run the following commands. Replace `<PROJECT_ID>`, `<KEY_RING>`, `<FULL_KEY_NAME>`, and `<REGION>` with your own values. The `--project` flag makes sure that the key is created in the same Google Cloud project that you reference in step 7, and `--purpose=encryption` creates a symmetric key for encrypt and decrypt operations.
+    Run the following commands. Replace `<PROJECT_ID>`, `<KEY_RING>`, `<FULL_KEY_NAME>`, and `<REGION>` with your own values. The `--project` flag specifies the Google Cloud project in which to create the key. Use the same `<PROJECT_ID>` when entering the key resource name in the TiDB Cloud console in later steps. The `--purpose=encryption` flag creates a symmetric key for encrypt and decrypt operations.
 
     ```shell
     gcloud kms keyrings create <KEY_RING> --location=<REGION> --project=<PROJECT_ID>
