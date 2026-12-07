@@ -71,9 +71,13 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 - **TiDB Cloud Starter**
 
-    - Full-text search in [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) now supports the following capabilities in public preview in select regions:
+    - Extend the full-text search capabilities for [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter).
 
-        - **Push filters into full-text index scans.** Add filter columns to the index to apply filters before selecting the top-ranked results. The `exact` attribute supports `=` and `IN`. The `path_hierarchy` attribute supports `LIKE` prefix filters that end at a path delimiter, such as `path LIKE '/src/%'`.
+        Previously, a table could have only one `MULTILINGUAL` or `STANDARD` full-text index, with a single scored column and no filter pushdown.
+
+        Now you can:
+
+        - **Push metadata filters into full-text index scans.** Add filter columns to the index to apply filters before selecting the top-ranked results. The `exact` attribute supports `=` and `IN`. The `path_hierarchy` attribute supports `LIKE` prefix filters that end at a path delimiter, such as `path LIKE '/src/%'`.
         - **Match prefixes and substrings with the `NGRAM` parser.** For example, an index defined with `WITH PARSER NGRAM(min_gram=3, max_gram=3)` lets a search for `handle` match `HandleRequest`, `RequestHandler`, and `handle_error`.
         - **Search multiple columns with a single full-text index.** `FTS_MATCH_WORD('query', col1, col2)` matches rows in which any of the specified columns matches the query and combines their BM25 scores.
         - **Choose a parser for each scored column at query time.** Define multiple parsers for a column in one full-text index, then specify the parser by name after the column in the query, for example, `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`. In a multi-column query, one index must provide all the requested column and parser combinations.
