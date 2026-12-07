@@ -106,7 +106,7 @@ If you are in the `Organization Owner` role of your organization, you can create
     - **Compute Engine Service Agent (Cluster Disks)**: `service-<PROJECT_NUMBER>@compute-system.iam.gserviceaccount.com`
     - **Cloud Storage Service Agent (Backups)**: `service-<PROJECT_NUMBER>@gs-project-accounts.iam.gserviceaccount.com`
 
-    `<PROJECT_NUMBER>` is the number of the Dedicated project where your clusters run. Use the values displayed in the TiDB Cloud console rather than copying the preceding patterns, because the format of service agent emails is subject to change.
+    `<PROJECT_NUMBER>` is the Google Cloud project number associated with the corresponding service agent, not a TiDB Cloud Dedicated project ID. Copy both complete service agent identities from the TiDB Cloud console. Do not assume that the Google Cloud project containing your KMS key is also the project associated with these service agents.
 
     <SimpleTab groupId="method">
     <div label="Use Google Cloud console" value="console">
@@ -159,7 +159,7 @@ If you are in the `Organization Owner` role of your organization, you can create
 
 ### Step 3. Create a cluster
 
-Under the project configured in [Step 2](#step-2-add-the-cmek-configuration), create a TiDB Cloud Dedicated cluster hosted on Google Cloud. For detailed steps, refer to [Create a TiDB Cloud Dedicated Cluster](/tidb-cloud/create-tidb-cluster.md).
+Under the project configured in [Step 2](#step-2-add-the-cmek-configuration), create a TiDB Cloud Dedicated cluster hosted on Google Cloud. For more information, see [Create a TiDB Cloud Dedicated Cluster](/tidb-cloud/create-tidb-cluster.md).
 
 When you select a cloud provider and region, the appropriate encryption key is automatically matched. If no key is available for your provider and region, the console displays a tip to help you create one.
 
@@ -170,6 +170,10 @@ When you select a cloud provider and region, the appropriate encryption key is a
 ## Rotate CMEK
 
 You can configure [automatic key rotation](https://cloud.google.com/kms/docs/key-rotation) in Cloud KMS. With this rotation enabled, you do not need to update the CMEK configuration in TiDB Cloud.
+
+> **Warning:**
+>
+> Cloud KMS rotation creates a new key version; it does not automatically re-encrypt existing data. Keep earlier key versions enabled for as long as cluster data or retained backups depend on them. Disabling a required version makes that data inaccessible, and destroying it can cause permanent data loss.
 
 ## Revoke and restore CMEK
 
