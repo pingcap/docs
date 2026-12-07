@@ -75,9 +75,9 @@ Rules for column attributes:
 - A column can have multiple attributes, separated by commas inside `WITH (...)`. For example, `path WITH (exact, path_hierarchy)` makes the column support both equality filters and path prefix filters.
 - A scored column can declare more than one parser attribute, such as `content_text WITH (multilingual, ngram(...))`. A query selects one of them with the `WITH PARSER` clause that follows the column in `FTS_MATCH_WORD()`. Without the clause, the column uses the first parser attribute in the index definition. See [Select a parser for a scored column](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column).
 - The same type of parser can appear only once per column. You cannot define two parsers of the same type with different parameters on one column.
-- Parser attributes and filter attributes cannot coexist on the same column. A column is either a scored column or a filter column, not both.
+- Parser attributes and filter attributes can coexist on the same column. For example, `content_text WITH (ngram(...), exact)` makes the column both a scored column and a filter column, so one index can score on it and filter on it at the same time.
 - Attribute parameters have default values. You can omit any parameter to use its default. See [Column attribute reference](#column-attribute-reference).
-- Filter attribute columns inherit the collation of the corresponding TiDB column. Case sensitivity of filter matching is determined by the column collation. For example, with `utf8mb4_bin` filters are case-sensitive; with `utf8mb4_general_ci` they are case-insensitive.
+- The `exact` attribute uses byte-level comparison directly, so it is case-sensitive.
 
 #### Column attribute reference
 
@@ -85,7 +85,7 @@ Rules for column attributes:
 | :-- | :-- | :-- | :-- |
 | `multilingual` | None | - | Language-aware tokenizer that matches complete tokens. Case-insensitive. |
 | `ngram` | `min_gram`, `max_gram`, `granularity`, `lower_case` | `min_gram=3`, `max_gram=3`, `granularity='word'`, `lower_case=true` | Character-level n-gram tokenizer that supports prefix, infix, and suffix substring matching. See [The NGRAM parser](#the-ngram-parser). |
-| `exact` | None | - | Exact-value matching using inverted posting lists. Supports `=` and `IN`. Used for tenant IDs, status, tags, and other low-cardinality filters. |
+| `exact` | None | - | Exact-value matching using inverted posting lists. Byte-level comparison, so case-sensitive. Supports `=` and `IN`. Used for tenant IDs, status, tags, and other low-cardinality filters. |
 | `path_hierarchy` | `delimiter` | `delimiter='/'` | Hierarchical prefix matching for path-like values. Supports prefix matching such as `col LIKE '/src/%'`. The prefix must align with a delimiter boundary. |
 
 To customize the delimiter of `path_hierarchy`:
