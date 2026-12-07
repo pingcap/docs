@@ -269,7 +269,7 @@ TiDB Cloudは、新しいインスタンスへのデータ復元をサポート�
 
 <CustomContent plan="premium">
 
-### 別のプランタイプからバックアップを復元する {#restore-backups-from-a-different-plan-type}
+### 異なるプランタイプからバックアップを復元する {#restore-backups-from-a-different-plan-type}
 
 **Cross Plan Restore** 機能を使用すると、次のいずれかのソースからバックアップスナップショットを新しい {{{ .premium }}} インスタンスに復元できます。
 
