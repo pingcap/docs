@@ -77,7 +77,7 @@ Rules for column attributes:
 - The same type of parser can appear only once per column. You cannot define two parsers of the same type with different parameters on one column.
 - Parser attributes and filter attributes can coexist on the same column. For example, `content_text WITH (ngram(...), exact)` makes the column both a scored column and a filter column, so one index can score on it and filter on it at the same time.
 - Attribute parameters have default values. You can omit any parameter to use its default. See [Column attribute reference](#column-attribute-reference).
-- The `exact` attribute uses byte-level comparison directly, so it is case-sensitive.
+- The `exact` attribute uses byte-level comparison directly, and it is case-sensitive.
 
 #### Column attribute reference
 
