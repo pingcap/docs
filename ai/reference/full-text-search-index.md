@@ -12,6 +12,7 @@ To run full-text queries against a full-text index, see [Full-Text Search Functi
 > **Note:**
 >
 > Currently, full-text search is in public preview and **available only on {{{ .starter }}}**.
+
 ## Create a full-text index
 
 You can create a full-text index on a new table with `CREATE TABLE`, or add one to an existing table with `ALTER TABLE`. TiDB supports two definition syntaxes:
