@@ -25,8 +25,10 @@ Once CMEK is enabled for a project, all clusters created within that project enc
 
 ## Prerequisites
 
-- You are in the `Organization Owner` role of your organization.
+- You have the `Organization Owner` role in your organization.
 - You have a Dedicated project with CMEK enabled. If you do not have one, see [Step 1](#step-1-create-a-cmek-enabled-dedicated-project).
+- The [Cloud KMS API](https://console.cloud.google.com/apis/library/cloudkms.googleapis.com) is enabled in the Google Cloud project that will contain your key.
+- You have permission to create key rings and keys and update the key’s IAM policy in that Google Cloud project (`cloudkms.keyRings.create`, `cloudkms.cryptoKeys.create`, and `cloudkms.cryptoKeys.setIamPolicy`). Ask your Google Cloud administrator to grant these permissions if needed.
 
 ## Enable CMEK
 
@@ -34,7 +36,7 @@ If you want to encrypt your data using the key owned by your account, take the f
 
 ### Step 1. Create a CMEK-enabled Dedicated project
 
-If you are in the `Organization Owner` role of your organization, you can create a CMEK-enabled project by performing the following steps:
+If you have the `Organization Owner` role in your organization, you can create a CMEK-enabled project by performing the following steps:
 
 1. In the [TiDB Cloud console](https://tidbcloud.com), navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page of your organization, and then click **Create Project**.
 2. In the displayed dialog, enter a project name.
@@ -123,7 +125,7 @@ If you are in the `Organization Owner` role of your organization, you can create
     </div>
     <div label="Use gcloud CLI" value="cli">
 
-    Run the following commands. Replace `<PROJECT_ID>`, `<KEY_RING>`, `<FULL_KEY_NAME>`, `<REGION>`, and `<PROJECT_NUMBER>` with your own values.
+    Run the following commands. Replace `<PROJECT_ID>`, `<KEY_RING>`, `<FULL_KEY_NAME>`, and `<REGION>` with your own values. In the first command, use the `<PROJECT_NUMBER>` from the **Compute Engine Service Agent** identity displayed in the TiDB Cloud console. In the second command, use the `<PROJECT_NUMBER>` from the **Cloud Storage Service Agent** identity.
 
     ```shell
     gcloud kms keys add-iam-policy-binding <FULL_KEY_NAME> \
@@ -187,15 +189,17 @@ If you need to temporarily revoke TiDB Cloud's access to the CMEK key, follow th
 
     > **Note:**
     >
-    > Removing the key-level role bindings revokes access to all versions of the key at once, provided that neither service agent also holds a decrypt-capable role granted at the key ring or project level. If such an inherited grant exists, remove it at that level as well. Alternatively, disable every enabled version of the key, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. Record which versions you disable so that you can re-enable them when you restore access.
+    > Removing the key-level role bindings revokes access to all versions of the key, provided that neither service agent also holds a decrypt-capable role granted at the key ring, project, folder, or organization level. If such an inherited grant exists, remove it at the level where it is granted. Alternatively, disable every enabled version of the key, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. Record which versions you disable so that you can re-enable them when you restore access.
 
-2. In the TiDB Cloud console, pause the clusters that use this key, that is, the clusters in the region of the key. Clusters in other regions use their own regional keys and are not affected.
+2. In the TiDB Cloud console, pause only the TiDB Cloud Dedicated clusters that use this key.
 
 > **Note:**
+>
+> Disabling a key version does not immediately prevent its use. [Cloud KMS](https://docs.cloud.google.com/kms/docs/consistency) typically applies the change within one minute, but propagation can take several hours in exceptional cases. [Compute Engine](https://docs.cloud.google.com/compute/docs/disks/customer-managed-encryption#disable_or_destroy_a_cmek) documents a delay of up to one hour for key disablement. A disabled key version or a paused cluster alone does not confirm that revocation has taken effect.
 >
 > After you revoke TiDB Cloud's access to the CMEK key, Compute Engine disks attached to running VMs remain accessible until the VMs shut down. After you pause the clusters that use this key, TiDB Cloud can no longer decrypt their data. As a result, operations that require access to the key, such as resuming a paused cluster, creating a backup, and restoring a backup, fail until you restore the access.
 
 After revoking TiDB Cloud's access to the CMEK key, if you need to restore the access, follow these steps:
 
-1. In the [Google Cloud console](https://console.cloud.google.com/), re-enable the key versions that you disabled, and restore the role bindings for both service agents.
+1. In the [Google Cloud console](https://console.cloud.google.com/), re-enable the key versions that you disabled and restore all IAM role bindings that you removed for both service agents at the levels where they were originally granted.
 2. In the TiDB Cloud console, resume the clusters that you paused.
