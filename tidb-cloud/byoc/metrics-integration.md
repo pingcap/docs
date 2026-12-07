@@ -146,7 +146,7 @@ BYOC ダッシュボードの JSON テンプレートには、あらかじめ定
 | ダッシュボード | 説明 | ダウンロード |
 |:---|:---|:---|
 | インスタンスダッシュボード | 個々の BYOC インスタンスのメトリクスを表示します。監視するインスタンスを選択するには、**Instance ID** フィルターを使用します。 | [インスタンスダッシュボード JSON](https://github.com/pingcap/docs/blob/release-8.5/tidb-cloud/byoc/metrics-dashboard-instance.json) |
-| Resource Pool ダッシュボード | リソースプールのメトリクスを表示します。監視するリソースプールを選択するには、**Resource Pool ID** フィルターを使用します。 | [Resource Pool ダッシュボード JSON](https://github.com/pingcap/docs/blob/release-8.5/tidb-cloud/byoc/metrics-dashboard-resource-pool.json) |
+| リソースプールダッシュボード | リソースプールのメトリクスを表示します。監視するリソースプールを選択するには、**Resource Pool ID** フィルターを使用します。 | [リソースプールダッシュボード JSON](https://github.com/pingcap/docs/blob/release-8.5/tidb-cloud/byoc/metrics-dashboard-resource-pool.json) |
 
 ダッシュボードをインポートするには、次の手順を実行します。
 
