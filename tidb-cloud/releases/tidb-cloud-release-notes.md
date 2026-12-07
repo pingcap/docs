@@ -73,7 +73,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
     - Extend the full-text search capabilities for [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter).
 
-        Previously, a table could have only one `MULTILINGUAL` or `STANDARD` full-text index, with a single scored column and no filter pushdown.
+        Previously, a table could have only one `MULTILINGUAL` or `STANDARD` full-text index. Each index supported only one scored column and did not support filter pushdown.
 
         Now you can:
 
