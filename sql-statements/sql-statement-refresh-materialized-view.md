@@ -47,9 +47,13 @@ The clauses must appear in the order shown in the syntax. `AS OF TIMESTAMP` is s
 
 `FAST` refresh applies changes recorded in materialized view logs since the last successful refresh. You can use `AS OF TIMESTAMP` to bound the refresh at a specified timestamp.
 
+If a source log is missing or the input-log baseline has changed, `FAST` refresh returns error `8183`. Ensure that the required source logs exist, and run a supported `COMPLETE` refresh method to rebuild the baseline. For more information, see [Materialized view troubleshooting](/materialized-views.md#troubleshooting).
+
 ### COMPLETE IN PLACE
 
 `COMPLETE IN PLACE` recomputes the materialized view query by deleting all current rows and inserting the complete result. TiDB performs the delete and insert operations in one transaction.
+
+This method is not supported if the materialized view has its own materialized view log. Use `COMPLETE DELTA APPLY` or `COMPLETE OUT OF PLACE` instead.
 
 ### COMPLETE DELTA APPLY
 

@@ -183,6 +183,19 @@ Use the following global system variables to control how long TiDB retains job h
 
 Both variables default to `168` hours (7 days) and accept values from `1` to `8760` hours. TiDB periodically deletes expired history records for jobs that are no longer running. It also deletes the oldest non-running records when either history table exceeds 1,000,000 rows, so records can be removed before the configured retention time expires. These settings control job history retention; materialized view log data is managed by [purge jobs](#purge-a-materialized-view-log).
 
+## Troubleshooting
+
+Materialized view maintenance uses the following error codes:
+
+| Error code | Cause | Action |
+| --- | --- | --- |
+| `8182` | A materialized view maintenance operation encounters an advisory-lock conflict or a concurrent log schema change. This can occur during refresh, materialized view log creation or alteration, purge, or out-of-place refresh cutover. | Wait for the conflicting operation to finish, and then retry. |
+| `8183` | A `FAST` refresh cannot use its input logs because a source log is missing or the current input logs differ from the baseline registered by the last successful refresh. | Ensure that the required source logs exist, and run a supported `COMPLETE` refresh method to rebuild the baseline before retrying `FAST` refresh. |
+
+For example, when an upstream materialized view runs `COMPLETE OUT OF PLACE`, TiDB replaces its output log. A dependent materialized view then returns error `8183` on `FAST` refresh and requires a `COMPLETE` refresh. Refresh affected materialized views in dependency order. If a materialized view has its own log, use `COMPLETE DELTA APPLY` or `COMPLETE OUT OF PLACE` to rebuild it; `COMPLETE IN PLACE` is not supported for a materialized view with a log.
+
+Row-lock timeouts and deadlocks retain their existing error codes. For more information, see [Error Codes and Troubleshooting](/error-codes.md).
+
 ## Limitations
 
 - You cannot drop, rename, or make invisible the automatically created index on a materialized view's grouping columns, including when this index is a primary key. Refresh operations require this index. You can manage additional user-created non-unique indexes. For details, see [Index restrictions](/sql-statements/sql-statement-create-materialized-view.md#index-restrictions).
@@ -191,8 +204,51 @@ Both variables default to `168` hours (7 days) and accept values from `1` to `87
 
 ## Compatibility
 
-- <!-- TODO: describe MySQL compatibility gaps or version-specific behavior. -->
-- <!-- TODO: describe behavior differences across TiDB versions or storage layouts. -->
+<!-- TODO: describe MySQL compatibility gaps or version-specific behavior. -->
+
+### TiCDC
+
+<!-- Source: pingcap/ticdc feature/release-8.5-materialized-view-8.5.8 at 7176bbdcd21f5ce46d491b065a2510d546b065e2; pingcap/tiflow release-8.5-20261109-v8.5.8. -->
+
+TiCDC support for materialized views depends on the architecture and downstream type:
+
+| TiCDC architecture | Downstream | Materialized view behavior |
+| --- | --- | --- |
+| New architecture | Kafka | Sends ordinary `CREATE TABLE` and `DROP TABLE` events for materialized view creation and deletion, together with materialized view row changes. |
+| New architecture | MySQL, TiDB, and other non-Kafka sinks | Skips materialized view DDL and row changes while continuing to advance replication progress. Materialized view events are also excluded from redo logs. |
+| Classic architecture | All downstream types | Excludes materialized views, their logs, and shadow tables from replication, even when `force-replicate` is enabled. |
+
+For Kafka changefeeds using the new architecture, materialized views follow the same table filters and [valid-index requirements](/ticdc/ticdc-overview.md#valid-index) as ordinary tables. Unless `force-replicate` is enabled, a materialized view needs a primary key or a unique index whose columns are all `NOT NULL`. The generated `CREATE TABLE` includes visible columns and primary and unique keys. It does not reproduce the materialized view query or refresh schedule downstream.
+
+Materialized view logs and shadow tables are internal objects and are not replicated. During a `COMPLETE OUT OF PLACE` refresh, TiCDC switches replication to the replacement physical table at cutover. The cutover event is not sent downstream.
+
+> **Note:**
+>
+> TiCDC does not copy the data produced by the initial materialized view build or backfill rows written to a shadow table before an out-of-place cutover. If a downstream consumer needs the initial contents or the complete result of an out-of-place refresh, load those contents separately.
+
+Base tables remain eligible for replication under the usual TiCDC requirements. To maintain materialized views in a downstream TiDB cluster, replicate the base tables and create and maintain the materialized views separately in that cluster.
+
+### BR snapshot restore
+
+<!-- Source: pingcap/tidb feature/release-8.5-materialized-view at ee39593a63a2896f447fa2a718f39a987283de2f, including PR #72903. -->
+
+[BR snapshot restore](/br/br-snapshot-guide.md) supports materialized views and their logs when restoring a full snapshot backup. BR first restores base tables, then automatically recreates materialized view logs and materialized views in dependency order, including nested materialized views. It rebuilds their contents from the restored base tables instead of importing the backed-up materialized view and log rows. Shadow tables are skipped.
+
+BR preserves materialized view and log definitions, user-created indexes, refresh and purge schedule definitions, and SQL settings captured when the materialized view was defined. It assigns new dependency IDs and initializes fresh maintenance metadata. Previous refresh and purge progress, history, and alert state are not restored.
+
+Only public materialized view logs and materialized views whose initial build has completed are recreated. When using table filters, include the base tables, logs, and materialized views needed by the dependency chain. Materialized view restoration is not supported for incremental snapshot restores.
+
+### Point-in-time recovery (PITR)
+
+[PITR](/br/br-pitr-guide.md) supports rebuilding materialized views and their logs when restoring a full snapshot backup together with log backups. After restoring the base-table data and replaying logs, BR recreates the materialized view logs and materialized views in dependency order using their definitions at the recovery time point. Materialized views dropped before that time point are not recreated.
+
+With checkpoint recovery enabled, you can resume an interrupted rebuild by rerunning the same restore task. BR reuses completed objects and waits for unfinished materialized view builds. Materialized view restoration does not support chained log-only restores.
+
+For both snapshot restore and PITR, BR waits for configured base-table TiFlash replicas to become ready before building a materialized view. When `--wait-tiflash-ready` is enabled, BR also waits for TiFlash replicas of rebuilt materialized views and logs.
+
+> **Note:**
+>
+> Restored materialized views are recomputed from the base-table data at the backup or recovery time point. If a materialized view was stale at that time point, its rebuilt contents can differ from the stored result in the source cluster. The rebuilt materialized views have fresh maintenance progress and can subsequently use `FAST` refresh.
 
 ## See also
 
