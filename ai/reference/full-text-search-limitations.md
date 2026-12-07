@@ -98,8 +98,6 @@ This document describes the known limitations of full-text search in TiDB.
 
 - The default `mysql` client strips optimizer hints such as `USE_INDEX`, which silently changes the index and therefore the parser a query uses. Run the client with `-c` or `--comments` when you test hinted full-text queries, and check `SHOW WARNINGS` or the `EXPLAIN` output to confirm that a hint takes effect. A `WITH PARSER` clause is part of the function argument list and is not stripped.
 
-<!-- TODO(docs-fv830): confirm the exact error code and message text for (1) WITH PARSER with parameters, (2) a parser the column does not have, (3) parsers across scored columns that no single index satisfies -->
-
 - Exact phrase matching, where all query tokens must appear consecutively and in the specified order, is not supported yet.
 - Only `INNER JOIN` is supported with full-text search. Outer joins (`LEFT`, `RIGHT`, and `FULL`) and comma-separated table lists, which form an implicit `CROSS JOIN`, are not supported yet.
 - In compound statements (`UNION`, `UNION ALL`, `EXCEPT`, and `INTERSECT`), each branch matches its full-text index independently. Branches do not share a single index scan, and the outer `ORDER BY` and `LIMIT` are not pushed into the full-text scans.
