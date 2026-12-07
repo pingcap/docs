@@ -89,6 +89,22 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 **General changes**
 
+- **TiDB Cloud Starter**
+
+    - Extend the full-text search capabilities for [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter).
+
+        Previously, a table could have only one `MULTILINGUAL` or `STANDARD` full-text index. Each index supported only one scored column and did not support filter pushdown.
+
+        Now you can:
+
+        - **Push metadata filters into full-text index scans.** Add filter columns to the index to apply filters before selecting the top-ranked results. The `exact` attribute supports `=` and `IN`. The `path_hierarchy` attribute supports `LIKE` prefix filters that end at a path delimiter, such as `path LIKE '/src/%'`.
+        - **Match prefixes and substrings with the `NGRAM` parser.** For example, an index defined with `WITH PARSER NGRAM(min_gram=3, max_gram=3)` lets a search for `handle` match `HandleRequest`, `RequestHandler`, and `handle_error`.
+        - **Search multiple columns with a single full-text index.** `FTS_MATCH_WORD('query', col1, col2)` matches rows in which any of the specified columns matches the query and combines their BM25 scores.
+        - **Choose a parser for each scored column at query time.** Define multiple parsers for a column in one full-text index, then specify the parser by name after the column in the query, for example, `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`. In a multi-column query, one index must provide all the requested column and parser combinations.
+        - **Create multiple full-text indexes on the same table.** The same column can use different parsers across indexes. Use the `USE_INDEX` optimizer hint to select an index or `IGNORE_INDEX` to exclude one.
+
+      For more information, see [Full-Text Search with SQL](/ai/guides/vector-search-full-text-search-sql.md).
+
 - **TiDB Cloud Essential**
 
     - TiDB Cloud Essential now supports **Regional High Availability** (public preview) in `Tokyo (ap-northeast-1)`, with support for additional regions rolling out gradually.
@@ -249,9 +265,9 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 **General changes**
 
-* **TiDB Cloud CLI**
+- TiDB Cloud CLI
 
-  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) is now available in public preview for managing [TiDB Cloud Starter](/tidb-cloud/select-cluster-tier.md#starter) instances and file systems in TiDB Cloud Filesystem. TiDB Cloud Filesystem is a serverless distributed file system designed for AI agents and automation workloads.
+  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) is now available in public preview for managing [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) instances and file systems in TiDB Cloud Filesystem. TiDB Cloud Filesystem is a serverless distributed file system designed for AI agents and automation workloads.
 
   You can use `ti` directly or let your scripts, CI jobs, and AI agents run it to automate TiDB Cloud workflows. With `ti`, you can create and manage TiDB Cloud Starter instances, execute SQL statements, and create and access persistent file system workspaces through file commands or supported mounts. JSON output by default, JMESPath output queries, and support for `--wait` and `--dry-run` on applicable commands simplify automation.
 
