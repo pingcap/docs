@@ -21,11 +21,17 @@ You can encrypt all communications using TLS to ensure the confidentiality and i
 
 ## Data access control
 
+TiDB Cloud Dedicated supports using AWS KMS, Azure Key Vault, and Google Cloud KMS to provide CMEK.
+
 For {{{ .dedicated }}} clusters with Customer-Managed Encryption Keys (CMEK) enabled, TiDB Cloud provides encryption for both data at rest and backups.
 
 Combined with robust key management mechanisms, you can control the lifecycle and usage of encryption keys, further enhancing data security and compliance.
 
-For more information, see [Encryption at Rest Using Customer-Managed Encryption Keys on AWS](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md) and [Encryption at Rest Using Customer-Managed Encryption Keys on Azure](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md).
+For more information, see the following documentation:
+
+- [Encryption at Rest Using Customer-Managed Encryption Keys on AWS](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [Encryption at Rest Using Customer-Managed Encryption Keys on Azure](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 ## Database access control
 
