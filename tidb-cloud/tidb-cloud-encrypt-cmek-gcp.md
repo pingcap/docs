@@ -50,7 +50,7 @@ If you are in the `Organization Owner` role of your organization, you can create
 
 1. On the [**My TiDB**](https://tidbcloud.com/tidbs) page of your organization, click **Organization Settings** > **CMEK** in the left navigation pane.
 
-2. Select the **Dedicated** key scope, and then click **Add CMEK** in the upper-right corner.
+2. Click the **Dedicated** tab, and then click **Add CMEK** in the upper-right corner.
 
     > **Note:**
     >
