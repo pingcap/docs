@@ -23,21 +23,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting).
 
-* Improve index selection and predicate pushdown [#58361](https://github.com/pingcap/tidb/issues/58361) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2334-->
+* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490-->
 
-    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
-
-    For more information, see [Documentation](link).
-
-* Remove redundant predicates from OR conditions [#58998](https://github.com/pingcap/tidb/issues/58998) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2333-->
-
-    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
-
-    For more information, see [Documentation](link).
-
-* Introduce a low-latency performance mode for TiCDC changefeeds [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490-->
-
-    TiCDC now supports a new event filter option ignore-update-only-columns for Kafka sinks, which filters out UPDATE events when all changed columns are limited to the configured list. Downstream systems can now skip redundant traffic from periodic bookkeeping-only upserts (for example, version or updated_at). Kafka sinks only.
+    TiCDC now supports `performance-mode = "low-latency"`, which coordinates higher-frequency scheduling across the replication pipeline to substantially reduce checkpoint-ts lag for latency-sensitive downstream consumers (tested 45–70% improvement). Set it in the changefeed replication config to enable; the default `throughput` mode is unchanged, at the cost of modestly higher CPU. This is an experimental switch and may change in future releases.
 
     For more information, see [Documentation](link).
 
@@ -148,5 +136,10 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 ### Other changes
 
 ## Improvements
+
++ TiDB
+
+    - (WIP) Improve index selection and predicate pushdown [#58361](https://github.com/pingcap/tidb/issues/58361) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2334-->
+    - (WIP) Remove redundant predicates from OR conditions [#58998](https://github.com/pingcap/tidb/issues/58998) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2333-->
 
 ## Bug fixes
