@@ -52,12 +52,12 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
 
     ```bash
     # Inject the current TI_FS_TOKEN from a secret manager before running this command.
-    umask 077
+    refresh_result=$(mktemp "${TMPDIR:-/tmp}/ti-refreshed-token.XXXXXX") &&
     TI_REGION_CODE="aws-us-east-1" \
-    ti fs refresh-file-system-token --grace 5m > ./refreshed-token.json
+    ti fs refresh-file-system-token --grace 5m > "$refresh_result"
     ```
 
-    Save the returned `fs_token` in your secret manager and update consumers before `previous_expires_at`. The CLI does not update an external secret manager or the calling shell's `TI_FS_TOKEN`.
+    `mktemp` creates a fresh file accessible only to your user. Save the `fs_token` from `$refresh_result` in your secret manager and update consumers before `previous_expires_at`, if a grace period was granted. Then remove the temporary file. The CLI does not update an external secret manager or the calling shell's `TI_FS_TOKEN`.
 
 - Refresh the selected local credential:
 
@@ -75,11 +75,14 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
     printf '\n' >&2
     export TI_FS_TOKEN
 
-    # Capture the one-time replacement and update the external secret manager yourself.
+    # Capture the one-time replacement in a fresh private file.
+    refresh_result=$(mktemp "${TMPDIR:-/tmp}/ti-refreshed-token.XXXXXX") &&
     TI_REGION_CODE="aws-us-east-1" \
-    ti fs refresh-file-system-token > ./refreshed-token.json
+    ti fs refresh-file-system-token > "$refresh_result"
     unset TI_FS_TOKEN
     ```
+
+    Store the `fs_token` from `$refresh_result` in your secret manager, update consumers, and remove the temporary file.
 
 - Change the token lifetime during refresh:
 
@@ -104,7 +107,7 @@ During the grace period, the previous token value retains its permitted access b
 
 A grace period does not bypass active local mount checks or replace credentials inside running mounts. Stop writers and unmount known local mounts before rotating their token. Coordinate replacement and remounting on other machines before the window closes.
 
-Do not delete the token ID to retire only the old value: both values share that ID, so deletion revokes the replacement too. Let the grace period expire. Refreshing an owner token preserves its ID and does not revoke its scoped tokens; deleting that owner token does revoke them.
+Do not delete the token ID to retire only the old value: both values share that ID, so deletion revokes the replacement too. Let the grace period expire.
 
 ## Related documentation
 

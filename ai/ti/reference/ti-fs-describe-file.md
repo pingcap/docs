@@ -53,9 +53,20 @@ When available, the JSON result includes:
 | --- | --- |
 | `file_type` | The reported file classification. |
 | `btime` | Creation time as Unix seconds. |
-| `media` | Probed container metadata, such as duration, dimensions, aspect ratio, frame rate, bit rate, and per-track codec, profile, language, sample rate, and channel count. |
+| `media.file_type` | The file classification determined by the media probe. |
+| `media.container` | Container format name. |
+| `media.duration_seconds` | Duration in seconds. |
+| `media.width`, `media.height` | Image or video dimensions in pixels. |
+| `media.aspect_ratio` | Aspect ratio, such as `4:3`. |
+| `media.frame_rate` | Frame rate in frames per second. |
+| `media.bit_rate` | Bit rate in bits per second. |
+| `media.streams[].type` | Track type, such as `audio` or `video`. |
+| `media.streams[].codec`, `media.streams[].profile` | Track codec and codec profile. |
+| `media.streams[].language` | Track language tag. |
+| `media.streams[].sample_rate` | Audio sample rate in hertz. |
+| `media.streams[].channels` | Number of audio channels. |
 
-Metadata that the probe does not report is omitted rather than represented as a measured zero. For example, audio files can omit dimensions, and images can omit duration. Text output summarizes available media and track information and shows `Probe type:` when the probe classification differs from the stored content type.
+Metadata that the probe does not report is omitted rather than represented as a measured zero. For example, audio files can omit dimensions, and images can omit duration. Text output summarizes available media and track information and shows `Probe type:` when `media.file_type` is non-empty and differs from the top-level `file_type`.
 
 Use `--query` to select metadata for scripts:
 

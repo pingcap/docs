@@ -46,7 +46,7 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
 
 The JSON result contains `file_system_id`, `events`, `total`, and, when another page might be available, `next_before_id`. Each event includes `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available. `total` counts events matching the filters and is independent of the pagination cursor.
 
-Pass `next_before_id` to `--before-id` to request older events, or use `--all` to follow the cursors automatically. A full page can include a cursor even when the next page is empty.
+Pass `next_before_id` to `--before-id` and repeat the original filters to request older matching events, or use `--all` to follow the cursors automatically with the same filters. A full page can include a cursor even when the next page is empty.
 
 Text output includes `TIME`, `TYPE`, `STATUS`, `AUTHOR`, and `SUMMARY` columns, the number of shown and matching events, and the next-page cursor when present.
 
@@ -71,12 +71,12 @@ The change log records state-changing operations. Reads and requests rejected be
       --query 'events[].{type: type, status: status, summary: summary}'
     ```
 
-- Read the next page using the returned cursor:
+- Read the next page of failed operations using the cursor from the first example:
 
     ```bash
     ti fs list-file-system-events \
       --file-system-id "<file-system-id>" \
-      --before-id <next-before-id> --limit 50
+      --status failed --before-id <next-before-id> --limit 20 --output text
     ```
 
 ## Related documentation
