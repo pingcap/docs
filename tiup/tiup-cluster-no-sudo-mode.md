@@ -83,10 +83,10 @@ This document takes the `tidb` user as an example.
         ```shell
         uid=$(id -u tidb)
         pid=$(systemctl show "user@${uid}.service" --property MainPID --value)
-        grep "Max open files" "/proc/${pid}/limits"
+        grep -E "Max (open files|stack size|core file size)" "/proc/${pid}/limits"
         ```
 
-        If the actual value is still lower than expected, configure a system-level drop-in for `user@<UID>.service`, and then restart the user manager:
+        If any of these values is still lower than expected, use the `root` user to configure a system-level drop-in for `user@<UID>.service`, and then restart the user manager:
 
         ```shell
         uid=$(id -u tidb)
@@ -94,7 +94,7 @@ This document takes the `tidb` user as an example.
         cat > "/etc/systemd/system/user@${uid}.service.d/override.conf" <<'EOF'
         [Service]
         LimitNOFILE=1000000
-        LimitSTACK=32768
+        LimitSTACK=32M
         LimitCORE=infinity
         EOF
         systemctl daemon-reload
