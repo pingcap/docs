@@ -41,14 +41,56 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
     ti fs describe-file --file-system-id <file-system-id> --path /reports/report.md
     ```
 
-## Media metadata
+- Select media duration and track codecs for a script:
 
-The following JSON fields describe file and media metadata:
+    ```bash
+    ti fs describe-file --file-system-id "<file-system-id>" \
+      --path /media/clip.mp4 \
+      --query '{duration_seconds: media.duration_seconds, codecs: media.streams[].codec}'
+    ```
+
+## Output
+
+The command returns file or directory metadata as JSON by default. Use `--output text` for a readable summary. Media files can also include a `media` object with container and track information.
+
+### Common metadata
+
+Every result includes `path`, `size_bytes`, and `is_dir`. Other metadata fields are included when applicable. The main fields are:
 
 | Field | Description |
 | --- | --- |
-| `file_type` | File classification derived from the stored `content_type`. |
+| `path` | Remote file or directory path. |
+| `size_bytes` | Size in bytes. |
+| `is_dir` | `true` for a directory; `false` for a file. |
+| `revision` | Revision number. |
+| `mtime` | Modification time as Unix seconds. |
 | `btime` | Creation time as Unix seconds. |
+| `content_type` | Stored MIME content type, such as `text/plain` or `video/mp4`. |
+| `file_type` | Classification derived from `content_type`: `image`, `audio`, `video`, `document`, `archive`, or `other`. |
+| `mode`, `has_mode` | Numeric POSIX mode bits and an indicator that mode metadata is available. |
+| `resource_id` | Resource identifier. |
+| `nlink` | Number of hard links. |
+| `tags` | File tags as key-value pairs. |
+| `semantic_text` | Extracted text or a generated content description. |
+
+Example JSON for a non-media file (some fields omitted):
+
+```json
+{
+  "path": "/reports/report.md",
+  "size_bytes": 23,
+  "is_dir": false,
+  "content_type": "text/markdown",
+  "file_type": "document"
+}
+```
+
+### Media metadata
+
+Images, audio, and video files return the same common metadata. When media probing succeeds, the result also includes a `media` object with the following fields:
+
+| Field | Description |
+| --- | --- |
 | `media.file_type` | File classification determined by inspecting media content and tracks. |
 | `media.container` | Container format name. |
 | `media.duration_seconds` | Duration in seconds. |
@@ -62,12 +104,16 @@ The following JSON fields describe file and media metadata:
 | `media.streams[].sample_rate` | Audio sample rate in hertz. |
 | `media.streams[].channels` | Number of audio channels. |
 
-The two classifications can differ. For example, a `video/mp4` file containing only audio tracks can have `file_type: video` and `media.file_type: audio`. Text output shows `Probe type:` when `media.file_type` is present and differs from `file_type`.
+`file_type` and `media.file_type` can differ. For example, a `video/mp4` file containing only audio tracks can have `file_type: video` and `media.file_type: audio`. Text output shows `Probe type:` when `media.file_type` is present and differs from `file_type`.
 
 Example JSON for a video file with an audio track (some fields omitted):
 
 ```json
 {
+  "path": "/media/clip.mp4",
+  "size_bytes": 4096,
+  "is_dir": false,
+  "content_type": "video/mp4",
   "file_type": "video",
   "media": {
     "file_type": "video",
@@ -82,15 +128,7 @@ Example JSON for a video file with an audio track (some fields omitted):
 }
 ```
 
-Missing measurements are omitted rather than returned as zero. In this example, the audio track has no video dimensions. The entire `media` object can be absent for non-media files or when probing is unavailable or fails.
-
-Use `--query` to select metadata for scripts:
-
-```bash
-ti fs describe-file --file-system-id "<file-system-id>" \
-  --path /media/clip.mp4 \
-  --query '{duration_seconds: media.duration_seconds, codecs: media.streams[].codec}'
-```
+Fields that do not apply or cannot be determined are omitted. For example, the audio track above has no `width` or `height` fields. An omitted field does not represent a measured value of zero. The `media` object is omitted for non-media files or when probing is unavailable or fails.
 
 ## Related documentation
 

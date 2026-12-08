@@ -65,18 +65,6 @@ The service currently records the following event types. Use the exact value wit
 
 New event types can be added. To find types recorded for your file system, omit `--type` and inspect `events[].type` in the result.
 
-## Output
-
-JSON output includes `file_system_id`, `events`, `total`, and an optional `next_before_id` cursor. Each event contains `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available.
-
-`total` counts matching events across all pages. One operation can produce multiple events, such as `started` followed by `succeeded` or `failed`, so this count can exceed the number of operations.
-
-Use `--all` to retrieve all matching events automatically. To paginate manually, pass `next_before_id` to `--before-id` and repeat your original filters. The service returns a cursor for a full page even if no older events remain, so the next page can be empty. Stop when `next_before_id` is omitted.
-
-Text output shows `TIME`, `TYPE`, `STATUS`, `AUTHOR`, and `SUMMARY` columns, event counts, and the next-page cursor when present.
-
-The log records the management operations listed above. Reads, token refresh, and requests rejected before an event starts are not recorded. [Application journals](/tidb-cloud-filesystem/use-filesystem-journals.md) contain entries written by your applications or agents and are separate from this log.
-
 ## Examples
 
 - Inspect recent failed operations:
@@ -112,6 +100,18 @@ The log records the management operations listed above. Reads, token refresh, an
       --file-system-id "<file-system-id>" \
       --status failed --before-id <next-before-id> --limit 20 --output text
     ```
+
+## Output
+
+JSON output includes `file_system_id`, `events`, `total`, and an optional `next_before_id` cursor. Each event contains `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available.
+
+`total` counts matching events across all pages. One operation can produce multiple events, such as `started` followed by `succeeded` or `failed`, so this count can exceed the number of operations.
+
+Use `--all` to retrieve all matching events automatically. To paginate manually, pass `next_before_id` to `--before-id` and repeat your original filters. The service returns a cursor for a full page even if no older events remain, so the next page can be empty. Stop when `next_before_id` is omitted.
+
+Text output shows `TIME`, `TYPE`, `STATUS`, `AUTHOR`, and `SUMMARY` columns, event counts, and the next-page cursor when present.
+
+The log records the management operations listed above. Reads, token refresh, and requests rejected before an event starts are not recorded. [Application journals](/tidb-cloud-filesystem/use-filesystem-journals.md) contain entries written by your applications or agents and are separate from this log.
 
 ## Related documentation
 
