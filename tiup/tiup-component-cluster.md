@@ -1,6 +1,6 @@
 ---
 title: TiUP Cluster
-summary: TiUP Cluster is a cluster management component of TiUP written in Golang. It is used for daily operations and maintenance, including deploying, starting, shutting down, destroying, elastic scaling, upgrading TiDB clusters, and managing TiDB cluster parameters. The syntax for using TiUP Cluster is "tiup cluster [command] [flags]". Supported commands include import, template, check, deploy, list, display, start, stop, restart, scale-in, scale-out, upgrade, prune, edit-config, reload, patch, rename, clean, destroy, audit, replay, enable, disable, meta backup, meta restore, and help.
+summary: TiUP Cluster is a cluster management component of TiUP written in Golang. It is used for daily operations and maintenance, including deploying, starting, shutting down, destroying, elastic scaling, upgrading TiDB clusters, and managing TiDB cluster parameters. The syntax for using TiUP Cluster is "tiup cluster [command] [flags]". Supported commands include import, template, check, deploy, list, display, start, stop, restart, scale-in, scale-out, upgrade, prune, edit-config, reload, patch, rename, clean, destroy, detach-grafana, audit, replay, enable, disable, meta backup, meta restore, and help.
 ---
 
 # TiUP Cluster
@@ -79,6 +79,7 @@ tiup cluster [command] [flags]
 - [rename](/tiup/tiup-component-cluster-rename.md): renames a cluster
 - [clean](/tiup/tiup-component-cluster-clean.md): deletes data from the specified cluster
 - [destroy](/tiup/tiup-component-cluster-destroy.md): destroys a specified cluster
+- [tiup cluster detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md): removes the specified Grafana instance from TiUP management while retaining its running status and files
 - [audit](/tiup/tiup-component-cluster-audit.md): queries the operation audit log of a specified cluster
 - [replay](/tiup/tiup-component-cluster-replay.md): retries the specified command
 - [enable](/tiup/tiup-component-cluster-enable.md): enables the auto-enabling of the cluster service after a machine is restarted
