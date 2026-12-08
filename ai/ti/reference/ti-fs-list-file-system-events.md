@@ -30,7 +30,7 @@ ti fs list-file-system-events
 ## Options
 
 - `--file-system-id <string>`: Specify the file system whose change log is read. This option is required; `TI_FS_FILE_SYSTEM_ID` does not replace it.
-- `--type <string>`: Filter by event type. Repeat the flag or separate values with commas. If omitted, all types are included.
+- `--type <string>`: Filter by an [event type](#event-types). Repeat the flag or separate values with commas. If omitted, all types are included.
 - `--status <string>`: Filter by `started`, `succeeded`, `failed`, `cancelled`, or `skipped`.
 - `--author <string>`: Match the recorded author exactly, for example, `user@example.com`.
 - `--author-contains <string>`: Match a case-insensitive substring of the recorded author.
@@ -42,15 +42,40 @@ ti fs list-file-system-events
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
 
+## Event types
+
+The service currently records the following event types. Use the exact value with `--type`.
+
+| Event type | Operation |
+| --- | --- |
+| `EventCreateFilesystem` | Creates a file system. |
+| `EventDeleteFilesystem` | Deletes a file system. |
+| `EventUpdateFilesystem` | Updates file system metadata. |
+| `EventUpdateFilesystemQuota` | Updates usage limits. |
+| `EventUpdateFilesystemProject` | Changes the associated project. |
+| `EventUpdateFilesystemExtractConfig` | Updates content extraction configuration. |
+| `EventUpdateFilesystemEmbeddingConfig` | Updates embedding configuration. |
+| `EventUpdateFilesystemObjectNamespace` | Updates the object-storage namespace binding. |
+| `EventDeleteFilesystemObjectNamespace` | Clears the object-storage namespace binding. |
+| `EventGenerateFilesystemToken` | Generates a file system token. |
+| `EventRevokeFilesystemToken` | Revokes a file system token. |
+| `EventActivateFilesystemToken` | Activates a file system token. |
+| `EventDeactivateFilesystemToken` | Deactivates a file system token. |
+| `EventUpdateMigrationFilesystemState` | Updates file system migration state. |
+
+New event types can be added. To find types recorded for your file system, omit `--type` and inspect `events[].type` in the result.
+
 ## Output
 
-The JSON result contains `file_system_id`, `events`, `total`, and, when another page might be available, `next_before_id`. Each event includes `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available. `total` counts events matching the filters and is independent of the pagination cursor.
+JSON output includes `file_system_id`, `events`, `total`, and an optional `next_before_id` cursor. Each event contains `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available.
 
-Pass `next_before_id` to `--before-id` and repeat the original filters to request older matching events, or use `--all` to follow the cursors automatically with the same filters. A full page can include a cursor even when the next page is empty.
+`total` counts matching events across all pages. One operation can produce multiple events, such as `started` followed by `succeeded` or `failed`, so this count can exceed the number of operations.
 
-Text output includes `TIME`, `TYPE`, `STATUS`, `AUTHOR`, and `SUMMARY` columns, the number of shown and matching events, and the next-page cursor when present.
+Use `--all` to retrieve all matching events automatically. To paginate manually, pass `next_before_id` to `--before-id` and repeat your original filters. The service returns a cursor for a full page even if no older events remain, so the next page can be empty. Stop when `next_before_id` is omitted.
 
-The change log records state-changing operations. Reads and requests rejected before an event is started do not produce entries. An operation can have a `started` event and a separate terminal event, so event counts do not represent operation counts. Application journal entries are separate from this change log.
+Text output shows `TIME`, `TYPE`, `STATUS`, `AUTHOR`, and `SUMMARY` columns, event counts, and the next-page cursor when present.
+
+The log records the management operations listed above. Reads, token refresh, and requests rejected before an event starts are not recorded. [Application journals](/tidb-cloud-filesystem/use-filesystem-journals.md) contain entries written by your applications or agents and are separate from this log.
 
 ## Examples
 
@@ -60,6 +85,15 @@ The change log records state-changing operations. Reads and requests rejected be
     ti fs list-file-system-events \
       --file-system-id "<file-system-id>" \
       --status failed --limit 20 --output text
+    ```
+
+- Inspect token generation and revocation events:
+
+    ```bash
+    ti fs list-file-system-events \
+      --file-system-id "<file-system-id>" \
+      --type EventGenerateFilesystemToken,EventRevokeFilesystemToken \
+      --output text
     ```
 
 - Retrieve all matching events for an author:

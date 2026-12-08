@@ -51,9 +51,9 @@ When available, the JSON result includes:
 
 | Field | Description |
 | --- | --- |
-| `file_type` | The reported file classification. |
+| `file_type` | File classification derived from the stored `content_type`. |
 | `btime` | Creation time as Unix seconds. |
-| `media.file_type` | The file classification determined by the media probe. |
+| `media.file_type` | File classification determined by inspecting media content and tracks. |
 | `media.container` | Container format name. |
 | `media.duration_seconds` | Duration in seconds. |
 | `media.width`, `media.height` | Image or video dimensions in pixels. |
@@ -66,14 +66,34 @@ When available, the JSON result includes:
 | `media.streams[].sample_rate` | Audio sample rate in hertz. |
 | `media.streams[].channels` | Number of audio channels. |
 
-Metadata that the probe does not report is omitted rather than represented as a measured zero. For example, audio files can omit dimensions, and images can omit duration. Text output summarizes available media and track information and shows `Probe type:` when `media.file_type` is non-empty and differs from the top-level `file_type`.
+The two classifications can differ. For example, a `video/mp4` file containing only audio tracks can have `file_type: video` and `media.file_type: audio`. Text output shows `Probe type:` when `media.file_type` is present and differs from `file_type`.
+
+Example JSON for a video file with an audio track (some fields omitted):
+
+```json
+{
+  "file_type": "video",
+  "media": {
+    "file_type": "video",
+    "duration_seconds": 2.5,
+    "width": 320,
+    "height": 240,
+    "streams": [
+      {"index": 0, "type": "video", "codec": "h264", "width": 320, "height": 240},
+      {"index": 1, "type": "audio", "codec": "aac", "sample_rate": 44100, "channels": 2}
+    ]
+  }
+}
+```
+
+Missing measurements are omitted rather than returned as zero. In this example, the audio track has no video dimensions. The entire `media` object can be absent for non-media files or when probing is unavailable or fails.
 
 Use `--query` to select metadata for scripts:
 
 ```bash
 ti fs describe-file --file-system-id "<file-system-id>" \
   --path /media/clip.mp4 \
-  --query '{kind: file_type, tracks: media.streams[].type}'
+  --query '{duration_seconds: media.duration_seconds, codecs: media.streams[].codec}'
 ```
 
 ## Related documentation

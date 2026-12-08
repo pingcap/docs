@@ -5,7 +5,7 @@ summary: Rotate one file system token and return its replacement plaintext once.
 
 # ti fs refresh-file-system-token
 
-Rotates the supplied file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to request a limited overlap while you distribute the replacement.
+Rotates the supplied owner or scoped file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to request a limited overlap while you distribute the replacement.
 
 > **Note:**
 >
@@ -101,9 +101,13 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
 
 ## Grace period behavior
 
-The result always reports the granted `grace_seconds`, which can be shorter than requested. A zero value means there is no overlap; `previous_expires_at` is omitted in that case.
+The result reports the granted `grace_seconds`, which can be shorter than requested. A zero value means there is no overlap; `previous_expires_at` is omitted in that case.
 
-During the grace period, the previous token value retains its permitted access but cannot refresh itself. Attempting to refresh it returns HTTP 409. Only the immediately previous value is retained: another refresh replaces that window. Disabling or revoking the token invalidates both values, even before the window ends.
+During the grace period, the previous token value can still authorize its permitted operations. The following restrictions apply:
+
+- The previous value cannot refresh itself. Attempts return HTTP 409.
+- Each refresh can keep at most one previous value. Refreshing A to B and then B to C invalidates A, even if its original grace period has not ended. B uses the grace period granted by the second refresh.
+- Disabling or revoking the token invalidates both the current and previous values, even before the grace period ends.
 
 A grace period does not bypass active local mount checks or replace credentials inside running mounts. Stop writers and unmount known local mounts before rotating their token. Coordinate replacement and remounting on other machines before the window closes.
 
