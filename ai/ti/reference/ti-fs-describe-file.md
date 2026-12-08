@@ -41,6 +41,30 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
     ti fs describe-file --file-system-id <file-system-id> --path /reports/report.md
     ```
 
+## Media metadata
+
+> **Note:**
+>
+> Media metadata output is pending release in `ti`. It also requires a compatible bundled file system runtime. Older runtimes can omit these fields.
+
+When available, the JSON result includes:
+
+| Field | Description |
+| --- | --- |
+| `file_type` | The reported file classification. |
+| `btime` | Creation time as Unix seconds. |
+| `media` | Probed container metadata, such as duration, dimensions, aspect ratio, frame rate, bit rate, and per-track codec, profile, language, sample rate, and channel count. |
+
+Metadata that the probe does not report is omitted rather than represented as a measured zero. For example, audio files can omit dimensions, and images can omit duration. Text output summarizes available media and track information and shows `Probe type:` when the probe classification differs from the stored content type.
+
+Use `--query` to select metadata for scripts:
+
+```bash
+ti fs describe-file --file-system-id "<file-system-id>" \
+  --path /media/clip.mp4 \
+  --query '{kind: file_type, tracks: media.streams[].type}'
+```
+
 ## Related documentation
 
 - [TiDB Cloud Filesystem CLI Command Reference](/ai/ti/reference/ti-filesystem.md)

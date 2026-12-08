@@ -196,13 +196,15 @@ To replace an owner token, [generate another owner token with the CLI](#generate
 
 Use [`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-token.md) to rotate a file system token.
 
+To allow time to distribute the replacement, request a grace period with `--grace`, for example, `--grace 5m`. This option is pending release in the CLI; check `ti fs refresh-file-system-token --help` before using it. The service accepts up to 24 hours and shortens the window if either the old or new token expires sooner. The result reports the actual `grace_seconds` and `previous_expires_at`. During that window, the old value can still authorize permitted operations but cannot refresh itself. Another refresh replaces the previous grace window; disabling or revoking the token also invalidates the old value. A grace period does not update credentials held by existing mounts or bypass the CLI check for active local mounts.
+
 When you refresh a locally stored token, the CLI automatically updates the local credential. When you refresh a token provided through `--fs-token` or `TI_FS_TOKEN`, the CLI returns the new token in the command output without storing it locally.
 
 > **Note:**
 >
 > If a refresh request times out, the service might have rotated the token without returning the new value to you. Do not retry with the old token. Generate a new owner token using TiDB Cloud API credentials.
 
-Before retiring a token, distribute and validate its replacement. Then revoke the old token by its token ID:
+If you generate an independent replacement token instead of refreshing the existing one, distribute and validate the replacement before revoking the old token by its token ID. Do not delete the token ID after a refresh to retire only its old value: the replacement uses the same ID, so deletion revokes it too.
 
 ```shell
 ti fs delete-file-system-token \

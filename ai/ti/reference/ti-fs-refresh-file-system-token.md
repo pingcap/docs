@@ -5,7 +5,11 @@ summary: Rotate one file system token and return its replacement plaintext once.
 
 # ti fs refresh-file-system-token
 
-Rotates the supplied file system token and returns its replacement value once. The previous value stops working after authentication changes propagate, which can take approximately 10 seconds.
+Rotates the supplied file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to request a limited overlap while you distribute the replacement.
+
+> **Note:**
+>
+> The `--grace` option and the output fields `grace_seconds` and `previous_expires_at` are pending release. Check `ti fs refresh-file-system-token --help` for support in your CLI build.
 
 > **Warning:**
 >
@@ -22,6 +26,7 @@ ti fs refresh-file-system-token
   [--file-system-id <string>]
   [--fs-token <string>]
   [--ttl <duration>]
+  [--grace <duration>]
   [--dry-run]
   [--help]
   [--version]
@@ -35,10 +40,24 @@ ti fs refresh-file-system-token
 - `--dry-run`: Validate token selection, region, TTL, and known local mount conflicts without rotating the token.
 - `--help`: Display help information.
 - `--version`: Display version information.
+- `--grace <duration>`: Keep the previous value valid for a non-negative duration in whole seconds, up to 24 hours. Omit it or set `0s` for no grace period. The service shortens the window to the earlier of the old and new token expiration times. Negative values, sub-second values, and values above 24 hours are rejected locally.
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
 
+When `--grace` is supplied, `--dry-run` validates the grace period and includes a `rotation_grace` check without rotating the token.
+
 ## Examples
+
+- Allow five minutes to distribute a replacement token:
+
+    ```bash
+    # Inject the current TI_FS_TOKEN from a secret manager before running this command.
+    umask 077
+    TI_REGION_CODE="aws-us-east-1" \
+    ti fs refresh-file-system-token --grace 5m > ./refreshed-token.json
+    ```
+
+    Save the returned `fs_token` in your secret manager and update consumers before `previous_expires_at`. The CLI does not update an external secret manager or the calling shell's `TI_FS_TOKEN`.
 
 - Refresh the selected local credential:
 
@@ -76,6 +95,16 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
     ti fs refresh-file-system-token --ttl 720h
     unset TI_FS_TOKEN
     ```
+
+## Grace period behavior
+
+The result always reports the granted `grace_seconds`, which can be shorter than requested. A zero value means there is no overlap; `previous_expires_at` is omitted in that case.
+
+During the grace period, the previous token value retains its permitted access but cannot refresh itself. Attempting to refresh it returns HTTP 409. Only the immediately previous value is retained: another refresh replaces that window. Disabling or revoking the token invalidates both values, even before the window ends.
+
+A grace period does not bypass active local mount checks or replace credentials inside running mounts. Stop writers and unmount known local mounts before rotating their token. Coordinate replacement and remounting on other machines before the window closes.
+
+Do not delete the token ID to retire only the old value: both values share that ID, so deletion revokes the replacement too. Let the grace period expire. Refreshing an owner token preserves its ID and does not revoke its scoped tokens; deleting that owner token does revoke them.
 
 ## Related documentation
 
