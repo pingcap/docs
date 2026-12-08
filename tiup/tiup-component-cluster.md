@@ -79,7 +79,7 @@ tiup cluster [command] [flags]
 - [rename](/tiup/tiup-component-cluster-rename.md): renames a cluster
 - [clean](/tiup/tiup-component-cluster-clean.md): deletes data from the specified cluster
 - [destroy](/tiup/tiup-component-cluster-destroy.md): destroys a specified cluster
-- [tiup cluster detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md): removes the specified Grafana instance from TiUP management while retaining its running status and files
+- [detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md): removes the specified Grafana instance from TiUP management while retaining its running status and files
 - [audit](/tiup/tiup-component-cluster-audit.md): queries the operation audit log of a specified cluster
 - [replay](/tiup/tiup-component-cluster-replay.md): retries the specified command
 - [enable](/tiup/tiup-component-cluster-enable.md): enables the auto-enabling of the cluster service after a machine is restarted
