@@ -8,6 +8,20 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 8, 2026
+
+**General changes**
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated now supports customer-managed encryption keys (CMEK) using Google Cloud KMS.
+
+        Organization owners can configure a Google Cloud KMS key for a CMEK-enabled Dedicated project under **Organization Settings** > **CMEK**. When creating a cluster in that project, TiDB Cloud automatically uses the key configured for the selected Google Cloud region to encrypt node disks and backup data for the cluster.
+
+        The key must be in the same region as the clusters, and the CMEK configuration cannot be changed or removed after creation.
+
+        For more information, see [Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp).
+
 ## December 1, 2026
 
 **General changes**
