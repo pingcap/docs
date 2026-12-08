@@ -127,7 +127,7 @@ export TI_REGION_CODE="<filesystem-region-code>"
 ti fs list-files --path /workspace
 ```
 
-The `--allow` value uses the format `<path>:<comma-separated-operations>`. Supported operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. In this example, the token permits `read`, `list`, and `write` operations under `/workspace`. The service accepts at most 100 path scopes and a token lifetime of up to seven days.
+The `--allow` value uses the format `<path>:<comma-separated-operations>`. Supported operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. In this example, the token permits `read`, `list`, and `write` operations under `/workspace`. Each scoped token can include up to 100 distinct path prefixes, specified with separate `--allow` options. One prefix with multiple operations, such as `--allow /workspace:read,list,write`, counts as one entry. The token lifetime can be up to seven days.
 
 To mount the directory with this token, specify `--remote-path /workspace`. A token restricted to `/workspace` cannot mount the file system root `/`.
 
@@ -184,7 +184,9 @@ To rotate a token, use the CLI, because the TiDB Cloud console does not provide 
 
 > **Warning:**
 >
-> Revoking an owner token also permanently revokes its scoped tokens, including disabled ones. Issue and distribute scoped tokens from the replacement owner before revoking the old owner, and coordinate any mounts using the affected tokens. Older scoped tokens with no recorded issuing owner are revoked when any owner token in the file system is revoked. Disabling an owner token does not revoke its scoped tokens.
+> Revoking an owner token also revokes the scoped tokens it issued, including disabled scoped tokens. Older scoped tokens with no recorded issuing owner are also revoked when any owner token in the file system is revoked.
+>
+> To preserve access, [generate a new owner token](#generate-an-owner-token) and use it to issue replacement scoped tokens. Update applications and verify access before revoking the old owner token. For affected mounts, stop writers, close files, unmount successfully, and remount with the new tokens first.
 
 <SimpleTab groupId="console-cli">
 

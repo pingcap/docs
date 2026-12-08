@@ -46,7 +46,7 @@ ti fs generate-file-system-scoped-token
 ## Options
 
 - `--ttl <duration>`: Set a finite positive token lifetime that resolves to whole seconds, up to seven days (`168h`). This option is required. The service enforces the lifetime limit.
-- `--allow <prefix:ops>`: Allow operations under one remote path prefix. Repeat this option for multiple prefixes, up to 100 path scopes. Operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. This option is required.
+- `--allow <prefix:ops>`: Allow operations under one remote path prefix. Repeat this option to grant one token access to up to 100 distinct path prefixes. Each `--allow` entry counts once, regardless of how many operations it contains. For example, `--allow /workspace:read,list,write` is one entry. Operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. This option is required.
 - `--file-system-id <string>`: Assert the file system ID embedded in the owner token. This option is required only when loading a locally stored owner token.
 - `--fs-token <string>`: Supply the file system owner token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--subject <string>`: Set an optional server-side audit label of at most 64 bytes. It is not a unique selector.
