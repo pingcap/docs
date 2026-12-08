@@ -5,11 +5,11 @@ summary: Rotate one file system token and return its replacement plaintext once.
 
 # ti fs refresh-file-system-token
 
-Rotates the supplied owner or scoped file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to request a limited overlap while you distribute the replacement.
+Rotates the supplied owner or scoped file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to keep the old token value usable while you update applications to use the new value.
 
 > **Warning:**
 >
-> Refresh is not idempotent. If the request succeeds but you do not receive the response, do not retry with the old token. Generate and distribute a replacement token instead.
+> Refresh is not idempotent. If the request succeeds but you do not receive the response, do not retry with the old token. Generate another token and update applications to use it instead.
 
 > **Note:**
 >
@@ -44,7 +44,9 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
 
 ## Examples
 
-- Allow five minutes to distribute a replacement token:
+For mounted file systems, stop writers, close open files, and successfully unmount before refreshing their token. Mount again with the new value afterward. A grace period does not update credentials inside a running mount.
+
+- Request five minutes to update applications to use the new token:
 
     ```bash
     # Inject the current TI_FS_TOKEN from a secret manager before running this command.
@@ -53,7 +55,7 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
     ti fs refresh-file-system-token --grace 5m > "$refresh_result"
     ```
 
-    `mktemp` creates a fresh file accessible only to your user. Save the `fs_token` from `$refresh_result` in your secret manager and update consumers before `previous_expires_at`, if a grace period was granted. Then remove the temporary file. The CLI does not update an external secret manager or the calling shell's `TI_FS_TOKEN`.
+    `mktemp` creates a fresh file accessible only to your user. Use the `fs_token` saved in `$refresh_result` to [update applications during the grace period](#update-applications-during-the-grace-period). After saving the new token in your credential store, remove the temporary file.
 
 - Refresh the selected local credential:
 
@@ -78,7 +80,7 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
     unset TI_FS_TOKEN
     ```
 
-    Store the `fs_token` from `$refresh_result` in your secret manager, update consumers, and remove the temporary file.
+    Save the `fs_token` from `$refresh_result` in your secret manager and update the credentials used by your applications. Then remove the temporary file.
 
 - Change the token lifetime during refresh:
 
@@ -95,19 +97,28 @@ When `--grace` is supplied, `--dry-run` validates the grace period and includes 
     unset TI_FS_TOKEN
     ```
 
-## Grace period behavior
+## Output
 
-The result reports the granted `grace_seconds`, which can be shorter than requested. A zero value means there is no overlap; `previous_expires_at` is omitted in that case.
+The JSON output from `ti fs refresh-file-system-token` contains the new token value in `fs_token`. The following fields tell you how long applications can continue using the old value:
 
-During the grace period, the previous token value can still authorize its permitted operations. The following restrictions apply:
+| Field | Description |
+| --- | --- |
+| `grace_seconds` | Actual grace period in seconds. It can be shorter than requested if either token expires sooner. `0` means the old value has no grace period. |
+| `previous_expires_at` | Time when the old value stops working. Omitted when `grace_seconds` is `0`. |
 
-- The previous value cannot refresh itself. Attempts return HTTP 409.
-- Each refresh can keep at most one previous value. Refreshing A to B and then B to C invalidates A, even if its original grace period has not ended. B uses the grace period granted by the second refresh.
-- Disabling or revoking the token invalidates both the current and previous values, even before the grace period ends.
+When refreshing a locally stored token, `ti` automatically updates the local credential. If you supply the token through `TI_FS_TOKEN` or `--fs-token`, you must update that source yourself. The command does not update an external secret manager or credentials held by other applications.
 
-A grace period does not bypass active local mount checks or replace credentials inside running mounts. Stop writers and unmount known local mounts before rotating their token. Coordinate replacement and remounting on other machines before the window closes.
+## Update applications during the grace period
 
-Do not delete the token ID to retire only the old value: both values share that ID, so deletion revokes the replacement too. Let the grace period expire.
+During the grace period, applications can use either the old or new token value with the same permissions. Complete these steps before the `previous_expires_at` deadline returned by the refresh command:
+
+1. Save the new `fs_token` in your secret manager or application credential store.
+2. Update each application, script, or CI job that uses the old token. For example, replace its `TI_FS_TOKEN` value. Restart processes that read credentials only at startup.
+3. Verify that these applications can access their required paths with the new value. After the deadline, the old value no longer works.
+
+Use the new value for subsequent refresh commands. Refreshing with the old value returns HTTP 409. Wait until applications have switched to the new value before refreshing again: another refresh invalidates the older value retained by the first grace period.
+
+The old value stops working automatically at `previous_expires_at`. Do not run `delete-file-system-token` to retire it: both values share the same token ID, so this would also revoke the new value. Disabling the token also blocks both values before the deadline. Authentication changes can take approximately 10 seconds to propagate.
 
 ## Related documentation
 

@@ -186,7 +186,7 @@ To rotate a token, use the CLI, because the TiDB Cloud console does not provide 
 
 <div label="Console" value="console">
 
-To replace a scoped token in the TiDB Cloud console, [create a new token](#generate-and-delegate-a-scoped-token) with the required path, permissions, and expiration. Distribute and validate the new token before retiring the old one. Then, go to the **Access Tokens** page of the target file system, locate the row of the old token, click **...**, and then select **Delete**.
+To replace a scoped token in the TiDB Cloud console, [create a new token](#generate-and-delegate-a-scoped-token) with the required path, permissions, and expiration. Update applications to use the new token and verify access before retiring the old one. Then, go to the **Access Tokens** page of the target file system, locate the row of the old token, click **...**, and then select **Delete**.
 
 To replace an owner token, [generate another owner token with the CLI](#generate-an-owner-token) before deleting the old one in the TiDB Cloud console.
 
@@ -196,7 +196,7 @@ To replace an owner token, [generate another owner token with the CLI](#generate
 
 Use [`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-token.md) to rotate a file system token.
 
-To allow time to distribute the replacement, request a grace period with `--grace`, for example, `--grace 5m`. The service accepts up to 24 hours and shortens the window if either the old or new token expires sooner. The result reports the granted `grace_seconds`. When this is greater than zero, `previous_expires_at` gives the deadline for using the old value; otherwise, that field is omitted. During that window, the old value can still authorize permitted operations but cannot refresh itself. Another refresh replaces the previous grace window; disabling or revoking the token also invalidates the old value. A grace period does not update credentials held by existing mounts or bypass the CLI check for active local mounts.
+To keep the old token usable while you update applications, request a grace period, for example, `--grace 5m`. Complete the updates before the `previous_expires_at` deadline in the command output. This field is omitted if no grace period is granted. For the update procedure, see [Update applications during the grace period](/ai/ti/reference/ti-fs-refresh-file-system-token.md#update-applications-during-the-grace-period).
 
 When you refresh a locally stored token, the CLI automatically updates the local credential. When you refresh a token provided through `--fs-token` or `TI_FS_TOKEN`, the CLI returns the new token in the command output without storing it locally.
 
@@ -204,7 +204,7 @@ When you refresh a locally stored token, the CLI automatically updates the local
 >
 > If a refresh request times out, the service might have rotated the token without returning the new value to you. Do not retry with the old token. Generate a new owner token using TiDB Cloud API credentials.
 
-If you generate an independent replacement token instead of refreshing the existing one, distribute and validate the replacement before revoking the old token by its token ID. Do not delete the token ID after a refresh to retire only its old value: the replacement uses the same ID, so deletion revokes it too.
+If you generate an independent replacement token instead of refreshing the existing one, update applications to use the replacement and verify access before revoking the old token by its token ID. Do not delete the token ID after a refresh to retire only its old value: the replacement uses the same ID, so deletion revokes it too.
 
 ```shell
 ti fs delete-file-system-token \

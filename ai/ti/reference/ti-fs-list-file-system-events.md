@@ -5,7 +5,7 @@ summary: Inspect file system change events by type, status, and author, and pagi
 
 # ti fs list-file-system-events
 
-Lists recorded change events for one file system, newest first. The command requires TiDB Cloud API credentials and an explicit `--file-system-id`. A file system token cannot authorize this request. You do not need a locally stored token for the file system.
+Lists recorded change events for one file system, newest first. Specify its ID with `--file-system-id` and authenticate with TiDB Cloud API credentials. File system tokens cannot authorize this command.
 
 > **Note:**
 >
@@ -29,16 +29,18 @@ ti fs list-file-system-events
 
 ## Options
 
-- `--file-system-id <string>`: Specify the file system whose change log is read. This option is required; `TI_FS_FILE_SYSTEM_ID` does not replace it.
-- `--type <string>`: Filter by an [event type](#event-types). Repeat the flag or separate values with commas. If omitted, all types are included.
-- `--status <string>`: Filter by `started`, `succeeded`, `failed`, `cancelled`, or `skipped`.
-- `--author <string>`: Match the recorded author exactly, for example, `user@example.com`.
-- `--author-contains <string>`: Match a case-insensitive substring of the recorded author.
-- `--limit <int32>`: Set the page size from 0 through 200. The default is `0`, which uses the service default of 50 events.
-- `--before-id <int64>`: Return events older than this event ID. The default is `0`, which starts at the newest page. Negative values are rejected.
-- `--all`: Follow pagination cursors and return all matching events. `--limit` controls each page size.
-- `--help`: Display help information.
-- `--version`: Display version information.
+| Option | Required | Description |
+| --- | --- | --- |
+| `--file-system-id <string>` | Yes | File system whose change log is read. Specify this option explicitly; `TI_FS_FILE_SYSTEM_ID` does not replace it. |
+| `--type <string>` | No | Filter by an [event type](#event-types). Repeat the flag or separate values with commas. If omitted, include all types. |
+| `--status <string>` | No | Filter by `started`, `succeeded`, `failed`, `cancelled`, or `skipped`. |
+| `--author <string>` | No | Match the recorded author exactly, for example, `user@example.com`. |
+| `--author-contains <string>` | No | Match a case-insensitive substring of the recorded author. |
+| `--limit <int32>` | No | Page size from 0 through 200. The default is `0`, which uses the service default of 50 events. |
+| `--before-id <int64>` | No | Return events older than this event ID. The default is `0`, which starts at the newest page. Negative values are rejected. |
+| `--all` | No | Retrieve all matching events across pages. `--limit` controls each page size. |
+| `--help` | No | Display help information. |
+| `--version` | No | Display version information. |
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
 
