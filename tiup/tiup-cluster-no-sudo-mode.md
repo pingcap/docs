@@ -100,7 +100,9 @@ This document takes the `tidb` user as an example.
 
         If any of the user manager limits above is still lower than expected, use the `root` user to configure a system-level drop-in for `user@<UID>.service`, and then restart the user manager:
 
-        > **Warning:** Restarting the user manager stops all `systemd --user` services owned by `tidb`. If TiUP-managed services are already running, perform this in a maintenance window and start those services again after the restart.
+        > **Warning:**
+        >
+        > Restarting the user manager stops all `systemd --user` services owned by `tidb`. If TiUP-managed services are already running, perform this in a maintenance window and start those services again after the restart.
 
         If one limit is already higher than the example value, keep the higher existing value instead of lowering it in the drop-in. The following example assumes that all three limits need adjustment.
 
