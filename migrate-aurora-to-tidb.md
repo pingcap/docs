@@ -174,6 +174,12 @@ If you need to enable TLS in the TiDB cluster, refer to [TiDB Lightning Configur
 
 If you encounter any problem during the import, refer to [TiDB Lightning FAQ](/tidb-lightning/tidb-lightning-faq.md) for troubleshooting.
 
+## Validate data
+
+After the full data import is complete, you can use [sync-diff-inspector](/sync-diff-inspector/sync-diff-inspector-overview.md) to validate whether the data in Amazon Aurora and TiDB are identical.
+
+If you also use DM to replicate incremental data, perform the validation after the incremental replication catches up and you stop writes to Amazon Aurora. In long-running incremental migration scenarios, because data in Amazon Aurora and TiDB keeps changing, it is difficult to perform full data validation on all tables. In this case, you can use [continuous data validation in DM](/dm/dm-continuous-data-validation.md).
+
 ## Replicate incremental data to TiDB (optional)
 
 ### Prerequisites
