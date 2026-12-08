@@ -51,6 +51,7 @@ When you start the TiDB cluster, you can use command-line options or environment
 
 - Controls whether to create a `root` account using the `auth_socket` authentication method during tidb-server initialization. If it is set to `true`, when connecting to TiDB for the first time, you must use a socket connection, which provides stronger security.
 - Default: `false`
+- To enable the same behavior in a configuration file, use [`security.secure-bootstrap`](/tidb-configuration-file.md#secure-bootstrap).
 
 ## `--initialize-sql-file`
 

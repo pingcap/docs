@@ -397,6 +397,19 @@ Configuration items related to security.
 - Default value: `false`
 - The status of SEM is available via the system variable [`tidb_enable_enhanced_security`](/system-variables.md#tidb_enable_enhanced_security).
 
+### `secure-bootstrap`
+
+- Controls whether the initial `root@localhost` account uses `auth_socket` when TiDB bootstraps a new cluster. The default value is `false`.
+- When set to `true`, connect through the Unix socket as the operating system user that initialized TiDB.
+- This option is equivalent to [`--initialize-secure`](/command-line-flags-for-tidb-configuration.md#--initialize-secure). It is unsupported on Windows.
+
+To enable secure bootstrap in the configuration file, use the following setting.
+
+```toml
+[security]
+secure-bootstrap = true
+```
+
 ### `ssl-ca`
 
 - The file path of the trusted CA certificate in the PEM format.
