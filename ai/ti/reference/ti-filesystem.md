@@ -16,7 +16,7 @@ In command syntax, square brackets (`[]`) enclose optional items. Parentheses gr
 | [`create-file-system`](/ai/ti/reference/ti-fs-create-file-system.md) | Creates a file system and its initial owner token. |
 | [`list-file-systems`](/ai/ti/reference/ti-fs-list-file-systems.md) | Lists file systems in the effective region. |
 | [`describe-file-system`](/ai/ti/reference/ti-fs-describe-file-system.md) | Describes one file system by ID. |
-| [`list-file-system-events`](/ai/ti/reference/ti-fs-list-file-system-events.md) | Lists file system change events (pending release). |
+| [`list-file-system-events`](/ai/ti/reference/ti-fs-list-file-system-events.md) | Lists file system change events. |
 | [`check-file-system`](/ai/ti/reference/ti-fs-check-file-system.md) | Checks file system selection, routing, credentials, and data-plane access. |
 | [`delete-file-system`](/ai/ti/reference/ti-fs-delete-file-system.md) | Permanently deletes a file system. |
 | [`import-file-system-token`](/ai/ti/reference/ti-fs-import-file-system-token.md) | Imports and selects an existing file system token locally. |

@@ -9,7 +9,7 @@ Lists recorded change events for one file system, newest first. The command requ
 
 > **Note:**
 >
-> This command is pending release. Check `ti fs help` for support in your CLI build. TiDB Cloud CLI (`ti`) is currently in public preview, and its features and command-line interface are subject to change without notice.
+> TiDB Cloud CLI (`ti`) is currently in public preview. Its features and command-line interface are subject to change without notice.
 
 ## Syntax
 

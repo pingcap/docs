@@ -7,10 +7,6 @@ summary: Rotate one file system token and return its replacement plaintext once.
 
 Rotates the supplied owner or scoped file system token and returns its replacement value once. The token ID and permissions stay unchanged. By default, the previous value stops working after authentication changes propagate, which can take approximately 10 seconds. Use `--grace` to request a limited overlap while you distribute the replacement.
 
-> **Note:**
->
-> The `--grace` option and the output fields `grace_seconds` and `previous_expires_at` are pending release. Check `ti fs refresh-file-system-token --help` for support in your CLI build.
-
 > **Warning:**
 >
 > Refresh is not idempotent. If the request succeeds but you do not receive the response, do not retry with the old token. Generate and distribute a replacement token instead.

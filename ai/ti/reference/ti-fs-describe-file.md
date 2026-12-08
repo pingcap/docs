@@ -43,11 +43,7 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
 
 ## Media metadata
 
-> **Note:**
->
-> Media metadata output is pending release in `ti`. It also requires a compatible bundled file system runtime. Older runtimes can omit these fields.
-
-When available, the JSON result includes:
+The following JSON fields describe file and media metadata:
 
 | Field | Description |
 | --- | --- |
