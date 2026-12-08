@@ -399,11 +399,12 @@ Configuration items related to security.
 
 ### `secure-bootstrap`
 
-- Controls whether the initial `root@localhost` account uses `auth_socket` when TiDB bootstraps a new cluster. The default value is `false`.
-- When set to `true`, connect through the Unix socket as the operating system user that initialized TiDB.
+- Controls how TiDB creates the initial `root` account when bootstrapping a new cluster.
+- Default value: `false`. TiDB creates `root@%` with an empty password.
+- When set to `true`, TiDB creates `root@localhost` with the `auth_socket` authentication method. For the initial login, set `socket` to a non-empty path and connect through that Unix socket as the operating system user that ran TiDB during bootstrap.
 - This option is equivalent to [`--initialize-secure`](/command-line-flags-for-tidb-configuration.md#--initialize-secure). It is unsupported on Windows.
 
-To enable secure bootstrap in the configuration file, use the following setting.
+The DDL owner bootstraps the cluster using its local configuration. To enable secure bootstrap, add the following setting to every TiDB server's configuration file before starting the cluster for the first time.
 
 ```toml
 [security]
