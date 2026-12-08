@@ -13,77 +13,101 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ## Features
 
-### Scalability
-
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
-
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
-
-    For more information, see [Documentation](link).
-
 ### Performance
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
+* Support automatic Region pre-splitting for index creation (experimental) [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2401--> <!-- doc pr: https://github.com/pingcap/docs/pull/24591 -->
 
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    Specify `PRE_SPLIT_REGIONS AUTO` in `CREATE INDEX` or `ALTER TABLE ... ADD INDEX` to let TiDB derive Region split boundaries from leading-column statistics. This feature is disabled by default and reduces manual configuration while helping reduce write hotspots during index creation, especially with concurrent DML writes.
+
+    Automatic pre-splitting requires a non-partitioned table with at least one million rows according to statistics, a statistics health score of at least 80, and usable Version 2 statistics on the leading index column. With fast index creation enabled, it pre-splits temporary index Regions used by concurrent DML; without concurrent DML, it is not expected to improve backfill performance. If statistics are ineligible or pre-splitting fails or times out, index creation continues.
+
+    For more information, see [Documentation](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting).
+
+* Improve index selection and predicate pushdown [#58361](https://github.com/pingcap/tidb/issues/58361) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2334-->
+
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
     For more information, see [Documentation](link).
 
-### Reliability
+* Remove redundant predicates from OR conditions [#58998](https://github.com/pingcap/tidb/issues/58998) @[time-and-fate](https://github.com/time-and-fate) **tw@qiancai** **fd@zhaoshangzi** <!--2333-->
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
-
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
     For more information, see [Documentation](link).
 
-### Availability
+* Introduce a low-latency performance mode for TiCDC changefeeds [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490-->
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
-
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    TiCDC now supports a new event filter option ignore-update-only-columns for Kafka sinks, which filters out UPDATE events when all changed columns are limited to the configured list. Downstream systems can now skip redundant traffic from periodic bookkeeping-only upserts (for example, version or updated_at). Kafka sinks only.
 
     For more information, see [Documentation](link).
 
 ### SQL
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
+* Support database-level read-only mode with ALTER DATABASE [#62122](https://github.com/pingcap/tidb/issues/62122) @[fzzf678](https://github.com/fzzf678) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259-->
 
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
     For more information, see [Documentation](link).
 
 ### DB operations
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
+* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007-->
 
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    BR now supports restoring a backup to a different schema or table name, so a copy of a dataset can be restored under a new name without overwriting the tables that are currently in use. Existing tables are left untouched, and the restored data lands in the renamed schema or table directly.
+
+    For more information, see [Documentation](/br/br-snapshot-manual.md).
+
+* Introduce a repository storage layout for BR backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491-->
+
+    Add repository layout (--storage-layout=repo) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
 
     For more information, see [Documentation](link).
 
 ### Observability
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
+* Enhance statement summary aggregation and persistence [#67924](https://github.com/pingcap/tidb/issues/67924) @[nolouch](https://github.com/nolouch) **tw@lilin90** **fd@huoyao1125** <!--2470--> <!-- doc pr: https://github.com/pingcap/docs/pull/23001 -->
 
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
-    For more information, see [Documentation](link).
+    For more information, see [Documentation](/statement-summary-tables.md#parameter-configuration).
 
-### Security
+* Add separate logical read, logical write, and RocksDB block read dimensions to Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506-->
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
-
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
     For more information, see [Documentation](link).
 
 ### Data migration
 
-* Placeholder for feature summary [#issue-number](issue-link) @[pr-author-github-id](id-link) **tw@xxx** **fd@xxx** <!--1234-->
+* Support transaction start timestamps in TiCDC Debezium messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 -->
 
-    Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+    WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
+
+    For more information, see [Documentation](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
+
+* Support exporting data to Parquet files with Dumpling [#68069](https://github.com/pingcap/tidb/issues/68069) @[D3Hunter](https://github.com/D3Hunter) **tw@qiancai** **fd@alastori** <!--2504--> <!-- doc pr: https://github.com/pingcap/docs/pull/23933 -->
+
+    Support exporting table data directly in Apache Parquet format using Dumpling, avoiding an additional CSV-to-Parquet conversion step for downstream analytics.
+
+    For more information, see [Documentation](/dumpling-overview.md#export-to-parquet-files).
+
+* Decouple TiCDC Kafka batch size from the Kafka message size limit [#1405](https://github.com/pingcap/ticdc/issues/1405) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->
+
+    Decouple the Kafka sink batch threshold from Kafka's message-size limit, so increasing the Kafka topic or broker limit can unblock a large row event without changing the TiCDC changefeed configuration
+
+    For more information, see [Documentation](/ticdc/ticdc-sink-to-kafka.md#configure-sink-uri-for-kafka).
+
+* Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480-->
+
+    Add the debezium-avro protocol for the Kafka sink, combining Debezium envelope fields (before, after, source, op, ts_ms) with Confluent Avro wire format and Schema Registry integration, enabling customers with Debezium-based Avro ecosystems to consume TiCDC data directly.
 
     For more information, see [Documentation](link).
+
+* Support event-level and column-level filtering for TiCDC changefeeds [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 -->
+
+    Add per-table column-selectors for TiCDC Kafka Sink changefeeds, supporting include/exclude patterns (e.g. a, *, !b, column*) to selectively replicate columns, preventing sensitive or unneeded data from reaching downstream. Unmatched tables retain current behavior.
+
+    For more information, see [Documentation](/ticdc/ticdc-filter.md#event-filter-rules).
 
 ## Compatibility changes
 
