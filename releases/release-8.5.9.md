@@ -43,11 +43,11 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### SQL
 
-* Support database-level read-only mode with ALTER DATABASE [#62122](https://github.com/pingcap/tidb/issues/62122) @[fzzf678](https://github.com/fzzf678) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259-->
+* Support database-level read-only mode with ALTER DATABASE [#62122](https://github.com/pingcap/tidb/issues/62122) @[fzzf678](https://github.com/fzzf678) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259--> <!-- doc pr: https://github.com/pingcap/docs/pull/24769 -->
 
     WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
-    For more information, see [Documentation](link).
+    For more information, see [Documentation](/database-read-only.md).
 
 ### DB operations
 
@@ -63,6 +63,12 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](link).
 
+* Support querying TiCDC changefeed configuration in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[JesseZhuang](https://github.com/JesseZhuang) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 -->
+
+    TiCDC now supports querying a changefeed's configuration as TOML from the API — add the Accept: application/toml header to GET /api/v2/changefeeds/{id}; without it the response stays JSON as before. The TOML output uses the same field names as changefeed create --config, so an exported config can be fed back directly to recreate an identical changefeed in another cluster.
+
+    For more information, see [Documentation](/ticdc/ticdc-open-api-v2.md#return-toml).
+
 ### Observability
 
 * Enhance statement summary aggregation and persistence [#67924](https://github.com/pingcap/tidb/issues/67924) @[nolouch](https://github.com/nolouch) **tw@lilin90** **fd@huoyao1125** <!--2470--> <!-- doc pr: https://github.com/pingcap/docs/pull/23001 -->
@@ -71,11 +77,11 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/statement-summary-tables.md#parameter-configuration).
 
-* Add separate logical read, logical write, and RocksDB block read dimensions to Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506-->
+* Add separate logical read, logical write, and RocksDB block read dimensions to Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506--> <!-- doc pr: https://github.com/pingcap/docs/pull/23532, https://github.com/pingcap/docs/pull/23539 -->
 
     WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well.
 
-    For more information, see [Documentation](link).
+    For more information, see [Documentation](/dashboard/top-sql.md#optional-enable-detailed-tikv-io-dimensions-new-in-v859).
 
 ### Data migration
 
@@ -108,6 +114,12 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
     Add per-table column-selectors for TiCDC Kafka Sink changefeeds, supporting include/exclude patterns (e.g. a, *, !b, column*) to selectively replicate columns, preventing sensitive or unneeded data from reaching downstream. Unmatched tables retain current behavior.
 
     For more information, see [Documentation](/ticdc/ticdc-filter.md#event-filter-rules).
+
+* Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507-->
+
+    TiCDC now supports an opt-in `txn-order-tables` option for MySQL-compatible sinks that guarantees transactions on the matched tables are written to the downstream in upstream commit order, so downstream readers get a consistent per-table history and no longer need their own sequencing or dedup logic. Set `sink.mysql-config.txn-order-tables` with the regular table-filter syntax to select the tables; it defaults to empty, so existing changefeeds keep their current behavior.
+
+    For more information, see [Documentation](link).
 
 ## Compatibility changes
 
