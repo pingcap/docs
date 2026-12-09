@@ -48,8 +48,6 @@ UNION ALL
 SELECT _tidb_commit_ts > 0 FROM t;
 ```
 
-Reading `_tidb_commit_ts` does not depend on the value of `tidb_mview_enable`.
-
 ## Use `_tidb_commit_ts` with table and index scans
 
 When a query reads `_tidb_commit_ts`, TiDB uses a coprocessor scan that can return the commit timestamp together with the row. For example, a primary-key lookup is planned as a table range scan:
@@ -100,7 +98,14 @@ The last statement does not delete rows when no row has a zero commit timestamp.
 - Do not define a user column with the name `_tidb_commit_ts`. The name is reserved for the hidden system column.
 - Queries that read `_tidb_commit_ts` cannot use index merge. If you force an index-merge plan, TiDB returns an error because it cannot find a proper physical plan.
 - `_tidb_commit_ts` is not supported when reading a table through the table cache. A query that combines the column with a cached table returns an error similar to `'_tidb_commit_ts' is unsupported on cache tables.`
-- The timestamp is an MVCC commit timestamp, not a wall-clock time. To interpret it as a time, use the timestamp utilities appropriate for your TiDB deployment instead of treating the numeric value as Unix time.
+- The timestamp is an MVCC commit timestamp, not a Unix timestamp. To obtain the physical time from it, use the [`TIDB_PARSE_TSO()`](/functions-and-operators/tidb-functions.md#tidb_parse_tso) function. For example, to display the commit time of each row in the table `t`, run the following statement:
+
+    ```sql
+    SELECT id, _tidb_commit_ts, TIDB_PARSE_TSO(_tidb_commit_ts) AS commit_time
+    FROM t;
+    ```
+
+    If a row has a commit timestamp of `443852055297916932` and the session time zone is UTC, the function returns `2023-08-27 18:33:41.687000`.
 
 ## See also
 
