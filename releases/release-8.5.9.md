@@ -31,9 +31,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### SQL
 
-* Support database-level read-only mode with ALTER DATABASE [#62122](https://github.com/pingcap/tidb/issues/62122) @[fzzf678](https://github.com/fzzf678) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259--> <!-- doc pr: https://github.com/pingcap/docs/pull/24769 -->
+* Support database-level read-only mode for migration and validation [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259--> <!-- doc pr: https://github.com/pingcap/docs/pull/24769 -->
 
-    <!-- WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well. -->
+    TiDB supports setting individual databases to read-only using `ALTER DATABASE ... READ ONLY = 1`. This restricts SQL writes and most DDL operations while keeping ordinary queries available and other databases writable. During migration cutover, rollback, or data validation, you can pause application writes to a specific shard or tenant database without making the entire cluster read-only.
+
+    Enabling read-only mode requires the `ALTER` privilege on the database and waits for existing transactions that accessed the database to finish across TiDB nodes. Wait for the statement to complete before proceeding with cutover or validation. You can check the setting through `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` or `SHOW CREATE DATABASE`, and restore write access using `ALTER DATABASE ... READ ONLY = 0`.
+
+    All TiDB nodes must support this feature before you enable it. Users explicitly granted `RESTRICTED_REPLICA_WRITER_ADMIN` can bypass the restrictions. Physical imports through TiDB Lightning and physical `IMPORT INTO` operations that have already started can still modify data and require separate control.
 
     For more information, see [Documentation](/database-read-only.md).
 
@@ -73,9 +77,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Security
 
-* Support dynamic column-level data masking [#65744](https://github.com/pingcap/tidb/issues/65744) @[tiancaiamao](https://github.com/tiancaiamao) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2423--> <!-- doc pr: https://github.com/pingcap/docs/pull/24770 -->
+* Support server-side column-level masking policies [#65744](https://github.com/pingcap/tidb/issues/65744) @[tiancaiamao](https://github.com/tiancaiamao) **tw@qiancai** **fd@expxiaoli** <!--2423--> <!-- doc pr: https://github.com/pingcap/docs/pull/24770 -->
 
-    <!-- WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well. -->
+    Starting from v8.5.9, TiDB supports server-side column-level masking policies. You can define policies that return original or masked column values based on the current user or active roles. This lets you centrally control how sensitive information, such as phone numbers and card numbers, appears in query results when applications or roles share a database.
+
+    You can use SQL to create, modify, enable, disable, and inspect masking policies. The built-in `MASK_FULL()`, `MASK_PARTIAL()`, `MASK_NULL()`, and `MASK_DATE()` functions support full masking, partial masking, `NULL` replacement, and masking of date components. Policy management privileges do not automatically exempt users from masking; the policy expression determines whether a user sees original values.
+
+    Masking does not change stored data. Ordinary filtering, joins, grouping, and sorting still use original values. Operation restrictions are disabled by default. To block selected write operations from reading protected columns, configure `RESTRICT ON`.
 
     For more information, see [Documentation](/masking-policy.md).
 
