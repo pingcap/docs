@@ -78,14 +78,24 @@ summary: TiDB の使用制限について学習します。
 
 ## データ型の制限 {#limitations-on-data-types}
 
-| 型       | 上限       |
-| :-------- | :------- |
-| CHAR       | 255文字    |
-| BINARY     | 255バイト   |
-| VARBINARY  | 65535バイト |
-| VARCHAR    | 16383文字  |
-| TEXT       | 65535バイト |
-| BLOB       | 65535バイト |
+> **Note:**
+>
+> - `TEXT` と `BLOB` の上限は、対応する MySQL 型の上限と一致します。65,535 バイトを超える値を格納するには、`MEDIUMTEXT`、`LONGTEXT`、`MEDIUMBLOB`、または `LONGBLOB` を使用します。
+> - 各値はそのデータ型のサイズ上限内に収まる必要があり、行全体は単一行サイズ上限内に収まる必要があります。単一行サイズ上限は [`txn-entry-size-limit`](/tidb-configuration-file.md#txn-entry-size-limit-new-in-v4010-and-v500) を使用して調整できます。
+
+| 型       | データ型の上限                 | 単一行サイズ上限 |
+|:-----------|:--------------------------------|:----------------------|
+| CHAR       | 255文字                  | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| BINARY     | 255バイト                       | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| VARBINARY  | 65,535バイト                    | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| VARCHAR    | 16,383文字 (utf8mb4)     | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| TEXT       | 65,535バイト                    | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| BLOB       | 65,535バイト                    | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| MEDIUMTEXT | 16,777,215バイト                | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| LONGTEXT   | 4,294,967,295バイト             | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| MEDIUMBLOB | 16,777,215バイト                | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| LONGBLOB   | 4,294,967,295バイト             | デフォルトで 6 MiB、120 MiB まで調整可能 |
+| JSON       | 個別には指定されない        | デフォルトで 6 MiB、120 MiB まで調整可能 |
 
 ## SQL文の制限 {#limitations-on-sql-statements}
 

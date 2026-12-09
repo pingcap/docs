@@ -65,6 +65,20 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     [`TiDB_schema_error`](#tidb_schema_error)と同じです。
 
+#### `TiDB_monitor_keep_alive` {#tidb-monitor-keep-alive}
+
+- アラートルール:
+
+    `increase(tidb_monitor_keep_alive_total{job="tidb"}[10m]) < 100`
+
+- 説明：
+
+    TiDB インスタンスの `monitor_keep_alive` メトリックが想定どおりに更新されていません。10 分間の更新回数が 100 未満の場合、アラートがトリガーされます。
+
+- 解決：
+
+    TiDB インスタンスが正常に実行されているか、および監視データが正しく報告されているかを確認します。
+
 ### 重大レベルのアラート {#critical-level-alerts-1}
 
 #### `TiDB_server_panic_total` {#tidb_server_panic_total}
@@ -128,7 +142,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     サービスを回復するには、TiDB を再起動します。
 
-#### `TiDB_tikvclient_backoff_seconds_count` {#tidb_tikvclient_backoff_seconds_count}
+#### `tidb_tikvclient_backoff_seconds_count` {#tidb-tikvclient-backoff-seconds-count}
 
 - アラートルール:
 
@@ -170,13 +184,69 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     `admin show ddl`を実行して、時間のかかる`add index`操作が実行されているかどうかを確認します。
 
+#### `TiDB_auto_analyze_failed` {#tidb-auto-analyze-failed}
+
+- アラートルール:
+
+    `increase(tidb_statistics_auto_analyze_total{type="failed"}[10m]) > 0`
+
+- 説明：
+
+    TiDB での統計情報の自動分析が失敗しました。10 分間に 1 回以上失敗すると、アラートがトリガーされます。
+
+- 解決：
+
+    TiDB ログと関連する `ANALYZE` ジョブを確認して、失敗の原因を特定します。
+
+#### `TiDB_node_restart` {#tidb-node-restart}
+
+- アラートルール:
+
+    `changes(process_start_time_seconds{job="tidb"}[5m]) > 0`
+
+- 説明：
+
+    過去 5 分以内に TiDB プロセスが再起動しました。
+
+- 解決：
+
+    TiDB ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
+
+#### `TiDB_cpu_quota` {#tidb-cpu-quota}
+
+- アラートルール:
+
+    `irate(process_cpu_seconds_total{job="tidb"}[30s]) / tidb_server_maxprocs > 0.8`
+
+- 説明：
+
+    TiDB の CPU 使用率が、設定された CPU クォータの 80% を超えています。
+
+- 解決：
+
+    TiDB インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
+
+#### `TiDB_memory_quota` {#tidb-memory-quota}
+
+- アラートルール:
+
+    `process_resident_memory_bytes{job="tidb"} / tidb_server_memory_quota_bytes > 0.8`
+
+- 説明：
+
+    TiDB のメモリ使用量が、設定されたメモリクォータの 80% を超えています。
+
+- 解決：
+
+    TiDB インスタンスに高いロードがかかっているか、または設定されたメモリクォータが低すぎないかを確認します。
+
 ## PDアラートルール {#pd-alert-rules}
 
 このセクションでは、PDコンポーネントのアラートルールについて説明します。
 
 ### 緊急レベルのアラート {#emergency-level-alerts-2}
 
-#### `PD_cluster_down_store_nums` {#pd_cluster_down_store_nums}
+#### `PD_cluster_down_tikv_nums` {#pd-cluster-down-tikv-nums}
 
 - アラートルール:
 
@@ -224,9 +294,26 @@ summary: TiDB クラスターのアラートルールについて学習します
     - ダウンしている、またはオフラインになっている TiKV マシンがあるかどうかを確認して、問題の原因を見つけます。
     - リージョンのヘルスパネルを監視し、 `miss-peer-region-count`継続的に減少しているかどうかを確認します。
 
+#### `PD_cluster_slow_tikv_nums` {#pd_cluster_slow_tikv_nums}
+
+- アラートルール:
+
+    `(sum(pd_cluster_status{type="store_slow_count"}) by (instance) > 0) and (sum(etcd_server_is_leader) by (instance) > 0)`
+
+- 説明：
+
+    低速TiKVノードがあります。`raftstore.inspect-interval`はTiKV低速ノードの検出を制御します。詳細については[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)を参照してください。
+
+- 解決：
+
+    * [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd) で Store Slow Score メトリックを確認します。スコアが 80 を超えるノードは低速ノードとして識別されます。
+    * [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) を確認して、レイテンシーが増加しているかどうかを確認します。レイテンシーが高い場合、ディスクのボトルネックを示している可能性があります。
+    * レイテンシーのタイムアウト上限を増やすために、[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval) 設定項目をより大きい値に設定します。
+    * 影響を受ける TiKV ノードのパフォーマンスの分析とチューニングについては、[パフォーマンス分析とチューニング](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration)を参照してください。
+
 ### 警告レベルのアラート {#warning-level-alerts-2}
 
-#### `PD_cluster_lost_connect_store_nums` {#pd_cluster_lost_connect_store_nums}
+#### `PD_cluster_lost_connect_tikv_nums` {#pd-cluster-lost-connect-tikv-nums}
 
 - アラートルール:
 
@@ -251,7 +338,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - 説明：
 
-    不健全なストアがあることを示します。この状況が一定時間（ [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time)に設定、デフォルトは`30m` ）続くと、ストアは`Offline`状態に移行する可能性が高く、 [`PD_cluster_down_store_nums`](#pd_cluster_down_store_nums)アラートがトリガーされます。
+    不健全なストアがあることを示します。この状態が [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time) で指定された時間（デフォルト: `30m`）継続すると、ストアは `Down` としてマークされ、[`PD_cluster_down_tikv_nums`](#pd_cluster_down_tikv_nums) アラートがトリガーされます。
 
 - 解決：
 
@@ -398,22 +485,47 @@ summary: TiDB クラスターのアラートルールについて学習します
     - ストア内に十分なスペースがあるかどうかを確認します。
     - ラベル構成が設定されている場合は、それに従って追加のレプリカ用のストアがあるかどうかを確認します。
 
-#### `PD_cluster_slow_tikv_nums` {#pd_cluster_slow_tikv_nums}
+#### `PD_node_restart` {#pd-node-restart}
 
 - アラートルール:
 
-    `sum(pd_cluster_status{type="store_slow_count"}) by (instance) > 0) and (sum(etcd_server_is_leader) by (instance) > 0`
+    `changes(process_start_time_seconds{job="pd"}[5m]) > 0`
 
 - 説明：
 
-    低速TiKVノードがあります。`raftstore.inspect-interval`はTiKV低速ノードの検出を制御します。詳細については[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)を参照してください。
+    過去 5 分以内に PD プロセスが再起動しました。
 
 - 解決：
 
-    - [**TiKV-Details** > **PD**ダッシュボード](/grafana-tikv-dashboard.md#pd)を監視し、ストア低速スコアのメトリックを確認します。メトリック値が80を超えるノードを特定し、低速ノードとして検出します。
-    - [**TiKV-Details** > **Raft IO**ダッシュボード](/grafana-tikv-dashboard.md#raft-io)を監視し、レイテンシーが増加していないか確認してください。レイテンシーが高い場合は、ディスクにボトルネックが発生している可能性があります。
-    - レイテンシーのタイムアウト制限を増やすには、 [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)設定項目を大きな値に設定します。
-    - アラート対象の TiKV ノードのパフォーマンスの問題とチューニング方法の詳細な分析については、 [パフォーマンス分析とチューニング](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration)を参照してください。
+    PD ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
+
+#### `PD_cpu_quota` {#pd-cpu-quota}
+
+- アラートルール:
+
+    `irate(process_cpu_seconds_total{job="pd"}[30s]) / pd_service_maxprocs > 0.8`
+
+- 説明：
+
+    PD の CPU 使用率が、設定された CPU クォータの 80% を超えています。
+
+- 解決：
+
+    PD インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
+
+#### `PD_memory_quota` {#pd-memory-quota}
+
+- アラートルール:
+
+    `process_resident_memory_bytes{job="pd"} / pd_service_memory_quota_bytes > 0.8`
+
+- 説明：
+
+    PD のメモリ使用量が、設定されたメモリクォータの 80% を超えています。
+
+- 解決：
+
+    PD インスタンスに高いロードがかかっているか、または設定されたメモリクォータが低すぎないかを確認します。
 
 ## TiKVアラートルール {#tikv-alert-rules}
 
@@ -452,6 +564,20 @@ summary: TiDB クラスターのアラートルールについて学習します
     3. この時間中にGCワーカーがロックを解決中（最後のログは"start resolve locks"）または範囲を削除中（最後のログは"start delete {number} ranges"）であることが確認された場合、GCプロセスは正常に動作していることを意味します。それ以外の場合は、PingCAPまたはコミュニティから[サポートを受けて](/support.md)ください。
 
 ### 重大レベルのアラート {#critical-level-alerts-3}
+
+#### `TiKV_critical_error` {#tikv-critical-error}
+
+- アラートルール:
+
+    `sum(rate(tikv_critical_error_total[1m])) BY (type, instance) > 0`
+
+- 説明：
+
+    TiKV で重大なエラーが発生しました。1 分間の重大なエラー数が 0 を超えると、アラートがトリガーされます。
+
+- 解決：
+
+    TiKV ログを確認して、重大なエラーを特定します。
 
 #### `TiKV_server_report_failure_msg_total` {#tikv_server_report_failure_msg_total}
 
@@ -545,7 +671,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - アラートルール:
 
-    `histogram_quantile(0.9999, sum(rate(tikv_coprocessor_request_wait_seconds_bucket[1m])) by (le, instance, req)) > 10`
+    `histogram_quantile(0.9999, sum(rate(tikv_coprocessor_request_wait_seconds_bucket{type="all"}[1m])) by (le, instance, req)) > 10`
 
 - 説明：
 
@@ -561,7 +687,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - アラートルール:
 
-    `sum(rate(tikv_thread_cpu_seconds_total{name=~"raftstore_.*"}[1m])) by (instance) > 1.6`
+    `sum(rate(tikv_thread_cpu_seconds_total{name=~"(raftstore|rs)_.*"}[1m])) by (instance) > 1.6`
 
 - 説明：
 
@@ -619,6 +745,20 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     Raftログ適用スレッドに大きな負荷がかかっており、限界に近づいているか、すでに限界を超えています。これは多くの場合、書き込みの集中によって発生します。
 
+#### `TiDB_tikvclient_gc_action_fail` {#tidb-tikvclient-gc-action-fail}
+
+- アラートルール:
+
+    `sum(increase(tidb_tikvclient_gc_action_result{type="fail"}[1m])) > 10`
+
+- 説明：
+
+    1 分以内に 10 回を超える TiDB GC アクションが失敗しました。
+
+- 解決：
+
+    TiDB ログと GC の状態を確認して、失敗の原因を特定します。
+
 ### 警告レベルのアラート {#warning-level-alerts-3}
 
 #### `TiKV_leader_drops` {#tikv_leader_drops}
@@ -665,7 +805,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - アラートルール:
 
-    `abs(delta( tikv_scheduler_context_total[5m])) > 1000`
+    `abs(delta( tikv_scheduler_contex_total[5m])) > 1000`
 
 - 説明：
 
@@ -686,22 +826,9 @@ summary: TiDB クラスターのアラートルールについて学習します
     スケジューラーコマンドの実行にかかる時間コストを示します。
 
 - 解決：
+    - Grafana Node Exporter ダッシュボードでホストの CPU 使用率と負荷平均を確認し、それらが高すぎないかどうかを確認します。
 
     [`TiKV_scheduler_latch_wait_duration_seconds`](#tikv_scheduler_latch_wait_duration_seconds)を参照してください。
-
-#### `TiKV_coprocessor_outdated_request_wait_seconds` {#tikv_coprocessor_outdated_request_wait_seconds}
-
-- アラートルール:
-
-    `delta(tikv_coprocessor_outdated_request_wait_seconds_count[10m]) > 0`
-
-- 説明：
-
-    コプロセッサーによる期限切れリクエストの待機時間。この値が大きい場合、コプロセッサーへの負荷が高いことを意味します。
-
-- 解決：
-
-    [`TiKV_coprocessor_request_wait_seconds`](#tikv_coprocessor_request_wait_seconds)を参照してください。
 
 #### `TiKV_coprocessor_pending_request` {#tikv_coprocessor_pending_request}
 
@@ -714,14 +841,15 @@ summary: TiDB クラスターのアラートルールについて学習します
     コプロセッサーのキューイングリクエスト。
 
 - 解決：
+    - Grafana Node Exporter ダッシュボードでホストの CPU 使用率と負荷平均を確認し、それらが高すぎないかどうかを確認します。
 
     [`TiKV_coprocessor_request_wait_seconds`](#tikv_coprocessor_request_wait_seconds)を参照してください。
 
-#### `TiKV_batch_request_snapshot_nums` {#tikv_batch_request_snapshot_nums}
+#### `TiKV_coprocessor_cpu_util` {#tikv-coprocessor-cpu-util}
 
 - アラートルール:
 
-    `sum(rate(tikv_thread_cpu_seconds_total{name=~"cop_.*"}[1m])) by (instance) / (count(tikv_thread_cpu_seconds_total{name=~"cop_.*"}) * 0.9) / count(count(tikv_thread_cpu_seconds_total) by (instance)) > 0`
+    `sum(rate(tikv_thread_cpu_seconds_total{name=~"cop_.*"}[1m])) by (instance) / (count(tikv_thread_cpu_seconds_total{name=~"cop_.*"}) by (instance) * 0.9) >= 1`
 
 - 説明：
 
@@ -769,6 +897,48 @@ summary: TiDB クラスターのアラートルールについて学習します
 - 解決：
 
     リージョン分割の速度は書き込み速度よりも遅いです。この問題を軽減するには、TiDBをバッチ分割をサポートするバージョン（2.1.0-rc1以上）にアップデートすることをお勧めします。一時的にアップデートできない場合は、 `pd-ctl operator add split-region <region_id> --policy=approximate`を使用して手動でリージョンを分割できます。
+
+#### `TiKV_node_restart` {#tikv-node-restart}
+
+- アラートルール:
+
+    `changes(process_start_time_seconds{job="tikv"}[5m]) > 0`
+
+- 説明：
+
+    過去 5 分以内に TiKV プロセスが再起動しました。
+
+- 解決：
+
+    TiKV ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
+
+#### `TiKV_cpu_quota` {#tikv-cpu-quota}
+
+- アラートルール:
+
+    `irate(process_cpu_seconds_total{job="tikv"}[30s]) / tikv_server_cpu_cores_quota > 0.8`
+
+- 説明：
+
+    TiKV の CPU 使用率が、設定された CPU クォータの 80% を超えています。
+
+- 解決：
+
+    TiKV インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
+
+#### `TiKV_memory_quota` {#tikv-memory-quota}
+
+- アラートルール:
+
+    `process_resident_memory_bytes{job="tikv"} / tikv_server_memory_quota_bytes > 0.8`
+
+- 説明：
+
+    TiKV のメモリ使用量が、設定されたメモリクォータの 80% を超えています。
+
+- 解決：
+
+    TiKV インスタンスに高いロードがかかっているか、または設定されたメモリクォータが低すぎないかを確認します。
 
 ## TiFlashアラートルール {#tiflash-alert-rules}
 
@@ -859,7 +1029,6 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
     マシンの CPU 負荷は比較的高くなっています。
 
 - 解決：
-    - Grafana Node Exporter ダッシュボードでホストの CPU 使用率と負荷平均を確認し、それらが高すぎないかどうかを確認します。
 
     - マシンにログインして`top`を実行し、負荷平均と CPU 使用率をチェックして、CPU 使用率が過度に高い異常なプロセスがないか確認します。
 
@@ -874,7 +1043,6 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
     マシンのCPU使用率が80%を超えています。
 
 - 解決：
-    - Grafana Node Exporter ダッシュボードでホストの CPU 使用率と負荷平均を確認し、それらが高すぎないかどうかを確認します。
 
     - マシンにログインして`top`を実行し、負荷平均と CPU 使用率をチェックして、CPU 使用率が過度に高い異常なプロセスがあるかどうかを確認します。
 
@@ -911,15 +1079,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `NODE_disk_write_latency_more_than_16ms` {#node_disk_write_latency_more_than_16ms}
 
-- アラートルール:
+* アラートルール:
 
-    `((rate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / rate(node_disk_writes_completed_total{device=~".+"}[5m])) or (irate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / irate(node_disk_writes_completed_total{device=~".+"}[5m])))> 16`
+    `((rate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / rate(node_disk_writes_completed_total{device=~".+"}[5m])) or (irate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / irate(node_disk_writes_completed_total{device=~".+"}[5m]))) * 1000 > 16`
 
-- 説明：
+* 説明:
 
     ディスクの書き込みレイテンシーが 16 ミリ秒を超えています。
 
-- 解決：
+* 解決:
 
     - Grafana ディスクパフォーマンスダッシュボードを表示して、ディスクの状態を確認します。
     - ディスクレイテンシーパネルを表示して、ディスクの書き込みレイテンシーを確認します。
@@ -933,15 +1101,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `TiDB_server_is_down` {#tidb_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="tidb"} == 0`
 
-- 説明：
+* 説明:
 
     TiDB サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - TiDB サービスを提供するマシンがダウンしていないかどうかを確認します。
     - TiDB プロセスが存在するかどうかを確認します。
@@ -949,15 +1117,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `TiFlash_server_is_down` {#tiflash_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="tiflash"} == 0`
 
-- 説明：
+* 説明:
 
     TiFlashサービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - TiFlashサービスを提供するマシンがダウンしていないかどうかを確認します。
     - TiFlashプロセスが存在するかどうかを確認します。
@@ -965,15 +1133,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `TiKV_server_is_down` {#tikv_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="tikv"} == 0`
 
-- 説明：
+* 説明:
 
     TiKV サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - TiKV サービスを提供するマシンがダウンしていないかどうかを確認します。
     - TiKV プロセスが存在するかどうかを確認します。
@@ -981,15 +1149,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `PD_server_is_down` {#pd_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="pd"} == 0`
 
-- 説明：
+* 説明:
 
     PD サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - PD サービスを提供するマシンがダウンしていないかどうかを確認します。
     - PD プロセスが存在するかどうかを確認します。
@@ -997,15 +1165,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Node_exporter_server_is_down` {#node_exporter_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="node_exporter"} == 0`
 
-- 説明：
+* 説明:
 
     Node_exporter サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Node_exporter サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Node_exporter プロセスが存在するかどうかを確認します。
@@ -1013,15 +1181,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Blackbox_exporter_server_is_down` {#blackbox_exporter_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="blackbox_exporter"} == 0`
 
-- 説明：
+* 説明:
 
     Blackbox_Exporter サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Blackbox_Exporter サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Blackbox_Exporter プロセスが存在するかどうかを確認します。
@@ -1029,15 +1197,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Grafana_server_is_down` {#grafana_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="grafana"} == 0`
 
-- 説明：
+* 説明:
 
     Grafana サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Grafana サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Grafana プロセスが存在するかどうかを確認します。
@@ -1045,15 +1213,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Pushgateway_server_is_down` {#pushgateway_server_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="pushgateway"} == 0`
 
-- 説明：
+* 説明:
 
     Pushgateway サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Pushgateway サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Pushgateway プロセスが存在するかどうかを確認します。
@@ -1061,15 +1229,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Kafka_exporter_is_down` {#kafka_exporter_is_down}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{group="kafka_exporter"} == 0`
 
-- 説明：
+* 説明:
 
     Kafka_Exporter サービスポートのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Kafka_Exporter サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Kafka_Exporter プロセスが存在するかどうかを確認します。
@@ -1077,15 +1245,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `Pushgateway_metrics_interface` {#pushgateway_metrics_interface}
 
-- アラートルール:
+* アラートルール:
 
     `probe_success{job="blackbox_exporter_http"} == 0`
 
-- 説明：
+* 説明:
 
     Pushgateway サービスの http インターフェースのプローブに失敗しました。
 
-- 解決：
+* 解決:
 
     - Pushgateway サービスを提供するマシンがダウンしていないかどうかを確認します。
     - Pushgateway プロセスが存在するかどうかを確認します。
@@ -1095,15 +1263,15 @@ TiCDC アラートルールの詳細な説明については、 [TiCDCアラー�
 
 #### `BLACKER_ping_latency_more_than_1s` {#blacker_ping_latency_more_than_1s}
 
-- アラートルール:
+* アラートルール:
 
     `max_over_time(probe_duration_seconds{job=~"blackbox_exporter.*_icmp"}[1m]) > 1`
 
-- 説明：
+* 説明：
 
     ping のレイテンシーが1秒を超えています。
 
-- 解決：
+* 解決：
 
     - Grafana Blackbox Exporter ページで 2つのノード間の pingレイテンシーを確認し、遅延が高すぎないかどうかを確認します。
     - Grafana Node Exporter ページの TCP パネルをチェックして、パケット損失があるかどうかを確認します。

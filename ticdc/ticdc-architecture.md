@@ -60,7 +60,7 @@ TiCDCの新しいアーキテクチャは、アーキテクチャをステート
 この機能を有効にすると、TiCDC は、以下のいずれかの条件を満たすテーブルを自動的に分割し、複数のノードに分散させて並列レプリケーションを実行します。これにより、レプリケーションの効率とリソース利用率が向上します。
 
 - テーブルのリージョン数が設定されたしきい値を超えています（デフォルトでは`10000` 、 `scheduler.region-threshold`で調整可能）。
-- テーブルへの書き込みトラフィックが設定されたしきい値を超えています（デフォルトでは無効、 `scheduler.write-key-threshold`で設定可能）。
+- テーブルのシンク DML イベントスループットが設定されたしきい値を超えています（デフォルトでは無効、`scheduler.write-key-threshold`で設定可能、単位は 1 秒あたりのバイト数）。
 
 > **Note:**
 >
@@ -74,7 +74,9 @@ TiCDCの新しいアーキテクチャは、アーキテクチャをステート
 
 - [`scheduler.region-threshold`](/ticdc/ticdc-changefeed-config.md#region-threshold) : デフォルト値は`10000`です。テーブル内のリージョン数がこのしきい値を超えると、TiCDC はテーブルを分割します。リージョン数が比較的少ないが全体的な書き込みスループットが高いテーブルの場合は、この値を適切に減らせます。このパラメーターは`scheduler.region-count-per-span`以上である必要があります。そうでない場合、タスクが繰り返し再スケジュールされ、レプリケーションのレイテンシーが増加する可能性があります。
 - [`scheduler.region-count-per-span`](/ticdc/ticdc-changefeed-config.md#region-count-per-span-new-in-v854) : デフォルト値は`100`です。変更フィードの初期化中に、TiCDC はこのパラメーターに従って分割条件を満たすテーブルを分割します。分割後、各サブテーブルには最大で`region-count-per-span`個のリージョンが含まれます。
-- [`scheduler.write-key-threshold`](/ticdc/ticdc-changefeed-config.md#write-key-threshold) : デフォルト値は`0` (無効) です。テーブルのシンク書き込みスループットがこのしきい値を超えると、TiCDC はテーブル分割をトリガーします。ほとんどの場合、このパラメーターは`0`に設定してください。
+- [`write-key-threshold`](/ticdc/ticdc-changefeed-config.md#write-key-threshold) : テーブルの書き込みトラフィックに基づいてテーブルレプリケーションタスクを分割するためのしきい値を設定します。デフォルト値は`0`で、この場合は書き込みトラフィックに基づくテーブルレプリケーションタスクの分割は無効になります。テーブルの書き込みトラフィックは、シンクが書き込みを完了した DML イベントの推定サイズから計算され、単位は 1 秒あたりのバイト数です。ほとんどの場合、このパラメーターは`0`に設定してください。
+    - `scheduler.enable-table-across-nodes = true` の場合、`scheduler.write-key-threshold` を `10485760` より小さい正の値に設定すると、TiCDC はこれを自動的に `10485760` に調整し、10 MiB/s を書き込みトラフィックのしきい値として使用します。
+    - `scheduler.enable-table-across-nodes = true` の場合、`scheduler.write-key-threshold` を `10485760` 以上の値に設定すると、TiCDC は設定された値を書き込みトラフィックのしきい値として使用します。
 
 ## ストレージシンクのファイル名の変更と消費時の注意事項 {#storage-sink-file-name-changes-and-consumption-instructions}
 

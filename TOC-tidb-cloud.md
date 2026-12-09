@@ -218,6 +218,7 @@
   - データアクセス制御
     - [AWS 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
     - [Azure 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+    - [Google Cloud で Customer-Managed Encryption Keys を使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
   - データベースアクセス制御
     - [クラスターパスワード設定の構成](/tidb-cloud/configure-security-settings.md)
   - 監査管理
