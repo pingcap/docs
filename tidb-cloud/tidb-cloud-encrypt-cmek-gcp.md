@@ -18,7 +18,7 @@ Once CMEK is enabled for a project, all clusters created within that project enc
 - To use CMEK, you need to enable CMEK when creating a Dedicated project and complete the CMEK configuration before creating a cluster. You cannot enable CMEK for existing projects.
 - In CMEK-enabled projects, you can only create [TiDB Cloud Dedicated](/tidb-cloud/select-cluster-tier.md#tidb-cloud-dedicated) clusters.
 - In CMEK-enabled projects, [dual region backup](/tidb-cloud/backup-and-restore-concepts.md#dual-region-backup) is not supported.
-- For each cloud provider, you can configure one unique encryption key per region. Once created, the CMEK configuration of a Dedicated project cannot be removed or changed. If the configuration is incorrect, you need to create a new Dedicated project.
+- For each cloud provider, you can configure one unique encryption key per region. Once created, the CMEK configuration of a Dedicated project cannot be removed or changed. If the configuration is wrong, for example if you select the wrong Google Cloud project, region, or key, or if the service agents cannot use the key, you need to create a new Dedicated project and configure CMEK again.
 - You can create clusters only in the regions where you have configured an encryption key.
 - A CMEK key can only be used by clusters hosted on the same cloud provider and in the same region as the key.
 - The key ring of the CMEK key must be in the same region as your clusters. `global` and multi-region key ring locations are not supported.
@@ -28,7 +28,7 @@ Once CMEK is enabled for a project, all clusters created within that project enc
 - You have the `Organization Owner` role in your organization.
 - You have a Dedicated project with CMEK enabled. If you do not have one, see [Step 1](#step-1-create-a-cmek-enabled-dedicated-project).
 - The [Cloud KMS API](https://console.cloud.google.com/apis/library/cloudkms.googleapis.com) is enabled in the Google Cloud project that will contain your key.
-- You have permission to create key rings and keys and update the key’s IAM policy in that Google Cloud project (`cloudkms.keyRings.create`, `cloudkms.cryptoKeys.create`, and `cloudkms.cryptoKeys.setIamPolicy`). Ask your Google Cloud administrator to grant these permissions if needed.
+- You have permission in that Google Cloud project to create key rings and keys, create key versions, and update the key's IAM policy and key version state. The [Cloud KMS Admin](https://cloud.google.com/kms/docs/create-key#required-roles) (`roles/cloudkms.admin`) role includes these permissions. If you use a custom role instead, it must also include `cloudkms.cryptoKeyVersions.update` to disable and re-enable key versions. Ask your Google Cloud administrator to grant the needed permissions.
 
 ## Enable CMEK
 
@@ -183,13 +183,13 @@ If you need to temporarily revoke TiDB Cloud's access to the CMEK key, follow th
 
 > **Note:**
 >
-> Step 2 pauses the affected clusters. You cannot pause a cluster that has [changefeeds](/tidb-cloud/changefeed-overview.md) or [Point-in-Time Restore (PITR)](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) enabled, so delete the changefeeds or turn off PITR first. For details, see [Limitations](/tidb-cloud/pause-or-resume-tidb-cluster.md#limitations).
+> Step 2 pauses the affected clusters. You cannot pause a cluster that has [changefeeds](/tidb-cloud/changefeed-overview.md) or [Point-in-Time Restore (PITR)](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) enabled. Before pausing, delete any changefeeds and turn off PITR if it is enabled. Turning PITR off and on again makes the earlier recoverable range inaccessible. For more information about pause limitations, see [Limitations](/tidb-cloud/pause-or-resume-tidb-cluster.md#limitations).
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), remove the `roles/cloudkms.cryptoKeyEncrypterDecrypter` role bindings that you granted in [Step 2](#step-2-add-the-cmek-configuration).
 
     > **Note:**
     >
-    > Removing the key-level role bindings revokes access to all versions of the key, provided that neither service agent also holds a decrypt-capable role granted at the key ring, project, folder, or organization level. If such an inherited grant exists, remove it at the level where it is granted. Alternatively, disable every enabled version of the key, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. Record which versions you disable so that you can re-enable them when you restore access.
+    > Removing the key-level role bindings revokes access to all versions of the key, provided that neither service agent also holds a decrypt-capable role granted at the key ring, project, folder, or organization level. If such an inherited grant exists, remove it at the level where it is granted. Removing it also removes the service agents' access to every other key in the same scope, which can disrupt other clusters and backups, so confirm that no other key depends on it first. Alternatively, disable every enabled version of the key, not only the current one. Data and backups written before a rotation are still protected by the earlier versions, so disabling only the newest version leaves them decryptable. If automatic rotation is enabled for the key, turn it off for the duration of the revocation; otherwise Google Cloud creates a new version that the service agents can use again. Record which versions you disable so that you can re-enable them when you restore access.
 
 2. In the TiDB Cloud console, pause only the TiDB Cloud Dedicated clusters that use this key.
 
@@ -203,3 +203,5 @@ After revoking TiDB Cloud's access to the CMEK key, if you need to restore the a
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), re-enable the key versions that you disabled and restore all IAM role bindings that you removed for both service agents at the levels where they were originally granted.
 2. In the TiDB Cloud console, resume the clusters that you paused.
+3. For each cluster where you turned PITR off, turn **Point-in-time Restore** on again in **Backup Setting**. For more information, see [Point-in-Time Restore](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore).
+4. Recreate the changefeeds that you deleted. For more information, see [Changefeed overview](/tidb-cloud/changefeed-overview.md).
