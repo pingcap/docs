@@ -35,7 +35,7 @@ TiFlash supports both automatic and manual data validation:
 
 * Automatic data validation:
 
-    TiFlash automatically validates data when reading and writing DTFiles. TiFlash selects the data validation mechanism for newly generated DTFiles based on the [`storage.format_version`](/tiflash/tiflash-configuration.md#format_version) value:
+    TiFlash automatically validates data when reading and writing DTFiles. TiFlash uses different versions of the data validation mechanism for DTFiles with different [`storage.format_version`](/tiflash/tiflash-configuration.md#format_version) values:
 
     - When `storage.format_version` is set to `2`, newly generated DTFiles use the V2 validation mechanism.
     - When `storage.format_version` is set to `3` or higher, newly generated DTFiles use the V3 validation mechanism. Since TiFlash v6.0.0, the default value of this configuration item has been `3` or higher, depending on the TiFlash version.
