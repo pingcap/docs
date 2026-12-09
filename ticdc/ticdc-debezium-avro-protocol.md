@@ -1,6 +1,6 @@
 # TiCDC Debezium Avro Protocol
 
-TiCDC Debezium Avro protocol combines Debezium-style change event semantics with Confluent Avro wire format.
+Starting from v8.5.9, the [new architecture TiCDC](/ticdc/ticdc-architecture.md) supports sending TiDB changes to Kafka using a Debezium Avro protocol that combines Debezium-style change event semantics with Confluent Avro wire format.
 
 In this protocol, TiCDC still produces Debezium envelope fields such as `before`, `after`, `source`, `op`, and `ts_ms`, but message bytes are encoded in Avro binary and schema ids are managed by Schema Registry.
 
