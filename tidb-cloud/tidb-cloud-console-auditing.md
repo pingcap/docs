@@ -53,7 +53,7 @@ To export the console audit logs of your organization from the TiDB Cloud consol
 
 > **Note:**
 >
-> To retrieve console audit logs programmatically, use the [List audit logs](/tidbcloud/api/v1beta1/iam/#tag/Audit-Log/paths/~1auditLogs/get) endpoint in the [TiDB Cloud IAM API](/tidbcloud/api/v1beta1/iam/).
+> To retrieve console audit logs programmatically, use the [List audit logs](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/#tag/Audit-Log/paths/~1auditLogs/get) endpoint in the [TiDB Cloud IAM API](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/).
 
 ## Console audit log storage policy
 
