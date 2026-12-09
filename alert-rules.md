@@ -66,6 +66,20 @@ This section gives the alert rules for the TiDB component.
 
     Same as [`TiDB_schema_error`](#tidb_schema_error).
 
+#### `TiDB_monitor_keep_alive`
+
+* Alert rule:
+
+    `increase(tidb_monitor_keep_alive_total{job="tidb"}[10m]) < 100`
+
+* Description:
+
+    The `monitor_keep_alive` metric of a TiDB instance is not updated as expected. If the number of updates in 10 minutes is lower than 100, an alert is triggered.
+
+* Solution:
+
+    Check whether the TiDB instance is running normally and whether monitoring data is reported correctly.
+
 ### Critical-level alerts
 
 #### `TiDB_server_panic_total`
@@ -129,7 +143,7 @@ This section gives the alert rules for the TiDB component.
 
     Restart TiDB to recover the service.
 
-#### `TiDB_tikvclient_backoff_seconds_count`
+#### `tidb_tikvclient_backoff_seconds_count`
 
 * Alert rule:
 
@@ -170,6 +184,62 @@ This section gives the alert rules for the TiDB component.
 * Solution:
 
     Check whether there is any time-consuming `add index` operation that is being executed by running `admin show ddl`.
+
+#### `TiDB_auto_analyze_failed`
+
+* Alert rule:
+
+    `increase(tidb_statistics_auto_analyze_total{type="failed"}[10m]) > 0`
+
+* Description:
+
+    Automatic statistics analysis in TiDB has failed. If it fails at least once in 10 minutes, an alert is triggered.
+
+* Solution:
+
+    Check the TiDB logs and the related `ANALYZE` jobs to identify the cause of the failure.
+
+#### `TiDB_node_restart`
+
+* Alert rule:
+
+    `changes(process_start_time_seconds{job="tidb"}[5m]) > 0`
+
+* Description:
+
+    The TiDB process has restarted within the last 5 minutes.
+
+* Solution:
+
+    Check the TiDB logs and system events to determine why the process restarted.
+
+#### `TiDB_cpu_quota`
+
+* Alert rule:
+
+    `irate(process_cpu_seconds_total{job="tidb"}[30s]) / tidb_server_maxprocs > 0.8`
+
+* Description:
+
+    TiDB CPU usage exceeds 80% of the configured CPU quota.
+
+* Solution:
+
+    Check whether the TiDB instance is under high load or whether the configured CPU quota is too low.
+
+#### `TiDB_memory_quota`
+
+* Alert rule:
+
+    `process_resident_memory_bytes{job="tidb"} / tidb_server_memory_quota_bytes > 0.8`
+
+* Description:
+
+    TiDB memory usage exceeds 80% of the configured memory quota.
+
+* Solution:
+
+    Check whether the TiDB instance is under high load or whether the configured memory quota is too low.
 
 ## PD alert rules
 
@@ -225,6 +295,23 @@ This section gives the alert rules for the PD component.
     * Find the cause of the issue by checking whether there is any TiKV machine that is down or being made offline.
     * Watch the Region health panel and see whether `miss-peer-region-count` is continuously decreasing.
 
+#### `PD_cluster_slow_tikv_nums`
+
+* Alert rule:
+
+    `(sum(pd_cluster_status{type="store_slow_count"}) by (instance) > 0) and (sum(etcd_server_is_leader) by (instance) > 0)`
+
+* Description:
+
+    There is a slow TiKV node. `raftstore.inspect-interval` controls the detection of TiKV slow nodes. For more information, see [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval).
+
+* Solution:
+
+    * Check the Store Slow Score metric on the [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd). A node with a score greater than 80 is identified as a slow node.
+    * Check the [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) to see whether the latency increases. High latency might indicate a disk bottleneck.
+    * Set the [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval) configuration item to a larger value to increase the timeout limit of latency.
+    * For information on analyzing and tuning the performance of the affected TiKV node, see [Performance analysis and tuning](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration).
+
 ### Warning-level alerts
 
 #### `PD_cluster_lost_connect_store_nums`
@@ -252,7 +339,7 @@ This section gives the alert rules for the PD component.
 
 * Description:
 
-    Indicates that there are unhealthy stores. If the situation persists for some time (configured by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time), defaults to `30m`), the store is likely to change to `Offline` state, which triggers the [`PD_cluster_down_store_nums`](#pd_cluster_down_store_nums) alert.
+    Indicates that there are unhealthy stores. If this condition persists for the duration specified by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time) (default: `30m`), the store is marked as `Down`, triggering the [`PD_cluster_down_store_nums`](#pd_cluster_down_store_nums) alert.
 
 * Solution:
 
@@ -399,22 +486,47 @@ This section gives the alert rules for the PD component.
     * Check whether there is enough space in the store.
     * Check whether there is any store for additional replicas according to the label configuration if it is configured.
 
-#### `PD_cluster_slow_tikv_nums`
+#### `PD_node_restart`
 
 * Alert rule:
 
-    `sum(pd_cluster_status{type="store_slow_count"}) by (instance) > 0) and (sum(etcd_server_is_leader) by (instance) > 0`
+    `changes(process_start_time_seconds{job="pd"}[5m]) > 0`
 
 * Description:
 
-    There is a slow TiKV node. `raftstore.inspect-interval` controls the detection of TiKV slow nodes. For more information, see [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval).
+    The PD process has restarted within the last 5 minutes.
 
 * Solution:
 
-    * Watch the [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd) and view the Store Slow Score metric. Identify the node with a metric value exceeding 80, which is detected as a slow node.
-    * Watch the [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) and see whether the latency increases. If the latency is high, it means a bottleneck might exist in the disk.
-    * Set the [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval) configuration item to a larger value to increase the timeout limit of latency.
-    * For further analysis of performance issues of the alerted TiKV node and tuning methods, see [Performance analysis and tuning](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration).
+    Check the PD logs and system events to determine why the process restarted.
+
+#### `PD_cpu_quota`
+
+* Alert rule:
+
+    `irate(process_cpu_seconds_total{job="pd"}[30s]) / pd_service_maxprocs > 0.8`
+
+* Description:
+
+    PD CPU usage exceeds 80% of the configured CPU quota.
+
+* Solution:
+
+    Check whether the PD instance is under high load or whether the configured CPU quota is too low.
+
+#### `PD_memory_quota`
+
+* Alert rule:
+
+    `process_resident_memory_bytes{job="pd"} / pd_service_memory_quota_bytes > 0.8`
+
+* Description:
+
+    PD memory usage exceeds 80% of the configured memory quota.
+
+* Solution:
+
+    Check whether the PD instance is under high load or whether the configured memory quota is too low.
 
 ## TiKV alert rules
 
@@ -453,6 +565,20 @@ This section gives the alert rules for the TiKV component.
     3. If you find that the GC worker has been resolving locks (the last log is "start resolve locks") or deleting ranges (the last log is "start delete {number} ranges") during this time, it means the GC process is running normally. Otherwise, [get support](/support.md) from PingCAP or the community.
 
 ### Critical-level alerts
+
+#### `TiKV_critical_error`
+
+* Alert rule:
+
+    `sum(rate(tikv_critical_error_total[1m])) BY (type, instance) > 0`
+
+* Description:
+
+    TiKV has encountered a critical error. When the number of critical errors is greater than 0 in 1 minute, an alert is triggered.
+
+* Solution:
+
+    Check the TiKV logs to locate the critical error.
 
 #### `TiKV_server_report_failure_msg_total`
 
@@ -546,7 +672,7 @@ This section gives the alert rules for the TiKV component.
 
 * Alert rule:
 
-    `histogram_quantile(0.9999, sum(rate(tikv_coprocessor_request_wait_seconds_bucket[1m])) by (le, instance, req)) > 10`
+    `histogram_quantile(0.9999, sum(rate(tikv_coprocessor_request_wait_seconds_bucket{type="all"}[1m])) by (le, instance, req)) > 10`
 
 * Description:
 
@@ -562,7 +688,7 @@ This section gives the alert rules for the TiKV component.
 
 * Alert rule:
 
-    `sum(rate(tikv_thread_cpu_seconds_total{name=~"raftstore_.*"}[1m])) by (instance) > 1.6`
+    `sum(rate(tikv_thread_cpu_seconds_total{name=~"(raftstore|rs)_.*"}[1m])) by (instance) > 1.6`
 
 * Description:
 
@@ -620,6 +746,20 @@ This section gives the alert rules for the TiKV component.
 
     The apply Raft log thread is under great pressure and is approaching or has exceeded its limit. This is often caused by a burst of writes.
 
+#### `TiDB_tikvclient_gc_action_fail`
+
+* Alert rule:
+
+    `sum(increase(tidb_tikvclient_gc_action_result{type="fail"}[1m])) > 10`
+
+* Description:
+
+    More than 10 TiDB GC actions have failed within one minute.
+
+* Solution:
+
+    Check the TiDB logs and the GC status to identify the cause of the failure.
+
 ### Warning-level alerts
 
 #### `TiKV_leader_drops`
@@ -666,7 +806,7 @@ This section gives the alert rules for the TiKV component.
 
 * Alert rule:
 
-    `abs(delta( tikv_scheduler_context_total[5m])) > 1000`
+    `abs(delta( tikv_scheduler_contex_total[5m])) > 1000`
 
 * Description:
 
@@ -690,20 +830,6 @@ This section gives the alert rules for the TiKV component.
 
     Refer to [`TiKV_scheduler_latch_wait_duration_seconds`](#tikv_scheduler_latch_wait_duration_seconds).
 
-#### `TiKV_coprocessor_outdated_request_wait_seconds`
-
-* Alert rule:
-
-    `delta(tikv_coprocessor_outdated_request_wait_seconds_count[10m]) > 0`
-
-* Description:
-
-    The waiting time of the expired requests by Coprocessor. If this value is large, it means there is high pressure on Coprocessor.
-
-* Solution:
-
-    Refer to [`TiKV_coprocessor_request_wait_seconds`](#tikv_coprocessor_request_wait_seconds).
-
 #### `TiKV_coprocessor_pending_request`
 
 * Alert rule:
@@ -718,11 +844,11 @@ This section gives the alert rules for the TiKV component.
 
     Refer to [`TiKV_coprocessor_request_wait_seconds`](#tikv_coprocessor_request_wait_seconds).
 
-#### `TiKV_batch_request_snapshot_nums`
+#### `TiKV_coprocessor_cpu_util`
 
 * Alert rule:
 
-    `sum(rate(tikv_thread_cpu_seconds_total{name=~"cop_.*"}[1m])) by (instance) / (count(tikv_thread_cpu_seconds_total{name=~"cop_.*"}) * 0.9) / count(count(tikv_thread_cpu_seconds_total) by (instance)) > 0`
+    `sum(rate(tikv_thread_cpu_seconds_total{name=~"cop_.*"}[1m])) by (instance) / (count(tikv_thread_cpu_seconds_total{name=~"cop_.*"}) by (instance) * 0.9) >= 1`
 
 * Description:
 
@@ -770,6 +896,48 @@ This section gives the alert rules for the TiKV component.
 * Solution:
 
     The speed of splitting Regions is slower than the write speed. To alleviate this issue, you'd better update TiDB to a version that supports batch-split (>= 2.1.0-rc1). If it is not possible to update temporarily, you can use `pd-ctl operator add split-region <region_id> --policy=approximate` to manually split Regions.
+
+#### `TiKV_node_restart`
+
+* Alert rule:
+
+    `changes(process_start_time_seconds{job="tikv"}[5m]) > 0`
+
+* Description:
+
+    The TiKV process has restarted within the last 5 minutes.
+
+* Solution:
+
+    Check the TiKV logs and system events to determine why the process restarted.
+
+#### `TiKV_cpu_quota`
+
+* Alert rule:
+
+    `irate(process_cpu_seconds_total{job="tikv"}[30s]) / tikv_server_cpu_cores_quota > 0.8`
+
+* Description:
+
+    TiKV CPU usage exceeds 80% of the configured CPU quota.
+
+* Solution:
+
+    Check whether the TiKV instance is under high load or whether the configured CPU quota is too low.
+
+#### `TiKV_memory_quota`
+
+* Alert rule:
+
+    `process_resident_memory_bytes{job="tikv"} / tikv_server_memory_quota_bytes > 0.8`
+
+* Description:
+
+    TiKV memory usage exceeds 80% of the configured memory quota.
+
+* Solution:
+
+    Check whether the TiKV instance is under high load or whether the configured memory quota is too low.
 
 ## TiFlash alert rules
 
@@ -914,7 +1082,7 @@ This section gives the alert rules for the Node_exporter host.
 
 * Alert rule:
 
-    `((rate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / rate(node_disk_writes_completed_total{device=~".+"}[5m])) or (irate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / irate(node_disk_writes_completed_total{device=~".+"}[5m])))> 16`
+    `((rate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / rate(node_disk_writes_completed_total{device=~".+"}[5m])) or (irate(node_disk_write_time_seconds_total{device=~".+"}[5m]) / irate(node_disk_writes_completed_total{device=~".+"}[5m]))) * 1000 > 16`
 
 * Description:
 
