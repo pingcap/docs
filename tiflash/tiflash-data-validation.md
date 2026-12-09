@@ -15,7 +15,7 @@ Starting from v5.4.0, TiFlash introduces more advanced data validation features.
 
 ## Validation mechanism
 
-The DeltaTree File (DTFile) is the storage file that persists TiFlash data on disk. The TiFlash data validation mechanism is based on DTFile and currently has three versions:
+DTFile (DeltaTree File) is a storage file TiFlash uses to store data on disk. The TiFlash data validation mechanism is based on DTFile and currently has three versions:
 
 | Data validation mechanism version | State | Validation mechanism | Notes |
 | :-- | :-- | :-- |:-- |
@@ -35,7 +35,7 @@ TiFlash supports both automatic and manual data validation:
 
 * Automatic data validation:
 
-    TiFlash automatically validates data when reading and writing DTFiles. The version of the data validation mechanism depends on the [`storage.format_version`](/tiflash/tiflash-configuration.md#format_version) value:
+    TiFlash automatically validates data when reading and writing DTFiles. TiFlash selects the data validation mechanism for newly generated DTFiles based on the [`storage.format_version`](/tiflash/tiflash-configuration.md#format_version) value:
 
     - When `storage.format_version` is set to `2`, newly generated DTFiles use the V2 validation mechanism.
     - When `storage.format_version` is set to `3` or higher, newly generated DTFiles use the V3 validation mechanism. Since TiFlash v6.0.0, the default value of this configuration item has been `3` or higher, depending on the TiFlash version.
