@@ -196,7 +196,7 @@ This section gives the alert rules for the TiDB component.
 
 * Solution:
 
-    Check the TiDB logs and the related `ANALYZE` jobs to locate the failure.
+    Check the TiDB logs and the related `ANALYZE` jobs to identify the cause of the failure.
 
 #### `TiDB_node_restart`
 
@@ -306,10 +306,10 @@ This section gives the alert rules for the PD component.
 
 * Solution:
 
-    * Watch the [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd) and view the Store Slow Score metric. Identify the node with a metric value exceeding 80, which is detected as a slow node.
-    * Watch the [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) and see whether the latency increases. If the latency is high, it means a bottleneck might exist in the disk.
+    * Check the Store Slow Score metric on the [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd). A node with a score greater than 80 is identified as a slow node.
+    * Check the [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) to see whether the latency increases. High latency might indicate a disk bottleneck.
     * Set the [`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval) configuration item to a larger value to increase the timeout limit of latency.
-    * For further analysis of performance issues of the alerted TiKV node and tuning methods, see [Performance analysis and tuning](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration).
+    * For information on analyzing and tuning the performance of the affected TiKV node, see [Performance analysis and tuning](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration).
 
 ### Warning-level alerts
 
@@ -338,7 +338,7 @@ This section gives the alert rules for the PD component.
 
 * Description:
 
-    Indicates that there are unhealthy stores. If the situation persists for some time (configured by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time), defaults to `30m`), the store is marked as `Down`, which triggers the [`PD_cluster_down_tikv_nums`](#pd_cluster_down_tikv_nums) alert.
+    Indicates that there are unhealthy stores. If this condition persists for the duration specified by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time) (default: `30m`), the store is marked as `Down`, triggering the [`PD_cluster_down_tikv_nums`](#pd_cluster_down_tikv_nums) alert.
 
 * Solution:
 
@@ -753,11 +753,11 @@ This section gives the alert rules for the TiKV component.
 
 * Description:
 
-    Failed TiDB GC actions exceed 10 in 1 minute.
+    More than 10 TiDB GC actions have failed within one minute.
 
 * Solution:
 
-    Check the TiDB logs and the GC status to locate the failure.
+    Check the TiDB logs and the GC status to identify the cause of the failure.
 
 ### Warning-level alerts
 
