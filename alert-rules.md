@@ -247,7 +247,7 @@ This section gives the alert rules for the PD component.
 
 ### Emergency-level alerts
 
-#### `PD_cluster_down_tikv_nums`
+#### `PD_cluster_down_store_nums`
 
 * Alert rule:
 
@@ -314,7 +314,7 @@ This section gives the alert rules for the PD component.
 
 ### Warning-level alerts
 
-#### `PD_cluster_lost_connect_tikv_nums`
+#### `PD_cluster_lost_connect_store_nums`
 
 * Alert rule:
 
@@ -339,7 +339,7 @@ This section gives the alert rules for the PD component.
 
 * Description:
 
-    Indicates that there are unhealthy stores. If this condition persists for the duration specified by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time) (default: `30m`), the store is marked as `Down`, triggering the [`PD_cluster_down_tikv_nums`](#pd_cluster_down_tikv_nums) alert.
+    Indicates that there are unhealthy stores. If this condition persists for the duration specified by [`max-store-down-time`](/pd-configuration-file.md#max-store-down-time) (default: `30m`), the store is marked as `Down`, triggering the [`PD_cluster_down_store_nums`](#pd_cluster_down_store_nums) alert.
 
 * Solution:
 
