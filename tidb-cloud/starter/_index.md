@@ -27,7 +27,7 @@ summary: TiDB Cloud 是一款全托管的数据库即服务（DBaaS），将 TiD
 
 [试用 HTAP](https://docs.pingcap.com/zh/tidbcloud/tidb-cloud-htap-quickstart/?plan=starter)
 
-[试用 TiDB Cloud CLI](https://docs.pingcap.com/zh/tidbcloud/get-started-with-cli/?plan=starter)
+[试用 TiDB Cloud CLI](https://docs.pingcap.com/zh/ai/ti-quick-start/)
 
 </LearningPath>
 

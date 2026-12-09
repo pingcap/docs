@@ -23,11 +23,17 @@ TiDB Cloud 提供私有终端节点、VPC Peering 以及 IP 访问列表，用�
 
 <CustomContent plan="starter,essential,dedicated">
 
+TiDB Cloud Dedicated 支持使用 AWS KMS、Azure Key Vault 和 Google Cloud KMS 来提供 CMEK。
+
 对于启用了客户自管加密密钥（CMEK）的 {{{ .dedicated }}} 集群，TiDB Cloud 为静态数据和备份数据提供加密保护。
 
 结合强大的密钥管理机制，你可以控制加密密钥的生命周期和使用方式，进一步提升数据安全性和合规性。
 
-更多信息，请参见 [在 AWS 上使用客户自管加密密钥进行静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md) 和 [在 Azure 上使用客户自管加密密钥进行静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)。
+更多信息，请参见以下文档：
+
+- [使用客户管理加密密钥（CMEK）在 AWS 上实现静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [在 Azure 上使用客户管理的加密密钥进行静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [使用 Google Cloud 上的客户管理加密密钥进行静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 

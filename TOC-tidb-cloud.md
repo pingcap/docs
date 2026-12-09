@@ -218,6 +218,7 @@
   - 数据访问控制
     - [在 AWS 上使用客户管理的加密密钥实现静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
     - [在 Azure 上使用客户管理的加密密钥实现静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+    - [使用 Google Cloud 上的客户管理加密密钥进行静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
     - [用户可控的日志脱敏](/tidb-cloud/tidb-cloud-log-redaction.md)
   - 数据库访问控制
     - [配置集群密码设置](/tidb-cloud/configure-security-settings.md)
@@ -624,7 +625,7 @@
   - [Connected Care 概述](/tidb-cloud/connected-care-overview.md)
   - [Connected Care 详情](/tidb-cloud/connected-care-detail.md)
   - Connected Care 支持服务
-    - [Connected：Clinic 服务](/tidb-cloud/tidb-cloud-clinic.md)
+    - [Connected：诊所服务](/tidb-cloud/tidb-cloud-clinic.md)
     - [Connected：IM 中的 AI 聊天](/tidb-cloud/connected-ai-chat-in-im.md)
     - Connected：通过 IM 订阅 TiDB Cloud 告警
       - [通过 Slack 订阅](/tidb-cloud/monitor-alert-slack.md)
