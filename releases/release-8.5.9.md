@@ -11,6 +11,14 @@ TiDB version: 8.5.9
 
 Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-tidb) | [Production deployment](https://docs.pingcap.com/tidb/v8.5/production-deployment-using-tiup)
 
+## Upgrade notes
+
+- BR v4.0.8 and earlier versions have a GCS path issue: when the backup address is `gcs://bucket/prefix` (without a trailing `/`), `backupmeta` is written to `gcs://bucket/prefixbackupmeta`, while SST files are located under `gcs://bucket/prefix/`. After this issue was fixed in [BR #647](https://github.com/pingcap/br/pull/647), BR added compatibility logic for old backup paths in [BR #677](https://github.com/pingcap/br/pull/677), falling back to looking up the old path during restore. For more information about the background of this issue, see [BR #675](https://github.com/pingcap/br/issues/675).
+
+  Starting from v8.5.9, the `RESTORE` SQL statement only looks up `<prefix>/backupmeta` and no longer looks up the old path `<prefix>backupmeta`. Therefore, if the object name in an old backup is `<prefix>backupmeta`, executing the `RESTORE` statement reports `ERROR 8125` because `backupmeta` cannot be found. Here, `<prefix>` refers to the object prefix in the bucket, for example, `prefix` in the preceding address. For the related issue, see [TiDB #73047](https://github.com/pingcap/tidb/issues/73047).
+
+  If you need to restore such old backups, it is recommended to use an earlier BR version that retains this workaround and is compatible with the target TiDB version to complete the restore. Alternatively, you can use a BR version with the preceding GCS path issue fixed to regenerate the backup from the source cluster, and then use the new version to restore it. If only the old backup is available, you can first use a compatible BR to restore it to a compatible TiDB cluster, and then use a BR version with the GCS path issue fixed to back it up again.
+
 ## Features
 
 ### Performance
