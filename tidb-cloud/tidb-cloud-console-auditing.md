@@ -44,12 +44,16 @@ You can only view the console audit logs of your organization.
 
 ## Export console audit logs
 
-To export the console audit logs of your organization, take the following step:
+To export the console audit logs of your organization from the TiDB Cloud console, take the following steps:
 
 1. In the [TiDB Cloud console](https://tidbcloud.com), switch to your target organization using the combo box in the upper-left corner.
 2. In the left navigation pane, click **Console Audit Logging**.
 3. (Optional) If you need to export a specific part of console audit logs, you can filter through various conditions. Otherwise, skip this step.
 4. Click **Download logs** and select the desired export format in JSON or CSV.
+
+> **Note:**
+>
+> To retrieve console audit logs programmatically, call the [List audit logs](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/#tag/Audit-Log/paths/~1auditLogs/get) endpoint using the [TiDB Cloud IAM API](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/).
 
 ## Console audit log storage policy
 
