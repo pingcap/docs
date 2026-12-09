@@ -20,7 +20,7 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
         该密钥必须与集群位于同一 Region，并且 CMEK 配置在创建后无法更改或删除。
 
-        更多信息，请参见 [Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp).
+        更多信息，请参见 [使用 Google Cloud 上的客户管理加密密钥进行静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)。
 
 ## 2026 年 12 月 1 日 {#december-1-2026}
 
@@ -111,13 +111,13 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
         现在，你可以：
 
-        - **将元信息过滤条件推送到全文索引扫描中。** 向索引添加过滤列，以便在选择排名最高的结果之前应用过滤条件。`exact` 属性支持 `=` 和 `IN`。`path_hierarchy` 属性支持以路径分隔符结尾的 `LIKE` 前缀过滤，例如 `path LIKE '/src/%'`。
+        - **将元信息过滤条件下推到全文索引扫描中。** 向索引添加过滤列，以便在选择排名最高的结果之前应用过滤条件。`exact` 属性支持 `=` 和 `IN`。`path_hierarchy` 属性支持以路径分隔符结尾的 `LIKE` 前缀过滤，例如 `path LIKE '/src/%'`。
         - **使用 `NGRAM` 解析器匹配前缀和子字符串。** 例如，使用 `WITH PARSER NGRAM(min_gram=3, max_gram=3)` 定义的索引可让对 `handle` 的搜索匹配 `HandleRequest`、`RequestHandler` 和 `handle_error`。
         - **使用单个全文索引搜索多个列。** `FTS_MATCH_WORD('query', col1, col2)` 可匹配任一指定列与查询匹配的行，并合并它们的 BM25 分数。
         - **在查询时为每个计分列选择解析器。** 在一个全文索引中为某列定义多个解析器，然后在查询中该列后面通过名称指定解析器，例如 `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`。在多列查询中，一个索引必须提供所有请求的列和解析器组合。
         - **在同一张表上创建多个全文索引。** 同一列可以在不同索引中使用不同的解析器。使用 `USE_INDEX` 优化器提示选择索引，或使用 `IGNORE_INDEX` 排除某个索引。
 
-      更多信息，请参见 [Full-Text Search with SQL](/ai/guides/vector-search-full-text-search-sql.md).
+      更多信息，请参见 [使用 SQL 进行全文搜索](/ai/guides/vector-search-full-text-search-sql.md)。
 
 - **TiDB Cloud Essential**
 
