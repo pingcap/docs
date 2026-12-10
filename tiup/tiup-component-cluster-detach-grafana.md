@@ -9,7 +9,7 @@ When a Grafana instance is maintained by an independent team or external process
 
 > **Note:**
 >
-> To run `tiup cluster detach-grafana`, use TiUP Cluster v1.17.2 or later.
+> To run `tiup cluster detach-grafana`, use TiUP v1.17.2 or later.
 
 > **Warning:**
 >
