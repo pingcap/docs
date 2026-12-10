@@ -24,14 +24,18 @@ Additionally, you can try out TiDB features on [TiDB Playground](https://play.ti
 
     The [**My TiDB**](https://tidbcloud.com/tidbs) page is displayed by default.
 
-3. For new sign-up users, TiDB Cloud automatically creates a default {{{ .starter }}} instance named `Instance0` for you.
+3. Click **Create Resource**.
 
+<<<<<<< HEAD
     - To instantly try out TiDB Cloud features with this default {{{ .starter }}} instance, proceed to [Step 2: Try AI-assisted SQL Editor](#step-2-try-ai-assisted-sql-editor).
     - To create a new {{{ .starter }}} instance on your own, follow these steps:
+=======
+4. On the **Create Resource** page, select **Starter** as your plan. Enter a name for the {{{ .starter }}} instance, and then select the cloud provider and target region.
+>>>>>>> e7d0cfa2b9 (cloud: update Starter instance creation in quick start guides (#24837))
 
-        1. Click **Create Resource**.
-        2. On the **Create Resource** page, **Starter** is selected by default. Enter a name for the {{{ .starter }}} instance, select the cloud provider and target region, and then click **Create**. Your {{{ .starter }}} instance will be created in approximately 30 seconds.
+5. Click **Create**. Your {{{ .starter }}} instance will be created in approximately 30 seconds.
 
+<<<<<<< HEAD
         <CustomContent language="en,zh">
 
         > **Note**
@@ -47,6 +51,12 @@ Additionally, you can try out TiDB features on [TiDB Playground](https://play.ti
         > Currently, {{{ .starter }}} is generally available on AWS. The subsequent steps in this document use AWS as an example.
 
         </CustomContent>
+=======
+    > **Note**
+    >
+    > - {{{ .starter }}} is generally available on AWS<CustomContent language="en,zh"> and in public preview on Alibaba Cloud</CustomContent>. The subsequent steps in this document use AWS as an example.
+    > - TiDB Cloud is a fully managed service. PingCAP operates and manages the underlying cloud infrastructure. You can access the underlying resources only through the TiDB Cloud console.
+>>>>>>> e7d0cfa2b9 (cloud: update Starter instance creation in quick start guides (#24837))
 
 ## Step 2: Try AI-assisted SQL Editor
 
