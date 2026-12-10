@@ -225,7 +225,7 @@ A common misconception is that `fts_match_word('Alice X', name)` treats `"Alice 
 
 To match prefixes or substrings, use a full-text index with the `NGRAM` parser. To match path prefixes such as `/src/`, use a filter column with the `path_hierarchy` attribute. See [Filter pushdown](#filter-pushdown).
 
-The `STANDARD` and `MULTILINGUAL` parsers match complete tokens only. For partial-recall scenarios such as code search, create a full-text index with the `NGRAM` parser to match prefixes and substrings:
+The `STANDARD` and `MULTILINGUAL` parsers match complete tokens only. For partial-match scenarios such as code search, create a full-text index with the `NGRAM` parser to match prefixes and substrings:
 
 ```sql
 ALTER TABLE code_files ADD FULLTEXT INDEX idx_fts_ngram (content_text)
