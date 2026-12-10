@@ -60,13 +60,13 @@ summary: Google Cloud でホストされる TiDB Cloud クラスターのデー�
 
 3. **Add CMEK** ページで、対象の **Project** を選択し、**Cloud Provider** を **Google Cloud** に設定してから、クラスターを作成する **Region** を選択します。
 
-4. **Key Name** 領域で、キー名のプレフィックスを入力し、生成されたサフィックスの横にあるコピーアイコンをクリックして、**full key name** をコピーします。
+4. **Key Name** 領域で、キー名のプレフィックスを入力し、生成されたサフィックスの横にあるコピーアイコンをクリックして、**完全なキー名** をコピーします。
 
     > **Warning:**
     >
-    > セキュリティを強化するため、TiDB Cloud はキー名に一意のサフィックスを追加します。Cloud KMS でキーを作成する際は、full key name（プレフィックス + サフィックス）を使用してください。full key name は機密情報です。組織外に共有または転送しないでください。
+    > セキュリティを強化するため、TiDB Cloud はキー名に一意のサフィックスを追加します。Cloud KMS でキーを作成する際は、完全なキー名（プレフィックス + サフィックス）を使用してください。完全なキー名は機密情報です。組織外に共有または転送しないでください。
 
-5. Google Cloud プロジェクトで、前の手順でコピーした full key name を使用してキーリングと対称キーを作成します。キーリングは、手順 3 で選択したリージョンに存在する必要があります。
+5. Google Cloud プロジェクトで、前の手順でコピーした完全なキー名を使用してキーリングと対称キーを作成します。キーリングは、手順 3 で選択したリージョンに存在する必要があります。
 
     <SimpleTab groupId="method">
     <div label="Use Google Cloud console" value="console">
@@ -76,7 +76,7 @@ summary: Google Cloud でホストされる TiDB Cloud クラスターのデー�
     1. [Google Cloud コンソール](https://console.cloud.google.com/) で、**Security** > **Key Management** に移動します。
     2. **Create key ring** をクリックし、キーリング名を入力して、手順 3 で選択したリージョンを選択し、**Create** をクリックします。
     3. 作成したキーリングで、**Create key** をクリックします。
-    4. **Key name** に、TiDB Cloud コンソールからコピーした full key name を入力します。
+    4. **Key name** に、TiDB Cloud コンソールからコピーした完全なキー名を入力します。
     5. **Protection level** で、**Software** または **HSM** を選択します（どちらもサポートされています）。
     6. **Key material** は **Generated key** のままにします。
     7. **Purpose** で、**Symmetric encrypt/decrypt** を選択します。
@@ -155,7 +155,7 @@ summary: Google Cloud でホストされる TiDB Cloud クラスターのデー�
     - `<PROJECT_ID>` は、キーリングを含む Google Cloud プロジェクトの ID です。
     - `<REGION>` はキーリングのリージョンです。手順 3 で選択したリージョンと同じである必要があります。
     - `<KEY_RING>` はキーリングの名前です。
-    - `<FULL_KEY_NAME>` は手順 4 でコピーした full key name です。
+    - `<FULL_KEY_NAME>` は手順 4 でコピーした完全なキー名です。
 
 8. **Verify and Add** をクリックします。TiDB Cloud がキーを検証し、設定を保存します。
 
