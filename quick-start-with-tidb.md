@@ -328,10 +328,18 @@ Other requirements for the target machine include:
 5. Increase the connection limit of the `sshd` service using the root user privilege. This is because TiUP needs to simulate deployment on multiple machines.
 
     1. Modify `/etc/ssh/sshd_config`, and set `MaxSessions` to `20`.
-    2. Restart the `sshd` service:
+    2. Restart the SSH service.
+
+        If the SSH service on your system is named `sshd`, run the following command to restart it:
 
         ```shell
         service sshd restart
+        ```
+
+        If the SSH service on your system is named `ssh` (for example, on Ubuntu), run the following command to restart it:
+
+        ```shell
+        systemctl restart ssh
         ```
 
 6. Create and start the cluster:
@@ -435,8 +443,17 @@ Other requirements for the target machine include:
 
     - Install the MySQL client. If it is already installed, skip this step.
 
+        Choose the installation command for your Linux distribution. For example, if your system uses `yum` to manage packages, run the following command to install the MySQL client:
+
         ```shell
         yum -y install mysql
+        ```
+
+        If your system runs Ubuntu, run the following commands to install the MySQL client:
+
+        ```shell
+        apt-get update
+        apt-get -y install mysql-client
         ```
 
     - Connect to the TiDB database using the MySQL client. The password is empty:
@@ -473,7 +490,11 @@ Other requirements for the target machine include:
         tiup cluster stop <cluster-name>
         ```
 
-    2. Destroy the cluster after it is stopped. This command deletes the log, deployment, and data directories of each service in the cluster. If you want to keep the cluster data, skip this step.
+    2. Destroy the cluster after it is stopped.
+
+        > **Warning:**
+        >
+        > This command deletes the log, deployment, and data directories of each service in the cluster. If you want to keep the cluster data, skip this step.
 
         ```shell
         tiup cluster destroy <cluster-name>
