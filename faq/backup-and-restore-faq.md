@@ -279,11 +279,20 @@ If you only need to restore `mysql.usertable`, run the following command:
 br restore full -f 'mysql.usertable' -s $external_storage_url --with-sys-table
 ```
 
+<<<<<<< HEAD
 Note that even if you configures [table filter](/table-filter.md#syntax), **BR does not restore the following system tables**:
+=======
+The `--load-stats` option controls whether to restore statistics from the backup, independently of `--with-sys-table`. Logical import requires setting `--ignore-stats=false` during backup. When the conditions for physical restore are met, BR can also restore statistics tables from the backup. For more information, see [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
 
-- Statistics tables (`mysql.stat_*`). But statistics can be restored. See [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
+Note that even if you configure [table filter](/table-filter.md#syntax), **BR does not restore the following system tables**:
+>>>>>>> edbf4bbda7 (br: clarify how statistics backup and restore are controlled (#24705))
+
 - System variable tables (`mysql.tidb`, `mysql.global_variables`)
+<<<<<<< HEAD
 - [Other system tables](https://github.com/pingcap/tidb/blob/release-8.5/br/pkg/restore/snap_client/systable_restore.go#L31)
+=======
+- Other system tables. For more information, see [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
+>>>>>>> edbf4bbda7 (br: clarify how statistics backup and restore are controlled (#24705))
 
 ### How to deal with the error of `cannot find rewrite rule` during restoration?
 
