@@ -6396,6 +6396,17 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - Modifying this variable clears the current in-memory statement summary data because data before and after the modification is aggregated using different dimensions. This does not affect historical data persisted to disk.
 - After you enable this variable, the number of statement summary records might increase with the number of different execution users for the same SQL digest, which increases memory usage.
 
+### `tidb_stmt_summary_group_by_user` <span class="version-mark">New in v8.5.7</span>
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `OFF`
+- This variable controls whether the users who execute SQL statements are included in the aggregation dimensions of [Statement Summary Tables](/statement-summary-tables.md). When this variable is set to `OFF`, the same SQL digest executed by different users is aggregated into the same row, and the `SAMPLE_USER` field displays one sampled user. When this variable is set to `ON`, the same SQL digest executed by different users is aggregated into different rows, and the `SAMPLE_USER` field in each row indicates the execution user corresponding to that row.
+- Modifying this variable clears the current statement summary data in memory, because the data before and after the modification uses different aggregation dimensions. Historical data that has already been persisted to disk is not affected.
+- After this variable is enabled, the number of statement summary records might increase with the number of different execution users for the same SQL digest, thereby increasing memory usage.
+
 ### tidb_stmt_summary_history_size <span class="version-mark">New in v4.0</span>
 
 > **Note:**
@@ -6486,6 +6497,17 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - This variable controls whether to write statement summary records evicted by LRU to the statement summary log after you enable [statements summary persistence](/statement-summary-tables.md#persist-statements-summary). TiDB marks these JSON records with `"evicted": true` so that downstream log consumers can identify them.
 - This variable takes effect only when [tidb_stmt_summary_enable_persistent](/system-variables.md#tidb_stmt_summary_enable_persistent-new-in-v660) is enabled. TiDB does not return records marked with `"evicted": true` as query results from `statements_summary_history` or `cluster_statements_summary_history`.
 - After you enable this variable, the log volume increases as LRU evictions become more frequent. TiDB writes evicted records using an asynchronous buffer mechanism. When the buffer queue is full, TiDB might drop new evicted records.
+
+### `tidb_stmt_summary_persist_evicted` <span class="version-mark">New in v8.5.7</span>
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `OFF`
+- This variable controls whether, after [statement summary tables persistence](/statement-summary-tables.md#持久化-statements-summary) is enabled, statement summary records evicted by LRU are written one by one to the statement summary log. The written JSON records carry the `"evicted": true` marker, making it easier for downstream log consumers to identify these records.
+- This variable only takes effect for the persistent statement summary implementation. Records with `"evicted": true` are not returned as query results of `statements_summary_history` or `cluster_statements_summary_history`.
+- Enabling this variable increases the volume of statement summary logs with the frequency of LRU eviction. Eviction records are written using an asynchronous buffering mechanism; when the buffer queue is full, new eviction records might be dropped.
 
 ### tidb_stmt_summary_refresh_interval <span class="version-mark">New in v4.0</span>
 
