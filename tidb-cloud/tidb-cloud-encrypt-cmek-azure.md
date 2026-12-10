@@ -11,11 +11,10 @@ summary: 了解如何使用客户管理的加密密钥（CMEK）对托管在 Azu
 
 ## 限制
 
-- 目前，TiDB Cloud 仅支持使用 AWS KMS 和 Azure Key Vault 提供 CMEK。
 - 若要使用 CMEK，你需要在创建项目时启用 CMEK，并在创建集群前完成 CMEK 相关配置。你无法为已有项目启用 CMEK。
-- 目前，在已启用 CMEK 的项目中，只能创建托管在 AWS 和 Azure 上的 [TiDB Cloud Dedicated](/tidb-cloud/select-cluster-tier.md#tidb-cloud-dedicated) 集群。
+- 在已启用 CMEK 的项目中，只能创建 [TiDB Cloud Dedicated](/tidb-cloud/select-cluster-tier.md#tidb-cloud-dedicated) 集群。
 - 目前，在已启用 CMEK 的项目中，不支持 [双区域备份](/tidb-cloud/backup-and-restore-concepts.md#dual-region-backup)。
-- 目前，在已启用 CMEK 的项目中，你可以在 AWS 和 Azure 上启用 CMEK。对于每个云服务提供商，你可以为每个区域配置一个唯一的加密密钥。你只能在已为所选云服务提供商配置加密密钥的区域创建集群。
+- 在已启用 CMEK 的项目中，你可以在 AWS、Azure 和 Google Cloud 上启用 CMEK。对于每个云服务提供商，你可以为每个区域配置一个唯一的加密密钥。你只能在已为所选云服务提供商配置加密密钥的区域创建集群。
 
 ## 启用 CMEK
 

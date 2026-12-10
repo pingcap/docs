@@ -44,12 +44,16 @@ TiDB Cloud 提供了控制台审计日志功能，帮助你追踪用户在 [TiDB
 
 ## 导出控制台审计日志
 
-要导出你所在组织的控制台审计日志，请按照以下步骤操作：
+要从 TiDB Cloud 控制台导出你所在组织的控制台审计日志，请按照以下步骤操作：
 
 1. 在 [TiDB Cloud 控制台](https://tidbcloud.com) 中，使用左上角的下拉框切换到你的目标组织。
 2. 在左侧导航栏中，点击 **Console Audit Logging**。
 3. （可选）如需导出特定部分的控制台审计日志，可以通过多种条件进行筛选。否则可跳过此步骤。
 4. 点击 **Download logs**，并选择所需的导出格式（JSON 或 CSV）。
+
+> **注意：**
+>
+> 如需以编程方式获取控制台审计日志，请使用 [TiDB Cloud IAM API](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/) 调用 [List audit logs](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/#tag/Audit-Log/paths/~1auditLogs/get) 端点。
 
 ## 控制台审计日志存储策略
 

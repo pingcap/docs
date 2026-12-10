@@ -259,7 +259,11 @@ TiDB Cloud 通过高级加密能力保护静态数据，确保安全性并符合
 
 - 针对如 HIPAA 和 GDPR 等有严格合规要求的行业，建议使用 CMEK。
 
-详细信息参见 [Encryption at Rest Using Customer-Managed Encryption Keys on AWS](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md) 和 [Encryption at Rest Using Customer-Managed Encryption Keys on Azure](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)。
+详细信息请参见以下文档：
+
+- [使用客户管理加密密钥（CMEK）在 AWS 上实现静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [在 Azure 上使用客户管理的加密密钥进行静态数据加密](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [使用 Google Cloud 上的客户管理加密密钥进行静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 

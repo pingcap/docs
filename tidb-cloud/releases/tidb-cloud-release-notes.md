@@ -8,6 +8,20 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 本页面列出了 [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) 在 2026 年的发布说明。
 
+## 2026 年 12 月 8 日 {#december-8-2026}
+
+**常规变更**
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated 现已支持使用 Google Cloud KMS 的客户管理加密密钥（CMEK）。
+
+        组织所有者可以在 **Organization Settings** > **CMEK** 下为启用了 CMEK 的 Dedicated 项目配置 Google Cloud KMS 密钥。在该项目中创建集群时，TiDB Cloud 会自动使用为所选 Google Cloud Region 配置的密钥来加密集群的节点磁盘和备份数据。
+
+        该密钥必须与集群位于同一 Region，并且 CMEK 配置在创建后无法更改或删除。
+
+        更多信息，请参见 [使用 Google Cloud 上的客户管理加密密钥进行静态加密](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)。
+
 ## 2026 年 12 月 1 日 {#december-1-2026}
 
 **常规变更**
@@ -88,6 +102,22 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 ## 2026 年 10 月 27 日 {#october-27-2026}
 
 **常规变更**
+
+- **TiDB Cloud Starter**
+
+    - 扩展了 [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) 的全文搜索功能。
+
+        以前，一张表只能有一个 `MULTILINGUAL` 或 `STANDARD` 全文索引。每个索引仅支持一个计分列，且不支持过滤条件下推。
+
+        现在，你可以：
+
+        - **将元信息过滤条件下推到全文索引扫描中。** 向索引添加过滤列，以便在选择排名最高的结果之前应用过滤条件。`exact` 属性支持 `=` 和 `IN`。`path_hierarchy` 属性支持以路径分隔符结尾的 `LIKE` 前缀过滤，例如 `path LIKE '/src/%'`。
+        - **使用 `NGRAM` 解析器匹配前缀和子字符串。** 例如，使用 `WITH PARSER NGRAM(min_gram=3, max_gram=3)` 定义的索引可让对 `handle` 的搜索匹配 `HandleRequest`、`RequestHandler` 和 `handle_error`。
+        - **使用单个全文索引搜索多个列。** `FTS_MATCH_WORD('query', col1, col2)` 可匹配任一指定列与查询匹配的行，并合并它们的 BM25 分数。
+        - **在查询时为每个计分列选择解析器。** 在一个全文索引中为某列定义多个解析器，然后在查询中该列后面通过名称指定解析器，例如 `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`。在多列查询中，一个索引必须提供所有请求的列和解析器组合。
+        - **在同一张表上创建多个全文索引。** 同一列可以在不同索引中使用不同的解析器。使用 `USE_INDEX` 优化器提示选择索引，或使用 `IGNORE_INDEX` 排除某个索引。
+
+      更多信息，请参见 [使用 SQL 进行全文搜索](/ai/guides/vector-search-full-text-search-sql.md)。
 
 - **TiDB Cloud Essential**
 
@@ -249,9 +279,9 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 **常规变更**
 
-* **TiDB Cloud CLI**
+- TiDB Cloud CLI
 
-  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) 现已进入公开预览版，可用于管理 [TiDB Cloud Starter](/tidb-cloud/select-cluster-tier.md#starter) 实例和 TiDB Cloud Filesystem 中的文件系统。TiDB Cloud Filesystem 是一种无服务器分布式文件系统，专为 AI 代理和自动化工作负载而设计。
+  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) 现已进入公开预览版，可用于管理 [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) 实例和 TiDB Cloud Filesystem 中的文件系统。TiDB Cloud Filesystem 是一种无服务器分布式文件系统，专为 AI 代理和自动化工作负载而设计。
 
   你可以直接使用 `ti`，也可以让脚本、CI 作业和 AI 代理运行它，以自动化 TiDB Cloud 工作流。借助 `ti`，你可以创建和管理 TiDB Cloud Starter 实例、执行 SQL 语句，以及通过文件命令或支持的挂载创建和访问持久化的文件系统工作区。默认 JSON 输出、JMESPath 输出查询，以及在适用命令上支持 `--wait` 和 `--dry-run`，可简化自动化流程。
 
