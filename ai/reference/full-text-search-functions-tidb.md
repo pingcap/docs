@@ -5,9 +5,9 @@ summary: FTS_MATCH_WORD() 関数を使用したテキスト検索について、
 
 # TiDB の全文検索関数 {#tidb-full-text-search-functions}
 
-このドキュメントでは、TiDB における全文検索用の `FTS_MATCH_WORD()` 関数について説明します。複数カラム検索、複数語クエリ、およびクエリの実行に使用するパーサーと全文インデックスの選択方法を含みます。
+このドキュメントでは、TiDB における全文検索用の `FTS_MATCH_WORD()` 関数について説明します。複数カラム検索、複数語クエリ、およびクエリの実行に使用するパーサーとフルテキストインデックスの選択方法を含みます。
 
-これらの関数が使用する全文インデックスの作成方法については、[全文検索インデックス](/ai/reference/full-text-search-index.md) を参照してください。
+これらの関数が使用するフルテキストインデックスの作成方法については、[全文検索インデックス](/ai/reference/full-text-search-index.md) を参照してください。
 
 > **Note:**
 >
@@ -15,7 +15,7 @@ summary: FTS_MATCH_WORD() 関数を使用したテキスト検索について、
 
 ## FTS_MATCH_WORD() {#fts_match_word}
 
-`FTS_MATCH_WORD()` は、全文インデックスの 1 つ以上のスコア付きカラムに対してキーワード検索を実行し、BM25 関連度スコアを返します。
+`FTS_MATCH_WORD()` は、フルテキストインデックスの 1 つ以上のスコア付きカラムに対してキーワード検索を実行し、BM25 関連度スコアを返します。
 
 ```
 FTS_MATCH_WORD('query', col [WITH PARSER parser_name] [, col [WITH PARSER parser_name]...])
@@ -24,7 +24,7 @@ FTS_MATCH_WORD('query', col [WITH PARSER parser_name] [, col [WITH PARSER parser
 | パラメーター | 説明 |
 | :-- | :-- |
 | `query` | 検索テキストです。各スコア付きカラムは、そのカラムに選択されたパーサーでこれをトークン化します。 |
-| `col [WITH PARSER parser_name]` | スコア付きカラムです。必要に応じて `WITH PARSER parser_name` を続けることで、そのカラムのトークナイザーを選択できます。このカラムは、全文インデックスのスコア付きカラムの 1 つである必要があります。 |
+| `col [WITH PARSER parser_name]` | スコア付きカラムです。必要に応じて `WITH PARSER parser_name` を続けることで、そのカラムのトークナイザーを選択できます。このカラムは、フルテキストインデックスのスコア付きカラムの 1 つである必要があります。 |
 
 1 つのカラムを複数のパーサーで検索するには、インデックス定義でそのカラムに複数のパーサー属性を宣言し、クエリごとに `WITH PARSER` で 1 つを選択します。詳細は、[スコア付きカラムのパーサーを選択する](#select-a-parser-for-a-scored-column) を参照してください。
 

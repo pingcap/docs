@@ -323,7 +323,7 @@ FROM INFORMATION_SCHEMA.STATISTICS
 WHERE TABLE_SCHEMA = 'your_database' AND TABLE_NAME = 'stock_items';
 ```
 
-### 全文インデックスを削除する {#drop-a-full-text-index}
+### フルテキストインデックスを削除する {#drop-a-full-text-index}
 
 ```sql
 -- Use SHOW INDEX to confirm the index name first
