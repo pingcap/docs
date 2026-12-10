@@ -65,7 +65,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     [`TiDB_schema_error`](#tidb_schema_error)と同じです。
 
-#### `TiDB_monitor_keep_alive` {#tidb-monitor-keep-alive}
+#### `TiDB_monitor_keep_alive` {#tidb_monitor_keep_alive}
 
 - アラートルール:
 
@@ -142,7 +142,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     サービスを回復するには、TiDB を再起動します。
 
-#### `tidb_tikvclient_backoff_seconds_count` {#tidb-tikvclient-backoff-seconds-count}
+#### `tidb_tikvclient_backoff_seconds_count` {#tidb_tikvclient_backoff_seconds_count}
 
 - アラートルール:
 
@@ -184,7 +184,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     `admin show ddl`を実行して、時間のかかる`add index`操作が実行されているかどうかを確認します。
 
-#### `TiDB_auto_analyze_failed` {#tidb-auto-analyze-failed}
+#### `TiDB_auto_analyze_failed` {#tidb_auto_analyze_failed}
 
 - アラートルール:
 
@@ -198,7 +198,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     TiDB ログと関連する `ANALYZE` ジョブを確認して、失敗の原因を特定します。
 
-#### `TiDB_node_restart` {#tidb-node-restart}
+#### `TiDB_node_restart` {#tidb_node_restart}
 
 - アラートルール:
 
@@ -212,7 +212,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     TiDB ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
 
-#### `TiDB_cpu_quota` {#tidb-cpu-quota}
+#### `TiDB_cpu_quota` {#tidb_cpu_quota}
 
 - アラートルール:
 
@@ -226,7 +226,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     TiDB インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
 
-#### `TiDB_memory_quota` {#tidb-memory-quota}
+#### `TiDB_memory_quota` {#tidb_memory_quota}
 
 - アラートルール:
 
@@ -246,7 +246,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 ### 緊急レベルのアラート {#emergency-level-alerts-2}
 
-#### `PD_cluster_down_tikv_nums` {#pd-cluster-down-tikv-nums}
+#### `PD_cluster_down_tikv_nums` {#pd_cluster_down_tikv_nums}
 
 - アラートルール:
 
@@ -313,7 +313,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 ### 警告レベルのアラート {#warning-level-alerts-2}
 
-#### `PD_cluster_lost_connect_tikv_nums` {#pd-cluster-lost-connect-tikv-nums}
+#### `PD_cluster_lost_connect_tikv_nums` {#pd_cluster_lost_connect_tikv_nums}
 
 - アラートルール:
 
@@ -485,7 +485,7 @@ summary: TiDB クラスターのアラートルールについて学習します
     - ストア内に十分なスペースがあるかどうかを確認します。
     - ラベル構成が設定されている場合は、それに従って追加のレプリカ用のストアがあるかどうかを確認します。
 
-#### `PD_node_restart` {#pd-node-restart}
+#### `PD_node_restart` {#pd_node_restart}
 
 - アラートルール:
 
@@ -499,7 +499,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     PD ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
 
-#### `PD_cpu_quota` {#pd-cpu-quota}
+#### `PD_cpu_quota` {#pd_cpu_quota}
 
 - アラートルール:
 
@@ -513,7 +513,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     PD インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
 
-#### `PD_memory_quota` {#pd-memory-quota}
+#### `PD_memory_quota` {#pd_memory_quota}
 
 - アラートルール:
 
@@ -565,7 +565,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 ### 重大レベルのアラート {#critical-level-alerts-3}
 
-#### `TiKV_critical_error` {#tikv-critical-error}
+#### `TiKV_critical_error` {#tikv_critical_error}
 
 - アラートルール:
 
@@ -745,7 +745,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     Raftログ適用スレッドに大きな負荷がかかっており、限界に近づいているか、すでに限界を超えています。これは多くの場合、書き込みの集中によって発生します。
 
-#### `TiDB_tikvclient_gc_action_fail` {#tidb-tikvclient-gc-action-fail}
+#### `TiDB_tikvclient_gc_action_fail` {#tidb_tikvclient_gc_action_fail}
 
 - アラートルール:
 
@@ -845,7 +845,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     [`TiKV_coprocessor_request_wait_seconds`](#tikv_coprocessor_request_wait_seconds)を参照してください。
 
-#### `TiKV_coprocessor_cpu_util` {#tikv-coprocessor-cpu-util}
+#### `TiKV_coprocessor_cpu_util` {#tikv_coprocessor_cpu_util}
 
 - アラートルール:
 
@@ -898,7 +898,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     リージョン分割の速度は書き込み速度よりも遅いです。この問題を軽減するには、TiDBをバッチ分割をサポートするバージョン（2.1.0-rc1以上）にアップデートすることをお勧めします。一時的にアップデートできない場合は、 `pd-ctl operator add split-region <region_id> --policy=approximate`を使用して手動でリージョンを分割できます。
 
-#### `TiKV_node_restart` {#tikv-node-restart}
+#### `TiKV_node_restart` {#tikv_node_restart}
 
 - アラートルール:
 
@@ -912,7 +912,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     TiKV ログとシステムイベントを確認して、プロセスが再起動した原因を特定します。
 
-#### `TiKV_cpu_quota` {#tikv-cpu-quota}
+#### `TiKV_cpu_quota` {#tikv_cpu_quota}
 
 - アラートルール:
 
@@ -926,7 +926,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
     TiKV インスタンスに高いロードがかかっているか、または設定された CPU クォータが低すぎないかを確認します。
 
-#### `TiKV_memory_quota` {#tikv-memory-quota}
+#### `TiKV_memory_quota` {#tikv_memory_quota}
 
 - アラートルール:
 
