@@ -23,11 +23,17 @@ TLSを使用してすべての通信を暗号化することで、転送中の�
 
 <CustomContent plan="starter,essential,dedicated">
 
+TiDB Cloud Dedicated は、AWS KMS、Azure Key Vault、Google Cloud KMS を使用した CMEK の提供をサポートしています。
+
 顧客管理暗号化キー（CMEK）が有効になっているTiDB Cloud Dedicatedクラスターの場合、 TiDB Cloudは保存データとバックアップの両方に対して暗号化を提供します。
 
 堅牢な鍵管理メカニズムと組み合わせることで、暗号化鍵のライフサイクルと使用状況を制御でき、データセキュリティとコンプライアンスをさらに強化できます。
 
-詳細については、 [AWS 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)および[Azure 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)を参照してください。
+詳細については、次のドキュメントを参照してください。
+
+- [AWS での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [Azure での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 

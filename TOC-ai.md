@@ -189,6 +189,11 @@
 
 - [ベクトルデータ型](/ai/reference/vector-search-data-types.md)
 - [ベクトル関数と演算子](/ai/reference/vector-search-functions-and-operators.md)
-- [ベクトル検索インデックス](/ai/reference/vector-search-index.md)
-- [ベクトル検索の性能チューニング](/ai/reference/vector-search-improve-performance.md)
-- [ベクトル検索の制限事項](/ai/reference/vector-search-limitations.md)
+- ベクトル検索
+  - [ベクトル検索インデックス](/ai/reference/vector-search-index.md)
+  - [ベクトル検索の性能チューニング](/ai/reference/vector-search-improve-performance.md)
+  - [ベクトル検索の制限](/ai/reference/vector-search-limitations.md)
+- 全文検索
+  - [全文検索インデックス](/ai/reference/full-text-search-index.md)
+  - [全文検索関数](/ai/reference/full-text-search-functions-tidb.md)
+  - [全文検索の制限事項](/ai/reference/full-text-search-limitations.md)

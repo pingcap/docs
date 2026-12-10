@@ -19,6 +19,10 @@ summary: TiDB の全文検索を使用して従来型のテキスト検索を実
 - **Python (>=3.10)**: [Python](https://www.python.org/downloads/) 3.10 以降のバージョンをインストールします。
 - **{{{ .starter }}} インスタンス**: [TiDB Cloud](https://tidbcloud.com/free-trial) で無料の {{{ .starter }}} インスタンスを作成できます。
 
+    > **Note:**
+    >
+    > 現在、全文検索はパブリックプレビュー中で、**{{{ .starter }}} でのみ利用可能**です。
+
 ## 実行方法 {#how-to-run}
 
 ### Step 1. `pytidb` リポジトリをクローンする {#step-1-clone-the-pytidb-repository}

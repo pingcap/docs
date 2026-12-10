@@ -16,13 +16,18 @@ TiDBの全文検索機能は、以下の機能を提供します。
 
 - **関連性順に並べる**: 広く採用されている[BM25ランキング](https://en.wikipedia.org/wiki/Okapi_BM25)アルゴリズムを使用して、検索結果を関連性順に並べ替えることができます。
 
-- **SQLとの完全な互換性**：事前フィルタリング、事後フィルタリング、グループ化、結合など、すべてのSQL機能を全文検索で使用できます。
+- **複数カラム検索**: 1 つのフルテキストインデックスに複数のスコア付きカラムを定義し、単一のクエリでそれらをまたいで検索できます。BM25 スコアはインデックスレベルで融合されます。
+
+- **フィルタープッシュダウン**: フルテキストインデックスにフィルターカラム（テナント ID、ステータス、ファイルパスなど）を追加できます。これらのカラムに対するフィルター条件は、テーブル行にアクセスせずにインデックススキャン中に評価されます。
+
+- **部分文字列マッチング**: NGRAM パーサーを使用すると、クエリはプレフィックスや部分文字列に一致できます。たとえば、`panic` を検索したときに `panic_handler` に一致させることができます。
+
+- **SQL ネイティブ**: 別個の検索エンジンを維持することなく、通常の SQL 文の中で全文検索をフィルター条件、集計、内部結合、サブクエリと組み合わせることができます。
 
 > **Tip:**
 >
-> Python の使い方については、 [Pythonによる全文検索](/ai/guides/vector-search-full-text-search-python.md)を ご覧ください。
->
-> AI アプリで全文検索とベクトル検索を併用するには、 [ハイブリッド検索](/ai/guides/vector-search-hybrid-search.md)を参照してください。
+> - Python の使い方については、 [Pythonによる全文検索](/ai/guides/vector-search-full-text-search-python.md)をご覧ください。
+> - AI アプリで全文検索とベクトル検索を併用するには、 [ハイブリッド検索](/ai/guides/vector-search-hybrid-search.md)を参照してください。
 
 ## さあ始めましょう {#get-started}
 
@@ -63,6 +68,8 @@ CREATE TABLE stock_items(
 -- You might insert some data here.
 -- The full-text index can be created even if data is already in the table.
 
+-- ADD_COLUMNAR_REPLICA_ON_DEMAND is optional. If you omit it,
+-- make sure that a TiFlash replica is already created for the table.
 ALTER TABLE stock_items ADD FULLTEXT INDEX (title) WITH PARSER MULTILINGUAL ADD_COLUMNAR_REPLICA_ON_DEMAND;
 ```
 
@@ -72,36 +79,7 @@ ALTER TABLE stock_items ADD FULLTEXT INDEX (title) WITH PARSER MULTILINGUAL ADD_
 
 - `MULTILINGUAL` : 英語、中国語、日本語、韓国語など、複数の言語をサポートしています。
 
-### フルテキストインデックスを管理する {#manage-full-text-indexes}
-
-フルテキストインデックスを作成する際、インデックス名の指定は任意です。指定しない場合、TiDB はデフォルトで最初にインデックス化されるカラム名をインデックス名として使用します。
-
-```sql
--- Without specifying an index name, TiDB uses the first indexed column name ("title") as the index name
-ALTER TABLE stock_items ADD FULLTEXT INDEX (title) WITH PARSER MULTILINGUAL;
-
--- Specifying an index name
-ALTER TABLE stock_items ADD FULLTEXT INDEX ft_title (title) WITH PARSER MULTILINGUAL;
-```
-
-**既存のインデックス名を表示する:**
-
-```sql
--- The Key_name column shows the index name
-SHOW INDEX FROM stock_items;
-
--- Or query INFORMATION_SCHEMA
-SELECT INDEX_NAME, COLUMN_NAME, INDEX_TYPE
-FROM INFORMATION_SCHEMA.STATISTICS
-WHERE TABLE_SCHEMA = 'your_database' AND TABLE_NAME = 'stock_items';
-```
-
-**フルテキストインデックスを削除する:**
-
-```sql
--- Use SHOW INDEX to confirm the index name first
-ALTER TABLE stock_items DROP INDEX title;
-```
+- `NGRAM`: 文字レベルの n-gram を構築するため、クエリはプレフィックスや部分文字列に一致できます。パラメーターについては [NGRAM パーサー](/ai/reference/full-text-search-index.md#the-ngram-parser) を参照してください。
 
 #### インデックス名を指定する {#specify-an-index-name}
 
@@ -121,6 +99,20 @@ ALTER TABLE users ADD FULLTEXT INDEX ft_name (name) WITH PARSER STANDARD;
 -- Using standalone CREATE FULLTEXT INDEX (an index name is required)
 CREATE FULLTEXT INDEX ft_name ON users (name) WITH PARSER STANDARD;
 ```
+
+#### 複数カラムのフルテキストインデックスを作成する {#create-a-multi-column-full-text-index}
+
+フルテキストインデックスには複数のスコア付きカラムを含めることができます。1 つのクエリでそれらをまたいで検索すると、BM25 スコアがインデックスレベルで融合されるため、カラムごとに単一カラムのインデックスを 1 つずつスキャンして `UNION ALL` で結果をマージする必要がなくなります。
+
+```sql
+ALTER TABLE articles ADD FULLTEXT INDEX ft_article (title, body) WITH PARSER MULTILINGUAL;
+
+SELECT * FROM articles
+    WHERE fts_match_word('database', title, body)
+    ORDER BY fts_match_word('database', title, body) DESC LIMIT 10;
+```
+
+1 回の呼び出し内のカラムは OR セマンティクスで結合されます。つまり、いずれかのカラムがクエリに一致すれば、そのドキュメントは一致と見なされます。AND セマンティクスとその他の詳細については、[複数カラム検索](/ai/reference/full-text-search-functions-tidb.md#multi-column-search)を参照してください。
 
 ### テキストデータを挿入する {#insert-text-data}
 
@@ -187,6 +179,10 @@ SELECT * FROM stock_items
 +------+---------------------------------------------------------------------------------------------------------------+
 ```
 
+> **Note:**
+>
+> `fts_match_word()` で結果を並べ替える場合、ステートメントには `LIMIT` 句を含める必要があります。完全なランキングを返すには、大きな `LIMIT` 値を指定してください。詳細は [クエリの制限事項](/ai/reference/full-text-search-limitations.md#query-limitations) を参照してください。
+
 **例：ユーザーのクエリに一致するドキュメントの数をカウントする**
 
 ```sql
@@ -225,9 +221,47 @@ SELECT * FROM users WHERE fts_match_word('Alice Smith', name);
 >
 > TiDB 全文検索は、すべてのクエリトークンが連続して指定された順序で出現する必要がある完全なフレーズ一致をサポートしていません。
 
-#### プレフィックス検索 {#prefix-search}
+#### プレフィックスと部分文字列検索 {#prefix-and-substring-search}
 
-**サポートされていません。**
+プレフィックスまたは部分文字列に一致させるには、`NGRAM` パーサーを使用したフルテキストインデックスを使用します。`/src/` のようなパスプレフィックスに一致させるには、`path_hierarchy` 属性を持つフィルターカラムを使用します。[フィルタープッシュダウン](#filter-pushdown) を参照してください。
+
+`STANDARD` パーサーと `MULTILINGUAL` パーサーは完全なトークンにのみ一致します。コード検索のような部分一致のシナリオでは、プレフィックスと部分文字列に一致させるために、`NGRAM` パーサーを使用したフルテキストインデックスを作成してください。
+
+```sql
+ALTER TABLE code_files ADD FULLTEXT INDEX idx_fts_ngram (content_text)
+    WITH PARSER NGRAM(min_gram=3, max_gram=3);
+
+-- Matches HandleRequest, RequestHandler, and handle_error
+SELECT /*+ USE_INDEX(code_files, idx_fts_ngram) */ *
+FROM code_files
+    WHERE fts_match_word('handle', content_text)
+    ORDER BY fts_match_word('handle', content_text) DESC LIMIT 10;
+```
+
+テーブルは複数のフルテキストインデックスを持つことができ、同じカラムが異なるパーサーで複数のインデックスに含まれることもできます。特定のパーサーでカラムを検索するには、クエリ内でそのカラムの後に `WITH PARSER parser_name` 句を付けます。あるいは、各パーサーがそれぞれ独自のインデックスを持つ場合は、`USE_INDEX` ヒントでインデックスを選択します。これは、ヒントで指定されたインデックスがパーサーを決定し、したがって結果セットも決定するためです。どちらも指定しない場合、オプティマイザーは自動的にインデックスを選択し、パーサーの比較は行いません。パラメーターとクエリセマンティクスについては、[NGRAM パーサー](/ai/reference/full-text-search-index.md#the-ngram-parser)、[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)、および [クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time) を参照してください。
+
+#### フィルタープッシュダウン {#filter-pushdown}
+
+スコア付きカラムに加えて、フルテキストインデックスにはフィルターカラムを含めることができます。これらのカラムに対するフィルター条件はインデックススキャン中に評価されるため、グローバル Top-K の後でフィルタリングするのではなく、正しいスコープ付き Top-K の結果を取得できます。フィルターカラムは、カラムプロパティ構文で定義します。
+
+```sql
+ALTER TABLE files ADD FULLTEXT INDEX idx_fts (
+    content_text WITH (multilingual),
+    path         WITH (exact, path_hierarchy),
+    ext          WITH (exact)
+);
+
+SELECT * FROM files
+    WHERE fts_match_word('database', content_text)
+      AND path LIKE '/src/%'
+      AND ext IN ('go', 'rs')
+    ORDER BY fts_match_word('database', content_text) DESC LIMIT 10;
+```
+
+- `exact` 属性は、インデックススキャン中の `=` および `IN` マッチングをサポートします。テナント ID、ステータス、タグ、その他の低カーディナリティのカラムに適しています。
+- `path_hierarchy` 属性は、`path LIKE '/src/%'` のような階層プレフィックスマッチングをサポートします。このとき、プレフィックスは `/` 区切り境界に揃っている必要があります。
+
+属性の完全なリファレンス、構文ルール、およびプッシュダウンの制限については、[全文検索インデックス](/ai/reference/full-text-search-index.md) と [フィルタープッシュダウンの制限事項](/ai/reference/full-text-search-limitations.md#filter-pushdown-limitations) を参照してください。
 
 #### 繰り返し語が関連性スコアに与える影響 {#effect-of-repeated-terms-on-relevance-scores}
 
@@ -265,6 +299,37 @@ TiDB の実装では、情報検索における BM25 の標準デフォルト値
 
 返されるスコアは非負の浮動小数点数です。値が高いほど、クエリとの関連性が高いことを示します。スコアは異なるデータセット間で直接比較できません。
 
+## フルテキストインデックスを管理する {#manage-full-text-indexes}
+
+フルテキストインデックスを作成する際、インデックス名の指定は任意です。指定しない場合、TiDB はデフォルトで最初にインデックス化されたカラム名をインデックス名として使用します。
+
+```sql
+-- Without specifying an index name, TiDB uses the first indexed column name ("title") as the index name
+ALTER TABLE stock_items ADD FULLTEXT INDEX (title) WITH PARSER MULTILINGUAL;
+
+-- Specifying an index name
+ALTER TABLE stock_items ADD FULLTEXT INDEX ft_title (title) WITH PARSER MULTILINGUAL;
+```
+
+### 既存のインデックス名を表示する {#view-existing-index-names}
+
+```sql
+-- The Key_name column shows the index name
+SHOW INDEX FROM stock_items;
+
+-- Or query INFORMATION_SCHEMA
+SELECT INDEX_NAME, COLUMN_NAME, INDEX_TYPE
+FROM INFORMATION_SCHEMA.STATISTICS
+WHERE TABLE_SCHEMA = 'your_database' AND TABLE_NAME = 'stock_items';
+```
+
+### フルテキストインデックスを削除する {#drop-a-full-text-index}
+
+```sql
+-- Use SHOW INDEX to confirm the index name first
+ALTER TABLE stock_items DROP INDEX title;
+```
+
 ## 高度な例：検索結果を他のテーブルと結合する {#advanced-example-join-search-results-with-other-tables}
 
 全文検索は、結合やサブクエリなどの他のSQL機能と組み合わせることができます。
@@ -296,7 +361,7 @@ INSERT INTO tickets VALUES (3, "Ticket 3", 2);
 
 ```sql
 SELECT t.title AS TICKET_TITLE, u.id AS AUTHOR_ID, u.name AS AUTHOR_NAME FROM tickets t
-LEFT JOIN users u ON t.author_id = u.id
+INNER JOIN users u ON t.author_id = u.id
 WHERE t.author_id IN
 (
     SELECT id FROM users
@@ -314,6 +379,9 @@ WHERE t.author_id IN
 ## 関連項目 {#see-also}
 
 - [ハイブリッド検索](/ai/guides/vector-search-hybrid-search.md)
+- [全文検索インデックス](/ai/reference/full-text-search-index.md)
+- [全文検索関数](/ai/reference/full-text-search-functions-tidb.md)
+- [全文検索の制限事項](/ai/reference/full-text-search-limitations.md)
 
 ## フィードバックとヘルプ {#feedback-x26-help}
 

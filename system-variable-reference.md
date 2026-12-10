@@ -3543,7 +3543,6 @@ summary: すべての TiDB システム変数とドキュメント内の参照�
 参照先:
 
 - [3つのデータセンターデプロイにおけるローカル読み取りのベストプラクティス](/best-practices/three-dc-local-read.md)
-- [読み取り専用ストレージノードのベストプラクティス](/best-practices/readonly-nodes.md)
 - [Follower Read](/follower-read.md)
 - [Follower Read](/develop/dev-guide-use-follower-read.md)
 - [オプティマイザーヒント](/optimizer-hints.md)

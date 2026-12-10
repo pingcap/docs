@@ -259,7 +259,11 @@ TiDB Cloudは、高度な暗号化機能で静的データを保護し、セキ�
 
 - HIPAAやGDPRなど、厳格なコンプライアンスが求められる業界では、CMEKを活用してください。
 
-詳細については、 [AWS 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)および[Azure 上で顧客管理暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)を参照してください。
+詳細については、以下のドキュメントを参照してください。
+
+- [AWS での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [Azure での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 
