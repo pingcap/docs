@@ -280,7 +280,7 @@ ERROR 1221 (HY000): full text search can only be used with a matching current Ti
 
     1 つの文で完全なランキングを返すには、大きな `LIMIT` 値を指定してください。通常のカラムによる並べ替えには `LIMIT` は不要です。
 
-- `INNER JOIN`。フルテキスト検索は駆動テーブル上で実行され、結合はその結果セットに対して実行されます。
+- `INNER JOIN`。全文検索は駆動テーブル上で実行され、結合はその結果セットに対して実行されます。
 
     ```sql
     SELECT a.*, b.* FROM articles a

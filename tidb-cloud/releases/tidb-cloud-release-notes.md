@@ -105,7 +105,7 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 - **TiDB Cloud Starter**
 
-    - [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) のフルテキスト検索機能が拡張されました。
+    - [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) の全文検索機能が拡張されました。
 
         これまでは、1 つのテーブルに `MULTILINGUAL` または `STANDARD` のフルテキストインデックスを 1 つしか作成できませんでした。各インデックスは 1 つのスコア付きカラムのみをサポートし、フィルタープッシュダウンはサポートしていませんでした。
 
