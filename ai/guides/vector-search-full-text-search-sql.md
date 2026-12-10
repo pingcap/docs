@@ -26,7 +26,7 @@ TiDBの全文検索機能は、以下の機能を提供します。
 
 > **Tip:**
 >
-> - Python の使い方については、 [Pythonによる全文検索](/ai/guides/vector-search-full-text-search-python.md)を ご覧ください。
+> - Python の使い方については、 [Pythonによる全文検索](/ai/guides/vector-search-full-text-search-python.md)をご覧ください。
 > - AI アプリで全文検索とベクトル検索を併用するには、 [ハイブリッド検索](/ai/guides/vector-search-hybrid-search.md)を参照してください。
 
 ## さあ始めましょう {#get-started}
