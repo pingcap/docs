@@ -17,12 +17,12 @@ summary: 構文モード、カラム属性、パーサー、DDL 制限を含め�
 
 `CREATE TABLE` を使用して新しいテーブルに全文インデックスを作成することも、`ALTER TABLE` を使用して既存のテーブルに追加することもできます。TiDB は 2 つの定義構文をサポートしています。
 
-- [構文シュガーモード](#syntax-sugar-mode): `(col) WITH PARSER parser_name`。単一用途のインデックス向けのシンプルな形式です。
+- [構文糖衣モード](#syntax-sugar-mode): `(col) WITH PARSER parser_name`。単一用途のインデックス向けのシンプルな形式です。
 - [カラムプロパティモード](#column-property-mode): `col WITH (attribute1, attribute2(param=value))`。カラムごとにトークナイザーとフィルター属性を設定します。
 
 この 2 つのモードは、1 つのインデックス定義内では相互排他的です。同じ `FULLTEXT INDEX` 定義内で混在させるとエラーになります。
 
-### 構文シュガーモード {#syntax-sugar-mode}
+### 構文糖衣モード {#syntax-sugar-mode}
 
 ```sql
 ALTER TABLE t ADD FULLTEXT INDEX idx_fts (content_text) WITH PARSER MULTILINGUAL;
@@ -44,11 +44,11 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts_ngram (content_text)
     WITH PARSER NGRAM(min_gram=3, max_gram=3);
 ```
 
-構文シュガーモードは、単一のパーサー属性を持つカラムプロパティモードと等価です。つまり、`(col) WITH PARSER MULTILINGUAL` は `col WITH (multilingual)` と同じです。構文シュガーモードはフィルターカラムをサポートしません。フィルターカラムを定義するには、カラムプロパティモードを使用してください。
+構文糖衣モードは、単一のパーサー属性を持つカラムプロパティモードと等価です。つまり、`(col) WITH PARSER MULTILINGUAL` は `col WITH (multilingual)` と同じです。構文糖衣モードはフィルターカラムをサポートしません。フィルターカラムを定義するには、カラムプロパティモードを使用してください。
 
 > **Note:**
 >
-> - 構文シュガーモードとカラムプロパティモードのどちらでも、インデックス名の指定は任意です。省略した場合、TiDB がインデックス名を生成します。[インデックス命名](#index-naming)を参照してください。
+> - 構文糖衣モードとカラムプロパティモードのどちらでも、インデックス名の指定は任意です。省略した場合、TiDB がインデックス名を生成します。[インデックス命名](#index-naming)を参照してください。
 > - `ADD_COLUMNAR_REPLICA_ON_DEMAND` 句は任意です。指定すると、TiDB は必要に応じてそのテーブルに TiFlash レプリカを作成します。省略する場合は、全文検索を使用する前に、そのテーブルに対して TiFlash レプリカがすでに作成されていることを確認してください。
 
 ### カラムプロパティモード {#column-property-mode}
