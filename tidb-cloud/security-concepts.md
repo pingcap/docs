@@ -263,7 +263,7 @@ TiDB Cloudは、高度な暗号化機能で静的データを保護し、セキ�
 
 - [AWS での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
 - [Azure での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
-- [Google Cloud で Customer-Managed Encryption Keys を使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
+- [Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 

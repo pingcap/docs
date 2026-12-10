@@ -1,9 +1,9 @@
 ---
-title: Google Cloud で Customer-Managed Encryption Keys を使用した保存時の暗号化
+title: Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud
 summary: Google Cloud でホストされる TiDB Cloud クラスターのデータを、Customer-Managed Encryption Key (CMEK) を使用して暗号化する方法を学びます。
 ---
 
-# Google Cloud で Customer-Managed Encryption Keys を使用した保存時の暗号化
+# Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化 {#encryption-at-rest-using-customer-managed-encryption-keys-on-google-cloud}
 
 Customer-Managed Encryption Key (CMEK) を使用すると、完全にお客様の管理下にある対称暗号鍵を利用して、TiDB Cloud Dedicated クラスター内の静的データを保護できます。この鍵を CMEK キーと呼びます。
 
