@@ -46,7 +46,7 @@ TiFlash は自動と手動の両方のデータ検証をサポートしていま
 
 > **Warning:**
 >
-> `storage.format_version` を変更した後も、TiFlash は既存の DTFile を元の形式で引き続き読み取ります。その後 compaction によってこのデータが再書き込みされると、新しく生成される DTFile は現在設定されている形式を使用します。TiFlash をロールバックする前に、[TiFlashアップグレードガイド](/tiflash-upgrade-guide.md) を確認し、対象バージョンが既存の DTFile の実際のファイル形式をサポートしていることを確認してください。たとえば、TiFlash v6.0 が拡張検証形式を使用した後は、v5.4.0 より前のバージョンへのインプレースダウングレードはサポートされません。単一の DTFile をオフライン移行するには、[DTTool migrate](/tiflash/tiflash-command-line-flags.md#dttool-migrate)を参照してください。
+> `storage.format_version` を変更した後も、TiFlash は既存の DTFile を元の形式で引き続き読み取ります。その後コンパクションによってこのデータが再書き込みされると、新しく生成される DTFile は現在設定されている形式を使用します。TiFlash をロールバックする前に、[TiFlashアップグレードガイド](/tiflash-upgrade-guide.md) を確認し、対象バージョンが既存の DTFile の実際のファイル形式をサポートしていることを確認してください。たとえば、TiFlash v6.0 が拡張検証形式を使用した後は、v5.4.0 より前のバージョンへのインプレースダウングレードはサポートされません。単一の DTFile をオフライン移行するには、[DTTool migrate](/tiflash/tiflash-command-line-flags.md#dttool-migrate)を参照してください。
 
 ### 検証ツール {#validation-tool}
 
