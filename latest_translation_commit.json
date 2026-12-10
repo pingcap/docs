@@ -1,8 +1,4 @@
 {
   "target": "release-8.5",
-  "sha": "e903f987fddc02e823eaff040609e1882b46a268",
-  "pending": {
-    "alert-rules.md": "fbeb60f1e3202f6d46167a50294b9f764f1f9da5",
-    "tidb-cloud/premium/enhanced-data-encryption-premium.md": "207406884e240c95ff8e480c642bdd37eab807ba"
-  }
+  "sha": "e903f987fddc02e823eaff040609e1882b46a268"
 }
