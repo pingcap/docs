@@ -85,7 +85,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts (
 | :-- | :-- | :-- | :-- |
 | `multilingual` | なし | - | 言語を考慮したトークナイザーで、完全なトークンにマッチします。大文字小文字を区別しません。 |
 | `ngram` | `min_gram`, `max_gram`, `granularity`, `lower_case` | `min_gram=3`, `max_gram=3`, `granularity='word'`, `lower_case=true` | 接頭辞・中間・接尾辞の部分文字列マッチングをサポートする文字レベルの n-gram トークナイザーです。[NGRAM パーサー](#the-ngram-parser)を参照してください。 |
-| `exact` | なし | - | 転置 posting list を使用した完全一致です。バイトレベル比較のため、大文字小文字を区別します。`=` と `IN` をサポートします。tenant ID、status、tags などの低カーディナリティフィルターに使用されます。 |
+| `exact` | なし | - | 転置ポスティングリストを使用した完全一致です。バイトレベル比較のため、大文字小文字を区別します。`=` と `IN` をサポートします。テナント ID、ステータス、タグなどの低カーディナリティフィルターに使用されます。 |
 | `path_hierarchy` | `delimiter` | `delimiter='/'` | パスのような値に対する階層的な接頭辞マッチングです。`col LIKE '/src/%'` のような接頭辞マッチングをサポートします。接頭辞は区切り文字の境界に一致している必要があります。 |
 
 `path_hierarchy` の区切り文字をカスタマイズするには、次のようにします。
@@ -112,7 +112,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts (
 
 | granularity | 動作 | `hello world` に対する出力 (`min_gram=max_gram=3`) |
 | :-- | :-- | :-- |
-| `word` (default) | まずテキストを単語にトークン化し、その後、各単語内で文字のスライディングウィンドウを適用します。単語境界をまたぐ無意味な n-gram を避けます。 | `hel`, `ell`, `llo`, `wor`, `orl`, `rld` |
+| `word`（デフォルト） | まずテキストを単語にトークン化し、その後、各単語内で文字のスライディングウィンドウを適用します。単語境界をまたぐ無意味な n-gram を避けます。 | `hel`, `ell`, `llo`, `wor`, `orl`, `rld` |
 | `char` | 単語やスペースの境界を無視して、テキスト全体に文字のスライディングウィンドウを適用します。スペース区切りの単語がない言語や、記号をまたぐマッチングに適しています。 | `hel`, `ell`, `llo`, `lo_`, `o_w`, `_wo`, `wor`, `orl`, `rld` |
 
 例:
@@ -306,8 +306,8 @@ TiDB は、次の表にある操作に対してフルテキスト固有の検証
 | :-- | :-- | :-- |
 | パーティションテーブル、一時テーブル、またはキャッシュテーブルにフルテキストインデックスを作成する | いいえ | TiDB はこの制限を `CREATE TABLE` と `ALTER TABLE ... ADD FULLTEXT INDEX` の両方で検証します。 |
 | `ADD FULLTEXT INDEX` を他の `ALTER TABLE` 句と組み合わせる | いいえ | フルテキストインデックスはマージされたスキーマ変更をサポートしません。`ADD FULLTEXT INDEX` は単独の文として実行してください。 |
-| `ALTER INDEX ... INVISIBLE` | いいえ | フルテキストインデックスを invisible に設定することはできません。`ALTER INDEX ... VISIBLE` は許可されます。 |
-| `ADMIN CLEANUP INDEX` | いいえ | フルテキストインデックスは cleanup をサポートしません。 |
+| `ALTER INDEX ... INVISIBLE` | いいえ | フルテキストインデックスを不可視に設定することはできません。`ALTER INDEX ... VISIBLE` は許可されます。 |
+| `ADMIN CLEANUP INDEX` | いいえ | フルテキストインデックスはクリーンアップをサポートしません。 |
 | `ADMIN CHECK TABLE` と `ADMIN CHECK INDEX` | スキップされる | フルテキストインデックスは整合性チェックに参加しません。TiDB はそれらをスキップし、エラーを返しません。 |
 
 機能上の制限の完全な一覧については、[全文検索の制限事項](/ai/reference/full-text-search-limitations.md) を参照してください。
@@ -315,5 +315,5 @@ TiDB は、次の表にある操作に対してフルテキスト固有の検証
 ## 関連情報 {#see-also}
 
 - [SQLによる全文検索](/ai/guides/vector-search-full-text-search-sql.md)
-- [Full-Text Search 関数](/ai/reference/full-text-search-functions-tidb.md)
+- [全文検索関数](/ai/reference/full-text-search-functions-tidb.md)
 - [全文検索の制限事項](/ai/reference/full-text-search-limitations.md)
