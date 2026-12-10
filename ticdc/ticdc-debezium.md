@@ -33,7 +33,7 @@ TiCDC extends the Debezium `source` metadata with `commit_ts` and `cluster_id` t
 
 This option requires the [new TiCDC architecture](/ticdc/ticdc-architecture.md).
 
-By default, Debezium JSON DML messages include `source.commit_ts` but not the transaction start TSO. You can optionally include `source.start_ts` (the original PD TSO when the source transaction started) on DML row events only. This option is disabled by default.
+By default, Debezium JSON DML messages include `source.commit_ts` but not the transaction start TSO. Starting from v8.5.9, you can optionally include `source.start_ts` (the original PD TSO when the source transaction started) on DML row events only. This option is disabled by default.
 
 You can enable it in either of the following ways:
 

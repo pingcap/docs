@@ -48,7 +48,7 @@ encoding-format = "json"
 
 ### Include the transaction start TSO
 
-With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can include the original transaction start TSO in Simple JSON DML messages. The option is disabled by default. To enable it, use either of the following configurations:
+Starting from v8.5.9, with the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can include the original transaction start TSO in Simple JSON DML messages. The option is disabled by default. To enable it, use either of the following configurations:
 
 - In `sink-uri`:
 

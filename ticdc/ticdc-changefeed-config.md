@@ -353,7 +353,7 @@ The following configuration parameters control the sending behavior of bootstrap
 - Controls whether to output the value before the row data changes. The default value is true. When it is disabled, the `UPDATE` event does not output the "before" field.
 - Default value: `true`
 
-##### `include-start-ts`
+##### `include-start-ts` <span class="version-mark">New in v8.5.9</span>
 
 - Controls whether Debezium JSON DML messages include `source.start_ts` (the original PD TSO of the source transaction).
 - Default value: `false`
@@ -363,7 +363,7 @@ The following configuration parameters control the sending behavior of bootstrap
 
 #### sink.simple
 
-##### `include-start-ts`
+##### `include-start-ts` <span class="version-mark">New in v8.5.9</span>
 
 - Controls whether Simple JSON DML messages include the top-level `startTs` field (the original PD TSO of the source transaction).
 - Default value: `false`
