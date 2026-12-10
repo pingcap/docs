@@ -136,7 +136,7 @@ WHERE FTS_MATCH_WORD('app', content_text)
 
 `FTS_MATCH_WORD()` は BM25 関連度スコアを返します。スコアは 0 以上の浮動小数点数です。値が高いほど関連度が高いことを示します。スコアは異なるデータセット間で直接比較することはできません。
 
-クエリ文字列に同じ語が繰り返し含まれている場合、その語の term frequency はスコア計算で複数回カウントされます。たとえば、`FTS_MATCH_WORD('Alice alice bob', name)` では、`Alice` という語は `bob` の 2 倍の重みで寄与します。これは BM25 の期待される動作です。
+クエリ文字列に同じ語が繰り返し含まれている場合、その語の単語頻度はスコア計算で複数回カウントされます。たとえば、`FTS_MATCH_WORD('Alice alice bob', name)` では、`Alice` という語は `bob` の 2 倍の重みで寄与します。これは BM25 の期待される動作です。
 
 完全なスコア計算式とパラメーターについては、[関連性スコアリングアルゴリズム](/ai/guides/vector-search-full-text-search-sql.md#relevance-scoring-algorithm) を参照してください。
 
@@ -231,7 +231,7 @@ FROM t WHERE FTS_MATCH_WORD('database', content_text);
 | スコア付きカラムが、ヒントで指定したインデックスに存在しないパーサーを指定している | ヒントは無視され、オプティマイザはすべてのスコア付きカラムで指定されたパーサーを満たすインデックスを選択します。 |
 | 一部のスコア付きカラムはパーサーを指定し、他は指定していない | 指定されたカラムは指定されたパーサーを使用します。未指定のカラムは、選択されたインデックスの中で最初に互換性のあるパーサー属性を使用します。 |
 | 指定したインデックスが存在しない | ヒントは黙って無視され、オプティマイザが自動的にインデックスを選択します。 |
-| 指定したインデックスが、クエリで使用するカラムをカバーしていない | TiDB はエラー内でインデックスとカラムを報告します。例: `ERROR 1221 (HY000): full-text search index idx_fts_ng does not cover column test.docs.ext`. |
+| 指定したインデックスが、クエリで使用するカラムをカバーしていない | TiDB はエラー内でインデックスとカラムを報告します。例: `ERROR 1221 (HY000): full-text search index idx_fts_ng does not cover column test.docs.ext`。 |
 
 ### IGNORE_INDEX: インデックスを除外する {#ignore_index-exclude-an-index}
 
@@ -290,7 +290,7 @@ ERROR 1221 (HY000): full text search can only be used with a matching current Ti
 
 - `UNION`、`UNION ALL`、`EXCEPT`、`INTERSECT`。各ブランチはそれぞれ独立して自身のフルテキストインデックスにマッチし、その後ブランチの結果が集合演算子によって結合されます。複合文の外側にある `ORDER BY` と `LIMIT` は集合演算の後に実行され、フルテキストスキャンにはプッシュダウンされません。
 
-`ORDER BY` の制限や join サポートなどの制約については、[全文検索の制限事項](/ai/reference/full-text-search-limitations.md) を参照してください。
+`ORDER BY` の制限や結合のサポートなどの制約については、[全文検索の制限事項](/ai/reference/full-text-search-limitations.md) を参照してください。
 
 ## 関連情報 {#see-also}
 
