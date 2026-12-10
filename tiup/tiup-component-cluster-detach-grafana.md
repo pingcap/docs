@@ -7,6 +7,10 @@ summary: The `tiup cluster detach-grafana` command removes the specified Grafana
 
 When a Grafana instance is maintained by an independent team or external process and no longer needs to be managed by TiUP, use `tiup cluster detach-grafana` to remove it from TiUP management. This command only updates local metadata (`meta.yaml`). It does not connect to cluster nodes or PD, and it does not stop the service. Existing processes, systemd services, binaries, configuration files, dashboards, and data are all retained. Subsequent TiUP cluster operations will no longer manage these instances. Modifying the original deployment topology file does not affect the management status of already registered instances.
 
+> **Note:**
+>
+> To run `tiup cluster detach-grafana`, use TiUP Cluster v1.17.2 or later.
+
 > **Warning:**
 >
 > - This command does not have a corresponding reattach command. After execution, TiUP no longer reserves ports, directories, or systemd service names for these instances.
