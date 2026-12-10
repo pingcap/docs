@@ -185,7 +185,7 @@ TiDB Cloud の CMEK キーへのアクセスを一時的に取り消す必要が
 >
 > 手順 2 では、影響を受けるクラスターが一時停止されます。[changefeeds](/tidb-cloud/changefeed-overview.md) または [Point-in-Time Restore (PITR)](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) が有効になっているクラスターは一時停止できません。一時停止する前に、すべての changefeed を削除し、PITR が有効な場合は無効にしてください。PITR をいったん無効にして再度有効にすると、それ以前の復旧可能範囲にはアクセスできなくなります。changefeed を削除するとレプリケーションギャップが発生します。つまり、再作成前に行われた変更はレプリケートされず、増分データはデフォルトで 24 時間保持されます。changefeed を再作成した後、ソースからそれらの変更を突き合わせてください。一時停止の制限事項の詳細については、[制限事項](/tidb-cloud/pause-or-resume-tidb-cluster.md#limitations) を参照してください。
 
-1. [Google Cloud console](https://console.cloud.google.com/) で、[Step 2](#step-2-add-the-cmek-configuration) で付与した `roles/cloudkms.cryptoKeyEncrypterDecrypter` ロールバインディングを削除します。
+1. [Google Cloud コンソール](https://console.cloud.google.com/)で、[ステップ 2](#step-2-add-the-cmek-configuration)で付与した `roles/cloudkms.cryptoKeyEncrypterDecrypter` ロールバインディングを削除します。
 
     > **Note:**
     >
@@ -201,7 +201,7 @@ TiDB Cloud の CMEK キーへのアクセスを一時的に取り消す必要が
 
 TiDB Cloud の CMEK キーへのアクセスを取り消した後、アクセスを復元する必要がある場合は、次の手順に従ってください。
 
-1. [Google Cloud console](https://console.cloud.google.com/) で、無効にしたキーバージョンを再度有効にし、両方のサービスエージェントについて削除したすべての IAM ロールバインディングを元の付与レベルで復元し、記録しておいた期間で自動ローテーションを再度有効にします。
+1. [Google Cloud コンソール](https://console.cloud.google.com/)で、無効にしたキーバージョンを再度有効にし、両方のサービスエージェントについて削除したすべての IAM ロールバインディングを元の付与レベルで復元し、記録しておいた期間で自動ローテーションを再度有効にします。
 2. TiDB Cloud コンソールで、一時停止したクラスターを再開します。
-3. PITR を無効にした各クラスターについて、**Backup Setting** の **Point-in-time Restore** を再度有効にします。詳細については、[Point-in-Time Restore](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) を参照してください。
-4. 削除した changefeed を再作成します。詳細については、[Changefeed overview](/tidb-cloud/changefeed-overview.md) を参照してください。
+3. PITR を無効にした各クラスターについて、**Backup Setting** の **Point-in-time Restore** を再度有効にします。詳細については、[ポイントインタイム復元](/tidb-cloud/backup-and-restore.md#turn-on-point-in-time-restore) を参照してください。
+4. 削除した changefeed を再作成します。詳細については、[チェンジフィードの概要](/tidb-cloud/changefeed-overview.md) を参照してください。
