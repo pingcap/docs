@@ -38,7 +38,7 @@ summary: TiDB における全文検索の制限事項について、インデッ
 
 ## クエリの制限事項 {#query-limitations}
 
-- `WHERE` 句では、複数の `FTS_MATCH_WORD()` 呼び出しを組み合わせる場合、使用できるのは `OR` のみです。トップレベルで `AND` と組み合わせると、呼び出しごとに異なる単語や異なるカラムを使っていても、`ERROR 1221 (HY000): Currently 'FTS_MATCH_WORD()' must be used alone` が返されます。AND または NOT の意味を表現するには、`INTERSECT` または `EXCEPT` を使用してください。詳細は [Multi-word query semantics](/ai/reference/full-text-search-functions-tidb.md#multi-word-query-semantics) を参照してください。
+- `WHERE` 句では、複数の `FTS_MATCH_WORD()` 呼び出しを組み合わせる場合、使用できるのは `OR` のみです。トップレベルで `AND` と組み合わせると、呼び出しごとに異なる単語や異なるカラムを使っていても、`ERROR 1221 (HY000): Currently 'FTS_MATCH_WORD()' must be used alone` が返されます。AND または NOT の意味を表現するには、`INTERSECT` または `EXCEPT` を使用してください。詳細は [複数語クエリのセマンティクス](/ai/reference/full-text-search-functions-tidb.md#multi-word-query-semantics) を参照してください。
 
 - `FTS_MATCH_WORD()` を使った `ORDER BY` には `LIMIT` 句が必要であり、さらに `WHERE` 句に単一の `FTS_MATCH_WORD()` 呼び出しが含まれている場合にのみサポートされます。
 
