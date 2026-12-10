@@ -233,14 +233,14 @@ FROM t WHERE FTS_MATCH_WORD('database', content_text);
 | 指定したインデックスが存在しない | ヒントは黙って無視され、オプティマイザーが自動的にインデックスを選択します。 |
 | 指定したインデックスが、クエリで使用するカラムをカバーしていない | TiDB はエラー内でインデックスとカラムを報告します。例: `ERROR 1221 (HY000): full-text search index idx_fts_ng does not cover column test.docs.ext`。 |
 
-### IGNORE_INDEX: インデックスを除外する {#ignore_index-exclude-an-index}
+### IGNORE_INDEX: インデックスを無視する {#ignore_index-exclude-an-index}
 
 ```sql
 SELECT /*+ IGNORE_INDEX(t, idx_fts_ngram) */ *
 FROM t WHERE FTS_MATCH_WORD('handle', content_text);
 ```
 
-`IGNORE_INDEX` によってクエリに使用可能なすべてのフルテキストインデックスが除外された場合、TiDB はテーブルをスキャンするのではなくエラーを返します。
+`IGNORE_INDEX` によってクエリに使用可能なすべてのフルテキストインデックスが無視された場合、TiDB はテーブルをスキャンするのではなくエラーを返します。
 
 ```
 ERROR 1221 (HY000): full text search can only be used with a matching current TiFlash full-text index path
