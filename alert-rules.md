@@ -302,7 +302,7 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - 説明：
 
-    低速TiKVノードがあります。`raftstore.inspect-interval`はTiKV低速ノードの検出を制御します。詳細については[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)を参照してください。
+    低速TiKVノードがあります。`raftstore.inspect-interval`は低速TiKVノードの検出を制御します。詳細については[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval)を参照してください。
 
 - 解決：
 
