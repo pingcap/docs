@@ -3,7 +3,7 @@ title: TiDB Full-Text Search Functions
 summary: FTS_MATCH_WORD() 関数を使用したテキスト検索について、複数カラムのクエリ、パーサーの選択、使用するインデックスの選び方を含めて学びます。
 ---
 
-# TiDB Full-Text Search Functions
+# TiDB の全文検索関数 {#tidb-full-text-search-functions}
 
 このドキュメントでは、TiDB における全文検索用の `FTS_MATCH_WORD()` 関数について説明します。複数カラム検索、複数語クエリ、およびクエリの実行に使用するパーサーと全文インデックスの選択方法を含みます。
 
@@ -62,7 +62,7 @@ SELECT id FROM t WHERE FTS_MATCH_WORD('database', description);
 
 複数カラムクエリでは、各カラムはそのカラムに選択されたパーサーでトークン化され、BM25 スコアはインデックスレベルで統合されます。クエリでは、インデックスのスコア付きカラムの一部だけを使用することもできます。たとえば、あるインデックスが `content_text` と `description` を対象としている場合でも、`FTS_MATCH_WORD('query', content_text)` はそのインデックスを使用します。
 
-## Multi-word query semantics {#multi-word-query-semantics}
+## 複数語クエリのセマンティクス {#multi-word-query-semantics}
 
 クエリ文字列に複数の単語が含まれる場合、パーサーのルールに従ってトークン化され、各トークンは独立して照合されます。`FTS_MATCH_WORD()` はトークン間で **OR** セマンティクスを使用します。つまり、ドキュメントはいずれかのトークンを含んでいれば一致し、より多くのトークンに一致するほど関連度スコアが高くなります。
 
@@ -111,7 +111,7 @@ WHERE id IN (
 );
 ```
 
-## Query semantics with the NGRAM parser {#query-semantics-with-the-ngram-parser}
+## NGRAM パーサーでのクエリのセマンティクス {#query-semantics-with-the-ngram-parser}
 
 一致したインデックスが `NGRAM` パーサーを使用している場合、`FTS_MATCH_WORD()` は部分文字列一致を実行します。クエリ文字列は、インデックスと同じ `min_gram` および `max_gram` 設定を使用して n-gram に分割され、n-gram はデフォルトで **AND** セマンティクスで結合されます。
 
@@ -132,7 +132,7 @@ WHERE FTS_MATCH_WORD('app', content_text)
   OR FTS_MATCH_WORD('ppl', content_text);
 ```
 
-## Relevance scoring {#relevance-scoring}
+## 関連性スコアリング {#relevance-scoring}
 
 `FTS_MATCH_WORD()` は BM25 関連度スコアを返します。スコアは 0 以上の浮動小数点数です。値が高いほど関連度が高いことを示します。スコアは異なるデータセット間で直接比較することはできません。
 
