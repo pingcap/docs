@@ -336,11 +336,7 @@ Other requirements for the target machine include:
         service sshd restart
         ```
 
-        If the SSH service on your system is named `ssh` (for example, on Ubuntu), run the following command to restart it:
-
-        ```shell
-        systemctl restart ssh
-        ```
+        If the SSH service has a different name on your system, use the corresponding service name in the restart command.
 
 6. Create and start the cluster:
 
@@ -443,18 +439,13 @@ Other requirements for the target machine include:
 
     - Install the MySQL client. If it is already installed, skip this step.
 
-        Choose the installation command for your Linux distribution. For example, if your system uses `yum` to manage packages, run the following command to install the MySQL client:
+        For example, if your system uses `yum` to manage packages, install the MySQL client using the following command:
 
         ```shell
         yum -y install mysql
         ```
 
-        If your system runs Ubuntu, run the following commands to install the MySQL client:
-
-        ```shell
-        apt-get update
-        apt-get -y install mysql-client
-        ```
+        For other systems, use the appropriate package installation command for your Linux distribution.
 
     - Connect to the TiDB database using the MySQL client. The password is empty:
 
