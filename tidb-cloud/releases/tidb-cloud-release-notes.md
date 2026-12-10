@@ -20,7 +20,7 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
         キーはクラスターと同じリージョンに存在する必要があり、CMEK 設定は作成後に変更または削除できません。
 
-        詳細については、[Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp) を参照してください.
+        詳細については、[Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp) を参照してください。
 
 ## 2026年12月1日 {#december-1-2026}
 
