@@ -326,7 +326,7 @@ WHERE TABLE_SCHEMA = 'your_database' AND TABLE_NAME = 'stock_items';
 ### 全文インデックスを削除する {#drop-a-full-text-index}
 
 ```sql
--- まず SHOW INDEX を使用してインデックス名を確認します
+-- Use SHOW INDEX to confirm the index name first
 ALTER TABLE stock_items DROP INDEX title;
 ```
 
