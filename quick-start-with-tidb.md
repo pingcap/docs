@@ -268,7 +268,7 @@ The following describes how to deploy a TiDB cluster using a YAML file of the sm
 
 Before deploying the TiDB cluster, ensure that the target machine meets the following requirements:
 
-- CentOS 7.3 or a later version is installed.
+- A Linux distribution supported by TiDB is installed. For the current operating system recommendations, see [TiDB Software and Hardware Requirements](/hardware-and-software-requirements.md#os-and-platform-requirements).
 - The Linux OS has access to the internet, which is required to download TiDB and related software installation packages.
 
 The smallest TiDB cluster topology consists of the following instances:
@@ -289,10 +289,7 @@ Other requirements for the target machine include:
 
 - The `root` user and its password are required.
 - [Stop the firewall service of the target machine](/check-before-deployment.md#check-the-firewall-service-of-target-machines), or open the ports needed by the TiDB cluster nodes.
-- Currently, the TiUP cluster supports deploying TiDB on the x86_64 (AMD64) and ARM architectures:
-
-    - It is recommended to use CentOS 7.3 or later versions on AMD64 architecture.
-    - It is recommended to use CentOS 7.6 (1810) on ARM architecture.
+- Currently, the TiUP cluster supports deploying TiDB on the x86_64 (AMD64) and ARM 64 architectures. For supported operating system and CPU architecture combinations, see [OS and platform requirements](/hardware-and-software-requirements.md#os-and-platform-requirements).
 
 ### Deploy
 
@@ -331,11 +328,15 @@ Other requirements for the target machine include:
 5. Increase the connection limit of the `sshd` service using the root user privilege. This is because TiUP needs to simulate deployment on multiple machines.
 
     1. Modify `/etc/ssh/sshd_config`, and set `MaxSessions` to `20`.
-    2. Restart the `sshd` service:
+    2. Restart the SSH service.
+
+        If the SSH service on your system is named `sshd`, run the following command to restart it:
 
         ```shell
         service sshd restart
         ```
+
+        If the SSH service has a different name on your system, use the corresponding service name in the restart command.
 
 6. Create and start the cluster:
 
@@ -438,9 +439,13 @@ Other requirements for the target machine include:
 
     - Install the MySQL client. If it is already installed, skip this step.
 
+        For example, if your system uses `yum` to manage packages, install the MySQL client using the following command:
+
         ```shell
         yum -y install mysql
         ```
+
+        For other systems, use the appropriate package installation command for your Linux distribution.
 
     - Connect to the TiDB database using the MySQL client. The password is empty:
 
@@ -470,12 +475,20 @@ Other requirements for the target machine include:
 
 11. Clean up the cluster after testing:
 
-    1. Stop the above TiDB service by pressing <kbd>Control</kbd>+<kbd>C</kbd>.
-
-    2. Run the following command after the service is stopped:
+    1. Stop the cluster:
 
         ```shell
-        tiup clean --all
+        tiup cluster stop <cluster-name>
+        ```
+
+    2. Destroy the cluster after it is stopped.
+
+        > **Warning:**
+        >
+        > This command deletes the log, deployment, and data directories of each service in the cluster. If you want to keep the cluster data, skip this step.
+
+        ```shell
+        tiup cluster destroy <cluster-name>
         ```
 
 ## What's next
