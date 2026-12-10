@@ -87,7 +87,7 @@ summary: TiDB における全文検索の制限事項について、インデッ
 - `WHERE` 句で `FTS_MATCH_WORD()` に直接 `NOT` を適用すると、`ERROR 1221 (HY000): scored pure-negative FTS match expression is not supported` が返されます。一致する行を除外するには、`EXCEPT` を使用するか、正の条件と並べて `OR` 分岐の中に `NOT` を置いてください。
 - parser 属性を持たない filter-only column に対して `FTS_MATCH_WORD()` を呼び出すと、`ERROR 1221 (HY000): FTS_MATCH_WORD does not support fields using the EXACT parser; use = or IN predicates instead` が返されます。filter column では `=` および `IN` 述語を使用します。このようなカラムに対する `WITH PARSER` 句も、同じ理由で拒否されます。
 - `FTS_MATCH_WORD()` 内の `WITH PARSER` 句には、parser 名のみを指定できます。`WITH PARSER ngram(min_gram=5)` のようなパラメータは受け付けられません。これは、gram サイズがインデックス定義に属するためです。カラムに存在しない parser を指定すると、別の parser にフォールバックするのではなく、エラーが返されます。
-- 複数カラムの `FTS_MATCH_WORD()` 呼び出しでは、スコア対象カラムに指定された parser はすべて、1 つの全文インデックス内に存在している必要があります。それを満たす単一のインデックスがない場合、TiDB はカラムごとに 1 つずつインデックスをスキャンしてインデックス外でスコアをマージするのではなく、エラーを返します。
+- 複数カラムの `FTS_MATCH_WORD()` 呼び出しでは、スコア付きカラムに指定された parser はすべて、1 つの全文インデックス内に存在している必要があります。それを満たす単一のインデックスがない場合、TiDB はカラムごとに 1 つずつインデックスをスキャンしてインデックス外でスコアをマージするのではなく、エラーを返します。
 - NGRAM インデックスの `min_gram` より短いクエリ語は、インデックスにそれより短いトークンが存在しないため、どの行にも一致しません。`%` のようなワイルドカードは `FTS_MATCH_WORD()` 内では特別な意味を持ちません。このようなクエリは、エラーではなく 0 行を返します。
 - `EXCEPT ALL` と `INTERSECT ALL` はサポートされていません。重複行を除去する `EXCEPT` と `INTERSECT` を使用してください。
 

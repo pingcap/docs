@@ -30,7 +30,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts (content_text) WITH PARSER MULTILINGUAL
 
 | 句 | 説明 |
 | :-- | :-- |
-| `(content_text)` | スコア対象カラムです。BM25 転置インデックスと関連度スコアリングに参加します。 |
+| `(content_text)` | スコア付きカラムです。BM25 転置インデックスと関連度スコアリングに参加します。 |
 | `WITH PARSER MULTILINGUAL` | インデックス作成およびクエリ時にテキストをトークン化するために使用されるトークナイザー（パーサー）です。 |
 
 `WITH PARSER <parser_name>` 句で受け入れられるパーサー:
@@ -67,15 +67,15 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts (
 
 属性は 2 つのカテゴリに分かれます。
 
-- **パーサー属性**: `multilingual` と `ngram`。パーサー属性を持つカラムはスコア対象カラムであり、BM25 スコアリングに参加します。
+- **パーサー属性**: `multilingual` と `ngram`。パーサー属性を持つカラムはスコア付きカラムであり、BM25 スコアリングに参加します。
 - **フィルター属性**: `exact` と `path_hierarchy`。フィルター属性を持つカラムはフィルターカラムです。これらのカラムに対するフィルター条件は、テーブル行にアクセスせずに、全文インデックススキャン中に評価されます。
 
 カラム属性のルール:
 
 - 1 つのカラムは複数の属性を持つことができ、`WITH (...)` 内でカンマ区切りで指定します。たとえば、`path WITH (exact, path_hierarchy)` とすると、そのカラムは等価フィルターとパス接頭辞フィルターの両方をサポートします。
-- スコア対象カラムは、`content_text WITH (multilingual, ngram(...))` のように複数のパーサー属性を宣言できます。クエリでは、`FTS_MATCH_WORD()` 内でカラムの後に続く `WITH PARSER` 句を使ってそのうち 1 つを選択します。この句がない場合、カラムはインデックス定義内の最初のパーサー属性を使用します。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)を参照してください。
+- スコア付きカラムは、`content_text WITH (multilingual, ngram(...))` のように複数のパーサー属性を宣言できます。クエリでは、`FTS_MATCH_WORD()` 内でカラムの後に続く `WITH PARSER` 句を使ってそのうち 1 つを選択します。この句がない場合、カラムはインデックス定義内の最初のパーサー属性を使用します。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)を参照してください。
 - 同じ種類のパーサーは、1 つのカラムに 1 回しか指定できません。異なるパラメーターを持つ同種のパーサーを 1 つのカラムに 2 つ定義することはできません。
-- パーサー属性とフィルター属性は同じカラム上で共存できます。たとえば、`content_text WITH (ngram(...), exact)` とすると、そのカラムはスコア対象カラムであると同時にフィルターカラムにもなるため、1 つのインデックスで同時にスコアリングとフィルタリングを行えます。
+- パーサー属性とフィルター属性は同じカラム上で共存できます。たとえば、`content_text WITH (ngram(...), exact)` とすると、そのカラムはスコア付きカラムであると同時にフィルターカラムにもなるため、1 つのインデックスで同時にスコアリングとフィルタリングを行えます。
 - 属性パラメーターにはデフォルト値があります。任意のパラメーターを省略するとデフォルト値が使用されます。[カラム属性リファレンス](#column-attribute-reference)を参照してください。
 - `exact` 属性はバイトレベル比較を直接使用するため、大文字小文字を区別します。
 
@@ -145,7 +145,7 @@ WITH PARSER NGRAM
 
 ## 複数カラムの全文インデックス {#multi-column-full-text-indexes}
 
-全文インデックスには複数のスコア対象カラムを含めることができます。BM25 スコアは 1 回のスキャンでインデックスレベルで統合されるため、カラムごとに 1 つのインデックスをスキャンし、アプリケーションで `UNION ALL` を使って結果をマージするパターンを置き換えられます。
+全文インデックスには複数のスコア付きカラムを含めることができます。BM25 スコアは 1 回のスキャンでインデックスレベルで統合されるため、カラムごとに 1 つのインデックスをスキャンし、アプリケーションで `UNION ALL` を使って結果をマージするパターンを置き換えられます。
 
 ```sql
 -- Syntax sugar mode: all columns share the same parser
@@ -161,7 +161,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts_multi (
 );
 ```
 
-複数のスコア対象カラムをまたいで検索するには、`FTS_MATCH_WORD()` 呼び出し内にそれらを列挙します。詳細は [全文検索関数](/ai/reference/full-text-search-functions-tidb.md) を参照してください。
+複数のスコア付きカラムをまたいで検索するには、`FTS_MATCH_WORD()` 呼び出し内にそれらを列挙します。詳細は [全文検索関数](/ai/reference/full-text-search-functions-tidb.md) を参照してください。
 
 ## 1 つのテーブル上の複数インデックス {#multiple-indexes-on-one-table}
 
@@ -234,7 +234,7 @@ ALTER TABLE t DROP INDEX idx_fts;
 
 ### インデックス対象カラムに対する制限 {#restrictions-on-indexed-columns}
 
-フルテキストインデックスでは、スコア対象カラムとフィルターカラムは、どちらもインデックス対象カラム集合に属するため、同じ方法で検証されます。両者の違いは、それぞれのパーサーまたは属性が受け入れるカラム型だけです。[パーサーとカラム型の互換性](#parser-and-column-type-compatibility) を参照してください。
+フルテキストインデックスでは、スコア付きカラムとフィルターカラムは、どちらもインデックス対象カラム集合に属するため、同じ方法で検証されます。両者の違いは、それぞれのパーサーまたは属性が受け入れるカラム型だけです。[パーサーとカラム型の互換性](#parser-and-column-type-compatibility) を参照してください。
 
 | DDL 操作 | 許可 | 注記 |
 | :-- | :-- | :-- |
