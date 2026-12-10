@@ -236,16 +236,16 @@ ALTER TABLE t DROP INDEX idx_fts;
 
 フルテキストインデックスでは、スコア対象カラムとフィルターカラムは、どちらもインデックス対象カラム集合に属するため、同じ方法で検証されます。両者の違いは、それぞれのパーサーまたは属性が受け入れるカラム型だけです。[パーサーとカラム型の互換性](#parser-and-column-type-compatibility) を参照してください。
 
-| DDL operation | Allowed | Notes |
+| DDL 操作 | 許可 | 注記 |
 | :-- | :-- | :-- |
 | `DROP COLUMN` | いいえ | フルテキストインデックスがそのカラムを含んでいる場合、たとえそのインデックスがそのカラムだけで構成されていても、TiDB はこの文を拒否します。先にフルテキストインデックスを削除してから、カラムを削除してください。TiDB は元のスキーマに対して各句を検証するため、1 つの `ALTER TABLE` 文で `DROP INDEX` と `DROP COLUMN` を組み合わせることはできません。 |
 | `RENAME COLUMN` | はい | TiDB はインデックス内のカラム名を自動的に更新するため、インデックスを再構築する必要はありません。同じ型を維持したまま `CHANGE COLUMN` でカラム名を変更することも可能です。 |
-| `MODIFY COLUMN` or `CHANGE COLUMN` (no data rewrite) | 条件付き | [型変更の条件](#conditions-for-a-type-change) にある 4 つの条件をすべて満たす場合にのみ許可されます。代表的な例は、`VARCHAR(20)` から `VARCHAR(40)`、`INT` から `BIGINT` への変更です。 |
-| `MODIFY COLUMN` or `CHANGE COLUMN` (data rewrite required) | いいえ | 長さや型の範囲を縮小する変更、`CHAR` から `VARCHAR`、`FLOAT` から `DOUBLE`、符号付き型と符号なし型の間の変換などは、TiDB によって拒否されます。 |
-| `MODIFY COLUMN` or `CHANGE COLUMN` (type incompatible with the parser) | いいえ | 変更によってデータの書き換えが発生しない場合でも、TiDB は新しい型を、そのカラムが使用するパーサーに対して検証します。たとえば、カラムを `VARBINARY` に変更したり、`BINARY` 照合順序に変更したりすることは拒否されます。 |
-| `ALTER COLUMN SET DEFAULT` and `ALTER COLUMN DROP DEFAULT` | はい | フルテキストインデックスに関する制限は適用されません。 |
-| Change the column collation | いいえ | これはインデックス付きカラム全般に対する一般的な制限であり、フルテキストインデックス固有のものではありません。 |
-| Inline `FULLTEXT` column option in `MODIFY COLUMN` or `CHANGE COLUMN` | いいえ | カラム定義を通じてフルテキストインデックスを追加することはできません。代わりに `ALTER TABLE ... ADD FULLTEXT INDEX` を使用してください。 |
+| `MODIFY COLUMN` または `CHANGE COLUMN`（データの書き換えなし） | 条件付き | [型変更の条件](#conditions-for-a-type-change) にある 4 つの条件をすべて満たす場合にのみ許可されます。代表的な例は、`VARCHAR(20)` から `VARCHAR(40)`、`INT` から `BIGINT` への変更です。 |
+| `MODIFY COLUMN` または `CHANGE COLUMN`（データの書き換えが必要） | いいえ | 長さや型の範囲を縮小する変更、`CHAR` から `VARCHAR`、`FLOAT` から `DOUBLE`、符号付き型と符号なし型の間の変換などは、TiDB によって拒否されます。 |
+| `MODIFY COLUMN` または `CHANGE COLUMN`（パーサーと互換性のない型） | いいえ | 変更によってデータの書き換えが発生しない場合でも、TiDB は新しい型を、そのカラムが使用するパーサーに対して検証します。たとえば、カラムを `VARBINARY` に変更したり、`BINARY` 照合順序に変更したりすることは拒否されます。 |
+| `ALTER COLUMN SET DEFAULT` と `ALTER COLUMN DROP DEFAULT` | はい | フルテキストインデックスに関する制限は適用されません。 |
+| カラムの照合順序を変更する | いいえ | これはインデックス付きカラム全般に対する一般的な制限であり、フルテキストインデックス固有のものではありません。 |
+| `MODIFY COLUMN` または `CHANGE COLUMN` でのインライン `FULLTEXT` カラムオプション | いいえ | カラム定義を通じてフルテキストインデックスを追加することはできません。代わりに `ALTER TABLE ... ADD FULLTEXT INDEX` を使用してください。 |
 
 #### 型変更の条件 {#conditions-for-a-type-change}
 
@@ -258,43 +258,43 @@ ALTER TABLE t DROP INDEX idx_fts;
 
 #### よくある型変更 {#common-type-changes}
 
-| Type change | Supported | Reason |
+| 型変更 | サポート | 理由 |
 | :-- | :-- | :-- |
-| `VARCHAR(20)` to `VARCHAR(40)` | はい | データを書き換えずに長さを拡張します。カラムは引き続き非バイナリ文字列です。 |
-| `CHAR(20)` to `CHAR(40)` | はい | 同じ非バイナリ `CHAR` 型のまま、データを書き換えずに長さを拡張します。 |
-| `INT` to `BIGINT` | はい | データを書き換えずに整数の範囲を拡張します。 |
-| `INT UNSIGNED` to `BIGINT UNSIGNED` | はい | 符号属性を変更せずに整数の範囲を拡張します。 |
-| `INT` to `BIGINT UNSIGNED` | いいえ | 符号属性が変わるため、データの書き換えが必要です。 |
-| `CHAR(20)` to `VARCHAR(40)` | いいえ | データの書き換えが必要です。 |
-| `FLOAT` to `DOUBLE` | いいえ | データの書き換えが必要です。 |
-| `VARCHAR(20)` to `VARCHAR(40) BINARY` | いいえ | 新しい型はフルテキスト文字列パーサーと互換性がありません。 |
-| `VARCHAR(20)` to `VARBINARY(40)` | いいえ | 新しい型はフルテキスト文字列パーサーと互換性がありません。 |
-| `VARCHAR(40)` to `VARCHAR(20)` | いいえ | 長さを縮小するため、データの書き換えが必要です。 |
-| `INT` to `SMALLINT` | いいえ | 型を縮小するため、データの書き換えが必要です。 |
-| `TEXT` to `INT` | いいえ | カテゴリをまたいで型が変わるため、データの書き換えが必要です。 |
+| `VARCHAR(20)` から `VARCHAR(40)` | はい | データを書き換えずに長さを拡張します。カラムは引き続き非バイナリ文字列です。 |
+| `CHAR(20)` から `CHAR(40)` | はい | 同じ非バイナリ `CHAR` 型のまま、データを書き換えずに長さを拡張します。 |
+| `INT` から `BIGINT` | はい | データを書き換えずに整数の範囲を拡張します。 |
+| `INT UNSIGNED` から `BIGINT UNSIGNED` | はい | 符号属性を変更せずに整数の範囲を拡張します。 |
+| `INT` から `BIGINT UNSIGNED` | いいえ | 符号属性が変わるため、データの書き換えが必要です。 |
+| `CHAR(20)` から `VARCHAR(40)` | いいえ | データの書き換えが必要です。 |
+| `FLOAT` から `DOUBLE` | いいえ | データの書き換えが必要です。 |
+| `VARCHAR(20)` から `VARCHAR(40) BINARY` | いいえ | 新しい型はフルテキスト文字列パーサーと互換性がありません。 |
+| `VARCHAR(20)` から `VARBINARY(40)` | いいえ | 新しい型はフルテキスト文字列パーサーと互換性がありません。 |
+| `VARCHAR(40)` から `VARCHAR(20)` | いいえ | 長さを縮小するため、データの書き換えが必要です。 |
+| `INT` から `SMALLINT` | いいえ | 型を縮小するため、データの書き換えが必要です。 |
+| `TEXT` から `INT` | いいえ | カテゴリをまたいで型が変わるため、データの書き換えが必要です。 |
 
 この表は網羅的なものではありません。正式な判定基準は、[型変更の条件](#conditions-for-a-type-change) にある 4 つの条件です。複数カラムのフルテキストインデックスに含まれるいずれかのカラムを変更すると、TiDB はそのインデックスのカラム集合全体を再検証します。
 
 #### パーサーとカラム型の互換性 {#parser-and-column-type-compatibility}
 
-| Parser or attribute | Allowed column types |
+| パーサーまたは属性 | 許可されるカラム型 |
 | :-- | :-- |
-| `STANDARD`, `MULTILINGUAL`, `NGRAM`, and `path_hierarchy` | 非バイナリ文字列型のみ。つまり、照合順序が `binary` ではない文字列型です。 |
-| `exact` | 非バイナリ文字列型、または次のネイティブ型: `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `BIGINT`, `BIT`, `YEAR`, `FLOAT`, `DOUBLE`, `DATE`, `DATETIME`, `TIMESTAMP`, `TIME`, and `ENUM`。`DECIMAL` はサポートされません。 |
+| `STANDARD`、`MULTILINGUAL`、`NGRAM`、`path_hierarchy` | 非バイナリ文字列型のみ。つまり、照合順序が `binary` ではない文字列型です。 |
+| `exact` | 非バイナリ文字列型、または次のネイティブ型: `TINYINT`、`SMALLINT`、`MEDIUMINT`、`INT`、`BIGINT`、`BIT`、`YEAR`、`FLOAT`、`DOUBLE`、`DATE`、`DATETIME`、`TIMESTAMP`、`TIME`、`ENUM`。`DECIMAL` はサポートされません。 |
 
 ### フルテキストインデックスを持つテーブルに対する制限 {#restrictions-on-tables-with-full-text-indexes}
 
 TiDB は、次の表にある操作に対してフルテキスト固有の検証を行わないため、これらを実行する前にフルテキストインデックスを削除する必要はありません。
 
-| DDL operation | Allowed | Notes |
+| DDL 操作 | 許可 | 注記 |
 | :-- | :-- | :-- |
 | `TRUNCATE TABLE` | はい | フルテキストインデックスに関する検証は適用されません。 |
 | `DROP TABLE` | はい | TiDB はテーブルと一緒にフルテキストインデックスも削除します。 |
-| `RENAME TABLE` and `ALTER TABLE ... RENAME TO` | はい | フルテキストインデックスはテーブルとともに移動します。 |
+| `RENAME TABLE` と `ALTER TABLE ... RENAME TO` | はい | フルテキストインデックスはテーブルとともに移動します。 |
 | `ADD COLUMN` | はい | TiDB は新しいカラムを既存のフルテキストインデックスに自動追加しません。 |
-| `ADD COLUMN` with an inline `FULLTEXT` column option | はい、ただし警告あり | TiDB はそのカラムオプションを無視し、テーブル型がフルテキストインデックスをサポートしていないことを示す警告を返します。代わりに `ALTER TABLE ... ADD FULLTEXT INDEX` を使用してください。 |
+| インライン `FULLTEXT` カラムオプション付きの `ADD COLUMN` | はい、ただし警告あり | TiDB はそのカラムオプションを無視し、テーブル型がフルテキストインデックスをサポートしていないことを示す警告を返します。代わりに `ALTER TABLE ... ADD FULLTEXT INDEX` を使用してください。 |
 | `ALTER TABLE ... SET TIFLASH REPLICA 0` | はい | フルテキストインデックスが存在していても、TiDB はこの文を拒否しません。 |
-| `DROP INDEX` for a full-text index | はい | この句は、1 つの `ALTER TABLE` 文の中で他の `DROP INDEX` 句と組み合わせることができます。TiDB はストレージ側で非同期にインデックスデータを回収します。 |
+| フルテキストインデックスに対する `DROP INDEX` | はい | この句は、1 つの `ALTER TABLE` 文の中で他の `DROP INDEX` 句と組み合わせることができます。TiDB はストレージ側で非同期にインデックスデータを回収します。 |
 
 これらの操作だけが、フルテキストインデックスを持つテーブルに影響するテーブルレベル文ではありません。フルテキストインデックスは、パーティションテーブル、一時テーブル、キャッシュテーブルをサポートしていないため、そのような型に変換する予定がある場合は、先にインデックスを削除し、変更後に再作成してください。
 
@@ -302,13 +302,13 @@ TiDB は、次の表にある操作に対してフルテキスト固有の検証
 
 次の制限は、フルテキストインデックスを作成するとき、または保守用の文を実行するときに適用されます。これらはテーブルレベルの DDL ブロックではありません。
 
-| Operation | Allowed | Notes |
+| 操作 | 許可 | 注記 |
 | :-- | :-- | :-- |
-| Create a full-text index on a partitioned, temporary, or cached table | いいえ | TiDB はこの制限を `CREATE TABLE` と `ALTER TABLE ... ADD FULLTEXT INDEX` の両方で検証します。 |
-| Combine `ADD FULLTEXT INDEX` with other `ALTER TABLE` clauses | いいえ | フルテキストインデックスはマージされたスキーマ変更をサポートしません。`ADD FULLTEXT INDEX` は単独の文として実行してください。 |
+| パーティションテーブル、一時テーブル、またはキャッシュテーブルにフルテキストインデックスを作成する | いいえ | TiDB はこの制限を `CREATE TABLE` と `ALTER TABLE ... ADD FULLTEXT INDEX` の両方で検証します。 |
+| `ADD FULLTEXT INDEX` を他の `ALTER TABLE` 句と組み合わせる | いいえ | フルテキストインデックスはマージされたスキーマ変更をサポートしません。`ADD FULLTEXT INDEX` は単独の文として実行してください。 |
 | `ALTER INDEX ... INVISIBLE` | いいえ | フルテキストインデックスを invisible に設定することはできません。`ALTER INDEX ... VISIBLE` は許可されます。 |
 | `ADMIN CLEANUP INDEX` | いいえ | フルテキストインデックスは cleanup をサポートしません。 |
-| `ADMIN CHECK TABLE` and `ADMIN CHECK INDEX` | スキップされる | フルテキストインデックスは整合性チェックに参加しません。TiDB はそれらをスキップし、エラーを返しません。 |
+| `ADMIN CHECK TABLE` と `ADMIN CHECK INDEX` | スキップされる | フルテキストインデックスは整合性チェックに参加しません。TiDB はそれらをスキップし、エラーを返しません。 |
 
 機能上の制限の完全な一覧については、[全文検索の制限事項](/ai/reference/full-text-search-limitations.md) を参照してください。
 
