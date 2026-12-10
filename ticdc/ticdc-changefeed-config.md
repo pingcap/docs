@@ -162,7 +162,7 @@ Info: {"upstream_id":7178706266519722477,"namespace":"default","id":"simple-repl
 - `enable-table-across-nodes`が有効になっている場合、割り当てモードは2つあります。
 
     1. リージョン数に基づいてテーブルを割り当て、各TiCDCノードがほぼ同数のリージョンを処理するようにします。テーブルのリージョン数が[`region-threshold`](#region-threshold)の値を超えると、そのテーブルはレプリケーションのために複数のノードに割り当てられます。
-    2. 書き込みトラフィックに基づいてテーブルを割り当て、各TiCDCノードが同程度の書き込みロードを処理するようにします。[TiCDCクラシックアーキテクチャ](/ticdc/ticdc-classic-architecture.md)では、このモードはアップストリーム PD Region の `written_keys` 統計を使用します。[TiCDCの新アーキテクチャ](/ticdc/ticdc-architecture.md)では、このモードは 1 秒あたりのシンク DML イベントサイズを使用します。テーブルの書き込みトラフィックが[`write-key-threshold`](#write-key-threshold)の値を超えた場合にのみ、この割り当てが有効になります。
+    2. 書き込みトラフィックに基づいてテーブルを割り当て、各TiCDCノードが同程度の書き込み負荷を処理するようにします。[TiCDCクラシックアーキテクチャ](/ticdc/ticdc-classic-architecture.md)では、このモードはアップストリーム PD Region の `written_keys` 統計を使用します。[TiCDCの新アーキテクチャ](/ticdc/ticdc-architecture.md)では、このモードは 1 秒あたりのシンク DML イベントサイズを使用します。テーブルの書き込みトラフィックが[`write-key-threshold`](#write-key-threshold)の値を超えた場合にのみ、この割り当てが有効になります。
 
     2 つのモードのうち、いずれか 1つだけを設定すれば十分です。 `region-threshold`と`write-key-threshold`の両方が設定されている場合、TiCDC はトラフィック割り当てモード、つまり`write-key-threshold`を優先します。
 
