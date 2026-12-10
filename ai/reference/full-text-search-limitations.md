@@ -1,9 +1,9 @@
 ---
-title: 全文検索の制限事項
+title: Full-Text Search Limitations
 summary: TiDB における全文検索の制限事項について、インデックス定義、フィルタープッシュダウン、クエリ動作、DML、DDL、可観測性の観点から説明します。
 ---
 
-# 全文検索の制限事項
+# 全文検索の制限事項 {#full-text-search-limitations}
 
 このドキュメントでは、TiDB における全文検索の既知の制限事項について説明します。
 
