@@ -175,7 +175,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts_ng
     (content_text) WITH PARSER NGRAM(min_gram=3, max_gram=3);
 ```
 
-クエリ時には、`USE_INDEX` または `IGNORE_INDEX` オプティマイザヒントを使ってインデックスを選択するか、`FTS_MATCH_WORD()` 内の `WITH PARSER` 句を使ってパーサーを選択します。利用可能なパーサーがクエリ内で明示的に指定されていない場合、自動インデックス選択ではそれらを比較しないため、クエリのマッチング動作が意図したものにならないことがあります。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)および[クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time)を参照してください。
+クエリ時には、`USE_INDEX` または `IGNORE_INDEX` オプティマイザヒントを使ってインデックスを選択するか、`FTS_MATCH_WORD()` 内の `WITH PARSER` 句を使ってパーサーを選択します。利用可能なパーサーがクエリ内で明示的に指定されていない場合、自動インデックス選択ではそれらを比較しないため、クエリのマッチング動作は意図したものになりません。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)および[クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time)を参照してください。
 
 ### インデックス命名 {#index-naming}
 
@@ -230,7 +230,7 @@ ALTER TABLE t DROP INDEX idx_fts;
 
 ## DDL の制限 {#ddl-restrictions}
 
-フルテキストインデックスに含まれるカラムには、DDL の制限が適用されます。フルテキストインデックスを含むテーブルに対する一般的なテーブルレベルの操作は通常ブロックされませんが、フルテキストインデックスの作成と保守には独自の制限があります。
+フルテキストインデックスに含まれるカラムには、DDL の制限が適用されます。フルテキストインデックスを含むテーブルに対する一般的なテーブルレベルの操作はブロックされませんが、フルテキストインデックスの作成と保守には独自の制限があります。
 
 ### インデックス対象カラムに対する制限 {#restrictions-on-indexed-columns}
 
