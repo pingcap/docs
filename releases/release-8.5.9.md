@@ -43,7 +43,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### DB operations
 
-* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007-->
+* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21936 -->
 
     BR now supports restoring a backup to a different schema or table name, so a copy of a dataset can be restored under a new name without overwriting the tables that are currently in use. Existing tables are left untouched, and the restored data lands in the renamed schema or table directly.
 
