@@ -41,7 +41,7 @@ LIMIT 10;
 
 `col [, col...]` 内のカラムがテーブルに存在しない場合、TiDB は `ERROR 1054 (42S22): Unknown column 'xxx' in 'fts_match_word'` を報告します。
 
-## Multi-column search {#multi-column-search}
+## 複数カラム検索 {#multi-column-search}
 
 1 回の呼び出しで複数のスコア付きカラムを検索できます。カラムは **OR** セマンティクスで結合されます。つまり、`FTS_MATCH_WORD('query', col1, col2)` は `col1` がクエリに一致するか、`col2` がクエリに一致するドキュメントにマッチし、BM25 スコアはインデックスレベルで統合されます。
 

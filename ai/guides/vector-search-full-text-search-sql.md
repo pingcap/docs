@@ -112,7 +112,7 @@ SELECT * FROM articles
     ORDER BY fts_match_word('database', title, body) DESC LIMIT 10;
 ```
 
-1 回の呼び出し内のカラムは OR セマンティクスで結合されます。つまり、いずれかのカラムがクエリに一致すれば、そのドキュメントは一致と見なされます。AND セマンティクスと詳細については、[Multi-column search](/ai/reference/full-text-search-functions-tidb.md#multi-column-search) を参照してください。
+1 回の呼び出し内のカラムは OR セマンティクスで結合されます。つまり、いずれかのカラムがクエリに一致すれば、そのドキュメントは一致と見なされます。AND セマンティクスとその他の詳細については、[複数カラム検索](/ai/reference/full-text-search-functions-tidb.md#multi-column-search)を参照してください。
 
 ### テキストデータを挿入する {#insert-text-data}
 
