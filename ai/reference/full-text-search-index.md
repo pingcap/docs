@@ -137,9 +137,9 @@ WITH PARSER NGRAM
 | :-- | :-- | :-- |
 | Tokenization | Language-aware segmentation | Character-level sliding window |
 | Matching scope | Complete tokens | Prefix / infix / suffix substrings |
-| Recall | Precise | Loose |
+| Matching strictness | Strict | Loose |
 | Index size | Moderate | Larger |
-| Suitable scenarios | Complete keyword search | Partial-recall and code snippet search |
+| Suitable scenarios | Complete keyword search | Partial-match and code snippet search |
 
 You can build both a `MULTILINGUAL` index and an `NGRAM` index on the same column and route queries to either one at query time. See [Multiple indexes on one table](#multiple-indexes-on-one-table).
 
