@@ -324,7 +324,7 @@ The behavior of `sink.encoder_concurrency` varies by downstream type and TiCDC a
 - Storage service downstreams (old TiCDC architecture): `8` encoder threads are always used, and this parameter does not take effect.
 - Storage service downstreams (new TiCDC architecture): Starting from v8.5.9, you can configure the number of encoder threads. Before v8.5.9, the number of encoder threads is fixed at `8`. Starting from v8.5.9, the number of threads is determined by the configured parameter value, which defaults to `32`.
 
-After the new architecture supports this parameter, for existing storage service replication tasks where this configuration is missing or set to `0`, `8` encoder threads are still used. For more information, see [`encoder-concurrency`](/ticdc/ticdc-changefeed-config.md#encoder-concurrency).
+After the new TiCDC architecture supports this parameter, for existing storage service replication tasks where this configuration is missing or set to `0`, `8` encoder threads are still used. For more information, see [`encoder-concurrency`](/ticdc/ticdc-changefeed-config.md#encoder-concurrency).
 
 `sink.column_selectors` is an array. The parameters are described as follows:
 
