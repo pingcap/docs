@@ -97,9 +97,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Data migration
 
-* Support transaction start timestamps in TiCDC Debezium messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 -->
+* Changefeed Debezium protocol supports start_ts in output messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 -->
 
-    <!-- WIP placeholder: Provide a concise overview of what the feature is, the value it offers to users, and include a brief sentence on how to use it effectively. If there are any particularly important aspects of this feature, be sure to mention them as well. -->
+    TiCDC Debezium JSON DML messages can now carry the source transaction `start_ts` alongside `commit_ts`, giving downstream consumers a stable key to join change events with application-side attribution records. Enable it with the sink URI parameter `debezium-include-start-ts=true` or `[sink.debezium] include-start-ts = true`; it is disabled by default for compatibility.
 
     For more information, see [Documentation](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
 
