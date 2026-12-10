@@ -13,7 +13,7 @@ summary: FTS_MATCH_WORD() 関数を使用したテキスト検索について、
 >
 > 現在、全文検索はパブリックプレビューであり、**{{{ .starter }}} でのみ利用可能**です。
 
-## FTS_MATCH_WORD() {#fts-match-word}
+## FTS_MATCH_WORD() {#fts_match_word}
 
 `FTS_MATCH_WORD()` は、全文インデックスの 1 つ以上のスコア付きカラムに対してキーワード検索を実行し、BM25 関連度スコアを返します。
 
@@ -210,7 +210,7 @@ WHERE FTS_MATCH_WORD('database', content_text);
 
 テーブルに複数のフルテキストインデックスがある場合、どのインデックスを使うかを制御できます。
 
-### USE_INDEX: インデックスを明示的に指定する {#use-index-specify-an-index-explicitly}
+### USE_INDEX: インデックスを明示的に指定する {#use_index-specify-an-index-explicitly}
 
 ```sql
 -- NGRAM インデックスを使用（部分文字列マッチング）
@@ -233,7 +233,7 @@ FROM t WHERE FTS_MATCH_WORD('database', content_text);
 | 指定したインデックスが存在しない | ヒントは黙って無視され、オプティマイザが自動的にインデックスを選択します。 |
 | 指定したインデックスが、クエリで使用するカラムをカバーしていない | TiDB はエラー内でインデックスとカラムを報告します。例: `ERROR 1221 (HY000): full-text search index idx_fts_ng does not cover column test.docs.ext`. |
 
-### IGNORE_INDEX: インデックスを除外する {#ignore-index-exclude-an-index}
+### IGNORE_INDEX: インデックスを除外する {#ignore_index-exclude-an-index}
 
 ```sql
 SELECT /*+ IGNORE_INDEX(t, idx_fts_ngram) */ *
