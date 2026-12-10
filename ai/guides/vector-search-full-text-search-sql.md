@@ -100,7 +100,7 @@ ALTER TABLE users ADD FULLTEXT INDEX ft_name (name) WITH PARSER STANDARD;
 CREATE FULLTEXT INDEX ft_name ON users (name) WITH PARSER STANDARD;
 ```
 
-#### 複数カラムのフルテキストインデックスを作成する
+#### 複数カラムのフルテキストインデックスを作成する {#create-a-multi-column-full-text-index}
 
 フルテキストインデックスには複数のスコア付きカラムを含めることができます。1 つのクエリでそれらをまたいで検索すると、BM25 スコアがインデックスレベルで融合されるため、カラムごとに単一カラムのインデックスを 1 つずつスキャンして `UNION ALL` で結果をマージする必要がなくなります。
 
@@ -221,9 +221,9 @@ SELECT * FROM users WHERE fts_match_word('Alice Smith', name);
 >
 > TiDB 全文検索は、すべてのクエリトークンが連続して指定された順序で出現する必要がある完全なフレーズ一致をサポートしていません。
 
-#### プレフィックスと部分文字列検索
+#### プレフィックスと部分文字列検索 {#prefix-and-substring-search}
 
-プレフィックスまたは部分文字列に一致させるには、`NGRAM` パーサーを使用したフルテキストインデックスを使用します。`/src/` のようなパスプレフィックスに一致させるには、`path_hierarchy` 属性を持つフィルターカラムを使用します。[Filter pushdown](#filter-pushdown) を参照してください。
+プレフィックスまたは部分文字列に一致させるには、`NGRAM` パーサーを使用したフルテキストインデックスを使用します。`/src/` のようなパスプレフィックスに一致させるには、`path_hierarchy` 属性を持つフィルターカラムを使用します。[フィルタープッシュダウン](#filter-pushdown) を参照してください。
 
 `STANDARD` パーサーと `MULTILINGUAL` パーサーは完全なトークンにのみ一致します。コード検索のような部分一致のシナリオでは、プレフィックスと部分文字列に一致させるために、`NGRAM` パーサーを使用したフルテキストインデックスを作成してください。
 
@@ -240,7 +240,7 @@ FROM code_files
 
 テーブルは複数のフルテキストインデックスを持つことができ、同じカラムが異なるパーサーで複数のインデックスに含まれることもできます。特定のパーサーでカラムを検索するには、クエリ内でそのカラムの後に `WITH PARSER parser_name` 句を付けます。あるいは、各パーサーがそれぞれ独自のインデックスを持つ場合は、`USE_INDEX` ヒントでインデックスを選択します。これは、ヒントで指定されたインデックスがパーサーを決定し、したがって結果セットも決定するためです。どちらも指定しない場合、オプティマイザーは自動的にインデックスを選択し、パーサーの比較は行いません。パラメーターとクエリセマンティクスについては、[NGRAM パーサー](/ai/reference/full-text-search-index.md#the-ngram-parser)、[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)、および [クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time) を参照してください。
 
-#### Filter pushdown
+#### フィルタープッシュダウン {#filter-pushdown}
 
 スコア付きカラムに加えて、フルテキストインデックスにはフィルターカラムを含めることができます。これらのカラムに対するフィルター条件はインデックススキャン中に評価されるため、グローバル Top-K の後でフィルタリングするのではなく、正しいスコープ付き Top-K の結果を取得できます。フィルターカラムは、カラムプロパティ構文で定義します。
 
@@ -299,7 +299,7 @@ TiDB の実装では、情報検索における BM25 の標準デフォルト値
 
 返されるスコアは非負の浮動小数点数です。値が高いほど、クエリとの関連性が高いことを示します。スコアは異なるデータセット間で直接比較できません。
 
-## フルテキストインデックスを管理する
+## フルテキストインデックスを管理する {#manage-full-text-indexes}
 
 フルテキストインデックスを作成する際、インデックス名の指定は任意です。指定しない場合、TiDB はデフォルトで最初にインデックス化されたカラム名をインデックス名として使用します。
 
@@ -311,7 +311,7 @@ ALTER TABLE stock_items ADD FULLTEXT INDEX (title) WITH PARSER MULTILINGUAL;
 ALTER TABLE stock_items ADD FULLTEXT INDEX ft_title (title) WITH PARSER MULTILINGUAL;
 ```
 
-### 既存のインデックス名を表示する
+### 既存のインデックス名を表示する {#view-existing-index-names}
 
 ```sql
 -- The Key_name column shows the index name
