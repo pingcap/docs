@@ -285,7 +285,7 @@ The `--load-stats` option controls whether to restore statistics from the backup
 Note that even if you configure [table filter](/table-filter.md#syntax), **BR does not restore the following system tables**:
 
 - System variable tables (`mysql.tidb`, `mysql.global_variables`)
-- Other system tables. For more details, see [Restore tables in the `mysql` schema system tables](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
+- Other system tables. For more information, see [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
 
 ### How to deal with the error of `cannot find rewrite rule` during restoration?
 

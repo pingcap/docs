@@ -234,9 +234,9 @@ When you restore data related to system privilege, note that before restoring da
 
 **Restore statistics**
 
-Statistics are data that the query optimizer uses to estimate row counts and choose execution plans. They are stored in statistics tables, such as `mysql.stats_histograms` and `mysql.stats_buckets`. The `--load-stats` option controls whether to restore statistics, independently of the system tables restored by `--with-sys-table`.
+Statistics are data that the query optimizer uses to estimate row counts and choose execution plans. They are stored in statistics tables, such as `mysql.stats_histograms` and `mysql.stats_buckets`. The `--load-stats` option defaults to `true` and controls whether to restore statistics, independently of the system tables restored by `--with-sys-table`.
 
-To restore statistics through logical import, set `--ignore-stats=false` during backup to export statistics as JSON and include them in the backup. When the conditions for physical restore are met, BR can also use `--fast-load-sys-tables` to restore the relevant statistics tables from the backup. Physical restore does not require setting `--ignore-stats=false` during backup. For the conditions and restore methods, see [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
+To restore statistics through logical import, set `--ignore-stats=false` during backup to export statistics as JSON and include them in the backup. When the conditions for physical restore are met, BR can also use `--fast-load-sys-tables` to restore the relevant statistics tables from the backup. Physical restore does not require setting `--ignore-stats=false` during backup. For more information about the conditions and restore methods, see [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
 
 ## Performance and impact
 

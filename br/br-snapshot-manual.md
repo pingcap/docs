@@ -131,7 +131,7 @@ tiup br restore full \
 >
 > Starting from v8.5.5 and v9.0.0, when the `--load-stats` parameter is set to `false`, BR no longer writes statistics for the restored tables to the `mysql.stats_meta` table. After the restore is complete, you can manually execute the [`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md) SQL statement to update the relevant statistics.
 
-For logical import, BR uses `--ignore-stats=false` during backup to include statistics in JSON format in the backup. During restore, BR imports the statistics in JSON format into the cluster. For more information, see [LOAD STATS](/sql-statements/sql-statement-load-stats.md).
+For logical import, set `--ignore-stats=false` during backup so that BR includes statistics in JSON format in the backup. During restore, BR imports the statistics in JSON format into the cluster. For more information, see [LOAD STATS](/sql-statements/sql-statement-load-stats.md).
 
 Starting from v8.5.5 and v9.0.0, BR introduces the `--fast-load-sys-tables` parameter, which is enabled by default. When restoring data to a new cluster using the `br` command-line tool, and the IDs of tables and partitions between the upstream and downstream clusters can be reused (otherwise, BR will automatically fall back to logically load statistics), enabling `--fast-load-sys-tables` lets BR to first restore the statistics-related system tables to the temporary system database `__TiDB_BR_Temporary_mysql`, and then atomically swap these tables with the corresponding tables in the `mysql` database using the `RENAME TABLE` statement.
 
@@ -182,7 +182,7 @@ tiup br restore full \
 
 In the preceding command:
 
-- `--with-sys-table`: BR restores **data in some system tables**, including account permission data and SQL bindings, but excludes system variable tables (`mysql.tidb` and `mysql.global_variables`). The `--load-stats` option controls whether to restore statistics from the backup and defaults to `true`, independently of `--with-sys-table`. Logical import requires setting `--ignore-stats=false` during backup. For more information, see [Back up statistics](#back-up-statistics) and [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
+- `--with-sys-table`: BR restores **data in some system tables**, including account permission data and SQL bindings, but excludes system variable tables (`mysql.tidb` and `mysql.global_variables`). The `--load-stats` option defaults to `true` and controls whether to restore statistics from the backup, independently of `--with-sys-table`. Logical import requires setting `--ignore-stats=false` during backup. For more information, see [Back up statistics](#back-up-statistics) and [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
 - `--ratelimit`: The maximum speed **per TiKV** performing restore tasks. The unit is in MiB/s.
 - `--log-file`: The target file where the `br` log is written.
 
