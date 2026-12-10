@@ -47,7 +47,7 @@ Starting from v8.5.0, TiDB has improved heuristic comparisons between indexes an
 
 When `tidb_stats_update_during_ddl` is `ON`, executing [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) automatically runs an embedded `ANALYZE` operation after the Reorg phase finishes. This `ANALYZE` operation collects statistics for the newly created index before the index becomes visible to users, and then `ADD INDEX` proceeds with its remaining phases.
 
-Considering that `ANALYZE` can take time, TiDB sets a timeout threshold based on the execution time of the first Reorg. If `ANALYZE` times out, `ADD INDEX` stops waiting synchronously for `ANALYZE` to finish and continues the subsequent process, making the index visible earlier to users. This means the index statistics will be updated after `ANALYZE` completes asynchronously.
+`ADD INDEX` waits until `ANALYZE` finishes, with no time limit. On large tables, `ADD INDEX` therefore takes longer. If you cancel the DDL job with [`ADMIN CANCEL DDL JOBS`](/sql-statements/sql-statement-admin-cancel-ddl.md) during this wait, TiDB rolls back the whole `ADD INDEX`. The embedded `ANALYZE` uses the [`tidb_distsql_scan_concurrency`](/system-variables.md#tidb_distsql_scan_concurrency) value of the session that runs the DDL statement.
 
 For example:
 
@@ -114,7 +114,7 @@ From the `ADD INDEX` example, when `tidb_stats_update_during_ddl` is `ON`, you c
 When `tidb_stats_update_during_ddl` is `ON`, executing [`MODIFY COLUMN`](/sql-statements/sql-statement-modify-column.md) or [`CHANGE COLUMN`](/sql-statements/sql-statement-change-column.md) that reorganizes an index will also run an embedded `ANALYZE` operation after the Reorg phase completes. The mechanism is the same as for `ADD INDEX`:
 
 - Start collecting statistics before the index becomes visible.
-- If `ANALYZE` times out, [`MODIFY COLUMN`](/sql-statements/sql-statement-modify-column.md) and [`CHANGE COLUMN`](/sql-statements/sql-statement-change-column.md) stops waiting synchronously for `ANALYZE` to finish and continues the subsequent process, making the index visible earlier to users. This means that the index statistics will be updated when `ANALYZE` finishes asynchronously.
+- Wait until `ANALYZE` finishes, with no time limit, and then make the index visible.
 
 For example:
 
