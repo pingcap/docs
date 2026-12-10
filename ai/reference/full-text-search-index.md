@@ -175,7 +175,7 @@ ALTER TABLE t ADD FULLTEXT INDEX idx_fts_ng
     (content_text) WITH PARSER NGRAM(min_gram=3, max_gram=3);
 ```
 
-クエリ時には、`USE_INDEX` または `IGNORE_INDEX` オプティマイザヒントを使ってインデックスを選択するか、`FTS_MATCH_WORD()` 内の `WITH PARSER` 句を使ってパーサーを選択します。利用可能なパーサーがクエリ内で明示的に指定されていない場合、自動インデックス選択ではそれらを比較しないため、クエリのマッチング動作は意図したものになりません。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)および[クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time)を参照してください。
+クエリ時には、`USE_INDEX` または `IGNORE_INDEX` オプティマイザーヒントを使ってインデックスを選択するか、`FTS_MATCH_WORD()` 内の `WITH PARSER` 句を使ってパーサーを選択します。利用可能なパーサーがクエリ内で明示的に指定されていない場合、自動インデックス選択ではそれらを比較しないため、クエリのマッチング動作は意図したものになりません。[スコア付きカラムのパーサーを選択する](/ai/reference/full-text-search-functions-tidb.md#select-a-parser-for-a-scored-column)および[クエリ時にフルテキストインデックスを選択する](/ai/reference/full-text-search-functions-tidb.md#choose-a-full-text-index-at-query-time)を参照してください。
 
 ### インデックス命名 {#index-naming}
 

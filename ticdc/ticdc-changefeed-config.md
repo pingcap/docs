@@ -182,7 +182,7 @@ Info: {"upstream_id":7178706266519722477,"namespace":"default","id":"simple-repl
 #### `write-key-threshold` {#write-key-threshold}
 
 - デフォルト値： `0` 。これは、書き込みトラフィックに基づくテーブルレプリケーションタスクの分割を無効にします。
-- [TiCDCの新アーキテクチャ](/ticdc/ticdc-architecture.md)では、このパラメータは、テーブルの書き込みトラフィックに基づいてテーブルレプリケーションタスクを分割するためのしきい値を設定します。テーブルの書き込みトラフィックは、シンクが書き込みを完了した DML イベントの推定サイズから計算され、単位は 1 秒あたりのバイト数です。ほとんどの場合、このパラメータは `0` のままにしてください。
+- [TiCDCの新アーキテクチャ](/ticdc/ticdc-architecture.md)では、このパラメーターは、テーブルの書き込みトラフィックに基づいてテーブルレプリケーションタスクを分割するためのしきい値を設定します。テーブルの書き込みトラフィックは、シンクが書き込みを完了した DML イベントの推定サイズから計算され、単位は 1 秒あたりのバイト数です。ほとんどの場合、このパラメーターは `0` のままにしてください。
     - `scheduler.enable-table-across-nodes = true` の場合、`scheduler.write-key-threshold` を `10485760` より小さい正の値に設定すると、TiCDC はこれを自動的に `10485760` に調整し、10 MiB/s を書き込みトラフィックのしきい値として使用します。
     - `scheduler.enable-table-across-nodes = true` の場合、`scheduler.write-key-threshold` を `10485760` 以上の値に設定すると、TiCDC は設定された値を書き込みトラフィックのしきい値として使用します。
 - [TiCDCクラシックアーキテクチャ](/ticdc/ticdc-classic-architecture.md)では、この値はクラシックなテーブル分割で使用されるアップストリーム PD Region の `written_keys` 統計のしきい値です。
