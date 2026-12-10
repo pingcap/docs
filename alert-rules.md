@@ -306,8 +306,8 @@ summary: TiDB クラスターのアラートルールについて学習します
 
 - 解決：
 
-    * [**TiKV-Details** > **PD** dashboard](/grafana-tikv-dashboard.md#pd) で Store Slow Score メトリックを確認します。スコアが 80 を超えるノードは低速ノードとして識別されます。
-    * [**TiKV-Details** > **Raft IO** dashboard](/grafana-tikv-dashboard.md#raft-io) を確認して、レイテンシーが増加しているかどうかを確認します。レイテンシーが高い場合、ディスクのボトルネックを示している可能性があります。
+    * [**TiKV-Details** > **PD**ダッシュボード](/grafana-tikv-dashboard.md#pd)で Store Slow Score メトリックを確認します。スコアが 80 を超えるノードは低速ノードとして識別されます。
+    * [**TiKV-Details** > **Raft IO**ダッシュボード](/grafana-tikv-dashboard.md#raft-io)を確認して、レイテンシーが増加しているかどうかを確認します。レイテンシーが高い場合、ディスクのボトルネックを示している可能性があります。
     * レイテンシーのタイムアウト上限を増やすために、[`raftstore.inspect-interval`](/tikv-configuration-file.md#inspect-interval) 設定項目をより大きい値に設定します。
     * 影響を受ける TiKV ノードのパフォーマンスの分析とチューニングについては、[パフォーマンス分析とチューニング](/performance-tuning-methods.md#storage-async-write-duration-store-duration-and-apply-duration)を参照してください。
 
