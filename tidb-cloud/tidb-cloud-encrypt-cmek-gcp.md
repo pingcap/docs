@@ -1,11 +1,11 @@
 ---
 title: Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud
-summary: Google Cloud でホストされる TiDB Cloud クラスターのデータを、Customer-Managed Encryption Key (CMEK) を使用して暗号化する方法を学びます。
+summary: Google Cloud でホストされる TiDB Cloud クラスターのデータを、顧客管理暗号化キー (CMEK) を使用して暗号化する方法を学びます。
 ---
 
 # Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化 {#encryption-at-rest-using-customer-managed-encryption-keys-on-google-cloud}
 
-Customer-Managed Encryption Key (CMEK) を使用すると、完全にお客様の管理下にある対称暗号鍵を利用して、TiDB Cloud Dedicated クラスター内の静的データを保護できます。この鍵を CMEK キーと呼びます。
+顧客管理暗号化キー (CMEK) を使用すると、完全にお客様の管理下にある対称暗号化キーを利用して、TiDB Cloud Dedicated クラスター内の静的データを保護できます。このキーを CMEK キーと呼びます。
 
 プロジェクトで CMEK を有効にすると、そのプロジェクト内で作成されるすべてのクラスターは、CMEK キーを使用して静的データを暗号化します。さらに、これらのクラスターによって生成されるバックアップデータも同じキーで暗号化されます。CMEK が有効になっていない場合、TiDB Cloud はエスクローキーを使用して、TiDB Cloud Dedicated クラスター内の保存データをすべて暗号化します。
 
@@ -18,8 +18,8 @@ Customer-Managed Encryption Key (CMEK) を使用すると、完全にお客様�
 - CMEK を使用するには、Dedicated プロジェクトの作成時に CMEK を有効にし、クラスターを作成する前に CMEK の設定を完了する必要があります。既存のプロジェクトに対して CMEK を有効にすることはできません。
 - CMEK が有効なプロジェクトでは、[TiDB Cloud Dedicated](/tidb-cloud/select-cluster-tier.md#tidb-cloud-dedicated) クラスターのみ作成できます。
 - CMEK が有効なプロジェクトでは、[デュアルリージョンバックアップ](/tidb-cloud/backup-and-restore-concepts.md#dual-region-backup) はサポートされません。
-- 各クラウドプロバイダーについて、リージョンごとに一意の暗号鍵を 1 つ設定できます。作成後は、Dedicated プロジェクトの CMEK 設定を削除または変更できません。誤った Google Cloud プロジェクト、リージョン、またはキーを選択した場合は、新しい Dedicated プロジェクトを作成して CMEK を再設定する必要があります。サービスエージェントがキーへのアクセス権のみを失った場合（たとえば、アクセスを取り消した場合）は、[CMEK の取り消しと復元](#revoke-and-restore-cmek) に記載されているように、代わりにアクセス権を復元してください。
-- クラスターは、暗号鍵を設定したリージョンでのみ作成できます。
+- 各クラウドプロバイダーについて、リージョンごとに一意の暗号化キーを 1 つ設定できます。作成後は、Dedicated プロジェクトの CMEK 設定を削除または変更できません。誤った Google Cloud プロジェクト、リージョン、またはキーを選択した場合は、新しい Dedicated プロジェクトを作成して CMEK を再設定する必要があります。サービスエージェントがキーへのアクセス権のみを失った場合（たとえば、アクセスを取り消した場合）は、[CMEK の取り消しと復元](#revoke-and-restore-cmek) に記載されているように、代わりにアクセス権を復元してください。
+- クラスターは、暗号化キーを設定したリージョンでのみ作成できます。
 - CMEK キーは、同じクラウドプロバイダー上かつキーと同じリージョンでホストされるクラスターでのみ使用できます。
 - CMEK キーのキーリングは、クラスターと同じリージョンに存在する必要があります。`global` およびマルチリージョンのキーリングロケーションはサポートされません。
 
@@ -163,7 +163,7 @@ Customer-Managed Encryption Key (CMEK) を使用すると、完全にお客様�
 
 [ステップ 2](#step-2-add-the-cmek-configuration) で設定したプロジェクトの下で、Google Cloud でホストされる TiDB Cloud Dedicated クラスターを作成します。詳細については、[TiDB Cloud Dedicatedクラスターを作成する](/tidb-cloud/create-tidb-cluster.md) を参照してください。
 
-クラウドプロバイダーとリージョンを選択すると、適切な暗号鍵が自動的に対応付けられます。プロバイダーとリージョンに利用可能なキーがない場合、コンソールに作成を支援するヒントが表示されます。
+クラウドプロバイダーとリージョンを選択すると、適切な暗号化キーが自動的に対応付けられます。プロバイダーとリージョンに利用可能なキーがない場合、コンソールに作成を支援するヒントが表示されます。
 
 > **Note:**
 >
