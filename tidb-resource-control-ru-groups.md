@@ -434,7 +434,7 @@ TiKV also records the request QPS from different resource groups in Grafana's **
 | BR | Log Backup and PITR | No |
 | TiDB Lightning | Data import | Yes |
 | `IMPORT INTO` | Data import | Yes |
-| TiCDC | Replication | No |
+| TiCDC | Data replication | No |
 
 For configuration details and additional limitations, see [Use Resource Control to Manage Background Tasks](/tidb-resource-control-background-tasks.md).
 
