@@ -58,6 +58,8 @@ Token names are not unique, so use the immutable `token_id` from this output for
 
 After you enable, disable, delete, or refresh a token, allow about 10 seconds for authentication caches to converge.
 
+Revoking an owner token also revokes its scoped tokens, including disabled ones. Older scoped tokens without a recorded issuing owner are also revoked when any owner token in the file system is revoked. Revoked scoped tokens cannot be re-enabled; generate replacements from an active owner token if needed.
+
 If refresh reports `fs.token_refresh_ambiguous`, the response was lost and the outcome is unknown. The old token might still work, if the rotation never committed, or it might already be invalid, and the replacement token cannot be recovered. Do not retry the refresh with the old token. Use TiDB Cloud credentials to generate an independent owner token instead.
 
 If a file command reports `invalid API key` and exit code 1 while you are passing a file system token, check the token status before you look at your API key pair. A deleted or disabled token produces this message even when the API key pair is correct.
