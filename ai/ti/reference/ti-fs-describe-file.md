@@ -104,7 +104,7 @@ Images, audio, and video files return the same common metadata. When media probi
 | `media.streams[].sample_rate` | Audio sample rate in hertz. |
 | `media.streams[].channels` | Number of audio channels. |
 
-`file_type` and `media.file_type` can differ. For example, a `video/mp4` file containing only audio tracks can have `file_type: video` and `media.file_type: audio`. Text output shows `Probe type:` when `media.file_type` is present and differs from `file_type`.
+A successful probe can refine `file_type`. An audio-only container stored as `video/mp4` reports `audio` in both `file_type` and `media.file_type`.
 
 Example JSON for a video file with an audio track (some fields omitted):
 
