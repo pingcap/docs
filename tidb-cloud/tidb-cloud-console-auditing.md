@@ -175,6 +175,8 @@ The console audit logs record various user activities on the TiDB Cloud console 
 | ConnectBranchGitHub            | Connect a {{{ .starter }}} or {{{ .essential }}} instance with a GitHub repository to enable branching integration     |
 | DisconnectBranchGitHub         | Disconnect a {{{ .starter }}} or {{{ .essential }}} instance from a GitHub repository to disable branching integration |
 | UpdateAuthenticationMethod     | Update the authentication method for Cloud Organization SSO                        |
+| FSControlPlaneAccess           | Access the file system control plane                                             |
+| ApplyFSWorkspaceManagedToken   | Obtain a managed read-only file system token for browsing files in the console    |
 
 ## Console audit log fields
 
