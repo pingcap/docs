@@ -40,6 +40,8 @@ This document takes the `tidb` user as an example.
         EOF
         ```
 
+        These limits might be applied to the `tidb` user through PAM, but the effective limits available to services started by `systemd --user` also depend on the limits that `user@<UID>.service` itself receives.
+
 2. Start the `systemd user` mode for the `tidb` user on each target machine. This step is required and do not skip it.
 
     1. Use the `tidb` user to set the `XDG_RUNTIME_DIR` environment variable.
@@ -75,6 +77,49 @@ This document takes the `tidb` user as an example.
         ```
 
     3. Execute `systemctl --user`. If no errors occur, it indicates that the `systemd user` mode has started successfully.
+
+    4. Check the effective resource limits that `user@<UID>.service` actually receives.
+
+        ```shell
+        uid=$(id -u tidb)
+        pid=$(systemctl show "user@${uid}.service" --property MainPID --value)
+        grep -E "Max (open files|stack size|core file size)" "/proc/${pid}/limits"
+        ```
+
+        For the values used in this example, both the soft and hard columns should show at least `1000000` for `Max open files`, at least `33554432` bytes for `Max stack size`, and `unlimited` for `Max core file size`.
+
+        This step checks the user manager. TiUP-managed services can still set their own `Limit*` directives, so the effective limits of a deployed service might be lower than the values shown here. After deployment, if you need to verify the effective limits of a specific service, replace `<unit-name>.service` with the actual unit name and inspect the service process directly. Run the following block as the `tidb` user, with `XDG_RUNTIME_DIR` set as described in step 2.1:
+
+        ```shell
+        unit=<unit-name>.service
+        pid=$(systemctl --user show "$unit" --property MainPID --value)
+        grep -E "Max (open files|stack size|core file size)" "/proc/${pid}/limits"
+        ```
+
+        If the service process still shows lower-than-expected values, check whether the generated service unit sets lower `Limit*` directives. For TiUP-managed services, update the corresponding `resource_control` settings in the TiUP topology file, and then use `tiup cluster reload` to regenerate and apply the service unit. Changing only `user@<UID>.service` does not override a lower `Limit*` value already set in the service unit.
+
+        If any of the user manager limits above is still lower than expected, use the `root` user to configure a system-level drop-in for `user@<UID>.service`, and then restart the user manager:
+
+        > **Warning:**
+        >
+        > Restarting the user manager stops all `systemd --user` services owned by `tidb`. If TiUP-managed services are already running, perform this in a maintenance window and start those services again after the restart.
+
+        If one limit is already higher than the example value, keep the higher existing value instead of lowering it in the drop-in. The following example assumes that all three limits need adjustment.
+
+        ```shell
+        uid=$(id -u tidb)
+        mkdir -p "/etc/systemd/system/user@${uid}.service.d"
+        cat > "/etc/systemd/system/user@${uid}.service.d/resource-limits.conf" <<'EOF'
+        [Service]
+        LimitNOFILE=1000000
+        LimitSTACK=32M
+        LimitCORE=infinity
+        EOF
+        systemctl daemon-reload
+        systemctl restart "user@${uid}.service"
+        ```
+
+        After the restart, rerun the whole preceding check block, including the `systemctl show ... MainPID` command, to confirm that the effective values have taken effect.
 
 3. Use the `root` user to execute the following command to enable lingering for the systemd user `tidb`.
 
@@ -200,7 +245,7 @@ tiup cluster upgrade mycluster v8.2.0
 
 ## FAQ
 
-### The `Trying to run as user instance, but $XDG_RUNTIME_DIR is not set.` error occurs when starting user@.service
+### The `Trying to run as user instance, but $XDG_RUNTIME_DIR is not set.` error occurs when starting `user@.service`
 
 This issue might be caused by the absence of `pam_systemd.so` in your `/etc/pam.d/system-auth.ued` file.
 
