@@ -91,7 +91,7 @@ All parts are sanitized to Avro-compatible identifiers.
 
 The value is a Debezium envelope and includes `before`, `after`, `source`, `op`, and `ts_ms`.
 
-The following JSON is the Debezium Connect schema model used before Avro binary encoding.
+The `schema` part is the Debezium Connect schema model used before Avro binary encoding. The `payload` part shows the decoded Avro JSON form, where optional structs such as `after` are keyed by their full record name.
 
 ```json
 {

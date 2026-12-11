@@ -103,8 +103,8 @@ The following are descriptions of sink URI parameters and values that can be con
 | `dial-timeout` | The timeout in establishing a connection with the downstream Kafka. The default value is `10s`. |
 | `read-timeout` | The timeout in getting a response returned by the downstream Kafka. The default value is `10s`. |
 | `write-timeout` | The timeout in sending a request to the downstream Kafka. The default value is `10s`. |
-| `avro-decimal-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the DECIMAL field. The value can be `string` or `precise`, indicating either mapping the DECIMAL field to a string or a precise floating number.  |
-| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the BIGINT UNSIGNED field. The value can be `string` or `long`, indicating either mapping the BIGINT UNSIGNED field to a 64-bit signed number or a string.  |
+| `avro-decimal-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the DECIMAL field. The value can be `string` or `precise`, indicating either mapping the DECIMAL field to a string or a precise floating number.  |
+| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the BIGINT UNSIGNED field. The value can be `string` or `long`, indicating either mapping the BIGINT UNSIGNED field to a 64-bit signed number or a string.  |
 
 ### Best practices
 
