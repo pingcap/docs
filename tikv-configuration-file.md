@@ -2727,7 +2727,7 @@ Configuration items related to resource metering.
 ### `enable-detailed-io-collection` <span class="version-mark">New in v8.5.9</span>
 
 + Controls whether to enable detailed TiKV I/O dimensions for [Top SQL](/dashboard/top-sql.md). This configuration item takes effect only when `enable-network-io-collection` is also enabled.
-+ When enabled, TiKV selects the Top N records separately by logical read bytes, logical write bytes, and the number of RocksDB block reads, and reports these metrics to Top SQL.
++ When enabled, TiKV additionally records the number of RocksDB block reads, selects the Top N records separately by logical read bytes, logical write bytes, and the number of RocksDB block reads, and reports these metrics to Top SQL.
 + Top SQL displays the number of RocksDB block reads recorded in foreground TiKV request contexts as `Read IOPS`. This metric is not the actual IOPS of the underlying storage device.
 + Default value: `false`
 
