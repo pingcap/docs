@@ -430,9 +430,8 @@ TiKV also records the request QPS from different resource groups in Grafana's **
 
 | Tool or statement | Task type | Can its resource usage be limited? |
 | --- | --- | --- |
-| BR | Backup | Yes |
-| BR | Restore (excluding PITR) | Yes |
-| BR | Point-in-time recovery (PITR) | No |
+| BR | Snapshot backup and restore | Yes |
+| BR | Log Backup and PITR | No |
 | TiDB Lightning | Data import | Yes |
 | `IMPORT INTO` | Data import | Yes |
 | TiCDC | Replication | No |
