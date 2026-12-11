@@ -160,6 +160,7 @@ For more information, see [Event filter rules](/ticdc/ticdc-filter.md#event-filt
 
   You only need to configure one of the two modes. If both `region-threshold` and `write-key-threshold` are configured, TiCDC prioritizes the traffic allocation mode, namely `write-key-threshold`.
 
+- For MySQL changefeeds, this feature cannot be used together with a non-empty [`sink.mysql-config.txn-order-tables`](#txn-order-tables-从-v859-版本开始引入).
 - The value is `false` by default. Set it to `true` to enable this feature.
 - Default value: `false`
 
@@ -425,6 +426,17 @@ Note: The consistency-related configuration items only take effect when the down
 - Specifies the log level of the changefeed when the checksum validation for single-row data fails.
 - Default value: `"warn"` 
 - Value options: `"warn"`, `"error"`
+
+### sink.mysql-config
+
+The following parameters take effect only when the downstream is a MySQL-compatible database. Both the TiCDC new architecture and classic architecture support them.
+
+#### `txn-order-tables` <span class="version-mark">New in v8.5.9</span>
+
+- Specifies the tables that need to be synchronized according to the commit order of upstream transactions. The value is an array of strings. The matching rules use the [table filter syntax](/table-filter.md#表库过滤语法), and whether matching is case-sensitive is controlled by [`case-sensitive`](#case-sensitive).
+- Default value: `[]`, indicating that this feature is disabled.
+- For matched tables, TiCDC preserves the integrity of single-table transactions, neither splitting a single transaction nor merging multiple transactions, and commits them to the downstream in the commit order of upstream transactions. Unmatched tables keep their original synchronization behavior.
+- For usage limitations and configuration examples, see [Preserve the commit order of transactions for specified tables](/ticdc/ticdc-sink-to-mysql.md#保持指定表的事务提交顺序).
 
 ### sink.kafka-config
 
