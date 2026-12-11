@@ -201,8 +201,6 @@ The following parameters affect Debezium Avro:
 | `avro-bigint-unsigned-handling-mode` | Unsigned BIGINT handling mode, `long` or `string`                                                                     | `long`    |
 | `avro-enable-watermark`              | Enables watermark / DDL messages for internal testing                                                                 | `false`   |
 
-The `debezium-output-old-value` setting is controlled by sink configuration and decides whether update events include old row values in `before`.
-
 `enable-tidb-extension` is optional in normal Debezium Avro scenarios. Base Debezium envelope fields are available without it.
 
 ### Constraints
