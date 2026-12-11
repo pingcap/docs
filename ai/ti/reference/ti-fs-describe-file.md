@@ -66,7 +66,7 @@ Every result includes `path`, `size_bytes`, and `is_dir`. Other metadata fields 
 | `mtime` | Modification time as Unix seconds. |
 | `btime` | Creation time as Unix seconds. |
 | `content_type` | Stored MIME content type, such as `text/plain` or `video/mp4`. |
-| `file_type` | Classification derived from `content_type`: `image`, `audio`, `video`, `document`, `archive`, or `other`. |
+| `file_type` | File type identified from the file contents when possible; otherwise, determined from the stored content type or file extension. Values: `image`, `audio`, `video`, `document`, `archive`, or `other`. |
 | `mode`, `has_mode` | Numeric POSIX mode bits and an indicator that mode metadata is available. |
 | `resource_id` | Resource identifier. |
 | `nlink` | Number of hard links. |
@@ -87,11 +87,11 @@ Example JSON for a non-media file (some fields omitted):
 
 ### Media metadata
 
-Images, audio, and video files return the same common metadata. When media probing succeeds, the result also includes a `media` object with the following fields:
+TiDB Cloud Filesystem checks the contents of image, audio, and video files to identify their format and tracks. When the check succeeds, the CLI displays the returned information in a `media` object alongside the common metadata:
 
 | Field | Description |
 | --- | --- |
-| `media.file_type` | File classification determined by inspecting media content and tracks. |
+| `media.file_type` | File type identified from the media contents. |
 | `media.container` | Container format name. |
 | `media.duration_seconds` | Duration in seconds. |
 | `media.width`, `media.height` | Image or video dimensions in pixels. |
@@ -104,7 +104,7 @@ Images, audio, and video files return the same common metadata. When media probi
 | `media.streams[].sample_rate` | Audio sample rate in hertz. |
 | `media.streams[].channels` | Number of audio channels. |
 
-A successful probe can refine `file_type`. An audio-only container stored as `video/mp4` reports `audio` in both `file_type` and `media.file_type`.
+The type identified from the file contents is used for both `file_type` and `media.file_type`. For example, an audio-only MP4 stored as `video/mp4` reports `audio` in both fields.
 
 Example JSON for a video file with an audio track (some fields omitted):
 
@@ -128,7 +128,7 @@ Example JSON for a video file with an audio track (some fields omitted):
 }
 ```
 
-Fields that do not apply or cannot be determined are omitted. For example, the audio track above has no `width` or `height` fields. An omitted field does not represent a measured value of zero. The `media` object is omitted for non-media files or when probing is unavailable or fails.
+Fields that do not apply or cannot be determined are omitted. For example, the audio track above has no `width` or `height` fields. An omitted field does not represent a measured value of zero. Non-media files have no `media` object. The object is also omitted when TiDB Cloud Filesystem cannot determine the media information.
 
 ## Related documentation
 
