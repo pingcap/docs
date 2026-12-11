@@ -418,9 +418,20 @@ TiKV also records the request QPS from different resource groups in Grafana's **
 
 ## Tool compatibility
 
-The resource control feature does not impact the regular usage of data import, export, and other replication tools. BR, TiDB Lightning, and TiCDC do not currently support processing DDL operations related to resource control.
+**Resource control DDL:** BR, TiDB Lightning, and TiCDC do not support processing resource control DDL statements, such as `CREATE RESOURCE GROUP`, `ALTER RESOURCE GROUP`, and `DROP RESOURCE GROUP`.
 
-Starting from TiDB v8.5.6, setting resource usage limits for background tasks is generally available (GA). Resource control can limit the TiKV CPU and I/O resources used by BR backup and restore tasks and data import tasks, including [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and TiDB Lightning. Background task resource control does not support TiCDC replication or point-in-time recovery (PITR). For configuration details and limitations, see [Use Resource Control to Manage Background Tasks](/tidb-resource-control-background-tasks.md).
+**Background task resource control:** Background task resource control is disabled by default and requires explicit configuration. The following table shows whether it can limit the TiKV CPU and I/O resource consumption of a corresponding task.
+
+| Tool or statement | Task type | Can its resource usage be limited? |
+| --- | --- | --- |
+| BR | Backup | Yes |
+| BR | Restore (excluding PITR) | Yes |
+| BR | Point-in-time recovery (PITR) | No |
+| TiDB Lightning | Data import | Yes |
+| `IMPORT INTO` | Data import | Yes |
+| TiCDC | Replication | No |
+
+For configuration details and additional limitations, see [Use Resource Control to Manage Background Tasks](/tidb-resource-control-background-tasks.md).
 
 ## FAQ
 
