@@ -215,30 +215,22 @@ Debezium Avro does not rely on downstream DDL event consumption. When table sche
 
 If schema compatibility checks fail in Schema Registry, changefeed enters an error state.
 
-For operational details, read:
-
-- [TiCDC Avro Protocol - DDL events and schema changes](/ticdc/ticdc-avro-protocol.md#ddl-events-and-schema-changes)
+For operational details, see [TiCDC Avro Protocol - DDL events and schema changes](/ticdc/ticdc-avro-protocol.md#ddl-events-and-schema-changes).
 
 ## Data type mapping
 
 Debezium Avro follows Debezium-style type semantics, with TiCDC-specific behavior controlled by Avro options such as decimal and unsigned bigint handling.
 
-For exact type mapping details and differences, see:
-
-- [TiCDC Debezium Protocol - Data type mapping](/ticdc/ticdc-debezium.md#data-type-mapping)
+For exact type mapping details and differences, see [TiCDC Debezium Protocol - Data type mapping](/ticdc/ticdc-debezium.md#data-type-mapping).
 
 ## Consumer implementation
 
 Use Confluent-compatible Avro deserializers and Schema Registry APIs to decode message payloads.
 
-Reference:
-
-- [TiCDC Avro Protocol - Consumer implementation](/ticdc/ticdc-avro-protocol.md#consumer-implementation)
+For more details, see [TiCDC Avro Protocol - Consumer implementation](/ticdc/ticdc-avro-protocol.md#consumer-implementation).
 
 ## Compatibility
 
 Schema evolution compatibility is determined by Schema Registry policy. Incompatible schema changes can stop the changefeed.
 
-Reference:
-
-- [TiCDC Avro Protocol - Compatibility](/ticdc/ticdc-avro-protocol.md#compatibility)
+For more details, see [TiCDC Avro Protocol - Compatibility](/ticdc/ticdc-avro-protocol.md#compatibility).
