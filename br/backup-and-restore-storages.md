@@ -292,7 +292,7 @@ The default values of the preceding two configuration items are both `true`. If 
 
 ### Amazon S3 server-side encryption
 
-BR supports server-side encryption when backing up data to Amazon S3. You can also use an AWS KMS key you create for S3 server-side encryption using BR. For details, see [BR S3 server-side encryption](/encryption-at-rest.md#br-s3-server-side-encryption).
+BR supports server-side encryption when backing up data to Amazon S3. You can also use an AWS KMS key you create and a custom KMS encryption context for S3 server-side encryption using BR. For details, see [BR S3 server-side encryption](/encryption-at-rest.md#br-s3-server-side-encryption).
 
 ### Azure Blob Storage server-side encryption
 
