@@ -314,6 +314,7 @@ The `sink` parameters are described as follows:
 | `terminator`            | `STRING` type. The terminator is used to separate two data change events. The default value is null, which means `"\r\n"` is used as the terminator. (Optional)                                                |
 | `transaction_atomicity` | `STRING` type. The atomicity level of the transaction. (Optional)                                                                                                                                              |
 | `only_output_updated_columns` | `BOOLEAN` type. For MQ sinks using the `canal-json` or `open-protocol` protocol, you can specify whether only output the modified columns. The default value is `false`. (Optional) |
+| `mysql_config`                | The MySQL Sink configuration. (Optional) |
 | `cloud_storage_config` | The storage sink configuration. (Optional) |
 | `open`                        | The Open Protocol configuration. (Optional)                                                                             |
 | `debezium`                    | The Debezium Protocol configuration. (Optional)                                                                             |
@@ -349,6 +350,12 @@ The `sink.csv` parameters are described as follows:
 | `matcher`   | `STRING ARRAY` type. It has the same matching syntax as the filter rule does. |
 | `partition` | `STRING` type. The target partition for dispatching events.    |
 | `topic`     | `STRING` type. The target topic for dispatching events.        |
+
+`sink.mysql_config` parameters are described as follows:
+
+| Parameter name | Description |
+|:---|:---|
+| `txn_order_tables` | `STRING ARRAY` type. Supported starting from v8.5.9. Specifies the tables for which the upstream transaction commit order needs to be preserved. The default value is `[]`. This parameter takes effect only when the downstream is a MySQL-compatible database. For details, see [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859). (Optional) |
 
 `sink.cloud_storage_config` parameters are described as follows:
 
@@ -668,7 +675,7 @@ Currently, only the following configurations can be modified via the API.
 | `sink_uri` | `STRING` type. The downstream address of the replication task. (Optional) |
 | `replica_config` | The configuration parameters of sink. It must be complete. (Optional) |
 
-The meanings of the above parameters are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details.
+The meanings of the above parameters are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details. When updating `replica_config.sink.mysql_config.txn_order_tables`, explicitly passing an empty array `[]` disables the transaction order guarantee feature, and passing a non-empty array replaces the existing rules. In the new TiCDC architecture, omitting this field preserves the existing rules. In the old TiCDC architecture, if the request contains `replica_config`, you need to explicitly preserve the existing rules; otherwise, this feature will be disabled.
 
 ### Example
 

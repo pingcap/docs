@@ -47,11 +47,11 @@ TiCDC has the following key capabilities:
 
     - TiCDC enables the redo log to ensure eventual consistency of data replication.
     - TiCDC ensures that the order of single-row updates is consistent with the upstream.
-    - TiCDC does not ensure that the downstream transactions are executed in the same order as the upstream transactions.
+    - By default, TiCDC does not ensure that the downstream transactions are executed in the same order as the upstream transactions. Starting from v8.5.9, you can [configure specified tables to be synchronized in the upstream transaction commit order](/ticdc/ticdc-sink-to-mysql.md#保持指定表的事务提交顺序). This feature does not guarantee the transaction commit order across different tables.
 
     > **Note:**
     >
-    > Since v6.2, you can use the sink URI parameter [`transaction-atomicity`](/ticdc/ticdc-sink-to-mysql.md#configure-sink-uri-for-mysql-or-tidb) to control whether to split single-table transactions. Splitting single-table transactions can greatly reduce the latency and memory consumption of replicating large transactions.
+    > Since v6.2, you can use the sink URI parameter [`transaction-atomicity`](/ticdc/ticdc-sink-to-mysql.md#configure-sink-uri-for-mysql-or-tidb) to control whether to split single-table transactions. Splitting single-table transactions can greatly reduce the latency and memory consumption of replicating large transactions. For tables matched by [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859), TiCDC does not split single-table transactions.
 
 ## TiCDC architecture overview
 

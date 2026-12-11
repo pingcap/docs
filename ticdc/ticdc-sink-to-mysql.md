@@ -72,7 +72,7 @@ The following are descriptions of sink URI parameters and parameter values that 
 | `ssl-cert` | The path of the certificate file needed to connect to the downstream MySQL instance (optional). |
 | `ssl-key` | The path of the certificate key file needed to connect to the downstream MySQL instance (optional). |
 | `time-zone` | The time zone name used when connecting to downstream MySQL and TiDB instances (that is, the `time_zone` of the downstream connection session), which is effective since v4.0.8. This is an optional parameter. If this parameter is not specified, the time zone of TiCDC service processes is used. If this parameter is set to an empty value, such as `time-zone=""`, it means no session time zone is specified when TiCDC connects, and the default time zone of the downstream is used. |
-| `transaction-atomicity`  |  The atomicity level of a transaction. This is an optional parameter, with the default value of `none`. When the value is `table`, TiCDC ensures the atomicity of a single-table transaction. When the value is `none`, TiCDC splits the single-table transaction.  |
+| `transaction-atomicity`  |  The atomicity level of a transaction. This is an optional parameter, with the default value of `none`. When the value is `table`, TiCDC ensures the atomicity of a single-table transaction. When the value is `none`, TiCDC can split the single-table transaction. For tables matched by [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859), TiCDC does not split single-table transactions even if the value is `none`.  |
 | `batch-dml-enable` | Enables the batch write (batch-dml) feature (optional, the default value is `true`). |
 | `read-timeout` | The go-sql-driver parameter, [I/O read timeout](https://pkg.go.dev/github.com/go-sql-driver/mysql#readme-readtimeout) (optional, the default value is `2m`). |
 | `write-timeout` | The go-sql-driver parameter, [I/O write timeout](https://pkg.go.dev/github.com/go-sql-driver/mysql#readme-writetimeout) (optional, the default value is `2m`). |
@@ -107,6 +107,28 @@ MTIzNDU2Nzg=
 > --sink-uri="mysql://R%26D%20%282%29:MTIzNDU2Nzg%3D@127.0.0.1:3306/?ssl-cert=/data1/R%26D%20%282%29.pem"
 > #                    ^~~ ^~~^~~ ^~~            ^~~                                  ^~~ ^~~^~~ ^~~
 > ```
+
+## Keep the transaction commit order for specified tables
+
+By default, the MySQL sink guarantees the update order for the same row of data, but does not guarantee that the commit order of different transactions in the same table is consistent with the upstream. Starting from v8.5.9, if downstream applications require transactions in the same table to be written in upstream commit order (that is, Commit TS order), you can use the Changefeed configuration item [`sink.mysql-config.txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859).
+
+For example, add the following configuration to the Changefeed configuration file `changefeed.toml`:
+
+```toml
+[sink.mysql-config]
+txn-order-tables = ["sales.orders", "sales.ledger_*", "!sales.ledger_tmp"]
+```
+
+This configuration applies to the `sales.orders` table and tables in the `sales` database whose names start with `ledger_`, but excludes the `sales.ledger_tmp` table. In the new TiCDC architecture, if [table routing](/ticdc/ticdc-table-routing.md) is also configured, this parameter matches upstream database and table names. This configuration does not change the synchronization scope specified by `filter.rules`.
+
+When creating a replication task, specify the configuration file using `--config=changefeed.toml`. For existing replication tasks, you can modify this parameter by following the procedure in [Update changefeed configurations](/ticdc/ticdc-manage-changefeed.md#更新同步任务配置). When updating the configuration, omitting `txn-order-tables` in the new TiCDC architecture keeps the existing rules. In the old TiCDC architecture, if the update request contains `replica_config`, you need to explicitly keep the existing rules; otherwise, this feature is disabled. Setting it to `[]` disables this feature.
+
+When using this feature, note the following:
+
+- TiCDC guarantees the integrity of single-table transactions for matched tables. Even if `transaction-atomicity` is set to `none`, TiCDC does not split single-table transactions. Each single-table transaction is committed independently and is not merged with other transactions for batch commit.
+- The transaction order guarantee applies only within the same table. It does not guarantee the atomicity of cross-table transactions or the transaction commit order across different tables.
+- Matched tables cannot be partitioned tables, nor can they be tables that have already undergone table-level task splitting. `scheduler.enable-table-across-nodes` must be `false`. If a matched table becomes a partitioned table through DDL during synchronization, or if an already split table matches this rule, the Changefeed reports an error.
+- Transactions for the same matched table need to be committed in order, which might reduce the data synchronization throughput of that table. It is recommended to enable this feature only for tables that require transaction ordering.
 
 ## Permissions required for the downstream database user
 
@@ -185,3 +207,8 @@ In this command:
 - `tmp-dir`: Specifies the temporary directory for downloading TiCDC incremental data backup files.
 - `storage`: Specifies the address for storing the TiCDC incremental data backup files, either a URI of object storage or an NFS directory.
 - `sink-uri`: Specifies the secondary cluster address to restore the data to. Scheme can only be `mysql`.
+- `config`: Optional. Supported starting from v8.5.9. Specifies the Changefeed configuration file (in TOML format) used to read the `sink` and `case-sensitive` configurations. If you need to keep the transaction commit order for specified tables during redo log replay, pass a configuration file containing `sink.mysql-config.txn-order-tables` through `--config=changefeed.toml`.
+
+In the new TiCDC architecture, if the redo log uses table routing and records upstream database and table information, `txn-order-tables` is matched against upstream database and table names during replay.
+
+Before replaying redo logs generated by earlier versions, remove `sink.mysql-config.txn-order-tables` from the replay configuration file. If the logs do not record upstream database and table information, you also need to remove the table routing rules. During replay, the commit order of different transactions within the same table might differ from the upstream.
