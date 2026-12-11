@@ -22,7 +22,7 @@ For suitable workloads, low-latency mode can reduce the changefeed checkpoint la
 
 For example, in a set of 10-minute tests with 3 TiCDC nodes and approximately 20 MB/s of traffic, checkpoint lag decreased by approximately 62% when replicating 100,000 tables and by approximately 45% when replicating 200,000 tables.
 
-Low-latency mode increases CPU usage. In the preceding tests, aggregate CPU usage across the TiCDC cluster increased by approximately 28% for 100,000 tables and 24% for 200,000 tables compared with throughput mode. Before using low-latency mode, test it with your actual workload, evaluate both checkpoint lag and CPU usage, ensure sufficient resource headroom, and use the measured results to assess its benefits.
+Low-latency mode increases CPU usage. In the preceding tests, aggregate CPU usage across the TiCDC cluster increased by approximately 28% for 100,000 tables and 24% for 200,000 tables compared with throughput mode. Before using low-latency mode, test it with your actual workload, evaluate both checkpoint lag and CPU usage, ensure your cluster has enough CPU capacity to handle the additional overhead, and use the measured results to assess its benefits.
 
 ## Configure low-latency mode
 
