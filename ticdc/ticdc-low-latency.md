@@ -18,9 +18,11 @@ Use low-latency mode within the following limits:
 
 ## Expected benefits
 
-Under typical conditions, low-latency mode can reduce the changefeed checkpoint lag by 50% to 60% compared with the default throughput mode. The actual improvement depends on the number of replicated tables, the number of Regions, and replication traffic. As these increase, the latency benefit decreases.
+For suitable workloads, low-latency mode can reduce the changefeed checkpoint lag by approximately 40% to 60% compared with the default throughput mode. This range is for reference only. The actual improvement depends on the number of replicated tables, the number of Regions, and replication traffic. As these increase, the latency benefit tends to decrease.
 
-Test low-latency mode with your actual workload before using it, and use the measured results to evaluate its benefits.
+For example, in a set of 10-minute tests with 3 TiCDC nodes and approximately 20 MB/s of traffic, checkpoint lag decreased by approximately 62% when replicating 100,000 tables and by approximately 45% when replicating 200,000 tables.
+
+Low-latency mode increases CPU usage. In the preceding tests, aggregate CPU usage across the TiCDC cluster increased by approximately 28% for 100,000 tables and 24% for 200,000 tables compared with throughput mode. Before using low-latency mode, test it with your actual workload, evaluate both checkpoint lag and CPU usage, ensure sufficient resource headroom, and use the measured results to assess its benefits.
 
 ## Configure low-latency mode
 
@@ -32,6 +34,8 @@ performance-mode = "low-latency"
 [filter]
 rules = ["test.*"]
 ```
+
+The `rules = ["test.*"]` setting replicates only tables in the `test` database. Adjust the filter rules to match your replication needs. For more examples, see [Table Filter](/ticdc/ticdc-filter.md#table-filter).
 
 Create a changefeed using this configuration file. Replace the server address and sink URI with your own values:
 
