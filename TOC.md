@@ -65,6 +65,7 @@
       - [Replicate Data to Pulsar](/ticdc/ticdc-sink-to-pulsar.md)
       - [Replicate Data to Storage Services](/ticdc/ticdc-sink-to-cloud-storage.md)
     - [Manage Changefeeds](/ticdc/ticdc-manage-changefeed.md)
+    - [TiCDC Low-Latency Mode](/ticdc/ticdc-low-latency.md)
     - [Log Filter](/ticdc/ticdc-filter.md)
     - [Table Routing](/ticdc/ticdc-table-routing.md)
     - [DDL Replication](/ticdc/ticdc-ddl.md)

@@ -36,6 +36,14 @@ Info: {"upstream_id":7178706266519722477,"namespace":"default","id":"simple-repl
 
 This section introduces the configuration of a replication task.
 
+### `performance-mode`
+
+- Specifies the performance mode of the changefeed. This option is supported only in the TiCDC new architecture.
+- Default value: `"throughput"`
+- Available values: `"throughput"` and `"low-latency"`.
+    - `"throughput"`: uses the default replication mode.
+    - `"low-latency"`: enables the experimental low-latency mode. For usage limits, expected benefits, and configuration examples, see [TiCDC Low-Latency Mode](/ticdc/ticdc-low-latency.md).
+
 ### `memory-quota`
 
 - Specifies the memory quota (in bytes) that can be used in the capture server by the sink manager. If the value is exceeded, the overused part will be recycled by the go runtime.
