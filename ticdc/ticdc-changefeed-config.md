@@ -36,7 +36,7 @@ Info: {"upstream_id":7178706266519722477,"namespace":"default","id":"simple-repl
 
 This section introduces the configuration of a replication task.
 
-### `performance-mode` <span class="version-mark">New in v8.5.9</span>
+### `performance-mode` <span class="version-mark">New in v8.5.9</span> {#performance-mode}
 
 - Specifies the performance mode of the changefeed. This option is supported only in the TiCDC new architecture.
 - Default value: `"throughput"`
