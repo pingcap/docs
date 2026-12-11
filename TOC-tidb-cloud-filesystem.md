@@ -26,7 +26,7 @@
 - [Share a File System](/tidb-cloud-filesystem/filesystem-sharing.md)
 - [Manage Usage Limits](/tidb-cloud-filesystem/manage-filesystem-limits.md)
 - Events and Auditing
-  - [File System Events](/tidb-cloud-filesystem/tidb-cloud-filesystem-events.md)
+  - [File System Events](/tidb-cloud-filesystem/filesystem-events.md)
   - [Console Audit Logging](/tidb-cloud/tidb-cloud-console-auditing.md)
 - [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [Manage Git Workspaces](/tidb-cloud-filesystem/manage-git-workspaces.md)

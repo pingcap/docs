@@ -172,18 +172,7 @@ The console audit logs record various user activities on the TiDB Cloud console 
 | DisconnectBranchGitHub         | Disconnect a {{{ .starter }}} or {{{ .essential }}} instance from a GitHub repository to disable branching integration |
 | UpdateAuthenticationMethod     | Update the authentication method for Cloud Organization SSO                        |
 | FSControlPlaneAccess           | Access the file system control plane                                             |
-| ApplyFSWorkspaceManagedToken   | Apply for a managed file system token                                            |
-| RevokeFSWorkspaceManagedToken  | Revoke a managed file system token                                               |
-| CreateFSWorkspace              | Create a file system                                                             |
-| UpdateFSWorkspace              | Update a file system                                                             |
-| DeleteFSWorkspace              | Delete a file system                                                             |
-| UpdateFSWorkspaceQuota         | Update file system usage limits                                                  |
-| UpdateFSWorkspaceExtractConfig | Update the content extraction configuration of a file system                      |
-| UpdateFSWorkspaceEmbeddingConfig | Update the embedding configuration of a file system                             |
-| GenerateFSWorkspaceToken       | Generate a file system token                                                     |
-| RevokeFSWorkspaceToken         | Revoke a file system token                                                       |
-| ActivateFSWorkspaceToken       | Activate a file system token                                                     |
-| DeactivateFSWorkspaceToken     | Deactivate a file system token                                                   |
+| ApplyFSWorkspaceManagedToken   | Obtain a managed read-only file system token for browsing files in the console    |
 
 ## Console audit log fields
 
