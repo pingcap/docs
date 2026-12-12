@@ -34,7 +34,7 @@ ti fs list-file-system-events
 | `--file-system-id <string>` | Yes | File system whose change log is read. Specify this option explicitly; `TI_FS_FILE_SYSTEM_ID` does not replace it. |
 | `--type <string>` | No | Filter by an [event type](#event-types). Repeat the flag or separate values with commas. If omitted, include all types. |
 | `--status <string>` | No | Filter by `started`, `succeeded`, `failed`, `cancelled`, or `skipped`. |
-| `--author <string>` | No | Match the recorded author exactly, for example, `user@example.com`. |
+| `--author <string>` | No | Match the recorded author exactly. Examples include `apikey-<public-key>` for API key authentication, an email address such as `user@example.com` for console users, and `workspace_token` for workspace tokens. |
 | `--author-contains <string>` | No | Match a case-insensitive substring of the recorded author. |
 | `--limit <int32>` | No | Page size from 0 through 200. The default is `0`, which uses the service default of 50 events. |
 | `--before-id <int64>` | No | Return events older than this event ID. The default is `0`, which starts at the newest page. Negative values are rejected. |
@@ -61,11 +61,11 @@ The service currently records the following event types. Use the exact value wit
 | `EventDeleteFilesystemObjectNamespace` | Clears the object-storage namespace binding. |
 | `EventGenerateFilesystemToken` | Generates a file system token. |
 | `EventRevokeFilesystemToken` | Revokes a file system token. |
-| `EventActivateFilesystemToken` | Activates a file system token. |
-| `EventDeactivateFilesystemToken` | Deactivates a file system token. |
+| `EventActivateFilesystemToken` | Enables a file system token (`ti fs enable-file-system-token`). |
+| `EventDeactivateFilesystemToken` | Disables a file system token (`ti fs disable-file-system-token`). |
 | `EventUpdateMigrationFilesystemState` | Updates file system migration state. |
 
-New event types can be added. To find types recorded for your file system, omit `--type` and inspect `events[].type` in the result.
+New event types can be added. To see which types your file system has recorded, omit `--type` and inspect `events[].type` across all pages. Events recorded under old type names appear with the summary `Filesystem changed.` and cannot be filtered by type.
 
 ## Examples
 
@@ -86,12 +86,12 @@ New event types can be added. To find types recorded for your file system, omit 
       --output text
     ```
 
-- Retrieve all matching events for an author:
+- Retrieve all events for operations performed with a specific TiDB Cloud API key pair. Replace `<public-key>` with the public key and keep the `apikey-` prefix.
 
     ```bash
     ti fs list-file-system-events \
       --file-system-id "<file-system-id>" \
-      --author user@example.com --all \
+      --author "apikey-<public-key>" --all \
       --query 'events[].{type: type, status: status, summary: summary}'
     ```
 
@@ -107,7 +107,9 @@ New event types can be added. To find types recorded for your file system, omit 
 
 JSON output includes `file_system_id`, `events`, `total`, and an optional `next_before_id` cursor. Each event contains `id`, `created_at`, `type`, `status`, and `summary`, with `author`, `resource`, and `detail` when available.
 
-`total` counts matching events across all pages. One operation can produce multiple events, such as `started` followed by `succeeded` or `failed`, so this count can exceed the number of operations.
+When present, the `resource` object identifies the affected resource by its `kind` and, when available, its `id` and `name`.
+
+`total` counts matching events across all pages. One operation can produce multiple events, such as `started` followed by `succeeded` or `failed`, so this count can exceed the number of operations. Use `detail.operation_id` to group events for the same operation.
 
 Use `--all` to retrieve all matching events automatically. To paginate manually, pass `next_before_id` to `--before-id` and repeat your original filters. The service returns a cursor for a full page even if no older events remain, so the next page can be empty. Stop when `next_before_id` is omitted.
 

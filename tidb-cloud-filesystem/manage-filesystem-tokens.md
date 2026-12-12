@@ -204,7 +204,9 @@ When you refresh a locally stored token, the CLI automatically updates the local
 >
 > If a refresh request times out, the service might have rotated the token without returning the new value to you. Do not retry with the old token. Generate a new owner token using TiDB Cloud API credentials.
 
-If you generate an independent replacement token instead of refreshing the existing one, update applications to use the replacement and verify access before revoking the old token by its token ID. Do not delete the token ID after a refresh to retire only its old value: the replacement uses the same ID, so deletion revokes it too.
+If you refreshed the token, do not delete it to retire the old value. Both values share the same token ID, so deleting the token also revokes the new value.
+
+If you generated a separate replacement token, update your applications to use it and verify access. Then run the following command with the old token's ID to revoke it.
 
 ```shell
 ti fs delete-file-system-token \

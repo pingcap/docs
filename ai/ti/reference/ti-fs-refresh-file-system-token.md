@@ -40,7 +40,7 @@ ti fs refresh-file-system-token
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
 
-When `--grace` is supplied, `--dry-run` validates the grace period and includes a `rotation_grace` check without rotating the token.
+`--dry-run` validates the requested grace period without rotating the token. It includes a `rotation_grace` check only if `--grace` is greater than `0s`.
 
 ## Examples
 
@@ -116,7 +116,7 @@ During the grace period, applications can use either the old or new token value 
 2. Update each application, script, or CI job that uses the old token. For example, replace its `TI_FS_TOKEN` value. Restart processes that read credentials only at startup.
 3. Verify that these applications can access their required paths with the new value. After the deadline, the old value no longer works.
 
-Use the new value for subsequent refresh commands. Refreshing with the old value returns HTTP 409. Wait until applications have switched to the new value before refreshing again: another refresh invalidates the older value retained by the first grace period.
+Use the new value for subsequent refresh commands. During the grace period, refreshing with the old value fails with `token refresh conflict`. Wait until applications have switched to the new value before refreshing again: another refresh invalidates the older value retained by the first grace period.
 
 The old value stops working automatically at `previous_expires_at`. Do not run `delete-file-system-token` to retire it: both values share the same token ID, so this would also revoke the new value. Disabling the token also blocks both values before the deadline. Authentication changes can take approximately 10 seconds to propagate.
 

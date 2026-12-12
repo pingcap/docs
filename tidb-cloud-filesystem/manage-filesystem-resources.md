@@ -115,7 +115,7 @@ The current CLI does not provide a command to change a file system's display nam
 
 Use the change log to inspect recorded operations on a file system, including their status, author, and summary. This is different from an application [journal](/tidb-cloud-filesystem/use-filesystem-journals.md), whose entries are written by your applications or agents.
 
-Configure TiDB Cloud API credentials and specify the file system ID explicitly. A file system token cannot authorize this command, and no locally stored file system token is required.
+Configure TiDB Cloud API credentials and specify the file system ID with `--file-system-id`. The `list-file-system-events` command ignores `TI_FS_FILE_SYSTEM_ID`. A file system token cannot authorize this command, and no locally stored file system token is required.
 
 ```shell
 ti fs list-file-system-events \

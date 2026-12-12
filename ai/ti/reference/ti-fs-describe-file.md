@@ -51,7 +51,9 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
 
 ## Output
 
-The command returns file or directory metadata as JSON by default. Use `--output text` for a readable summary. Media files can also include a `media` object with container and track information.
+The command returns file or directory metadata as JSON by default. Media files can also include a `media` object with container and track information.
+
+Use `--output text` for a readable summary. When available, `File type:` shows the file type and `Created:` shows the creation time (`btime`) in RFC 3339 format (UTC). For media files, `Media:` summarizes the file and `Tracks:` lists details for each track, such as the codec, resolution, and frame rate.
 
 ### Common metadata
 
@@ -72,6 +74,7 @@ Every result includes `path`, `size_bytes`, and `is_dir`. Other metadata fields 
 | `nlink` | Number of hard links. |
 | `tags` | File tags as key-value pairs. |
 | `semantic_text` | Extracted text or a generated content description. |
+| `degraded` | If `true`, the returned metadata might be incomplete. |
 
 Example JSON for a non-media file (some fields omitted):
 
@@ -92,15 +95,33 @@ TiDB Cloud Filesystem checks the contents of image, audio, and video files to id
 | Field | Description |
 | --- | --- |
 | `media.file_type` | File type identified from the media contents. |
-| `media.container` | Container format name. |
+| `media.container` | Short name or aliases for the container format, such as `mov,mp4,m4a,3gp,3g2,mj2`. |
+| `media.format` | Full format name, such as `QuickTime / MOV`. |
+| `media.start_seconds`, `media.end_seconds` | Start and end times in seconds. |
 | `media.duration_seconds` | Duration in seconds. |
 | `media.width`, `media.height` | Image or video dimensions in pixels. |
+| `media.resolution` | Image or video resolution in pixels, such as `320x240`. |
 | `media.aspect_ratio` | Aspect ratio, such as `4:3`. |
 | `media.frame_rate` | Frame rate in frames per second. |
 | `media.bit_rate` | Bit rate in bits per second. |
+| `media.has_video`, `media.has_audio` | `true` if the file contains a video or audio track, respectively. |
+
+Each object in `media.streams` describes one track.
+
+| Field | Description |
+| --- | --- |
+| `media.streams[].index` | Track index in the file. |
 | `media.streams[].type` | Track type, such as `audio` or `video`. |
 | `media.streams[].codec`, `media.streams[].profile` | Track codec and codec profile. |
 | `media.streams[].language` | Track language tag. |
+| `media.streams[].start_seconds`, `media.streams[].end_seconds` | Track start and end times in seconds. |
+| `media.streams[].duration_seconds` | Track duration in seconds. |
+| `media.streams[].width`, `media.streams[].height` | Frame dimensions in pixels. |
+| `media.streams[].resolution` | Frame resolution in pixels, such as `320x240`. |
+| `media.streams[].aspect_ratio` | Frame aspect ratio, such as `4:3`. |
+| `media.streams[].frame_rate` | Frame rate in frames per second. |
+| `media.streams[].bit_rate` | Track bit rate in bits per second. |
+| `media.streams[].frames` | Number of frames in the track. |
 | `media.streams[].sample_rate` | Audio sample rate in hertz. |
 | `media.streams[].channels` | Number of audio channels. |
 
