@@ -60,6 +60,8 @@ After you enable, disable, delete, or refresh a token, allow about 10 seconds fo
 
 If refresh reports `fs.token_refresh_ambiguous`, the response was lost and the outcome is unknown. The old token might still work, if the rotation never committed, or it might already be invalid, and the replacement token cannot be recovered. Do not retry the refresh with the old token. Use TiDB Cloud credentials to generate an independent owner token instead.
 
+If refresh used a grace period, the old value can authenticate until the returned `previous_expires_at`, subject to its expiration. If the CLI reports `token refresh conflict` (HTTP 409) when you try to refresh with the old value, use the current replacement value instead. Another refresh, disable, or revoke can end the overlap sooner.
+
 If a file command reports `invalid API key` and exit code 1 while you are passing a file system token, check the token status before you look at your API key pair. A deleted or disabled token produces this message even when the API key pair is correct.
 
 If token mutation reports `fs.token_mount_active`, stop applications using the mount, close open files, and unmount using the exact path in the error:
