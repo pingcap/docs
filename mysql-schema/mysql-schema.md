@@ -26,6 +26,10 @@ These system tables contain grant information about user accounts and their priv
 - `global_priv`: the authentication information based on certificates
 - `role_edges`: the relationship between roles
 
+## Masking policy system table
+
+* `tidb_masking_policy`: the definitions and column bindings of [masking policies](/masking-policy.md), including masking expressions, operation restrictions, and policy status
+
 ## Cluster status system tables
 
 * The `tidb` table contains some global information about TiDB:
