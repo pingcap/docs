@@ -274,7 +274,7 @@ To deploy TiCDC nodes in the new architecture in an existing TiDB cluster using 
         /cdc cli changefeed pause --server=http://127.0.0.1:8301 --changefeed-id <changefeed-name>
         ```
 
-    2. Update the TiCDC image version in the cluster configuration file to the new architecture version:
+    2. Update the TiCDC image version in the cluster configuration file to the new architecture version, and set `newarch = true`:
 
         ```shell
         kubectl edit tc ${cluster_name} -n ${namespace}
@@ -286,6 +286,8 @@ To deploy TiCDC nodes in the new architecture in an existing TiDB cluster using 
             baseImage: pingcap/ticdc
             version: v{{{ .ticdc-version }}}
             replicas: 3
+            config:
+              newarch = true
         ```
 
         ```shell
