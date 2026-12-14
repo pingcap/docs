@@ -1,16 +1,16 @@
 ---
-title: Import Snapshot Files from Cloud Storage into {{{ .premium }}}
-summary: Learn how to import Amazon Aurora or RDS for MySQL snapshot files exported to Amazon S3 into {{{ .premium }}}.
+title: Import Snapshot Files from Cloud Storage into {{{ .essential }}} or {{{ .premium }}}
+summary: Learn how to import Amazon Aurora or RDS for MySQL snapshot files exported to Amazon S3 into {{{ .essential }}} or {{{ .premium }}}.
 ---
 
-# Import Snapshot Files from Cloud Storage into {{{ .premium }}}
+# Import Snapshot Files from Cloud Storage into {{{ .essential }}} or {{{ .premium }}}
 
-You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL into {{{ .premium }}}. Export the snapshot from AWS to Amazon S3 as Parquet files, and then import the exported files into {{{ .premium }}}.
+You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL into {{{ .essential }}} or {{{ .premium }}}. Export the snapshot from AWS to Amazon S3 as Parquet files, and then import the exported files into your target TiDB Cloud instance.
 
 > **Note:**
 >
-> - For {{{ .starter }}} or Essential, see [Import Snapshot Files into {{{ .starter }}} or Essential](/tidb-cloud/import-snapshot-files-serverless.md). For {{{ .dedicated }}}, see [Import Snapshot Files into {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md).
-> - A snapshot export contains table data only. It does not include the database or table schemas. Before importing, you must create the target databases and tables in {{{ .premium }}}, and make sure that every target table is empty.
+> - For {{{ .starter }}}, see [Import Snapshot Files into {{{ .starter }}}](/tidb-cloud/import-snapshot-files-serverless.md). For {{{ .dedicated }}}, see [Import Snapshot Files into {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md).
+> - A snapshot export contains table data only. It does not include the database or table schemas. Before importing, you must create the target databases and tables in your target TiDB Cloud instance, and make sure that every target table is empty.
 > - Aurora snapshot exports are encrypted with AWS Key Management Service (KMS). In addition to Amazon S3 permissions, the IAM role or IAM user that TiDB Cloud uses must have the `kms:Decrypt` and `kms:DescribeKey` permissions on the KMS key used for the export.
 
 ## Step 1. Export the snapshot to Amazon S3
@@ -33,11 +33,11 @@ You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL i
 
 ## Step 2. Create the target table schemas
 
-Because Aurora and RDS snapshot exports do not include schema files, {{{ .premium }}} cannot create the target tables for you. Before importing, create the target databases and tables, and make sure that their names match the source database and table names in the export folder structure.
+Because Aurora and RDS snapshot exports do not include schema files, TiDB Cloud cannot create the target tables for you. Before importing, create the target databases and tables, and make sure that their names match the source database and table names in the export folder structure.
 
 1. Review the DDL captured from the source, and adapt it for TiDB compatibility.
 
-2. In {{{ .premium }}}, create the target databases and tables.
+2. In your target TiDB Cloud instance, create the target databases and tables.
 
 3. Verify that each target table is empty. If a table contains data, back up the data before you truncate the table. Truncating deletes all rows in the table. You can also prepare a new empty table instead.
 
@@ -47,9 +47,12 @@ Because Aurora and RDS snapshot exports do not include schema files, {{{ .premiu
 
 ## Step 3. Import snapshot files
 
-To import the snapshot files into {{{ .premium }}}, take the following steps:
+> **Note:**
+>
+> - The following steps apply to all {{{ .premium }}} instances. For {{{ .essential }}}, these steps require TiDB version `CLOUD.202603.x` or later.
+> - If your {{{ .essential }}} instance runs TiDB v8.5.3 or earlier, follow the Amazon S3 steps in [Import Parquet files](/tidb-cloud/import-parquet-files-serverless.md#step-4-import-parquet-files) to import the snapshot files. In **Destination Mapping**, keep automatic mapping enabled and select **Aurora Snapshot** as the data format.
 
-1. Open the **Import** page for your target {{{ .premium }}} instance.
+1. Open the **Import** page for your target TiDB Cloud instance.
 
     1. Log in to the [TiDB Cloud console](https://tidbcloud.com/) and navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page.
 
@@ -57,7 +60,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
         >
         > If you are in multiple organizations, use the combo box in the upper-left corner to switch to your target organization first.
 
-    2. Click the name of your target {{{ .premium }}} instance to go to its overview page.
+    2. Click the name of your target TiDB Cloud instance to go to its overview page.
 
     3. In the left navigation panel, click **Data** > **Import** to open the **Import** page.
 
@@ -73,7 +76,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
         >
         > Enter the export task root, not an individual Parquet file or table folder. TiDB Cloud needs the complete folder structure to detect the Aurora or RDS snapshot layout and map all tables.
 
-    - **Access Type**: if your target {{{ .premium }}} instance is hosted on AWS, select **AWS Role ARN** or **AWS Access Key**. For a target instance on another supported cloud provider, enter your AWS access key credentials directly.
+    - **Access Type**: if your target TiDB Cloud instance is hosted on AWS, select **AWS Role ARN** or **AWS Access Key**. If it is hosted on another supported cloud provider, enter your AWS access key credentials directly.
 
         If you select **AWS Role ARN**, use one of the following methods:
 
@@ -176,7 +179,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
 
 4. Click **Connect and Next**.
 
-5. On the **Source-Target Mapping** page, keep **Automatic Mapping** selected, and then click **Scan and Pre-Check Mapping**. {{{ .premium }}} scans the export root and proposes a mapping for each table folder.
+5. On the **Source-Target Mapping** page, keep **Automatic Mapping** selected, and then click **Scan and Pre-Check Mapping**. TiDB Cloud scans the export root and proposes a mapping for each table folder.
 
     Automatic mapping combines all Parquet files under each table folder into a single mapping, so you do not need to map the individual `part-*` files.
 
