@@ -40,6 +40,7 @@ A data integration task reads from a [data source](/tidb-cloud-lake/guides/lake-
 | `creator` | string | No | Case-insensitive substring of the creator's name or email. |
 
 Filters can be combined and apply before pagination. `data.total` counts all matches.
+
 The `lastRunStatus` filter matches `lastRunData.status`. If the latest run has not supplied a status in its details, the API uses the status from the run history record.
 
 ```json
