@@ -170,7 +170,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
         </div>
         </SimpleTab>
 
-        If you select **AWS Access Key**, enter the access key ID and secret access key. The IAM user must have the same Amazon S3 and KMS permissions as the role. Click **Test Access**.
+        If you use AWS access keys, enter the access key ID and secret access key. The IAM user must have the same Amazon S3 and KMS permissions as the role. Click **Test Access**.
 
     - **Target Connection**: enter the TiDB username and password for the import job. The user must have `SELECT`, `INSERT`, `UPDATE`, and `DELETE` privileges on the target tables you created in [Step 2](#step-2-create-the-target-table-schemas). Click **Test Connection** to validate the credentials.
 
