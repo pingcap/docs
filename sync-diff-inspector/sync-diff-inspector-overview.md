@@ -96,9 +96,9 @@ Below is the description of a complete configuration file:
 # The number of goroutines created to check data. The number of connections between sync-diff-inspector and upstream/downstream databases is slightly greater than this value.
 check-thread-count = 4
 
-# Starting from v8.5.9, log redaction is enabled by default.
-# For v8.5.9 and later, set this to false to disable redaction. An explicit --redact-info-log=false flag overrides this setting.
-# Versions earlier than v8.5.9 do not recognize this key, so keep it commented out unless you use v8.5.9 or later.
+# Log redaction is enabled by default in v8.5.9 and later v8.5 releases, and in v9.0.0 and later.
+# Set this to false to disable redaction. An explicit --redact-info-log=false flag overrides this setting.
+# Earlier versions do not recognize this key. Keep it commented out unless you use a supported version.
 # redact-info-log = true
 
 # If enabled, SQL statements is exported to fix inconsistent tables.

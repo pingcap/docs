@@ -89,7 +89,7 @@ Starting from v8.5.9 and v9.0.0, [`security.redact-info-log`](/ticdc/ticdc-serve
 
 ## Log redaction in TiDB Lightning
 
-Starting from v8.5.9, [`security.redact-info-log`](/tidb-lightning/tidb-lightning-configuration.md#redact-info-log) defaults to `true`. TiDB Lightning then replaces sensitive information in logs with `?`. Set it to `false`, or pass `--redact-info-log=false`, to disable log redaction. Starting from v8.5.9, an explicit command-line value overrides the configuration file. In v8.5.8 and earlier versions, `--redact-info-log=false` leaves `redact-info-log = true` in the configuration file unchanged, so set `redact-info-log = false` in the configuration file to disable log redaction. Before v8.5.9, the default value is `false`.
+Starting from v8.5.9 and v9.0.0, [`security.redact-info-log`](/tidb-lightning/tidb-lightning-configuration.md#redact-info-log) defaults to `true`. TiDB Lightning then replaces sensitive information in logs with `?`. Set it to `false`, or pass `--redact-info-log=false`, to disable log redaction. Starting from v8.5.9 and v9.0.0, an explicit command-line value overrides the configuration file. In versions earlier than v8.5.9 and v9.0.0, `--redact-info-log=false` leaves `redact-info-log = true` in the configuration file unchanged, so set `redact-info-log = false` in the configuration file to disable log redaction. Before v8.5.9 and v9.0.0, the default value is `false`.
 
 Log redaction is controlled by the global configuration loaded at startup or the `--redact-info-log=<bool>` command-line flag. In server mode, a submitted task cannot change this setting. To change it, restart TiDB Lightning with the desired global configuration or command-line flag.
 
