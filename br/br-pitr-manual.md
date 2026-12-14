@@ -556,7 +556,7 @@ tiup br restore point --pd="${PD_IP}:2379" \
 >     - Table C (table id = 3): the table name matches the `--filter` regular expression at some point before `restored-ts`, but does **not** match at the `restored-ts` time point. In this case, PITR does **not** restore the table.
 > - You can use the database and table filtering feature to restore part of the data online. During the online restore process, do **not** create databases or tables with the same names as the restored objects, otherwise the restore task fails due to conflicts. To avoid data inconsistency, the tables created by PITR during this restore process are not readable or writable until the restore task is complete.
 
-### Restore to different database and table names
+### Restore to a different database or table name
 
 > **Warning:**
 >
@@ -571,7 +571,7 @@ Starting from TiDB v8.5.9 and v9.0.0, PITR supports mapping databases and tables
 
 Before using `--rename`, confirm the following limitations:
 
-- During the first restore, you can reuse an existing target database, but the target table must not exist. Even if the existing target table is empty, the restore fails because of a table conflict.
+- You can reuse an existing target database, but the target table must not already exist before the first restore starts. Even if the existing target table is empty, the restore fails because of a table conflict.
 - Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore. You cannot use `--rename` together with `--no-schema`.
 - If `--full-backup-storage` points to an incremental backup, you cannot use `--rename` even if `--allow-pitr-from-incremental=true` is set.
 

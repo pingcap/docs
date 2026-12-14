@@ -326,7 +326,7 @@ The limitations of `--rename` are as follows:
 
 > **Note:**
 >
-> - On the first restore, you can reuse an existing target database, but the target table must not exist. Even if the existing target table is empty, the restore fails because of a table conflict.
+> - You can reuse an existing target database, but the target table must not already exist before the first restore starts. Even if the existing target table is empty, the restore fails because of a table conflict.
 > - Even if all tables in a database newly created through `--rename` are mapped to other databases, the newly created database is still retained.
 
 ### Restore execution plan bindings from the `mysql` schema
