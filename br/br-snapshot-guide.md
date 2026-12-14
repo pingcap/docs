@@ -170,7 +170,7 @@ tiup br restore full \
 --storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
 ```
 
-You can specify multiple `--rename` rules, and table-level rules take precedence over database-level rules. This feature is currently an experimental feature and is not recommended for use in the production environment. For detailed descriptions and precautions, see [Restore to different database or table names](/br/br-snapshot-manual.md#恢复到不同的库表名).
+You can specify multiple `--rename` rules, and table-level rules take precedence over database-level rules. This feature is currently an experimental feature and is not recommended for use in the production environment. For more information, including precautions, see [Restore to different database or table names](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name).
 
 ### Restore tables in the `mysql` schema
 

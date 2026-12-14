@@ -235,7 +235,7 @@ In the preceding command, `--db` specifies the name of the database to be restor
 > **Note:**
 >
 > - By default, when you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
-> - Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For details, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
+> - Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For more information, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
 
 ### Restore a table
 
@@ -319,7 +319,7 @@ After the restore is complete, `rename_source.orders` is restored as `archive.or
 The limitations of `--rename` are as follows:
 
 - It does not support `br restore raw`, `br restore txn`, or restores based on EBS snapshots.
-- It does not support incremental snapshot restore. For details, see [Incremental Backup and Restore](/br/br-incremental-guide.md#使用限制).
+- It does not support incremental snapshot restore. For more information, see [Incremental Backup and Restore](/br/br-incremental-guide.md#limitations).
 - Objects to be restored cannot include views. BR does not rewrite view definitions or foreign key references. If the database or table referenced by a foreign key of a table to be restored is renamed, the restore reports an error. This limitation does not apply when only the foreign key child table is renamed and its referenced object remains unchanged.
 - It cannot be used together with `--no-schema`.
 - It cannot rename objects in system databases, BR temporary system databases, or checkpoint databases, nor can these databases be used as rename targets.

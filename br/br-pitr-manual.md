@@ -562,7 +562,7 @@ tiup br restore point --pd="${PD_IP}:2379" \
 >
 > This feature is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you find a bug, submit an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
 
-Starting from TiDB v8.5.9 and v9.0.0, PITR supports mapping databases and tables in backup data to different target database and table names during restore. The rename rules, usage, and limitations on views, foreign key dependencies, and system databases are consistent with [`--rename` for snapshot restore](/br/br-snapshot-manual.md#恢复到不同的库表名):
+Starting from TiDB v8.5.9 and v9.0.0, PITR supports mapping databases and tables in backup data to different target database and table names during restore. The rename rules, usage, and limitations on views, foreign key dependencies, and system databases are consistent with [`--rename` for snapshot restore](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name):
 
 - `source_database_name:target_database_name`: restores the entire source database to the target database.
 - `source_database_name.source_table_name:target_database_name.target_table_name`: restores a single table in the source database to the target database or to another table in the same database.
@@ -572,7 +572,7 @@ Starting from TiDB v8.5.9 and v9.0.0, PITR supports mapping databases and tables
 Before using `--rename`, confirm the following limitations:
 
 - During the first restore, you can reuse an existing target database, but the target table must not exist. Even if the existing target table is empty, the restore fails because of a table conflict.
-- Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore, and you cannot use it together with `--no-schema`.
+- Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore. You cannot use `--rename` together with `--no-schema`.
 - If `--full-backup-storage` points to an incremental backup, you cannot use `--rename` even if `--allow-pitr-from-incremental=true` is set.
 
 The following example restores only the `rename_source` database, restores its `orders` table as `archive.orders_backup`, and restores the remaining tables to the `restored_schema` database:

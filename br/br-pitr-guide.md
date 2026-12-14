@@ -119,7 +119,7 @@ Restore KV Files <--------------------------------------------------------------
 
 During data restore, the table mode of the target table is automatically set to `restore`. Tables in `restore` mode do not allow any read or write operations. After data restore is complete, the table mode automatically switches back to `normal`, and you can read and write the table normally. This mechanism ensures task stability and data consistency throughout the restore process.
 
-If you need to restore data to a database or table with a different name from that at backup time, you can use `--rename` in the PITR command to specify mapping rules (an experimental feature and not recommended for use in the production environment). For details, see [Restore to a different database or table name](/br/br-pitr-manual.md#恢复到不同的库表名).
+If you need to restore data to a database or table with a different name from that at backup time, you can use `--rename` in the PITR command to specify mapping rules (an experimental feature and not recommended for use in the production environment). For more information, see [Restore to a different database or table name](/br/br-pitr-manual.md#restore-to-different-database-and-table-names).
 
 ## Clean up outdated data
 
