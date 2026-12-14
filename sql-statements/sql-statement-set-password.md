@@ -12,8 +12,10 @@ This statement changes the user password for a user account in the TiDB system d
 
 ```ebnf+diagram
 SetPasswordStmt ::=
-    "SET" "PASSWORD" ( "FOR" Username )? "=" ( stringLit | "PASSWORD" "(" stringLit ")" )
+    "SET" "PASSWORD" ( "FOR" Username )? "=" ( stringLit | "PASSWORD" "(" stringLit ")" ) ( "RETAIN" "CURRENT" "PASSWORD" )?
 ```
+
+To rotate a password without immediately invalidating the old password, append `RETAIN CURRENT PASSWORD` to keep the current password as a secondary password.
 
 ## Examples
 
@@ -55,6 +57,24 @@ mysql> SHOW CREATE USER 'newuser';
 1 row in set (0.00 sec)
 ```
 
+Retain the current password for `newuser` as a secondary password while setting a new password:
+
+```sql
+SET PASSWORD FOR newuser = 'test-2' RETAIN CURRENT PASSWORD;
+SELECT JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL FROM mysql.user WHERE User = 'newuser';
+```
+
+```sql
++------------------------------------------------------------------------------+
+| JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL           |
++------------------------------------------------------------------------------+
+| 1                                                                            |
++------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+```
+
+In this case, the retained secondary password is stored in `mysql.user.User_attributes.$.additional_password`. `SHOW CREATE USER` displays only the current primary password.
+
 ## MySQL compatibility
 
 The `SET PASSWORD` statement in TiDB is fully compatible with MySQL. If you find any compatibility differences, [report a bug](https://docs.pingcap.com/tidb/stable/support).
@@ -62,6 +82,8 @@ The `SET PASSWORD` statement in TiDB is fully compatible with MySQL. If you find
 ## See also
 
 * [CREATE USER](/sql-statements/sql-statement-create-user.md)
+* [ALTER USER](/sql-statements/sql-statement-alter-user.md)
+* [SHOW CREATE USER](/sql-statements/sql-statement-show-create-user.md)
 
 <CustomContent platform="tidb">
 

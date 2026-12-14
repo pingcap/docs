@@ -18,13 +18,16 @@ UserSpecList ::=
     UserSpec ( ',' UserSpec )*
 
 UserSpec ::=
-    Username AuthOption
+    Username ( AuthOption DualPasswordOption? | DualPasswordOption )?
 
 Username ::=
     StringName ('@' StringName | singleAtIdentifier)? | 'CURRENT_USER' OptionalBraces
 
 AuthOption ::=
     ( 'IDENTIFIED' ( 'BY' ( AuthString | 'PASSWORD' HashString ) | 'WITH' StringName ( 'BY' AuthString | 'AS' HashString )? ) )?
+
+DualPasswordOption ::=
+    'RETAIN' 'CURRENT' 'PASSWORD' | 'DISCARD' 'OLD' 'PASSWORD'
 
 ConnectionOptions ::=
     ( 'WITH' 'MAX_USER_CONNECTIONS' N )?
@@ -41,6 +44,8 @@ RequireClauseOpt ::= ('REQUIRE' ('NONE' | 'SSL' | 'X509' | RequireListElement ('
 
 RequireListElement ::= 'ISSUER' Issuer | 'SUBJECT' Subject | 'CIPHER' Cipher | 'SAN' SAN | 'TOKEN_ISSUER' TokenIssuer
 ```
+
+To rotate a password without immediately invalidating the old password, use `RETAIN CURRENT PASSWORD` to keep the current password as a secondary password, and use `DISCARD OLD PASSWORD` to remove the retained secondary password later. The `RETAIN CURRENT PASSWORD` clause requires a cleartext password in the same `ALTER USER` user specification.
 
 ## Examples
 
@@ -72,6 +77,34 @@ mysql> SHOW CREATE USER 'newuser';
 | CREATE USER 'newuser'@'%' IDENTIFIED WITH 'mysql_native_password' AS '*FB8A1EA1353E8775CA836233E367FBDFCB37BE73' REQUIRE NONE PASSWORD EXPIRE DEFAULT ACCOUNT UNLOCK |
 +----------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 1 row in set (0.00 sec)
+```
+
+Retain the current password for `newuser` as a secondary password while setting a new password:
+
+```sql
+ALTER USER 'newuser' IDENTIFIED BY 'newnewpassword-2' RETAIN CURRENT PASSWORD;
+SELECT JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL FROM mysql.user WHERE User = 'newuser';
+```
+
+```sql
++------------------------------------------------------------------------------+
+| JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL           |
++------------------------------------------------------------------------------+
+| 1                                                                            |
++------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+```
+
+In this case, the retained secondary password is stored in `mysql.user.User_attributes.$.additional_password`. `SHOW CREATE USER` displays only the current primary password.
+
+Remove the retained secondary password for `newuser`:
+
+```sql
+ALTER USER 'newuser' DISCARD OLD PASSWORD;
+```
+
+```
+Query OK, 0 rows affected (0.02 sec)
 ```
 
 Lock the user `newuser`:
@@ -222,4 +255,5 @@ SELECT USER, JSON_EXTRACT(User_attributes, "$.resource_group") FROM mysql.user W
 
 * [CREATE USER](/sql-statements/sql-statement-create-user.md)
 * [DROP USER](/sql-statements/sql-statement-drop-user.md)
+* [SET PASSWORD](/sql-statements/sql-statement-set-password.md)
 * [SHOW CREATE USER](/sql-statements/sql-statement-show-create-user.md)
