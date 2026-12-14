@@ -7,7 +7,7 @@ summary: Learn how to set individual TiDB databases to read-only for migration a
 
 Starting from v8.5.9, TiDB supports database-level read-only mode, which restricts writes to an individual database while keeping ordinary queries available. Use it for migration cutover or validation while other databases remain writable.
 
-New databases are writable. The setting persists across TiDB nodes and restarts. For cluster-wide control, use [`tidb_super_read_only`](/system-variables.md#tidb_super_read_only-new-in-v531) or [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
+Databases created with `CREATE DATABASE` are writable by default. The setting persists across TiDB nodes and restarts. For cluster-wide control, use [`tidb_super_read_only`](/system-variables.md#tidb_super_read_only-new-in-v531) or [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
 
 ## Prerequisites
 
@@ -66,7 +66,7 @@ Enabling read-only mode waits for existing transactions that accessed tables in 
 
 Finish blocking transactions or cancel the DDL using [`ADMIN CANCEL DDL JOBS`](/sql-statements/sql-statement-admin-cancel-ddl.md). Failed or canceled transitions roll back the setting. Disabling read-only mode does not require transaction draining.
 
-An older transaction first accessing the database after a state change can fail with error `8028`. Retry the transaction.
+A transaction that started before the state change but first accesses the database after the change can fail with error `8028`. Retry the transaction.
 
 ## SQL behavior and privileges
 
@@ -76,7 +76,9 @@ Without the bypass privilege, the following restrictions apply:
 | --- | --- |
 | Ordinary `SELECT`, `SHOW`, and `USE` | Allowed. |
 | `INSERT`, `REPLACE`, `UPDATE`, `DELETE`, `LOAD DATA`, and `IMPORT INTO` | Rejected for read-only write targets. |
-| DDL that changes databases, tables, views, indexes, or sequences | Rejected, except changing `READ ONLY` itself or compacting TiFlash replicas. |
+| DDL that modifies a read-only database or its objects, including tables, views, indexes, and sequences | Rejected, except changing the database's `READ ONLY` setting or compacting TiFlash replicas. |
+| Materialized view maintenance | `REFRESH MATERIALIZED VIEW` and `PURGE MATERIALIZED VIEW LOG` are rejected when they modify a read-only database. |
+| Index maintenance | `ADMIN RECOVER INDEX` and `ADMIN CLEANUP INDEX` are rejected for indexes in a read-only database. |
 | Locking reads | Rejected when the actual lock target is in a read-only database. |
 | `NEXTVAL` and `SETVAL` | Rejected for sequences in a read-only database. |
 | Temporary tables | Creation and writes are restricted, including writes to existing local temporary tables. |
@@ -92,7 +94,7 @@ Explicitly granting [`RESTRICTED_REPLICA_WRITER_ADMIN`](/privilege-management.md
 - Compared with MySQL 8.0, TiDB also restricts local temporary tables and can reject write statements during `PREPARE`. `EXPLAIN` of restricted writes can also return error `3989`.
 - Cluster-wide read-only restrictions still apply. Setting a database to writable does not override them.
 - `IMPORT INTO` checks read-only mode at statement entry. A physical import that already started can continue after the database becomes read-only. Finish or cancel such imports before relying on unchanged data.
-- With the deprecated batch DML feature enabled (`tidb_enable_batch_dml = ON` and `tidb_dml_batch_size > 0`), an `INSERT` with `tidb_batch_insert = ON` or a `DELETE` with `tidb_batch_delete = ON` can partially commit before a read-only transition and then fail when it runs outside an explicit transaction. Previously committed batches are not rolled back. Let the statement finish before enabling read-only mode, and check for committed changes before retrying a failed statement.
+- With the deprecated batch DML feature enabled (`tidb_enable_batch_dml = ON` and `tidb_dml_batch_size > 0`), batch DML statements outside an explicit transaction can commit some batches before the database becomes read-only and then fail on a subsequent batch. This applies to `INSERT` with `tidb_batch_insert = ON` and `DELETE` with `tidb_batch_delete = ON`. Previously committed batches are not rolled back. Let the statement finish before enabling read-only mode, and check for committed changes before retrying a failed statement.
 
 ### Interaction with other tools
 
