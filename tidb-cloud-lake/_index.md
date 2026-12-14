@@ -35,6 +35,8 @@ summary: TiDB Cloud Lake is a cloud-native data warehouse service for analytics 
 
 [Connect Using Golang](https://docs.pingcap.com/tidbcloudlake/connect-using-golang/)
 
+[Connect Using API](https://docs.pingcap.com/tidbcloudlake/lake-api-overview/)
+
 [Connect with Tableau](https://docs.pingcap.com/tidbcloudlake/tableau/)
 
 [Connect with AWS PrivateLink](https://docs.pingcap.com/tidbcloudlake/connect-with-aws-privatelink/)
