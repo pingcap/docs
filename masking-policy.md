@@ -13,7 +13,7 @@ Masking does not change stored data. TiDB applies policies when producing query 
 
 > **Warning**
 >
-> Masking policies do not replace access privileges or encrypt data. Users can still filter and sort by original values. By default, a policy does not prevent copying original values through write statements. To restrict these operations, configure [`RESTRICT ON`](#restrict-operations-that-read-protected-columns) and grant only the privileges each user needs.
+> Masking policies do not replace access privileges or encrypt data. Users can still filter and sort by original values, and some write statements can copy original values. To restrict reads of protected columns in `INSERT ... SELECT`, `UPDATE`, and `DELETE` statements, configure [`RESTRICT ON`](#restrict-operations-that-read-protected-columns). Grant only the privileges each user needs.
 
 ## Prerequisites and privileges
 
@@ -39,7 +39,7 @@ GRANT ALTER ON app.contacts TO 'security_admin'@'%';
 
 The `SUPER` privilege also satisfies these dynamic privilege checks. Policy management privileges do not exempt a user from masking when querying data. The policy expression determines which values the user sees. Ordinary query privileges, such as `SELECT`, are still required.
 
-## Create and use a policy
+## Create and use a masking policy
 
 The following example lets an auditor read full phone numbers and masks the middle digits for other users.
 
@@ -97,26 +97,26 @@ The following example lets an auditor read full phone numbers and masks the midd
     A predicate still matches the original phone number, while a result expression uses its masked value:
 
     ```sql
-    SELECT phone, RIGHT(phone, 4) AS phone_suffix
+    SELECT phone, CONCAT(phone, '!') AS phone_with_suffix
     FROM masking_demo.contacts
     WHERE phone = '13812345678';
     ```
 
     ```text
-    +-------------+--------------+
-    | phone       | phone_suffix |
-    +-------------+--------------+
-    | 138****5678 | 5678         |
-    +-------------+--------------+
+    +-------------+-------------------+
+    | phone       | phone_with_suffix |
+    +-------------+-------------------+
+    | 138****5678 | 138****5678!      |
+    +-------------+-------------------+
     ```
 
 4. Connect as `masking_auditor` and run the same queries. The `phone` column returns its original values, such as `13812345678`.
 
 For role-based conditions, use [`CURRENT_ROLE()`](/functions-and-operators/information-functions.md#current_role) in the expression and activate the intended roles with [`SET ROLE`](/sql-statements/sql-statement-set-role.md). The function reports active roles, rather than all granted roles. Successful role changes take effect for subsequent queries, including prepared statements.
 
-## Manage policies
+## Manage masking policies
 
-### Create or replace a policy
+### Create or replace a masking policy
 
 ```sql
 CREATE [OR REPLACE] MASKING POLICY [IF NOT EXISTS] policy_name
@@ -146,7 +146,7 @@ The following rules apply:
 - `IF NOT EXISTS` keeps an existing policy with the same name on the same column unchanged and reports a warning instead of a duplicate-policy error. If the initial check finds the same policy name on another column in the table or a different policy name on the target column, TiDB reports an error. If another session concurrently creates the same policy name on another column, the statement can instead return a warning without creating the requested policy. After concurrent policy creation, verify the binding using `SHOW MASKING POLICIES`.
 - `OR REPLACE` and `IF NOT EXISTS` are mutually exclusive and are available only with `CREATE MASKING POLICY`.
 
-### Change a policy
+### Modify a masking policy
 
 Change the expression:
 
@@ -183,7 +183,7 @@ ALTER TABLE masking_demo.contacts ENABLE MASKING POLICY mask_phone;
 
 Disabling a policy stops both its result masking and its operation restrictions. The definition remains available for inspection and re-enabling.
 
-### Inspect or drop a policy
+### Inspect or drop a masking policy
 
 ```sql
 SHOW MASKING POLICIES FOR masking_demo.contacts;
@@ -262,14 +262,14 @@ For an input date of `1990-05-15`:
 | Operation | Scope |
 | --- | --- |
 | `INSERT_INTO_SELECT` | Reads of protected source columns in `INSERT ... SELECT` |
-| `UPDATE_SELECT` | Reads through subqueries in `UPDATE`, and assignments that copy or compute values from protected source columns |
-| `DELETE_SELECT` | Reads of protected source columns through subqueries in `DELETE` |
-| `CTAS` | Reserved restriction name for `CREATE TABLE ... SELECT`; the statement is not supported in this implementation |
+| `UPDATE_SELECT` | Outputs of subqueries, derived tables, views, or CTEs in `UPDATE` that reference protected source columns, and assignments that copy or compute values from protected source columns |
+| `DELETE_SELECT` | Outputs of subqueries, derived tables, views, or CTEs in `DELETE` that reference protected source columns |
+| `CTAS` | Reserved for `CREATE TABLE ... SELECT`. TiDB does not support this SQL statement. |
 | `NONE` | No operation restrictions; the default |
 
 Specify one or more operation names in parentheses, or use `RESTRICT ON NONE` to clear them.
 
-To try `INSERT_INTO_SELECT` with the policy from [Create and use a policy](#create-and-use-a-policy), first create a destination table and grant the reader permission to write to it. Run these statements as an administrator:
+To try `INSERT_INTO_SELECT` with the policy from [Create and use a masking policy](#create-and-use-a-masking-policy), first create a destination table and grant the reader permission to write to it. Run these statements as an administrator:
 
 ```sql
 CREATE TABLE masking_demo.phone_copy (phone VARCHAR(20));
@@ -289,7 +289,9 @@ ERROR 8278 (HY000): Access to masked column 'phone' is blocked by the masking po
 
 For a restricted operation, TiDB evaluates session-constant user or role conditions and permits access only if the resulting policy expression is the original column. A data-dependent expression, or another expression that TiDB cannot establish as returning the original column, does not authorize the operation.
 
-`UPDATE_SELECT` also covers direct assignments such as `UPDATE t SET other_column = phone`, assignments in joined updates, and `INSERT ... ON DUPLICATE KEY UPDATE` assignments that read a protected column of the existing row. Assigning a column directly to itself, such as `SET phone = phone`, is allowed. Computing a new value from it, such as `SET phone = UPPER(phone)`, is restricted. Comparisons that use the column only in `WHERE` or `JOIN ... ON` are not blocked by this assignment check.
+`UPDATE_SELECT` also covers direct assignments such as `UPDATE t SET other_column = phone`, assignments in joined updates, and `INSERT ... ON DUPLICATE KEY UPDATE` assignments that read a protected column of the existing row. Assigning a column directly to itself, such as `SET phone = phone`, is allowed. Computing a new value from it, such as `SET phone = UPPER(phone)`, is restricted.
+
+For direct base-table reads, the assignment check does not block comparisons in `WHERE` or `JOIN ... ON`. TiDB checks the outputs of subqueries, derived tables, views, and CTEs separately under `UPDATE_SELECT` or `DELETE_SELECT`.
 
 ## Query behavior and limitations
 
@@ -319,7 +321,7 @@ BR backs up `mysql.tidb_masking_policy` with other system tables when the table 
 - Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. You must apply policy changes made after the base backup manually on the target cluster.
 - Point-in-time recovery does not rebuild source-cluster masking policies on the target cluster.
 
-Policy records reference table and column IDs, which can change during restore. Directly copying rows from `mysql.tidb_masking_policy` does not preserve the bindings.
+The masking policy records reference table and column IDs, which can change during restore. Directly copying rows from `mysql.tidb_masking_policy` does not preserve the bindings.
 
 Before each backup, use `SHOW MASKING POLICIES FOR table_name` to save a timestamped copy of each table's policy definitions outside the source cluster, including policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
 
