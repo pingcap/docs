@@ -273,7 +273,7 @@ tiup br restore full \
 
 > **Warning:**
 >
-> This feature is experimental and is not recommended for use in the production environment. This feature might change or be removed without prior notice. If you find a bug, report it by creating an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+> This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
 
 Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore snapshot backup data to a database or table with a different name from that at backup time. This feature applies to the following scenarios:
 
