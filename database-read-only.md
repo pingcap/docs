@@ -77,7 +77,6 @@ Without the bypass privilege, the following restrictions apply:
 | Ordinary `SELECT`, `SHOW`, and `USE` | Allowed. |
 | `INSERT`, `REPLACE`, `UPDATE`, `DELETE`, `LOAD DATA`, and `IMPORT INTO` | Rejected for read-only write targets. |
 | DDL that modifies a read-only database or its objects, including tables, views, indexes, and sequences | Rejected, except changing the database's `READ ONLY` setting or compacting TiFlash replicas. |
-| Materialized view maintenance | `REFRESH MATERIALIZED VIEW` and `PURGE MATERIALIZED VIEW LOG` are rejected when they modify a read-only database. |
 | Index maintenance | `ADMIN RECOVER INDEX` and `ADMIN CLEANUP INDEX` are rejected for indexes in a read-only database. |
 | Locking reads | Rejected when the actual lock target is in a read-only database. |
 | `NEXTVAL` and `SETVAL` | Rejected for sequences in a read-only database. |
