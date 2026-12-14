@@ -21,11 +21,12 @@ This section describes the prerequisites for using TiDB backup and restore, incl
 
 ### Restrictions
 
-- PITR only supports restoring data to **an empty cluster**.
+- By default, PITR requires restoring to a brand new empty cluster. When using `--filter` or `--rename`, the target cluster can retain other data, but before the first restore, the target tables to be restored must not exist. `--rename` only modifies the target database and table names; to limit the restore scope, use `--filter` together.
 - PITR does not support restoring the data of user tables or privilege tables from system tables.
 - BR does not support running multiple backup tasks on a cluster **at the same time**.
 - It is not recommended to back up tables that are being restored, because the backed-up data might be problematic.
 - When restoring a cluster using PITR, you cannot run a log backup task or use TiCDC to replicate data to a downstream cluster.
+- The `--rename` parameter for BR restore is an experimental feature and is not recommended for use in production environments. This parameter does not support restoring incremental backups, nor does it support `restore raw`, `restore txn`, or restores based on EBS snapshots. Before the first restore, make sure that the target tables do not exist. Even if a table is empty, it cannot be reused. Also avoid specifying conflicting rename rules.
 
 ### Some tips
 

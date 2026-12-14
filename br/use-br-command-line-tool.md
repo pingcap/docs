@@ -63,6 +63,7 @@ A `tiup br` command consists of multiple layers of sub-commands. Currently, br c
 * `--compression`: determines the compression algorithm used for generating backup files. It supports `lz4`, `snappy`, and `zstd`, with the default being `zstd` (usually no need to modify). For guidance on choosing different compression algorithms, refer to [this document](https://github.com/EighteenZi/rocksdb_wiki/blob/master/Compression.md).
 * `--compression-level`: sets the compression level corresponding to the chosen compression algorithm for backup. The default compression level for `zstd` is 3. In most cases there is no need to set this option.
 * `--checksum`: controls whether to perform table-level checksum verification during backup and restore. The default value is `false`, meaning that checksum verification is not performed. For more details, see [Checksum](/br/br-snapshot-manual.md#checksum).
+* `--rename`: maps databases and tables in the backup data to different target database and table names during restore. The format is `source-database:target-database` or `source-database.source-table:target-database.target-table`. You can specify multiple mappings. Table-level rules take precedence over database-level rules, and database and table name matching is case-insensitive. When using this parameter, you must set `--with-sys-table=false`. This parameter is not supported for `restore raw`, `restore txn`, incremental snapshot restore, or restore based on EBS snapshots. Currently, this feature is an experimental feature and is not recommended for use in the production environment. For details, see [Restore to a different database or table name](/br/br-snapshot-manual.md#恢复到不同的库表名).
 
 ## Commands of full backup
 
@@ -94,4 +95,5 @@ To restore cluster data, run the `tiup br restore` command. You can add the `ful
 - [Restore a database](/br/br-snapshot-manual.md#restore-a-database)
 - [Restore a table](/br/br-snapshot-manual.md#restore-a-table)
 - [Restore multiple tables with table filter](/br/br-snapshot-manual.md#restore-multiple-tables-with-table-filter)
+- [Restore to a different database or table name](/br/br-snapshot-manual.md#恢复到不同的库表名)
 - [Restore encrypted snapshots](/br/br-snapshot-manual.md#restore-encrypted-snapshots)
