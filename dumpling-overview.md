@@ -164,7 +164,7 @@ In the preceding command:
 - Dumpling exports table data as Parquet files, and still exports the table schema as SQL files. To import the exported files, use [TiDB Lightning](/tidb-lightning/tidb-lightning-overview.md) v8.5.9 or later in the v8.5 series, or v9.0.0 or later. Earlier versions do not correctly recognize the default compressed Parquet file names.
 - You can use the `--parquet-compress` option to specify the compression algorithm for Parquet files. It supports `no-compression`, `snappy`, `gzip`, and `zstd`. The default value is `snappy`. When compression is enabled, a compression suffix is included in the file name. For example, Snappy-compressed files are named `test.t1.000000000.snappy.parquet`.
 - You can use the `--parquet-page-size` option to set the target data page size for Parquet files. The default value is `1MiB`.
-- You can use the `--parquet-row-group-size` option to set the row-group flush threshold, measured in accounted in-memory bytes. Dumpling flushes buffered rows when their accounted in-memory size reaches or exceeds this threshold. The default value is `120MiB`.
+- You can use the `--parquet-row-group-size` option to set the row-group flush threshold. When the accounted memory usage (in bytes) of buffered data in a row group reaches or exceeds this threshold, Dumpling writes the buffered data to the Parquet file. The default value is `120MiB`.
 - The `--compress` option is not supported for Parquet files. To compress Parquet files, use the `--parquet-compress` option instead.
 
 ### Compress the exported data files
