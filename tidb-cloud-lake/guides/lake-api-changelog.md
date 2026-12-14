@@ -44,8 +44,8 @@ These conventions apply to all endpoints. This page will record each change to t
 - The API origin is `https://lake.tidbcloud.com`.
 - Send the token in the `X-LAKE-TOKEN` header. The server rejects a request that also has an `Authorization` header or cookies. Refer to [Authentication](/tidb-cloud-lake/guides/lake-api-overview.md#authentication).
 - Response headers use the `X-Lake-` prefix. For the Query API, send the value of `X-Lake-Route-Hint` back in `X-LAKE-ROUTE-HINT`.
-- There are two request styles. v1 endpoints have the organization ID in the path. v2 endpoints use `POST` and have `orgSlug` in the JSON body. Refer to [Request Conventions](/tidb-cloud-lake/guides/lake-api-overview.md#request-conventions).
+- There are two request styles. v1 endpoints have the organization ID in the path. v2 endpoints use `POST` and have `orgSlug` in the JSON body. For more information, see [Request Conventions](/tidb-cloud-lake/guides/lake-api-overview.md#request-conventions).
 - The token IP allowlist applies to all endpoints.
 - Endpoints that are not in this section return HTTP 403.
 
-These console functions are not open to API tokens in this release: audit log search and task flow changes. Billing and support tickets are managed in TiDB Cloud. Refer to [Endpoints That API Tokens Cannot Call](/tidb-cloud-lake/guides/lake-api-overview.md#endpoints-that-api-tokens-cannot-call).
+These console functions are not open to API tokens in this release: audit log search and task flow changes. Billing and support tickets are managed in TiDB Cloud. For more information, see [Endpoints That API Tokens Cannot Call](/tidb-cloud-lake/guides/lake-api-overview.md#endpoints-that-api-tokens-cannot-call).
