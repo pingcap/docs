@@ -515,7 +515,7 @@ Configure security related settings.
 ##### `redact_info_log` <span class="version-mark">New in v5.0</span>
 
 - Controls whether to enable log redaction.
-- Default value: `true`. Before v8.5.9, the default value is `false`.
+- Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
 - If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` or `"off"`.
 - This configuration item cannot be changed online. Restart TiFlash after changing it.
 - Value options: `true`, `false`, `"on"`, `"off"`, and `"marker"`. The `"on"`, `"off"`, and `"marker"` options are introduced in v8.2.0.
@@ -597,7 +597,7 @@ The parameters in `tiflash-learner.toml` are basically the same as those in TiKV
 ##### `redact-info-log` <span class="version-mark">New in v5.0</span>
 
 - Controls whether to enable log redaction.
-- Default value: `true`. Before v8.5.9, the default value is `false`.
+- Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
 - If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` or `"off"`.
 - This configuration item cannot be changed online. Restart TiFlash after changing it.
 - Value options: `true`, `false`, `"on"`, `"off"`, and `"marker"`. The `"on"`, `"off"`, and `"marker"` options are introduced in v8.3.0.
