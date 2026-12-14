@@ -9,6 +9,7 @@
 - [API v1beta2](/api/tidb-cloud-api-v1beta2.md)
 - [API v1beta1](/api/tidb-cloud-api-v1beta1.md)
 - [API v1beta](/api/tidb-cloud-api-v1beta.md)
+- [Lake API](/api/tidb-cloud-lake-api-overview.md)
 
 ## TIDB SELF-MANAGED
 

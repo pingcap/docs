@@ -16,6 +16,7 @@ TiDB provides various APIs for querying and operating clusters, managing data re
 | [v1beta2](/api/tidb-cloud-api-v1beta2.md) | Manage TiDB Cloud Essential instances (running TiDB version `CLOUD.202603.x` or later) and TiDB Cloud Premium instances. |
 | [v1beta1](/api/tidb-cloud-api-v1beta1.md) | Manage TiDB Cloud Essential instances (running TiDB v8.5.3 or earlier), TiDB Cloud Starter instances, and TiDB Cloud Dedicated clusters, as well as billing, Data Service, and IAM resources. |
 | [v1beta](/api/tidb-cloud-api-v1beta.md) | Manage projects, clusters, backups, imports, and restores for TiDB Cloud Dedicated. |
+| [Lake API](/api/tidb-cloud-lake-api-overview.md) | Manage TiDB Cloud Lake resources, including running SQL queries, managing data sources and data integration tasks, and reading task flows, query history, warehouses, and catalog metadata. |
 
 ## TiDB Self-Managed API
 

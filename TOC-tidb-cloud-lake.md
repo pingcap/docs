@@ -34,6 +34,22 @@
   - Network Access
     - [Connect with AWS PrivateLink](/tidb-cloud-lake/guides/connect-with-aws-privatelink.md)
     - [Connect with Alibaba Cloud PrivateLink](/tidb-cloud-lake/guides/connect-with-alibaba-cloud-privatelink.md)
+  - API
+    - [Overview](/tidb-cloud-lake/guides/lake-api-overview.md)
+    - [Query API](/tidb-cloud-lake/guides/lake-api-query.md)
+    - [Query Results](/tidb-cloud-lake/guides/lake-api-query-results.md)
+    - [Query History](/tidb-cloud-lake/guides/lake-api-query-history.md)
+    - [Warehouses](/tidb-cloud-lake/guides/lake-api-warehouses.md)
+    - [Organizations and Metrics](/tidb-cloud-lake/guides/lake-api-organization-and-metrics.md)
+    - [Catalog](/tidb-cloud-lake/guides/lake-api-catalog.md)
+    - [SQL Tasks](/tidb-cloud-lake/guides/lake-api-sql-tasks.md)
+    - [Account](/tidb-cloud-lake/guides/lake-api-account.md)
+    - [Organization](/tidb-cloud-lake/guides/lake-api-organization.md)
+    - [Task Flows](/tidb-cloud-lake/guides/lake-api-task-flows.md)
+    - [Data Sources](/tidb-cloud-lake/guides/lake-api-data-sources.md)
+    - [Integration Tasks](/tidb-cloud-lake/guides/lake-api-data-integration-tasks.md)
+    - [Example: Sync MySQL](/tidb-cloud-lake/guides/lake-api-example-mysql-sync.md)
+    - [Changelog](/tidb-cloud-lake/guides/lake-api-changelog.md)
 - Manage Resources
   - [Dashboards](/tidb-cloud-lake/guides/dashboards.md)
   - [Task Flow](/tidb-cloud-lake/guides/task-flow.md)
