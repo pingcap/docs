@@ -175,7 +175,7 @@ You can use the `--compress <format>` option to compress the CSV and SQL data an
 
 - This option only compresses individual data and table structure files. It cannot compress the entire folder and generate a single compressed package.
 - This option can save disk space, but it also slows down the export speed and increases CPU consumption. Use this option with caution in scenarios where the export speed is critical.
-- For TiDB Lightning v6.5.0 and later versions, you can use compressed files exported by Dumpling as the data source without additional configuration.
+- For TiDB Lightning v6.5.0 and later, you can use CSV and SQL files compressed with this option as a data source without additional configuration.
 - This option does not apply to Parquet files. To compress Parquet files, use the [`--parquet-compress`](#option-list-of-dumpling) option instead.
 
 > **Note:**
