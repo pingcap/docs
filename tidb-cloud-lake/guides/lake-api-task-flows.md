@@ -1,6 +1,6 @@
 ---
 title: Task Flows
-summary: Read task flows with an account API token — flows, task names, dependency graphs, versions, and run history. These endpoints are read-only.
+summary: Read task flows with an account API token, such as flows, task names, dependency graphs, versions, and run history. These endpoints are read-only.
 ---
 
 # Task Flows

@@ -208,7 +208,7 @@ Type `Read` does not change any resource. Type `Write` creates, changes, starts,
 | | `POST` | `/api/v2/data-integration/task/{taskId}/metrics` | Read | Member |
 | | `GET` | `/api/v1/orgs/{orgSlug}/tenant/metrics/{TiDBSync\|MySQLSync}` | Read | Member |
 
-[`POST /v1/query`](./01-query-api.md) has type `Write` because the SQL that you send can change data.
+[`POST /v1/query`](/tidb-cloud-lake/guides/lake-api-query.md) has type `Write` because the SQL that you send can change data.
 
 ## Endpoints That API Tokens Cannot Call
 
