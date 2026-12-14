@@ -62,7 +62,7 @@ The following example lets an auditor read full phone numbers and masks the midd
     GRANT SELECT ON masking_demo.contacts TO 'masking_auditor'@'%';
     ```
 
-2. Create a policy on the `phone` column:
+2. Use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) to create a policy on the `phone` column.
 
     ```sql
     CREATE MASKING POLICY mask_phone
@@ -118,37 +118,11 @@ For role-based conditions, use [`CURRENT_ROLE()`](/functions-and-operators/infor
 
 ### Create or replace a masking policy
 
-```sql
-CREATE [OR REPLACE] MASKING POLICY [IF NOT EXISTS] policy_name
-  ON [database_name.]table_name (column_name)
-  AS masking_expression
-  [RESTRICT ON (operation [, operation] ...) | RESTRICT ON NONE]
-  [ENABLE | DISABLE];
-```
-
-You can also create a policy using `ALTER TABLE`:
-
-```sql
-ALTER TABLE [database_name.]table_name
-  ADD MASKING POLICY policy_name ON (column_name)
-  AS masking_expression
-  [RESTRICT ON (operation [, operation] ...) | RESTRICT ON NONE]
-  [ENABLE | DISABLE];
-```
-
-The following rules apply:
-
-- Each column can have at most one policy, including a disabled policy.
-- Policy names are unique within a table. Different tables can use the same policy name.
-- The expression can reference only the target column, constants, and functions. It cannot reference another column in the table.
-- Policies are enabled by default. The default restriction setting is `NONE`.
-- `OR REPLACE` replaces an existing policy with the same name on the same column. It cannot move that policy to another column.
-- `IF NOT EXISTS` keeps an existing policy with the same name on the same column unchanged and reports a warning instead of a duplicate-policy error. If the initial check finds the same policy name on another column in the table or a different policy name on the target column, TiDB reports an error. If another session concurrently creates the same policy name on another column, the statement can instead return a warning without creating the requested policy. After concurrent policy creation, verify the binding using `SHOW MASKING POLICIES`.
-- `OR REPLACE` and `IF NOT EXISTS` are mutually exclusive and are available only with `CREATE MASKING POLICY`.
+Use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) or [`ALTER TABLE ... ADD MASKING POLICY`](/sql-statements/sql-statement-alter-table-masking-policy.md) to create a policy. To replace the full definition of an existing policy, use `CREATE OR REPLACE MASKING POLICY` for the same policy name and column.
 
 ### Modify a masking policy
 
-Change the expression:
+Use [`ALTER TABLE ... MASKING POLICY`](/sql-statements/sql-statement-alter-table-masking-policy.md) to change the expression, change the restrictions, or enable or disable a policy. For example, to fully mask the phone number for users other than `masking_auditor`, change the expression as follows.
 
 ```sql
 ALTER TABLE masking_demo.contacts
@@ -159,31 +133,16 @@ ALTER TABLE masking_demo.contacts
   END;
 ```
 
-Change the restricted operations:
-
-```sql
-ALTER TABLE masking_demo.contacts
-  MODIFY MASKING POLICY mask_phone
-  SET RESTRICT ON (INSERT_INTO_SELECT, UPDATE_SELECT, DELETE_SELECT);
-```
-
-Remove the operation restrictions while keeping result masking enabled:
+To remove the operation restrictions while keeping result masking enabled, use `SET RESTRICT ON NONE`.
 
 ```sql
 ALTER TABLE masking_demo.contacts
   MODIFY MASKING POLICY mask_phone SET RESTRICT ON NONE;
 ```
 
-Disable or enable a policy:
-
-```sql
-ALTER TABLE masking_demo.contacts DISABLE MASKING POLICY mask_phone;
-ALTER TABLE masking_demo.contacts ENABLE MASKING POLICY mask_phone;
-```
-
-Disabling a policy stops both its result masking and its operation restrictions. The definition remains available for inspection and re-enabling.
-
 ### Inspect or drop a masking policy
+
+Use [`SHOW MASKING POLICIES`](/sql-statements/sql-statement-show-masking-policies.md) to inspect the definition. [`SHOW CREATE TABLE`](/sql-statements/sql-statement-show-create-table.md#masking-policy-annotations) also displays the policy name and state as a comment on the column.
 
 ```sql
 SHOW MASKING POLICIES FOR masking_demo.contacts;
@@ -191,69 +150,17 @@ SHOW MASKING POLICIES FOR masking_demo.contacts WHERE column_name = 'phone';
 SHOW CREATE TABLE masking_demo.contacts;
 ```
 
-`SHOW MASKING POLICIES` returns `Policy_name`, `Column_name`, `Expression`, `Status`, `Function_type`, and `Restrict_on`. `SHOW CREATE TABLE` adds a comment such as ``/* MASKING POLICY `mask_phone` ENABLED */`` to the protected column. This comment indicates the policy name and status; it does not contain the full definition or recreate the policy when you replay the table DDL.
-
-To remove a policy:
+To remove the policy and stop masking the column, use `ALTER TABLE ... DROP MASKING POLICY`.
 
 ```sql
 ALTER TABLE masking_demo.contacts DROP MASKING POLICY mask_phone;
 ```
 
-Dropping a policy stops its masking and restrictions. Dropping a protected column, table, or database removes the associated policies. Renaming a table or column preserves its policy binding and updates the stored names and column references. `TRUNCATE TABLE` preserves the policy for the truncated table.
+Dropping a protected column, table, or database removes the associated policies. Renaming a table or column preserves its policy binding and updates the stored names and column references. `TRUNCATE TABLE` preserves the policy for the truncated table.
 
 ## Masking functions
 
-You can use the following functions in policies or call them directly in SQL. For valid arguments, `NULL` input returns `NULL`.
-
-### `MASK_FULL(value)`
-
-Replaces the entire value according to its type:
-
-| Input type | Result |
-| --- | --- |
-| Character strings | One `X` per character |
-| Binary strings and `BLOB` values | One `X` per byte |
-| `DATE` | `1970-01-01` |
-| `DATETIME` and `TIMESTAMP` | `1970-01-01 00:00:00`, with the input temporal type and precision |
-| `TIME` | Zero duration, with the input precision |
-| `YEAR`, floating-point types, and `DECIMAL` | Zero, with the input type |
-
-Ordinary integer types, including `INT`, `BIGINT`, and their unsigned variants, are not accepted by `MASK_FULL`. Use `MASK_NULL` or a custom expression for those columns. `MASK_FULL` accepts exactly one argument; the replacement character is always `X` for strings.
-
-For example, `MASK_FULL('secret')` returns `XXXXXX`.
-
-### `MASK_PARTIAL(value, preserve_left, preserve_right, mask_char)`
-
-Preserves the specified number of characters at each end and replaces the middle characters with `mask_char`.
-
-- `value` must be a string.
-- `preserve_left` and `preserve_right` must be non-negative integers.
-- `mask_char` must contain exactly one character for character strings, or one byte for binary strings.
-- Character strings are processed by character, including multibyte characters. Binary strings are processed by byte.
-- If the preserved portions cover the whole input, the function returns the original value. Choose counts that also mask short values in your data.
-
-For example, `MASK_PARTIAL('13812345678', 3, 4, '*')` returns `138****5678`, and `MASK_PARTIAL('abcdef', 1, 2, '*')` returns `a***ef`.
-
-### `MASK_NULL(value)`
-
-Returns SQL `NULL`. You can use it with any column type supported by masking policies, including integer columns.
-
-For example, `MASK_NULL(12345)` returns `NULL`.
-
-### `MASK_DATE(value, date_template)`
-
-Replaces components of a `DATE`, `DATETIME`, or `TIMESTAMP` value. For `DATETIME` and `TIMESTAMP`, the time portion becomes midnight. `TIME` and `YEAR` are not accepted.
-
-`date_template` has three components separated by hyphens. Each component is either a fixed number or the corresponding uppercase placeholder: `Y` to preserve the year, `M` to preserve the month, or `D` to preserve the day. Fixed components can omit leading zeroes. The resulting date must be valid.
-
-For an input date of `1990-05-15`:
-
-| Template | Result |
-| --- | --- |
-| `'1970-01-01'` | `1970-01-01` |
-| `'Y-01-01'` | `1990-01-01` |
-| `'Y-M-1'` | `1990-05-01` |
-| `'2000-1-1'` | `2000-01-01` |
+Use `MASK_FULL()` to replace an entire value, `MASK_PARTIAL()` to keep part of a string, `MASK_NULL()` to return `NULL`, or `MASK_DATE()` to replace date components. For syntax and supported input types, see [Masking Functions](/functions-and-operators/masking-functions.md).
 
 ## Restrict operations that read protected columns
 
@@ -304,7 +211,7 @@ Masking policies use **AT RESULT** semantics:
 
 The following limitations apply:
 
-- Supported policy target types include character and binary strings, the `TEXT` and `BLOB` families, integer, floating-point, and decimal types, and `DATE`, `TIME`, `DATETIME`, `TIMESTAMP`, and `YEAR`. Other types, such as `JSON`, are not supported. Individual masking functions have narrower input requirements, as described above.
+- Supported policy target types include character and binary strings, the `TEXT` and `BLOB` families, integer, floating-point, and decimal types, and `DATE`, `TIME`, `DATETIME`, `TIMESTAMP`, and `YEAR`. Other types, such as `JSON`, are not supported. For the input types of individual functions, see [Masking Functions](/functions-and-operators/masking-functions.md).
 - You cannot change the type, length, or precision of a column that has a policy, even if the policy is disabled. Before dropping the policy, block access by non-exempt sessions. Change the column, then recreate the policy with an expression appropriate for the new type. Restore access only after verifying masking and operation restrictions with a non-exempt account and confirming that the GC safe point has passed the policy recreation timestamp. Historical reads from the interval without a policy can otherwise return original values.
 - TiDB rejects result shapes when it cannot preserve a policy, with an error starting with `masking policy cannot be preserved through`. Examples include scalar subqueries that return a protected column in the result list, window functions over protected values, recursive CTE outputs that require masking, and `UNION` outputs with incompatible protected sources.
 - `MIN` and `MAX` over a directly protected column can return a masked result. Other aggregates over protected values, such as `GROUP_CONCAT`, are rejected when their result cannot preserve the policy. `COUNT(*)` can still return row counts.
