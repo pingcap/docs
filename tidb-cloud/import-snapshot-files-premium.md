@@ -17,11 +17,11 @@ You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL i
 
 1. In AWS, create or select the Aurora or RDS for MySQL snapshot that you want to import.
 
-2. Export the snapshot to an Amazon S3 bucket in Parquet format. For more information, see [Exporting DB snapshot data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html) for RDS for MySQL, or [Exporting DB cluster data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/export-cluster-data.html) for Aurora.
+2. Export the snapshot to an Amazon S3 bucket in Parquet format. For Aurora, see [Exporting DB cluster data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/export-cluster-data.html). For RDS for MySQL, see [Exporting DB snapshot data to Amazon S3](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html).
 
 3. Wait for the export task to complete, and then record the export task root URI. The root URI is in the `s3://[bucket_name]/[prefix]/[export_identifier]/` format, where `[prefix]` is optional. You need this URI in [Step 3](#step-3-import-snapshot-files).
 
-4. Verify that the export contains the expected table folders. AWS writes each table to the `[export_identifier]/[db_name]/[db_name].[table_name]/` folder. The folder can contain Parquet files directly or in batch index subfolders. TiDB Cloud maps all Parquet files under a table folder to the `${db_name}.${table_name}` table.
+4. Check the AWS export task for warnings about skipped tables, and compare the table folders in Amazon S3 with the list of tables you intend to import. AWS writes the data for each exported table to the `[export_identifier]/[db_name]/[db_name].[table_name]/` folder, under the optional S3 prefix. The folder can contain Parquet files directly or in batch index subfolders. TiDB Cloud maps the Parquet files under each table folder to the corresponding `${db_name}.${table_name}` table.
 
     For more information about the folder structure and file naming, see [Naming Conventions for Data Import](/tidb-cloud/naming-conventions-for-data-import.md#aurora-snapshot).
 
@@ -39,7 +39,7 @@ Because Aurora and RDS snapshot exports do not include schema files, {{{ .premiu
 
 2. In {{{ .premium }}}, create the target databases and tables.
 
-3. Verify that each target table is empty. If a table contains data, truncate it or prepare a new empty table.
+3. Verify that each target table is empty. If a table contains data, back up the data before you truncate the table. Truncating deletes all rows in the table. You can also prepare a new empty table instead.
 
 > **Note:**
 >
@@ -61,11 +61,11 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
 
     3. In the left navigation panel, click **Data** > **Import** to open the **Import** page.
 
-2. Click **Import data from Cloud Storage**.
+2. Click **Create Import Task**.
 
 3. On the **Source and Target Connection** page, provide the following information:
 
-    - **Import Task Name**: enter a name for the import task. If you leave it blank, TiDB Cloud uses `import-task-{timestamp}` as the default name.
+    - **Import Task Name**: keep the default name in `import-YYYYMMDDHHmm` format or enter your own.
     - **Cloud Storage Provider**: select **Amazon S3**.
     - **Source Files URI**: enter the export task root S3 URI. For example, `s3://sampledata/export-261125-1600/`.
 
@@ -73,7 +73,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
         >
         > Enter the export task root, not an individual Parquet file or table folder. TiDB Cloud needs the complete folder structure to detect the Aurora or RDS snapshot layout and map all tables.
 
-    - **Access Type**: select **AWS Role ARN** or **AWS Access Key**.
+    - **Access Type**: if your target {{{ .premium }}} instance is hosted on AWS, select **AWS Role ARN** or **AWS Access Key**. For a target instance on another supported cloud provider, enter your AWS access key credentials directly.
 
         If you select **AWS Role ARN**, use one of the following methods:
 
