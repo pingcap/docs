@@ -114,7 +114,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
 
         1. In the **Add New Role ARN** dialog, expand **Having trouble? Create Role ARN manually**, and copy the **TiDB Cloud Account ID** and **TiDB Cloud External ID**.
 
-        2. In the IAM console, create a policy for the export bucket. Open the [IAM console](https://console.aws.amazon.com/iam/), click **Policies**, click **Create policy**, and then click the **JSON** tab. Enter the following policy. Replace the bucket name, export prefix, and KMS key ARN with your values.
+        2. In the IAM console, create a policy for the export bucket. Open the [IAM console](https://console.aws.amazon.com/iam/), click **Policies**, click **Create policy**, and then click the **JSON** tab. Enter the following policy. Replace `your-bucket` with your bucket name, `your-export-prefix` with the path of the export task root within the bucket, and the sample KMS key ARN with your export key ARN. For example, for `s3://sampledata/export-261125-1600/`, use `arn:aws:s3:::sampledata/export-261125-1600/*` as the object resource.
 
             ```json
             {
@@ -172,14 +172,7 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
 
         If you select **AWS Access Key**, enter the access key ID and secret access key. The IAM user must have the same Amazon S3 and KMS permissions as the role. Click **Test Access**.
 
-    - **Target Connection**: provide current TiDB SQL username and password for the import job. Click **Test Connection** to validate the credentials.
-
-        > **Note:**
-        >
-        > Enter the TiDB user credentials for this import job.
-        >
-        > - If target tables already exist, they must be empty, and the user must have `SELECT`, `INSERT`, `UPDATE`, and `DELETE` privileges.
-        > - If the job needs to create schemas, the user also requires `CREATE` and `INDEX` privileges (if indexes are created).
+    - **Target Connection**: enter the TiDB username and password for the import job. The user must have `SELECT`, `INSERT`, `UPDATE`, and `DELETE` privileges on the target tables you created in [Step 2](#step-2-create-the-target-table-schemas). Click **Test Connection** to validate the credentials.
 
 4. Click **Connect and Next**.
 
@@ -189,12 +182,12 @@ To import the snapshot files into {{{ .premium }}}, take the following steps:
 
     > **Note:**
     >
-    > If a warning banner says that Aurora and RDS snapshot exports do not include schema files, confirm that the mapped target tables already exist and are empty before you continue. If the banner reports missing KMS permissions, add the `ReadExportKmsKey` statement to the role's permission policy.
+    > If the scan reports that some snapshot files could not be mapped to a target, update the mappings and click **Scan and Pre-Check Mapping** again.
 
-6. Review the **Pre-check Mapping Results**. For each table, check the source folder, the target database and table, the **Target Readiness** status, and the **Files count**. The **Data Format** column shows **Aurora Snapshot** for a detected snapshot export.
+6. Review the **Pre-check Mapping Results**. For each row, check the **Source**, **Data Format**, **Target Database and Table**, and **Target Readiness** columns. The **Data Format** column shows **Aurora Snapshot** for a detected snapshot export.
 
-    - **Ready** indicates that the target table exists and is empty.
-    - If a target is missing or not empty, create or empty the table as described in [Step 2](#step-2-create-the-target-table-schemas) before you start the import.
+    - **Ready** indicates that the source has been mapped to a target database and table. **Failed** indicates that the mapping is incomplete.
+    - Separately verify that each mapped target table exists and is empty as described in [Step 2](#step-2-create-the-target-table-schemas).
 
 7. If the scan detects an Aurora Snapshot, the **Complete Following Steps for Aurora Snapshot** section appears below the **Pre-check Mapping Results** table. Complete the following steps in that section:
 
