@@ -11,7 +11,7 @@ You can import snapshot files from Amazon Aurora MySQL or Amazon RDS for MySQL i
 >
 > - For {{{ .starter }}}, see [Import Snapshot Files into {{{ .starter }}}](/tidb-cloud/import-snapshot-files-serverless.md). For {{{ .dedicated }}}, see [Import Snapshot Files into {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md).
 > - A snapshot export contains table data only. It does not include the database or table schemas. Before importing, you must create the target databases and tables in your target TiDB Cloud instance, and make sure that every target table is empty.
-> - Aurora snapshot exports are encrypted with AWS Key Management Service (KMS). In addition to Amazon S3 permissions, the IAM role or IAM user that TiDB Cloud uses must have the `kms:Decrypt` and `kms:DescribeKey` permissions on the KMS key used for the export.
+> - Snapshot exports from Amazon Aurora MySQL and Amazon RDS for MySQL are encrypted using AWS Key Management Service (KMS). In addition to Amazon S3 permissions, the IAM role or IAM user that TiDB Cloud uses must have the `kms:Decrypt` and `kms:DescribeKey` permissions on the KMS key used for the export.
 
 ## Step 1. Export the snapshot to Amazon S3
 
@@ -195,7 +195,7 @@ Because Aurora and RDS snapshot exports do not include schema files, TiDB Cloud 
 7. If the scan detects an Aurora Snapshot, the **Complete Following Steps for Aurora Snapshot** section appears below the **Pre-check Mapping Results** table. Complete the following steps in that section:
 
     - Under **Create Empty Target Tables**, confirm that all mapped target databases and tables exist and are empty, and then select **I confirm that all target tables exist and are empty**.
-    - Under **Grant KMS Permissions**, copy the policy snippet and add the required KMS permissions to your import IAM role in AWS, and then select **I confirm that the required KMS permissions have been added to my import IAM role**.
+    - Under **Grant KMS Permissions**, copy the policy snippet and add the required KMS permissions to the IAM role or IAM user that TiDB Cloud uses to access your Amazon S3 bucket. If you use AWS access keys, update the corresponding IAM user's policy. Then select **I confirm that the required KMS permissions have been added to my import IAM role**.
 
 8. After you complete the confirmations, click **Start Import**.
 
