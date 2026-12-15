@@ -82,7 +82,9 @@ Another user that only needs to review generated reports could receive `read,lis
 
 Scoped permissions are enforced by the file system service, including when the file system is accessed through a mount. A scoped token cannot broaden its own permissions or create or manage other tokens. A scoped token can be refreshed while it is valid, but refreshing it does not broaden its permissions.
 
-After a scoped token is issued, disabling or revoking the owner token that created it does not automatically revoke the scoped token. Revoke scoped tokens separately when their access is no longer needed.
+A scoped token can have a lifetime of up to seven days and grant permissions for up to 100 distinct path prefixes. Each prefix can allow one or more operations. For example, `read,list` access to `/inputs` counts as one entry, and `read,list,write` access to `/reports` counts as a second entry. Refreshing a scoped token preserves these permissions and can extend its lifetime by up to seven days per refresh.
+
+Revoking an owner token also permanently revokes the scoped tokens it issued, including disabled scoped tokens. For older scoped tokens whose issuing owner was not recorded, revoking any owner token in the same file system also revokes those tokens.
 
 Use scoped tokens when giving file system access to users, applications, agents, or other machines that do not need full access to the file system.
 

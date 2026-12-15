@@ -127,7 +127,7 @@ export TI_REGION_CODE="<filesystem-region-code>"
 ti fs list-files --path /workspace
 ```
 
-The `--allow` value uses the format `<path>:<comma-separated-operations>`. Supported operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. In this example, the token permits `read`, `list`, and `write` operations under `/workspace`.
+The `--allow` value uses the format `<path>:<comma-separated-operations>`. Supported operations are `read`, `list`, `search`, `write`, and `delete`; `search` requires `read`. In this example, the token permits `read`, `list`, and `write` operations under `/workspace`. Each scoped token can include up to 100 distinct path prefixes, specified with separate `--allow` options. One prefix with multiple operations, such as `--allow /workspace:read,list,write`, counts as one entry. The token lifetime can be up to seven days.
 
 To mount the directory with this token, specify `--remote-path /workspace`. A token restricted to `/workspace` cannot mount the file system root `/`.
 
@@ -182,6 +182,12 @@ With owner token authentication, these two commands can change only scoped token
 
 To rotate a token, use the CLI, because the TiDB Cloud console does not provide the `refresh-file-system-token` operation. To revoke a token, use either the CLI or the console.
 
+> **Warning:**
+>
+> Revoking an owner token also revokes the scoped tokens it issued, including disabled scoped tokens. Older scoped tokens with no recorded issuing owner are also revoked when any owner token in the file system is revoked.
+>
+> To preserve access, [generate a new owner token](#generate-an-owner-token) and use it to issue replacement scoped tokens. Update applications and verify access before revoking the old owner token. For affected mounts, stop writers, close files, unmount successfully, and remount with the new tokens first.
+
 <SimpleTab groupId="console-cli">
 
 <div label="Console" value="console">
@@ -198,11 +204,13 @@ Use [`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-tok
 
 When you refresh a locally stored token, the CLI automatically updates the local credential. When you refresh a token provided through `--fs-token` or `TI_FS_TOKEN`, the CLI returns the new token in the command output without storing it locally.
 
+Refresh keeps the same token ID and permissions. By default, it invalidates the previous token value without a grace period. Scoped tokens can be refreshed while valid, with a lifetime of up to seven days per refresh.
+
 > **Note:**
 >
 > If a refresh request times out, the service might have rotated the token without returning the new value to you. Do not retry with the old token. Generate a new owner token using TiDB Cloud API credentials.
 
-Before retiring a token, distribute and validate its replacement. Then revoke the old token by its token ID:
+If you generate an independent replacement token instead of refreshing the existing one, distribute and validate the replacement before revoking the old token by its token ID. Do not delete the token ID after a refresh to retire only its old value: the replacement uses the same ID, so deletion revokes it too.
 
 ```shell
 ti fs delete-file-system-token \
@@ -212,7 +220,7 @@ ti fs delete-file-system-token \
 
 If the deleted token matches the locally stored token, the CLI automatically removes the local credential. Token changes can take time to propagate through authorization caches.
 
-Disabling or revoking an owner token does not automatically revoke scoped tokens generated from it. Review and revoke those scoped tokens separately when necessary.
+Revoking a scoped token affects that token only.
 
 </div>
 
