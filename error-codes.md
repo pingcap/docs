@@ -414,6 +414,18 @@ TiDB is compatible with the error codes in MySQL, and in most cases returns the 
 
     When executing `IMPORT INTO`, TiDB checks the current environment, such as checking if the downstream table is empty. Refer to the specific error message for actions.
 
+* Error Number: 8182
+
+    The error message starts with `materialized view advisory lock conflict:`.
+
+    A materialized view maintenance operation encounters an advisory-lock conflict or a concurrent log schema change. Wait for the conflicting operation to finish, and then retry. For more information, see [Materialized view troubleshooting](/materialized-views.md#troubleshooting).
+
+* Error Number: 8183
+
+    A `FAST` materialized view refresh cannot use its input logs because a source log is missing or the current input logs differ from the registered baseline.
+
+    Ensure that the required source logs exist, and run a supported `COMPLETE` refresh method to rebuild the baseline before retrying `FAST` refresh. For more information, see [Materialized view troubleshooting](/materialized-views.md#troubleshooting).
+
 * Error Number: 8200
 
     The DDL syntax is not yet supported.
