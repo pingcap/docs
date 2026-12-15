@@ -56,6 +56,8 @@ Inspect metadata for a file or directory:
 ti fs describe-file --path /reports/report.md
 ```
 
+For media files, the result can also include container and track metadata, such as duration, dimensions, codecs, and audio channels. For common and media-specific output fields, see [`describe-file` output](/ai/ti/reference/ti-fs-describe-file.md#output).
+
 </div>
 
 </SimpleTab>
