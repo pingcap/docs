@@ -40,16 +40,29 @@ If the preceding list does not include your MCP client, follow the setup steps b
 
 ## Setup steps
 
-The TiDB MCP Server supports two modes to integrate with MCP clients:
+The TiDB MCP Server supports the following transports for MCP clients:
 
-- Standard Input/Output (STDIO) mode (default)
-- Server-Sent Events (SSE) mode
+- Standard Input/Output (STDIO) transport (default)
+- Server-Sent Events (SSE) transport
+- Streamable HTTP transport, which is supported in `pytidb[mcp]` v0.0.15 and later
 
-TiDB MCP Server uses STDIO mode by default, so you do not need to start a standalone server in advance.
+TiDB MCP Server uses STDIO by default, so you do not need to start a standalone server in advance.
 
-You can choose one of the modes to set up the TiDB MCP Server in your MCP client.
+For network transports, you can configure the listening interface and port with the following CLI options or environment variables:
 
-### STDIO Mode
+- `--transport [stdio|sse|streamable-http]` or `TIDB_MCP_TRANSPORT`
+- `--host` or `TIDB_MCP_HOST` to set the listening host. The default value is `127.0.0.1`.
+- `--port` or `TIDB_MCP_PORT` to set the listening port. The default value is `8000`.
+
+If you expose a network transport to remote clients, the current `tidb-mcp-server` CLI does not provide built-in authentication options. Use the default loopback binding when possible. For remote access, place the server behind an authenticating reverse proxy or other network access controls.
+
+With the default loopback binding, the server validates the `Host` header and any `Origin` header. Configure your reverse proxy to send the loopback address and port in the upstream `Host` header (for example, `127.0.0.1:8000`). The server returns `421 Invalid Host header` if the `Host` omits the port or uses an external hostname. It returns `403 Invalid Origin header` if the `Origin` is outside the loopback allowlist.
+
+For a non-loopback binding such as `0.0.0.0`, the CLI leaves these checks disabled. Any client that can connect directly to the listening port can run tools with the permissions of the configured TiDB user.
+
+Choose the transport that matches your MCP client.
+
+### STDIO mode
 
 To set up the TiDB MCP Server in your MCP client using STDIO mode, take the following steps:
 
@@ -80,7 +93,9 @@ To set up the TiDB MCP Server in your MCP client using STDIO mode, take the foll
       }
       ```
 
-### Server-Sent Events (SSE) Mode
+### Server-Sent Events (SSE) mode
+
+The MCP specification deprecates HTTP+SSE in favor of streamable HTTP. TiDB MCP Server still supports SSE, but for new remote deployments, use streamable HTTP when your MCP client supports it.
 
 To set up the TiDB MCP Server in your MCP client using SSE mode, take the following steps:
 
@@ -90,21 +105,21 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
 
 3. Click **Connect** in the upper-right corner to get the connection parameters.
 
-4. Create a `.env` file with your connection parameters.
-
-    Example `.env` file:
+4. In Bash or zsh, clear any existing `TIDB_DATABASE_URL` so the server uses the individual connection parameters. Replace `{host}` with the full hostname from the **Connect** dialog, `{prefix}` with your username prefix, and `test` with your database name. Enter your TiDB password when prompted.
 
     ```bash
-    cat > .env <<EOF
-    TIDB_HOST={gateway-region}.prod.aws.tidbcloud.com
-    TIDB_PORT=4000
-    TIDB_USERNAME={prefix}.root
-    TIDB_PASSWORD={password}
-    TIDB_DATABASE=test
-    EOF
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    printf 'TiDB password: '
+    IFS= read -r -s TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
     ```
 
-5. Start the TiDB MCP Server with the `--transport sse` option:
+5. In the same shell session, start the TiDB MCP Server with the `--transport sse` option:
 
     ```bash
     uvx --from "pytidb[mcp]" tidb-mcp-server --transport sse
@@ -117,6 +132,50 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
       "mcpServers": {
         "TiDB": {
           "url": "http://localhost:8000/sse"
+        }
+      }
+    }
+    ```
+
+### Streamable HTTP mode
+
+To set up the TiDB MCP Server in your MCP client using streamable HTTP mode, take the following steps:
+
+1. Ensure that you use `pytidb[mcp]` v0.0.15 or later.
+
+2. In the TiDB Cloud console, navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page, and then click the name of your target {{{ .starter }}} instance to go to its overview page.
+
+3. Click **Connect** in the upper-right corner to get the connection parameters.
+
+4. In Bash or zsh, clear any existing `TIDB_DATABASE_URL` so the server uses the individual connection parameters. Replace `{host}` with the full hostname from the **Connect** dialog, `{prefix}` with your username prefix, and `test` with your database name. Enter your TiDB password when prompted.
+
+    ```bash
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    printf 'TiDB password: '
+    IFS= read -r -s TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
+    ```
+
+5. In the same shell session, start the TiDB MCP Server with the `--transport streamable-http` option:
+
+    ```bash
+    uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport streamable-http --host 127.0.0.1 --port 8000
+    ```
+
+    The default streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
+
+6. Add the `TiDB` MCP server configuration to the `mcpServers` section of your AI application's configuration file.
+
+    ```json
+    {
+      "mcpServers": {
+        "TiDB": {
+          "url": "http://127.0.0.1:8000/mcp"
         }
       }
     }
@@ -138,6 +197,8 @@ The TiDB MCP Server provides the following actions (tools) to MCP clients. You c
     * `db_name`: Database name to switch to (string, required)
     * `username`: Database username (string, optional)
     * `password`: Database password (string, optional)
+
+    The CLI runs streamable HTTP in stateless mode. Each request uses a separate database connection, so a call to `switch_database` affects only that request. To access a table in another database, qualify the table name as `<db_name>.<table_name>` in your SQL statement. To change the default database for subsequent requests, set `TIDB_DATABASE` before starting the server as shown in the streamable HTTP setup.
 
 - `show_tables` - Show all tables in the current database
 
