@@ -145,6 +145,10 @@ For command groups and CLI conventions, see [TiDB Cloud CLI Command Reference](/
 
 ## Update TiDB Cloud CLI
 
+> **Note:**
+>
+> To upgrade from v0.2.10 or v0.2.11 to v0.2.12 or later, rerun the [installation command for your platform](#install-tidb-cloud-cli). The `ti update` command in these earlier versions can fail with an error such as `missing drive9 fs layer chain` because it expects commands that the current file system runtime no longer provides. The installer updates both `ti` and the runtime while preserving your configuration; you do not need to uninstall `ti` first.
+
 Check without changing files:
 
 ```bash
