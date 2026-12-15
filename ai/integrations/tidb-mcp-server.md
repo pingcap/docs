@@ -40,14 +40,23 @@ If the preceding list does not include your MCP client, follow the setup steps b
 
 ## Setup steps
 
-The TiDB MCP Server supports two modes to integrate with MCP clients:
+The TiDB MCP Server supports the following transports for MCP clients:
 
-- Standard Input/Output (STDIO) mode (default)
-- Server-Sent Events (SSE) mode
+- Standard Input/Output (STDIO) transport (default)
+- Server-Sent Events (SSE) transport
+- Streamable HTTP transport, which is supported in `pytidb[mcp]` v0.0.15 and later
 
-TiDB MCP Server uses STDIO mode by default, so you do not need to start a standalone server in advance.
+TiDB MCP Server uses STDIO by default, so you do not need to start a standalone server in advance.
 
-You can choose one of the modes to set up the TiDB MCP Server in your MCP client.
+For network transports, you can configure the listening interface and port with the following CLI options or environment variables:
+
+- `--transport [stdio|sse|streamable-http]` or `TIDB_MCP_TRANSPORT`
+- `--host` or `TIDB_MCP_HOST` to set the listening host. The default value is `127.0.0.1`.
+- `--port` or `TIDB_MCP_PORT` to set the listening port. The default value is `8000`.
+
+If you expose a network transport to remote clients, the current `tidb-mcp-server` CLI does not provide built-in authentication options. Use the default loopback binding when possible. For remote access, place the server behind an authenticating reverse proxy or other network access controls.
+
+Choose the transport that matches your MCP client.
 
 ### STDIO Mode
 
@@ -81,6 +90,8 @@ To set up the TiDB MCP Server in your MCP client using STDIO mode, take the foll
       ```
 
 ### Server-Sent Events (SSE) Mode
+
+The MCP specification deprecates HTTP+SSE in favor of streamable HTTP. TiDB MCP Server still supports SSE, but for new remote deployments, use streamable HTTP when your MCP client supports it.
 
 To set up the TiDB MCP Server in your MCP client using SSE mode, take the following steps:
 
@@ -117,6 +128,50 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
       "mcpServers": {
         "TiDB": {
           "url": "http://localhost:8000/sse"
+        }
+      }
+    }
+    ```
+
+### Streamable HTTP Mode
+
+To set up the TiDB MCP Server in your MCP client using streamable HTTP mode, take the following steps:
+
+1. Ensure that you use `pytidb[mcp]` v0.0.15 or later.
+
+2. In the TiDB Cloud console, navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page, and then click the name of your target {{{ .starter }}} instance to go to its overview page.
+
+3. Click **Connect** in the upper-right corner to get the connection parameters.
+
+4. Create a `.env` file with your connection parameters.
+
+    Example `.env` file:
+
+    ```bash
+    cat > .env <<EOF
+    TIDB_HOST={gateway-region}.prod.aws.tidbcloud.com
+    TIDB_PORT=4000
+    TIDB_USERNAME={prefix}.root
+    TIDB_PASSWORD={password}
+    TIDB_DATABASE=test
+    EOF
+    ```
+
+5. Start the TiDB MCP Server with the `--transport streamable-http` option:
+
+    ```bash
+    uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport streamable-http --host 127.0.0.1 --port 8000
+    ```
+
+    The default streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
+
+6. Add the `TiDB` MCP server configuration to the `mcpServers` section of your AI application's configuration file.
+
+    ```json
+    {
+      "mcpServers": {
+        "TiDB": {
+          "url": "http://127.0.0.1:8000/mcp"
         }
       }
     }
