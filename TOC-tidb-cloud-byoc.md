@@ -66,7 +66,7 @@
   - Monitor and Alert
     - [Overview](/tidb-cloud/monitor-tidb-cluster.md)
     - [Built-in Metrics](/tidb-cloud/premium/built-in-monitoring-premium.md)
-    - [Statement Insight](/tidb-cloud/statement-insight.md)
+    - [Statement Insight](/tidb-cloud/statement-insight.md) ![PREVIEW](/media/tidb-cloud/blank_transparent_placeholder.png)
     - [Built-in Alerting](/tidb-cloud/monitor-built-in-alerting.md)
     - [Integrate with Prometheus and Grafana](/tidb-cloud/byoc/metrics-integration.md)
     - Subscribe to Alert Notifications
