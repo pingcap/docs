@@ -5,9 +5,15 @@ summary: Learn how to view TiDB Cloud Filesystem events, filter event history, a
 
 # TiDB Cloud Filesystem Events
 
-TiDB Cloud Filesystem logs historical events for each file system. An *event* records a file system management operation, such as updating usage limits or generating an access token. You can use the **Events** page to see what happened, when it happened, and who triggered it.
+TiDB Cloud Filesystem logs historical events for each file system. An *event* records a file system management operation (such as updating usage limits or generating an access token), along with when it occurred and who triggered it.
 
-## View the Events page
+## View events
+
+You can view these events using either the TiDB Cloud console or the TiDB Cloud CLI.
+
+<SimpleTab groupId="console-cli">
+
+<div label="Console" value="console">
 
 To view the events for a file system, take the following steps:
 
@@ -20,6 +26,46 @@ To view the events for a file system, take the following steps:
 2. In the left navigation pane, click **Events**.
 
 The page shows events from the last 2 days by default. You can filter events as needed.
+
+</div>
+
+<div label="CLI" value="cli">
+
+Before you begin, [install TiDB Cloud CLI](/tidb-cloud-filesystem/filesystem-quick-start.md#step-1-install-tidb-cloud-cli) and [configure it with your TiDB Cloud API keys](/tidb-cloud-filesystem/filesystem-quick-start.md#step-2-configure-tidb-cloud-cli). Viewing events requires API keys; a file system token does not grant access to the event history.
+
+List recent events for your file system. Replace `<file-system-id>` with its ID. If you do not know the ID, run `ti fs list-file-systems` to find it.
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --output text
+```
+
+The command returns up to 50 events, newest first. Each row shows when an event occurred, its type and status, who triggered it, and a summary of the change.
+
+Always include `--file-system-id` with this command, even if you have set `TI_FS_FILE_SYSTEM_ID`.
+
+To investigate failed operations, add `--status failed`:
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --status failed \
+  --output text
+```
+
+You can narrow the results further by adding filters:
+
+- To show a specific type of operation, use `--type` with an `Event` prefix before the type listed in [Logged events](#logged-events). For example, `--type EventGenerateFilesystemToken` shows token generation events.
+- To show events triggered by a specific user, use `--author "user@example.com"` to match the recorded email address exactly, or `--author-contains "example.com"` to match part of it without regard to case.
+
+To retrieve all matching events instead of only the first page, add `--all` to your command.
+
+For the full list of filters, page size options, and manual pagination instructions, see the [`list-file-system-events` reference](/ai/ti/reference/ti-fs-list-file-system-events.md).
+
+</div>
+
+</SimpleTab>
 
 ## Logged events
 
