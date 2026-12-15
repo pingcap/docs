@@ -133,7 +133,7 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
     }
     ```
 
-### Streamable HTTP Mode
+### Streamable HTTP mode
 
 To set up the TiDB MCP Server in your MCP client using streamable HTTP mode, take the following steps:
 
