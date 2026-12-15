@@ -103,10 +103,11 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
 
 3. Click **Connect** in the upper-right corner to get the connection parameters.
 
-4. In Bash, export the connection parameters. Replace `{gateway-region}`, `{prefix}`, and `test` with your connection values. Enter your TiDB password when prompted.
+4. In Bash, clear any existing `TIDB_DATABASE_URL` so the server uses the individual connection parameters. Replace `{host}` with the full hostname from the **Connect** dialog, `{prefix}` with your username prefix, and `test` with your database name. Enter your TiDB password when prompted.
 
     ```bash
-    export TIDB_HOST='{gateway-region}.prod.aws.tidbcloud.com'
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
     export TIDB_PORT=4000
     export TIDB_USERNAME='{prefix}.root'
     export TIDB_DATABASE='test'
@@ -143,10 +144,11 @@ To set up the TiDB MCP Server in your MCP client using streamable HTTP mode, tak
 
 3. Click **Connect** in the upper-right corner to get the connection parameters.
 
-4. In Bash, export the connection parameters. Replace `{gateway-region}`, `{prefix}`, and `test` with your connection values. Enter your TiDB password when prompted.
+4. In Bash, clear any existing `TIDB_DATABASE_URL` so the server uses the individual connection parameters. Replace `{host}` with the full hostname from the **Connect** dialog, `{prefix}` with your username prefix, and `test` with your database name. Enter your TiDB password when prompted.
 
     ```bash
-    export TIDB_HOST='{gateway-region}.prod.aws.tidbcloud.com'
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
     export TIDB_PORT=4000
     export TIDB_USERNAME='{prefix}.root'
     export TIDB_DATABASE='test'
