@@ -56,6 +56,8 @@ For network transports, you can configure the listening interface and port with 
 
 If you expose a network transport to remote clients, the current `tidb-mcp-server` CLI does not provide built-in authentication options. Use the default loopback binding when possible. For remote access, place the server behind an authenticating reverse proxy or other network access controls.
 
+With the default loopback binding, MCP Python SDK 1.26.0 validates the `Host` and `Origin` headers. Configure your reverse proxy to send the loopback address and port in the upstream `Host` header (for example, `127.0.0.1:8000`). The server returns `421 Invalid Host header` for an external `Host` and `403 Invalid Origin header` if a client sends an `Origin` outside the loopback allowlist.
+
 Choose the transport that matches your MCP client.
 
 ### STDIO mode
@@ -101,21 +103,19 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
 
 3. Click **Connect** in the upper-right corner to get the connection parameters.
 
-4. Create a `.env` file with your connection parameters.
-
-    Example `.env` file:
+4. In Bash, export the connection parameters. Replace `{gateway-region}`, `{prefix}`, and `test` with your connection values. Enter your TiDB password when prompted.
 
     ```bash
-    cat > .env <<EOF
-    TIDB_HOST={gateway-region}.prod.aws.tidbcloud.com
-    TIDB_PORT=4000
-    TIDB_USERNAME={prefix}.root
-    TIDB_PASSWORD={password}
-    TIDB_DATABASE=test
-    EOF
+    export TIDB_HOST='{gateway-region}.prod.aws.tidbcloud.com'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    IFS= read -r -s -p 'TiDB password: ' TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
     ```
 
-5. Start the TiDB MCP Server with the `--transport sse` option:
+5. In the same Bash session, start the TiDB MCP Server with the `--transport sse` option:
 
     ```bash
     uvx --from "pytidb[mcp]" tidb-mcp-server --transport sse
@@ -143,21 +143,19 @@ To set up the TiDB MCP Server in your MCP client using streamable HTTP mode, tak
 
 3. Click **Connect** in the upper-right corner to get the connection parameters.
 
-4. Create a `.env` file with your connection parameters.
-
-    Example `.env` file:
+4. In Bash, export the connection parameters. Replace `{gateway-region}`, `{prefix}`, and `test` with your connection values. Enter your TiDB password when prompted.
 
     ```bash
-    cat > .env <<EOF
-    TIDB_HOST={gateway-region}.prod.aws.tidbcloud.com
-    TIDB_PORT=4000
-    TIDB_USERNAME={prefix}.root
-    TIDB_PASSWORD={password}
-    TIDB_DATABASE=test
-    EOF
+    export TIDB_HOST='{gateway-region}.prod.aws.tidbcloud.com'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    IFS= read -r -s -p 'TiDB password: ' TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
     ```
 
-5. Start the TiDB MCP Server with the `--transport streamable-http` option:
+5. In the same Bash session, start the TiDB MCP Server with the `--transport streamable-http` option:
 
     ```bash
     uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport streamable-http --host 127.0.0.1 --port 8000
