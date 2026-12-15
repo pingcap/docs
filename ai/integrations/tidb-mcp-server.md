@@ -58,7 +58,7 @@ If you expose a network transport to remote clients, the current `tidb-mcp-serve
 
 Choose the transport that matches your MCP client.
 
-### STDIO Mode
+### STDIO mode
 
 To set up the TiDB MCP Server in your MCP client using STDIO mode, take the following steps:
 
@@ -89,7 +89,7 @@ To set up the TiDB MCP Server in your MCP client using STDIO mode, take the foll
       }
       ```
 
-### Server-Sent Events (SSE) Mode
+### Server-Sent Events (SSE) mode
 
 The MCP specification deprecates HTTP+SSE in favor of streamable HTTP. TiDB MCP Server still supports SSE, but for new remote deployments, use streamable HTTP when your MCP client supports it.
 
