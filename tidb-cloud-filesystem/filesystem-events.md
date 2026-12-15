@@ -40,7 +40,6 @@ TiDB Cloud Filesystem logs the following types of events:
 | RevokeFilesystemToken | Revoke a file system token |
 | ActivateFilesystemToken | Activate a file system token |
 | DeactivateFilesystemToken | Deactivate a file system token |
-| UpdateMigrationFilesystemState | Change the migration state of a file system during a cross-region migration |
 
 > **Note:**
 >
