@@ -80,98 +80,98 @@ Because Aurora and RDS snapshot exports do not include schema files, TiDB Cloud 
 
         If you select **AWS Role ARN**, use one of the following methods:
 
-        <SimpleTab>
-        <div label="AWS CloudFormation (recommended)">
+      <SimpleTab>
+      <div label="AWS CloudFormation (recommended)">
 
-        Use AWS CloudFormation to create the role ARN:
+      Use AWS CloudFormation to create the role ARN:
 
-        1. Under **Role ARN**, click **Learn how to create a new IAM role in AWS**.
-        2. In the **Add New Role ARN** dialog, click **AWS Console with CloudFormation Template**.
-        3. On the AWS CloudFormation **Quick create stack** page, enter a **Role Name**.
-        4. Acknowledge that CloudFormation might create IAM resources, and then click **Create stack**.
-        5. Wait until the stack status becomes `CREATE_COMPLETE`.
-        6. Open the IAM role that CloudFormation created. On the **Permissions** tab, open the permission policy, click **Edit**, and add the following statement to the policy:
+      1. Under **Role ARN**, click **Learn how to create a new IAM role in AWS**.
+      2. In the **Add New Role ARN** dialog, click **AWS Console with CloudFormation Template**.
+      3. On the AWS CloudFormation **Quick create stack** page, enter a **Role Name**.
+      4. Acknowledge that CloudFormation might create IAM resources, and then click **Create stack**.
+      5. Wait until the stack status becomes `CREATE_COMPLETE`.
+      6. Open the IAM role that CloudFormation created. On the **Permissions** tab, open the permission policy, click **Edit**, and add the following statement to the policy:
 
-            ```json
-            {
-              "Sid": "ReadExportKmsKey",
-              "Effect": "Allow",
-              "Action": [
-                "kms:Decrypt",
-                "kms:DescribeKey"
-              ],
-              "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
-            }
-            ```
+          ```json
+          {
+            "Sid": "ReadExportKmsKey",
+            "Effect": "Allow",
+            "Action": [
+              "kms:Decrypt",
+              "kms:DescribeKey"
+            ],
+            "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
+          }
+          ```
 
-            Replace the KMS key ARN with the key that was used for the export, and save the policy.
+          Replace the KMS key ARN with the key that was used for the export, and save the policy.
 
-        7. On the **Outputs** tab, copy the **Role ARN** value.
+      7. On the **Outputs** tab, copy the **Role ARN** value.
 
-        8. Return to TiDB Cloud, paste the value into the **Role ARN** field, and click **Test Access**.
+      8. Return to TiDB Cloud, paste the value into the **Role ARN** field, and click **Test Access**.
 
-        </div>
-        <div label="Manual setup">
+      </div>
+      <div label="Manual setup">
 
-        Create the role ARN manually:
+      Create the role ARN manually:
 
-        1. In the **Add New Role ARN** dialog, expand **Having trouble? Create Role ARN manually**, and copy the **TiDB Cloud Account ID** and **TiDB Cloud External ID**.
+      1. In the **Add New Role ARN** dialog, expand **Having trouble? Create Role ARN manually**, and copy the **TiDB Cloud Account ID** and **TiDB Cloud External ID**.
 
-        2. In the IAM console, create a policy for the export bucket. Open the [IAM console](https://console.aws.amazon.com/iam/), click **Policies**, click **Create policy**, and then click the **JSON** tab. Enter the following policy. Replace `your-bucket` with your bucket name, `your-export-prefix` with the path of the export task root within the bucket, and the sample KMS key ARN with your export key ARN. For example, for `s3://sampledata/export-261125-1600/`, use `arn:aws:s3:::sampledata/export-261125-1600/*` as the object resource.
+      2. In the IAM console, create a policy for the export bucket. Open the [IAM console](https://console.aws.amazon.com/iam/), click **Policies**, click **Create policy**, and then click the **JSON** tab. Enter the following policy. Replace `your-bucket` with your bucket name, `your-export-prefix` with the path of the export task root within the bucket, and the sample KMS key ARN with your export key ARN. For example, for `s3://sampledata/export-261125-1600/`, use `arn:aws:s3:::sampledata/export-261125-1600/*` as the object resource.
 
-            ```json
-            {
-              "Version": "2012-10-17",
-              "Statement": [
-                {
-                  "Sid": "ReadExportObjects",
-                  "Effect": "Allow",
-                  "Action": [
-                    "s3:GetObject",
-                    "s3:GetObjectVersion"
-                  ],
-                  "Resource": "arn:aws:s3:::your-bucket/your-export-prefix/*"
-                },
-                {
-                  "Sid": "ListExportBucket",
-                  "Effect": "Allow",
-                  "Action": [
-                    "s3:ListBucket"
-                  ],
-                  "Resource": "arn:aws:s3:::your-bucket"
-                },
-                {
-                  "Sid": "ReadExportKmsKey",
-                  "Effect": "Allow",
-                  "Action": [
-                    "kms:Decrypt",
-                    "kms:DescribeKey"
-                  ],
-                  "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
-                }
-              ]
-            }
-            ```
+          ```json
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "ReadExportObjects",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:GetObjectVersion"
+                ],
+                "Resource": "arn:aws:s3:::your-bucket/your-export-prefix/*"
+              },
+              {
+                "Sid": "ListExportBucket",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:ListBucket"
+                ],
+                "Resource": "arn:aws:s3:::your-bucket"
+              },
+              {
+                "Sid": "ReadExportKmsKey",
+                "Effect": "Allow",
+                "Action": [
+                  "kms:Decrypt",
+                  "kms:DescribeKey"
+                ],
+                "Resource": "arn:aws:kms:us-east-1:123456789012:key/your-kms-key-id"
+              }
+            ]
+          }
+          ```
 
-            Click **Next**, enter a policy name, and click **Create policy**.
+          Click **Next**, enter a policy name, and click **Create policy**.
 
-        3. Create a role and attach the policy:
+      3. Create a role and attach the policy:
 
-            - In the IAM console, click **Roles**, and then click **Create role**.
-            - For **Trusted entity type**, select **AWS account**.
-            - Select **Another AWS account**, and enter the TiDB Cloud account ID.
-            - Select **Require external ID**, and enter the TiDB Cloud external ID.
-            - Click **Next**, select the policy that you created, and click **Next**.
-            - Enter a role name, and click **Create role**.
+          - In the IAM console, click **Roles**, and then click **Create role**.
+          - For **Trusted entity type**, select **AWS account**.
+          - Select **Another AWS account**, and enter the TiDB Cloud account ID.
+          - Select **Require external ID**, and enter the TiDB Cloud external ID.
+          - Click **Next**, select the policy that you created, and click **Next**.
+          - Enter a role name, and click **Create role**.
 
-        4. Open the role, and copy the role ARN.
+      4. Open the role, and copy the role ARN.
 
-        5. Return to TiDB Cloud, paste the role ARN into the **Role ARN** field, and click **Test Access**.
+      5. Return to TiDB Cloud, paste the role ARN into the **Role ARN** field, and click **Test Access**.
 
-        For more information about creating a role ARN manually, see [Configure Amazon S3 access using a Role ARN](/tidb-cloud/configure-external-storage-access.md#configure-amazon-s3-access-using-a-role-arn).
+      For more information about creating a role ARN manually, see [Configure Amazon S3 access using a Role ARN](/tidb-cloud/configure-external-storage-access.md#configure-amazon-s3-access-using-a-role-arn).
 
-        </div>
-        </SimpleTab>
+      </div>
+      </SimpleTab>
 
         If you use AWS access keys, enter the access key ID and secret access key. The IAM user must have the same Amazon S3 and KMS permissions as the role. Click **Test Access**.
 
