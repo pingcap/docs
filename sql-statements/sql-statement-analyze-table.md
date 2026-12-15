@@ -25,7 +25,7 @@ AnalyzeOptionList ::=
 AnalyzeOption ( ',' AnalyzeOption )*
 
 AnalyzeOption ::=
-( NUM ( 'BUCKETS' | 'TOPN' | ( 'CMSKETCH' ( 'DEPTH' | 'WIDTH' ) ) | 'SAMPLES' ) ) | ( FLOATNUM 'SAMPLERATE' )
+( NUM ( 'BUCKETS' | 'TOPN' | ( 'CMSKETCH' ( 'DEPTH' | 'WIDTH' ) ) | 'SAMPLES' ) ) | ( FLOATNUM 'SAMPLERATE' ) | ( 'DEFAULT' ( 'BUCKETS' | 'TOPN' | 'SAMPLES' | 'SAMPLERATE' ) )
 
 AnalyzeColumnOption ::=
 ( 'ALL COLUMNS' | 'PREDICATE COLUMNS' | 'COLUMNS' ColumnNameList )
@@ -45,6 +45,8 @@ IndexNameList ::=
 PartitionNameList ::=
     Identifier ( ',' Identifier )*
 ```
+
+Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, and `SAMPLERATE`. This resets the corresponding persisted configuration, so that the current and subsequent `ANALYZE` operations use the system default again. For more information, see [Reset persisted configurations](/statistics.md#reset-persisted-configurations).
 
 ## Examples
 
