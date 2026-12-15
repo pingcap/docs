@@ -65,7 +65,7 @@ summary: TiDB Cloud is a fully-managed Database-as-a-Service (DBaaS) that brings
 
 [Back Up and Restore Data](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=byoc)
 
-[Use API (PREVIEW)](https://docs.pingcap.com/api/)
+[Use API](https://docs.pingcap.com/api/)
 
 </LearningPath>
 

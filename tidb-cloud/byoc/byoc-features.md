@@ -7,7 +7,7 @@ summary: Learn about feature support status for TiDB Cloud BYOC.
 
 This document lists the feature support status for TiDB Cloud BYOC.
 
-- ✅: **Generally available** or **in public preview**.
+- ✅: **Generally available**.
 - 🔒: **In private preview**.
 - 🚧: **Under development**.
 - ❌: **Currently not available**.
