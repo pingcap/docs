@@ -12,7 +12,7 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 **常规变更**
 
-- **TiDB Cloud Essential and Premium**
+- **TiDB Cloud Essential 和 Premium**
 
     - 通过自动表映射简化 Amazon Aurora 和 RDS 快照导入。
 
@@ -31,7 +31,7 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
       此外，[控制台审计日志](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) 还会记录文件系统控制面访问，以及用户访问 **Files** 页面时自动生成托管只读文件系统 Token 的操作。
 
-      更多信息，参见 [TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/)。
+      更多信息，参见 [TiDB Cloud Filesystem 事件](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/)。
 
 **API 变更**
 

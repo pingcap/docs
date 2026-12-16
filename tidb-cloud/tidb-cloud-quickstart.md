@@ -26,7 +26,7 @@ category: quick start
 
 3. 点击 **Create Resource**。
 
-4. 在 **Create Resource** 页面，选择 **Starter** 作为你的套餐。输入 {{{ .starter }}} 实例名称，然后选择云服务商和目标 Region。
+4. 在 **Create Resource** 页面，选择 **Starter** 作为你的套餐。输入 {{{ .starter }}} 实例名称，然后选择云服务商和目标区域。
 
 5. 点击 **Create**。你的 {{{ .starter }}} 实例将在大约 30 秒内创建完成。
 

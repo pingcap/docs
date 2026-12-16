@@ -1,15 +1,15 @@
 ---
-title: 从 Cloud Storage 将快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}
+title: 从云存储将快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}
 summary: 了解如何将导出到 Amazon S3 的 Amazon Aurora 或 RDS for MySQL 快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}。
 ---
 
-# 从 Cloud Storage 将快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}
+# 从云存储将快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}
 
 你可以将来自 Amazon Aurora MySQL 或 Amazon RDS for MySQL 的快照文件导入到 {{{ .essential }}} 或 {{{ .premium }}}。先将 AWS 中的快照导出为 Amazon S3 上的 Parquet 文件，然后再将导出的文件导入到目标 TiDB Cloud 实例中。
 
 > **Note:**
 >
-> - 对于 {{{ .starter }}}，请参见[将快照文件导入 TiDB Cloud Starter](/tidb-cloud/import-snapshot-files-serverless.md)。对于 {{{ .dedicated }}}，请参见[将快照文件导入到 {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md)。
+> - 对于 {{{ .starter }}}，请参见[将快照文件导入 {{{ .starter }}}](/tidb-cloud/import-snapshot-files-serverless.md)。对于 {{{ .dedicated }}}，请参见[将快照文件导入到 {{{ .dedicated }}}](/tidb-cloud/import-snapshot-files.md)。
 > - 快照导出仅包含表数据，不包含数据库或表结构。在导入之前，你必须先在目标 TiDB Cloud 实例中创建目标数据库和表，并确保每个目标表都是空的。
 > - 来自 Amazon Aurora MySQL 和 Amazon RDS for MySQL 的快照导出使用 AWS Key Management Service (KMS) 加密。除了 Amazon S3 权限外，TiDB Cloud 使用的 IAM role 或 IAM user 还必须对用于导出的 KMS key 具有 `kms:Decrypt` 和 `kms:DescribeKey` 权限。
 
@@ -33,7 +33,7 @@ summary: 了解如何将导出到 Amazon S3 的 Amazon Aurora 或 RDS for MySQL 
 
 ## 步骤 2. 创建目标表结构 {#step-2-create-the-target-table-schemas}
 
-由于 Aurora 和 RDS 快照导出不包含 schema 文件，TiDB Cloud 无法为你创建目标表。在导入之前，请先创建目标数据库和表，并确保它们的名称与导出文件夹结构中的源数据库名和表名一致。
+由于 Aurora 和 RDS 快照导出不包含表结构文件，TiDB Cloud 无法为你创建目标表。在导入之前，请先创建目标数据库和表，并确保它们的名称与导出文件夹结构中的源数据库名和表名一致。
 
 1. 检查从源端获取的 DDL，并根据 TiDB 兼容性进行调整。
 

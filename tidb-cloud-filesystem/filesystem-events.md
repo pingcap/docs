@@ -11,7 +11,7 @@ TiDB Cloud Filesystem 会为每个文件系统记录历史事件。*事件*用�
 
 如需查看某个文件系统的事件，请执行以下步骤：
 
-1. 在 [**File Systems**](https://tidbcloud.com/filesystems) 页面中，选择云服务提供商和 region，然后点击目标文件系统的名称进入其概览页面。
+1. 在 [**File Systems**](https://tidbcloud.com/filesystems) 页面中，选择云服务提供商和区域，然后点击目标文件系统的名称进入其概览页面。
 
     > **Tip:**
     >

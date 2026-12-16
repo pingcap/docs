@@ -17,7 +17,7 @@ aliases: ['/tidbcloud/serverless-external-storage']
 - [使用 Role ARN](#configure-amazon-s3-access-using-a-role-arn)：使用 Role ARN 访问你的 Amazon S3 bucket。
 - [使用 AWS 访问密钥](#configure-amazon-s3-access-using-an-aws-access-key)：使用 IAM 用户的访问密钥访问你的 Amazon S3 bucket。
 
-### 使用 Role ARN 配置 Amazon S3 访问
+### 使用 Role ARN 配置 Amazon S3 访问 {#configure-amazon-s3-access-using-a-role-arn}
 
 推荐使用 [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) 创建 Role ARN。请按照以下步骤创建：
 
