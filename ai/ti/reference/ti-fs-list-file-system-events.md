@@ -1,6 +1,6 @@
 ---
 title: ti fs list-file-system-events
-summary: Inspect file system change events by type, status, and author, and paginate through the change log with TiDB Cloud CLI.
+summary: Inspect file system change events by time range, type, status, and author, and paginate through the change log with TiDB Cloud CLI.
 ---
 
 # ti fs list-file-system-events
@@ -20,6 +20,8 @@ ti fs list-file-system-events
   [--status <string>]
   [--author <string>]
   [--author-contains <string>]
+  [--start-time <string>]
+  [--end-time <string>]
   [--limit <int32>]
   [--before-id <int64>]
   [--all]
@@ -36,6 +38,8 @@ ti fs list-file-system-events
 | `--status <string>` | No | Filter by `started`, `succeeded`, `failed`, `cancelled`, or `skipped`. |
 | `--author <string>` | No | Match the recorded author exactly. Examples include `apikey-<public-key>` for API key authentication, an email address such as `user@example.com` for console users, and `workspace_token` for workspace tokens. |
 | `--author-contains <string>` | No | Match a case-insensitive substring of the recorded author. |
+| `--start-time <string>` | No | Include events recorded at or after this time (inclusive). Specify a date, time, and time zone, such as `2026-12-01T00:00:00Z`. If omitted, no start time filter is applied. |
+| `--end-time <string>` | No | Include events recorded at or before this time (inclusive). Specify a date, time, and time zone, such as `2026-12-02T00:00:00Z`. If omitted, no end time filter is applied. |
 | `--limit <int32>` | No | Page size from 0 through 200. The default is `0`, which uses the service default of 50 events. |
 | `--before-id <int64>` | No | Return events older than this event ID. The default is `0`, which starts at the newest page. Negative values are rejected. |
 | `--all` | No | Retrieve all matching events across pages. `--limit` controls each page size. |
@@ -43,6 +47,10 @@ ti fs list-file-system-events
 | `--version` | No | Display version information. |
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
+
+In time values, `T` separates the date from the time, and `Z` means UTC. You can replace `Z` with a time zone offset: for example, `2026-12-01T08:00:00+08:00` represents the same time as `2026-12-01T00:00:00Z`.
+
+Use `--start-time` alone to view events at or after a specific time, or `--end-time` alone to view events at or before a specific time. When you specify both, the start time must not be later than the end time. The CLI rejects invalid timestamps and reversed ranges before sending a request.
 
 ## Event types
 
@@ -84,6 +92,16 @@ New event types can be added. To see which types your file system has recorded, 
       --file-system-id "<file-system-id>" \
       --type EventGenerateFilesystemToken,EventRevokeFilesystemToken \
       --output text
+    ```
+
+- Retrieve all events in a time range:
+
+    ```bash
+    ti fs list-file-system-events \
+      --file-system-id "<file-system-id>" \
+      --start-time "2026-12-01T00:00:00Z" \
+      --end-time "2026-12-02T00:00:00Z" \
+      --all --output text
     ```
 
 - Retrieve all events for operations performed with a specific TiDB Cloud API key pair. Replace `<public-key>` with the public key and keep the `apikey-` prefix.
