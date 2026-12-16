@@ -47,7 +47,11 @@ ti fs list-file-system-events \
   --output text
 ```
 
-The command returns up to 50 events, newest first. Each row shows when an event occurred, its type and status, who triggered it, and a summary of the change.
+> **Note:**
+>
+> Both `list-file-systems` and `list-file-system-events` use the region configured in your CLI profile. If your file system is in a different region, you need to also specify the target region with `--region "<region-code>"` in these commands.
+
+The `ti fs list-file-system-events` command returns up to 50 events, newest first. Each row shows when an event occurred, its type and status, who triggered it, and a summary of the change.
 
 Always include `--file-system-id` with this command, even if you have set `TI_FS_FILE_SYSTEM_ID`.
 
