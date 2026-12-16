@@ -57,6 +57,8 @@ To use `RETAIN CURRENT PASSWORD`:
 - Specify the new password in cleartext using `IDENTIFIED BY` or `IDENTIFIED WITH ... BY`. Both the current primary password and the new password must be non-empty.
 - The account must use `mysql_native_password`, `caching_sha2_password`, or `tidb_sm3_password`. You cannot change the authentication plugin in the same statement.
 
+Changing an account's authentication plugin removes its secondary password. Before changing the plugin, make sure applications no longer rely on the secondary password for new connections.
+
 The privileges required to retain or discard a secondary password depend on whose account you modify:
 
 - For your own account, you need at least one of these privileges: `APPLICATION_PASSWORD_ADMIN`, `CREATE USER`, or `UPDATE` on `mysql.user`.
