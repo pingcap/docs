@@ -81,7 +81,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     To enable these dimensions in TiDB Dashboard, enable **TiKV Network IO collection (multi-dimensional)**, then enable **Enable detailed TiKV IO dimensions** in the Top SQL settings panel and save the settings. Both options must be enabled on all TiKV nodes. The three dimensions replace **Order By Logical IO**, while CPU and network dimensions remain available. The **Read IOPS** dimension measures foreground RocksDB block reads, not the actual IOPS of the underlying storage device. Enabling detailed I/O dimensions increases reporting volume and storage overhead.
 
-    For more information, see [Documentation](/dashboard/top-sql.md).
+    For more information, see [Documentation](/dashboard/top-sql.md#optional-enable-detailed-tikv-io-dimensions-new-in-v859).
 
 ### Security
 
