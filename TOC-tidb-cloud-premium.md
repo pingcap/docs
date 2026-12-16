@@ -131,7 +131,7 @@
     - [从云存储导入 CSV 文件](/tidb-cloud/premium/import-csv-files-premium.md)
     - [从 Amazon S3 导入 CSV 文件](/tidb-cloud/premium/import-from-s3-premium.md)
     - [从云存储导入 Parquet 文件](/tidb-cloud/import-parquet-files-serverless.md)
-    - [从云存储导入快照文件](/tidb-cloud/import-snapshot-files-serverless.md)
+    - [从 Cloud Storage 导入快照文件](/tidb-cloud/import-snapshot-files-tidb-x.md)
     - [使用 MySQL CLI 导入](/tidb-cloud/premium/import-with-mysql-cli-premium.md)
   - 参考
     - [为 TiDB Cloud 配置外部存储访问](/tidb-cloud/configure-external-storage-access.md)

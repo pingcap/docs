@@ -111,6 +111,24 @@ CLI 不会根据文件系统数量或本地存储的凭证自动选择文件系�
 
 </SimpleTab>
 
+## 检查文件系统变更事件 {#inspect-file-system-change-events}
+
+使用变更日志检查文件系统上记录的操作，包括其状态、作者和摘要。这不同于应用程序的[日志（Journal）](/tidb-cloud-filesystem/use-filesystem-journals.md)，后者的条目由你的应用程序或代理写入。
+
+配置 TiDB Cloud API 凭证，并使用 `--file-system-id` 指定文件系统 ID。`list-file-system-events` 命令会忽略 `TI_FS_FILE_SYSTEM_ID`。文件系统 Token 不能为此命令授予权限，也不需要本地存储的文件系统 Token。
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --status failed \
+  --limit 20 \
+  --output text
+```
+
+事件按从新到旧的顺序返回。该日志记录的是状态变更，而不是每次文件读操作，也不包括在事件开始前被拒绝的每个请求。一次操作可能会分别产生 started 和 terminal 事件，因此事件数量不等于操作数量。
+
+有关类型和作者筛选以及游标分页的信息，请参见 [`ti fs list-file-system-events`](/ai/ti/reference/ti-fs-list-file-system-events.md)。
+
 ## 检查访问 {#check-access}
 
 检查 CLI 是否可以访问某个文件系统：

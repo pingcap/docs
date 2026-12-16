@@ -186,7 +186,7 @@ ti fs list-file-system-tokens \
 
 <div label="Console" value="console">
 
-要在 TiDB Cloud 控制台中替换范围受限 Token，请先[创建一个新的 Token](#generate-and-delegate-a-scoped-token)，并为其设置所需的路径、权限和过期时间。在停用旧 Token 之前，先分发并验证新 Token。然后，进入目标 Filesystem 的 **Access Tokens** 页面，找到旧 Token 所在行，点击 **...**，然后选择 **Delete**。
+要在 TiDB Cloud 控制台中替换范围受限 Token，请先[创建一个新的 Token](#generate-and-delegate-a-scoped-token)，并为其设置所需的路径、权限和过期时间。在停用旧 Token 之前，先修改应用以使用新 Token 并验证访问。然后，进入目标 Filesystem 的 **Access Tokens** 页面，找到旧 Token 所在行，点击 **...**，然后选择 **Delete**。
 
 要替换所有者 Token，请先[使用 CLI 生成另一个所有者 Token](#generate-an-owner-token)，然后再在 TiDB Cloud 控制台中删除旧 Token。
 
@@ -196,13 +196,17 @@ ti fs list-file-system-tokens \
 
 使用 [`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-token.md) 轮转文件系统 Token。
 
+为了在你修改应用期间保持旧 Token 可用，请请求一个宽限期，例如 `--grace 5m`。请在命令输出中的 `previous_expires_at` 截止时间之前完成修改。如果未授予宽限期，则会省略此字段。有关修改过程，请参见[在宽限期内修改应用](/ai/ti/reference/ti-fs-refresh-file-system-token.md#update-applications-during-the-grace-period)。
+
 当你刷新本地存储的 Token 时，CLI 会自动更新本地凭证。当你刷新通过 `--fs-token` 或 `TI_FS_TOKEN` 提供的 Token 时，CLI 会在命令输出中返回新的 Token，而不会将其存储到本地。
 
 > **Note:**
 >
 > 如果刷新请求超时，服务可能已经轮转了 Token，但没有将新值返回给你。不要使用旧 Token 重试。请使用 TiDB Cloud API 凭证生成新的所有者 Token。
 
-在停用某个 Token 之前，请先分发并验证其替代 Token。然后，使用其 token ID 回收旧 Token：
+如果你刷新了 Token，请不要通过删除它来停用旧值。这两个值共享同一个 token ID，因此删除该 Token 也会回收新值。
+
+如果你生成了一个单独的替代 Token，请修改应用以使用它并验证访问。然后，使用旧 Token 的 ID 运行以下命令来回收它。
 
 ```shell
 ti fs delete-file-system-token \

@@ -68,8 +68,6 @@ summary: 了解在 TiDB Cloud 为 TiDB X 实例引入独立项目类型后，为
 
     - `GET /api/v1beta/projects/{project_id}/clusters/{cluster_id}`
     - `DELETE /api/v1beta/projects/{project_id}/clusters/{cluster_id}`
-    - `GET /api/v1beta/projects/{project_id}/clusters/{cluster_id}/imports`
-    - `POST /api/v1beta/projects/{project_id}/clusters/{cluster_id}/imports`
 
 > **Note:**
 >

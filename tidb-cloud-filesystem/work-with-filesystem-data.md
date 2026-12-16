@@ -56,6 +56,8 @@ report.md  file  23    0
 ti fs describe-file --path /reports/report.md
 ```
 
+对于媒体文件，结果还可能包含容器和轨道元信息，例如时长、尺寸、编解码器和音频声道。有关通用和媒体特定的输出字段，请参见 [`describe-file` 输出](/ai/ti/reference/ti-fs-describe-file.md#output)。
+
 </div>
 
 </SimpleTab>
