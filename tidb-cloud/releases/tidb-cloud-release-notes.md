@@ -29,9 +29,9 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
         - The [TiDB Cloud console](https://tidbcloud.com/) now provides an **Events** page for each filesystem, where you can view file system management operations performed, including their status, when they occurred, and who triggered them.
         - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) now supports the [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) command, which lets you view recorded file system management operations and filter them by event type, status, and author.
 
-  In addition, [console audit logs](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) also record file system control plane access and the automatic generation of managed read-only file system tokens when users access the **Files** page.
+      In addition, [console audit logs](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) also record file system control plane access and the automatic generation of managed read-only file system tokens when users access the **Files** page.
 
-  For more information, see [TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/).
+      For more information, see [TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/).
 
 **API changes**
 
