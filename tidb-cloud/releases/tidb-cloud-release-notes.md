@@ -8,6 +8,39 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 15, 2026
+
+**General changes**
+
+- **TiDB Cloud Essential and Premium**
+
+    - Simplify Amazon Aurora and RDS snapshot imports with automatic table mapping.
+
+        When you import Amazon Aurora MySQL or Amazon RDS for MySQL snapshot files from Amazon S3, TiDB Cloud recognizes the source folder layout and automatically generates source-to-target table mappings. You can review the mappings before starting the import.
+
+        This feature is available for all {{{ .premium }}} instances and for {{{ .essential }}} instances running TiDB `CLOUD.202603.x` or later.
+
+        For more information, see [Import Snapshot Files from Cloud Storage into TiDB Cloud Essential or TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium).
+
+- **TiDB Cloud Filesystem**
+
+    - Support tracking TiDB Cloud Filesystem events and access.
+
+        - The [TiDB Cloud console](https://tidbcloud.com/) now provides an **Events** page for each filesystem, where you can view file system management operations performed, including their status, when they occurred, and who triggered them.
+        - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) now supports the [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) command, which lets you view recorded file system management operations and filter them by event type, status, and author.
+
+      In addition, [console audit logs](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) also record file system control plane access and the automatic generation of managed read-only file system tokens when users access the **Files** page.
+
+      For more information, see [TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/).
+
+**API changes**
+
+- Starting from December 15, 2026, TiDB Cloud no longer supports the deprecated import endpoints in TiDB Cloud API v1beta.
+
+    This change only affects the v1beta import endpoints. All other TiDB Cloud API functionality remains unaffected.
+
+    To import data via the TiDB Cloud API, use the import endpoints in [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) instead.
+
 ## December 8, 2026
 
 **General changes**
