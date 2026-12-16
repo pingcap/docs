@@ -56,6 +56,7 @@ AlterTableSpec ::=
         | TTLJobInterval EqOpt stringLit
     )
 |   'AFFINITY' EqOpt stringLit
+|   ( 'PARTITION' Identifier )? 'AFFINITY_POLICY' EqOpt stringLit
 |   PlacementPolicyOption
 
 PlacementPolicyOption ::=
@@ -184,6 +185,8 @@ The following major restrictions apply to `ALTER TABLE` in TiDB:
 - Changes of some data types (for example, some TIME, Bit, Set, Enum, and JSON types) are not supported due to the compatibility issues of the `CAST` function's behavior between TiDB and MySQL.
 
 - The `AFFINITY` option is a TiDB extension syntax. After `AFFINITY` is enabled for a table, you cannot modify the partition scheme of that table, such as adding, dropping, reorganizing, or swapping partitions. To modify the partition scheme, you must first remove `AFFINITY`.
+
+- The `AFFINITY_POLICY` option is a TiDB extension syntax (introduced in v9.0.0) used to configure the [affinity balance policy](/table-affinity.md#configure-affinity-balance-policy-new-in-v900) for a table or partition. Valid values are `'auto'` and `'fixed'` (case-insensitive), and the `=` sign in the statement is optional. This option must be executed as the sole operation in an `ALTER TABLE` statement and cannot be combined with other `ALTER TABLE` changes in the same statement (a leading `ALGORITHM = ...` clause is supported). The partition-level syntax is supported only for partitioned tables with `AFFINITY = 'partition'` enabled.
 
 - Spatial data types are not supported.
 
