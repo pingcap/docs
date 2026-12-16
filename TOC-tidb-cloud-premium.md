@@ -131,7 +131,7 @@
     - [クラウドストレージからCSVファイルをインポートする](/tidb-cloud/premium/import-csv-files-premium.md)
     - [Amazon S3からCSVファイルをインポートする](/tidb-cloud/premium/import-from-s3-premium.md)
     - [クラウドストレージからParquetファイルをインポートする](/tidb-cloud/import-parquet-files-serverless.md)
-    - [クラウドストレージからスナップショットファイルをインポートする](/tidb-cloud/import-snapshot-files-serverless.md)
+    - [Cloud Storage からスナップショットファイルをインポート](/tidb-cloud/import-snapshot-files-tidb-x.md)
     - [MySQL CLI を使用したデータのインポート](/tidb-cloud/premium/import-with-mysql-cli-premium.md)
   - 参照
     - [TiDB Cloudの外部ストレージアクセスを設定する](/tidb-cloud/configure-external-storage-access.md)

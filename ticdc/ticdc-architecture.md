@@ -274,7 +274,7 @@ TiDB Operatorを使用して既存のTiDBクラスターに新しいアーキテ
         /cdc cli changefeed pause --server=http://127.0.0.1:8301 --changefeed-id <changefeed-name>
         ```
 
-    2. クラスター設定ファイル内のTiCDCイメージバージョンを新しいアーキテクチャバージョンに更新してください。
+    2. クラスター設定ファイル内のTiCDCイメージバージョンを新しいアーキテクチャバージョンに更新し、`newarch = true`を設定してください。
 
         ```shell
         kubectl edit tc ${cluster_name} -n ${namespace}
@@ -286,6 +286,8 @@ TiDB Operatorを使用して既存のTiDBクラスターに新しいアーキテ
             baseImage: pingcap/ticdc
             version: v{{{ .ticdc-version }}}
             replicas: 3
+            config:
+              newarch = true
         ```
 
         ```shell

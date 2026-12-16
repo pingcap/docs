@@ -8,6 +8,39 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 このページには、2026年の[TiDB Cloud](https://www.pingcap.com/tidb-cloud/)のリリースノートが掲載されています。
 
+## 2026年12月15日 {#december-15-2026}
+
+**一般的な変更**
+
+- **TiDB Cloud Essential and Premium**
+
+    - 自動テーブルマッピングにより、Amazon Aurora および RDS のスナップショットのインポートを簡素化しました。
+
+        Amazon S3 から Amazon Aurora MySQL または Amazon RDS for MySQL のスナップショットファイルをインポートすると、TiDB Cloud がソースフォルダのレイアウトを認識し、ソースからターゲットへのテーブルマッピングを自動的に生成します。インポートを開始する前に、マッピングを確認できます。
+
+        この機能は、すべての {{{ .premium }}} インスタンス、および TiDB `CLOUD.202603.x` 以降を実行する {{{ .essential }}} インスタンスで利用できます。
+
+        詳細は、[Import Snapshot Files from Cloud Storage into TiDB Cloud Essential or TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium) を参照してください。
+
+- **TiDB Cloud Filesystem**
+
+    - TiDB Cloud Filesystem のイベントとアクセスの追跡をサポートしました。
+
+        - [TiDB Cloud コンソール](https://tidbcloud.com/) で、各ファイルシステムに **Events** ページが提供されるようになりました。このページでは、実行されたファイルシステム管理操作について、そのステータス、発生時刻、実行者を確認できます。
+        - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) で [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) コマンドがサポートされるようになりました。これにより、記録されたファイルシステム管理操作を表示し、イベントタイプ、ステータス、作成者でフィルタリングできます。
+
+      さらに、[コンソール監査ログ](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) には、ファイルシステムのコントロールプレーンへのアクセスと、ユーザーが **Files** ページにアクセスした際の管理対象読み取り専用ファイルシステムトークンの自動生成も記録されます。
+
+      詳細は、[TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/) を参照してください。
+
+**API の変更**
+
+- 2026年12月15日以降、TiDB Cloud は TiDB Cloud API v1beta の非推奨のインポートエンドポイントをサポートしなくなりました。
+
+    この変更の影響を受けるのは v1beta のインポートエンドポイントのみです。TiDB Cloud API のその他すべての機能には影響ありません。
+
+    TiDB Cloud API 経由でデータをインポートするには、代わりに [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) のインポートエンドポイントを使用してください。
+
 ## 2026年12月8日 {#december-8-2026}
 
 **一般的な変更**

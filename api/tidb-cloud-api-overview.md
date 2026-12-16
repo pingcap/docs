@@ -22,4 +22,4 @@ TiDB Cloud APIは、以下のバージョンで利用可能です。
 
 - [v1beta2](/api/tidb-cloud-api-v1beta2.md) ： TiDB Cloud Essentialインスタンス（TiDBバージョン`CLOUD.202603.x`以降を実行）とTiDB Cloud Premiumインスタンスを管理します。
 - [v1beta1](/api/tidb-cloud-api-v1beta1.md) ： TiDB Cloud Essentialインスタンス（TiDB v8.5.3以前を実行）、TiDB Cloud Starterインスタンス、およびTiDB Cloud Dedicatedクラスター、ならびに課金、Data Service、およびIAMリソースを管理します。
-- [v1beta](/api/tidb-cloud-api-v1beta.md) : TiDB Cloud Dedicatedクラスターのプロジェクト、クラスター、バックアップ、インポート、リストアを管理します。
+- [v1beta](/api/tidb-cloud-api-v1beta.md) : TiDB Cloud Dedicatedクラスターのプロジェクト、クラスター、バックアップ、リストアを管理します。

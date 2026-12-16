@@ -110,7 +110,7 @@ tiup br backup full \
 
 TiDB v7.5.0以降、 `br`コマンドラインツールに`--ignore-stats`パラメーターが導入されました。このパラメーターを`false`に設定すると、 `br`コマンドラインツールは列、インデックス、およびテーブルの統計情報のバックアップをサポートします。この場合、バックアップから復元されたTiDBデータベースの統計情報収集タスクを手動で実行したり、自動収集タスクの完了を待ったりする必要はありません。この機能により、データベースのメンテナンス作業が簡素化され、クエリパフォーマンスが向上します。
 
-このパラメーターを`false`に設定しない場合、 `br`コマンドラインツールはデフォルト設定の`--ignore-stats=true`を使用します。つまり、データのバックアップ中に統計はバックアップされません。
+`--ignore-stats`パラメーターのデフォルト値は`true`です。つまり、BRはデフォルトでは統計情報をJSONとしてエクスポートしません。このパラメーターは、フルバックアップにおける統計テーブルデータのバックアップを制御しません。以下で説明する条件を満たす場合、BRはこれらのテーブルを物理的に復元できます。
 
 以下は、クラスタースナップショットデータをバックアップし、テーブル統計を`--ignore-stats=false`でバックアップする例です。
 
@@ -131,7 +131,7 @@ tiup br restore full \
 >
 > v8.5.5以降、パラメーター`--load-stats`を`false`に設定すると、 BRは復元されたテーブルの統計情報をテーブル`mysql.stats_meta`に書き込まなくなります。復元が完了したら、SQL文[`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md)を手動で実行して関連する統計情報を更新できます。
 
-バックアップと復元機能は、データをバックアップする際に、統計情報をJSON形式で`backupmeta`ファイルに保存します。データを復元する際には、JSON形式の統計情報をクラスターに読み込みます。詳細については、 [LOAD STATS](/sql-statements/sql-statement-load-stats.md)を参照してください。
+論理インポートの場合、バックアップ時に`--ignore-stats=false`を設定すると、BRは統計情報をJSON形式でバックアップに含めます。復元時に、BRはJSON形式の統計情報をクラスターにインポートします。詳細については、 [LOAD STATS](/sql-statements/sql-statement-load-stats.md)を参照してください。
 
 v8.5.5以降、 BRは`--fast-load-sys-tables`パラメーターを導入し、デフォルトで有効になっています。`br`コマンドラインツールを使用して新しいクラスターにデータを復元する場合、上流クラスターと下流クラスター間のテーブルとパーティションのIDを再利用できる場合（そうでない場合、 BRは自動的に統計の論理的なロードにフォールバックします）、 `--fast-load-sys-tables`を有効にすると、 BRはまず統計関連のシステムテーブルを一時システムデータベース`__TiDB_BR_Temporary_mysql`に復元し、次に`RENAME TABLE`文を使用してこれらのテーブルを`mysql`データベース内の対応するテーブルとアトミックにスワップします。
 
@@ -182,7 +182,7 @@ tiup br restore full \
 
 上記のコマンドでは、次のようになります。
 
-- `--with-sys-table` : BR は、アカウント権限データ、SQL バインディング、統計情報など、**一部のシステムテーブルのデータ**を復元します（ [統計のバックアップ](/br/br-snapshot-manual.md#back-up-statistics)を参照）。ただし、統計テーブル（ `mysql.stat_*` ）とシステム変数テーブル（ `mysql.tidb`および`mysql.global_variables` ）は復元されません。詳細については、 [`mysql`スキーマ内のテーブルを復元する](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema)を参照してください。
+- `--with-sys-table` : BR は、アカウント権限データやSQL バインディングを含む**一部のシステムテーブルのデータ**を復元しますが、システム変数テーブル（ `mysql.tidb`および`mysql.global_variables` ）は除外されます。`--load-stats`オプションのデフォルト値は`true`で、 `--with-sys-table`とは独立して、バックアップから統計情報を復元するかどうかを制御します。論理インポートでは、バックアップ時に`--ignore-stats=false`を設定する必要があります。詳細については、 [統計のバックアップ](#back-up-statistics)および[`mysql`スキーマ内のテーブルを復元する](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema)を参照してください。
 - `--ratelimit` : 復元タスクを実行する**TiKVあたりの**最大速度。単位はMiB/sです。
 - `--log-file` : `br`ログが書き込まれる対象ファイル。
 

@@ -56,6 +56,8 @@ report.md  file  23    0
 ti fs describe-file --path /reports/report.md
 ```
 
+メディアファイルの場合、結果には再生時間、寸法、コーデック、音声チャンネルなどのコンテナおよびトラックのメタデータも含まれることがあります。一般的な出力フィールドとメディア固有の出力フィールドについては、[`describe-file` の出力](/ai/ti/reference/ti-fs-describe-file.md#output)を参照してください。
+
 </div>
 
 </SimpleTab>
