@@ -122,11 +122,7 @@ Other:
 
 ## Message format
 
-<<<<<<< HEAD
-In the Simple protocol, each message contains only one event. The Simple protocol supports encoding messages in JSON and Avro formats. This document uses JSON format as an example. For Avro format messages, their fields and meanings are the same as those in JSON format messages, but the encoding format is different. For details about the Avro format, see [Simple Protocol Avro Schema](https://github.com/pingcap/tiflow/blob/release-8.5/pkg/sink/codec/simple/message.json).
-=======
-In the Simple protocol, each message contains only one event. The Simple protocol supports encoding messages in JSON and Avro formats. This document uses JSON format as an example. Except for the optional JSON-only `startTs` field, Avro messages have the same fields and meanings as JSON messages, with a different encoding format. For details about the Avro format, see [Simple Protocol Avro Schema](https://github.com/pingcap/tiflow/blob/master/pkg/sink/codec/simple/message.json).
->>>>>>> 08f867d50b (ticdc: document transaction start TSO in Debezium and Simple (#23614))
+In the Simple protocol, each message contains only one event. The Simple protocol supports encoding messages in JSON and Avro formats. This document uses JSON format as an example. Except for the optional JSON-only `startTs` field, Avro messages have the same fields and meanings as JSON messages, with a different encoding format. For details about the Avro format, see [Simple Protocol Avro Schema](https://github.com/pingcap/tiflow/blob/release-8.5/pkg/sink/codec/simple/message.json).
 
 ### DDL
 
