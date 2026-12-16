@@ -14,7 +14,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 - **TiDB Cloud Essential and Premium**
 
-    - **Simplify Amazon Aurora and RDS snapshot imports with automatic table mapping.**
+    - Simplify Amazon Aurora and RDS snapshot imports with automatic table mapping.
 
         When you import Amazon Aurora MySQL or Amazon RDS for MySQL snapshot files from Amazon S3, TiDB Cloud recognizes the source folder layout and automatically generates source-to-target table mappings. You can review the mappings before starting the import.
 
