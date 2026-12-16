@@ -39,7 +39,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
     This change only affects the v1beta import endpoints. All other TiDB Cloud API functionality remains unaffected.
 
-    To import data via the TiDB Cloud API, use the import endpoints in [TiDB Cloud API v1beta1](https://docs.pingcap.com/tidbcloud/api/v1beta1/dedicated/#tag/Import) instead.
+    To import data via the TiDB Cloud API, use the import endpoints in [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) instead.
 
 ## December 8, 2026
 
