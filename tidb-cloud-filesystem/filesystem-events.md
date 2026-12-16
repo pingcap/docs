@@ -25,7 +25,13 @@ To view the events for a file system, take the following steps:
 
 2. In the left navigation pane, click **Events**.
 
-The page shows events from the last 2 days by default. You can filter events as needed.
+The page shows events from the last 2 days by default. You can filter events by type, status, who triggered them, and time range.
+
+To specify a custom time range, do the following:
+
+1. Open the time range menu, which shows **Past 2 days** by default, and select **Custom**.
+2. Set the **Start** and **End** dates and times. Check the time zone information shown at the bottom of the menu.
+3. Click **Apply** to view events for that time range.
 
 </div>
 
@@ -60,6 +66,21 @@ You can narrow the results further by adding filters:
 - To show events triggered by a specific user, use `--author "user@example.com"` to match the recorded email address exactly, or `--author-contains "example.com"` to match part of it without regard to case.
 
 To retrieve all matching events instead of only the first page, add `--all` to your command.
+
+To view events for a specific time range, use `--start-time` and `--end-time`. For example:
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --start-time "2026-12-01T00:00:00Z" \
+  --end-time "2026-12-02T00:00:00Z" \
+  --all \
+  --output text
+```
+
+Specify the date and time as shown in the example: `T` separates the date from the time, and `Z` means UTC. To use another time zone, replace `Z` with its offset. For example, `2026-12-01T08:00:00+08:00` represents the same time as `2026-12-01T00:00:00Z`.
+
+Use `--start-time` alone to view events at or after a specific time, or `--end-time` alone to view events at or before a specific time. When you specify both, the start time must not be later than the end time.
 
 For the full list of filters, page size options, and manual pagination instructions, see the [`list-file-system-events` reference](/ai/ti/reference/ti-fs-list-file-system-events.md).
 
