@@ -12,13 +12,13 @@ This statement changes an existing user inside the TiDB privilege system. In the
 
 ```ebnf+diagram
 AlterUserStmt ::=
-    'ALTER' 'USER' IfExists (UserSpecList RequireClauseOpt ConnectionOptions PasswordOption LockOption AttributeOption | 'USER' '(' ')' 'IDENTIFIED' 'BY' AuthString) ResourceGroupNameOption
+    'ALTER' 'USER' IfExists (UserSpecList RequireClauseOpt ConnectionOptions PasswordOption LockOption AttributeOption ResourceGroupNameOption | 'USER' '(' ')' ( 'IDENTIFIED' 'BY' AuthString RetainCurrentPassword? | 'DISCARD' 'OLD' 'PASSWORD' ))
 
 UserSpecList ::=
     UserSpec ( ',' UserSpec )*
 
 UserSpec ::=
-    Username ( AuthOption DualPasswordOption? | DualPasswordOption )?
+    Username ( AuthOption | AuthOptionWithPassword RetainCurrentPassword | 'DISCARD' 'OLD' 'PASSWORD' )
 
 Username ::=
     StringName ('@' StringName | singleAtIdentifier)? | 'CURRENT_USER' OptionalBraces
@@ -26,8 +26,11 @@ Username ::=
 AuthOption ::=
     ( 'IDENTIFIED' ( 'BY' ( AuthString | 'PASSWORD' HashString ) | 'WITH' StringName ( 'BY' AuthString | 'AS' HashString )? ) )?
 
-DualPasswordOption ::=
-    'RETAIN' 'CURRENT' 'PASSWORD' | 'DISCARD' 'OLD' 'PASSWORD'
+AuthOptionWithPassword ::=
+    'IDENTIFIED' ( 'BY' AuthString | 'WITH' StringName 'BY' AuthString )
+
+RetainCurrentPassword ::=
+    'RETAIN' 'CURRENT' 'PASSWORD'
 
 ConnectionOptions ::=
     ( 'WITH' 'MAX_USER_CONNECTIONS' N )?
@@ -45,7 +48,19 @@ RequireClauseOpt ::= ('REQUIRE' ('NONE' | 'SSL' | 'X509' | RequireListElement ('
 RequireListElement ::= 'ISSUER' Issuer | 'SUBJECT' Subject | 'CIPHER' Cipher | 'SAN' SAN | 'TOKEN_ISSUER' TokenIssuer
 ```
 
-To rotate a password without immediately invalidating the old password, use `RETAIN CURRENT PASSWORD` to keep the current password as a secondary password, and use `DISCARD OLD PASSWORD` to remove the retained secondary password later. The `RETAIN CURRENT PASSWORD` clause requires a cleartext password in the same `ALTER USER` user specification.
+### Dual passwords
+
+Dual passwords let applications switch to a new password while the old password remains valid. Use `RETAIN CURRENT PASSWORD` when setting a new password to keep the current password as a secondary password. After all applications have switched to the new password, use `DISCARD OLD PASSWORD` to remove the secondary password. If a secondary password already exists, `RETAIN CURRENT PASSWORD` replaces it with the current primary password.
+
+To use `RETAIN CURRENT PASSWORD`:
+
+- Specify the new password in cleartext using `IDENTIFIED BY` or `IDENTIFIED WITH ... BY`. Both the current primary password and the new password must be non-empty.
+- The account must use `mysql_native_password`, `caching_sha2_password`, or `tidb_sm3_password`. You cannot change the authentication plugin in the same statement.
+
+The privileges required to retain or discard a secondary password depend on whose account you modify:
+
+- For your own account, you need at least one of these privileges: `APPLICATION_PASSWORD_ADMIN`, `CREATE USER`, or `UPDATE` on `mysql.user`.
+- For another account, you need `CREATE USER` or `UPDATE` on `mysql.user`. `APPLICATION_PASSWORD_ADMIN` alone is insufficient.
 
 ## Examples
 
@@ -83,21 +98,11 @@ Retain the current password for `newuser` as a secondary password while setting 
 
 ```sql
 ALTER USER 'newuser' IDENTIFIED BY 'newnewpassword-2' RETAIN CURRENT PASSWORD;
-SELECT JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL FROM mysql.user WHERE User = 'newuser';
 ```
 
-```sql
-+------------------------------------------------------------------------------+
-| JSON_EXTRACT(User_attributes, '$.additional_password') IS NOT NULL           |
-+------------------------------------------------------------------------------+
-| 1                                                                            |
-+------------------------------------------------------------------------------+
-1 row in set (0.00 sec)
-```
+Both `newnewpassword` and `newnewpassword-2` can now be used to connect as `newuser`. [`SHOW CREATE USER`](/sql-statements/sql-statement-show-create-user.md) displays only the primary password hash; it does not show the secondary password.
 
-In this case, the retained secondary password is stored in `mysql.user.User_attributes.$.additional_password`. `SHOW CREATE USER` displays only the current primary password.
-
-Remove the retained secondary password for `newuser`:
+After all applications have switched to `newnewpassword-2`, remove the secondary password:
 
 ```sql
 ALTER USER 'newuser' DISCARD OLD PASSWORD;
@@ -106,6 +111,8 @@ ALTER USER 'newuser' DISCARD OLD PASSWORD;
 ```
 Query OK, 0 rows affected (0.02 sec)
 ```
+
+The old password, `newnewpassword`, can no longer be used for new connections.
 
 Lock the user `newuser`:
 
