@@ -24,31 +24,16 @@ category: quick start
 
     デフォルトでは[**My TiDB**](https://tidbcloud.com/tidbs)ページが表示されます。
 
-3. 新規サインアップユーザーの場合、 TiDB Cloud は`Cluster0`という名前のデフォルトの{{{ .starter }}} クラスターを自動的に作成します。
+3. **Create Resource**をクリックします。
 
-    - このデフォルトクラスターでTiDB Cloud機能をすぐに試すには、 [ステップ2: SQL エディターを試す](#step-2-try-sql-editor)に進みます。
-    - 独自に新しい{{{ .starter }}} クラスターを作成するには、次の手順に従います。
+4. **Create Resource**ページで、プランとして**Starter**を選択します。{{{ .starter }}} インスタンスの名前を入力し、クラウドプロバイダーとターゲットリージョンを選択します。
 
-        1. **Create Resource**をクリックします。
-        2. **Create Resource**ページでは、デフォルトで**Starter**が選択されています。{{{ .starter }}} インスタンスの名前を入力し、クラウドプロバイダーとターゲットリージョンを選択して、 **Create**をクリックします。{{{ .starter }}} インスタンスは約30秒で作成されます。
+5. **Create**をクリックします。{{{ .starter }}} インスタンスは約30秒で作成されます。
 
-        <CustomContent language="en,zh">
-
-        > **Note**
-        >
-        > - 現在、 {{{ .starter }}}はAWSで一般公開されており、Alibaba Cloudではパブリックプレビュー中です。このドキュメントの以降の手順では、AWSを例に説明します。
-        > - TiDB Cloudはフルマネージドサービスです。PingCAPが基盤となるクラウドインフラストラクチャを運用および管理します。基盤となるリソースには、TiDB Cloudコンソールを通じてのみアクセスできます。
-
-        </CustomContent>
-
-        <CustomContent language="ja">
-
-        > **Note**
-        >
-        > - 現在、 {{{ .starter }}}はAWSで一般公開されています。このドキュメントの以降の手順では、AWSを例に説明します。
-        > - TiDB Cloudはフルマネージドサービスです。PingCAPが基盤となるクラウドインフラストラクチャを運用および管理します。基盤となるリソースには、TiDB Cloudコンソールを通じてのみアクセスできます。
-
-        </CustomContent>
+    > **Note**
+    >
+    > - {{{ .starter }}}はAWS<CustomContent language="en,zh">およびAlibaba Cloudでパブリックプレビュー</CustomContent>で一般提供されています。このドキュメントの以降の手順では、AWSを例として使用します。
+    > - TiDB Cloudはフルマネージドサービスです。PingCAPが基盤となるクラウドインフラストラクチャを運用および管理します。基盤となるリソースには、TiDB Cloudコンソールを通じてのみアクセスできます。
 
 ## ステップ2: SQL エディターを試す {#step-2-try-sql-editor}
 

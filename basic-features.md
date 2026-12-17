@@ -230,14 +230,14 @@ summary: TiDBの機能概要について学びましょう。
 
 | Security                                                                             | 8.5 | 8.1 | 7.5 | 7.1 | 6.5 | 6.1 | 5.4 |
 | ------------------------------------------------------------------------------------ | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [透過型レイヤーセキュリティ（TLS）](/enable-tls-between-clients-and-servers.md)                     |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
+| [トランスポート層セキュリティ（TLS）](/enable-tls-between-clients-and-servers.md)                     |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
 | [保存時の暗号化（TDE）](/encryption-at-rest.md)                                               |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
 | [役割ベース認証（RBAC）](/role-based-access-control.md)                                       |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
 | [証明書ベースの認証](/certificate-authentication.md)                                          |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
 | [`caching_sha2_password`認証](/system-variables.md#default_authentication_plugin)      |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |
 | [`tidb_sm3_password`認証](/system-variables.md#default_authentication_plugin)          |  Y  |  Y  |  Y  |  Y  |  Y  |  N  |  N  |
 | [`tidb_auth_token`認証](/security-compatibility-with-mysql.md#tidb_auth_token)         |  Y  |  Y  |  Y  |  Y  |  Y  |  N  |  N  |
-| [`authentication_ldap_sasl`認証](/system-variables.md#default_authentication_plugin)   |  Y  |  Y  |  Y  |  N  |  N  |  N  |  N  |
+| [`authentication_ldap_sasl`認証](/system-variables.md#default_authentication_plugin)   |  Y  |  Y  |  Y  |  Y  |  N  |  N  |  N  |
 | [`authentication_ldap_simple`認証](/system-variables.md#default_authentication_plugin) |  Y  |  Y  |  Y  |  Y  |  N  |  N  |  N  |
 | [パスワード管理](/password-management.md)                                                   |  Y  |  Y  |  Y  |  Y  |  Y  |  N  |  N  |
 | [MySQL互換の`GRANT`システム](/privilege-management.md)                                      |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |  Y  |

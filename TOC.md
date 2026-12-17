@@ -225,7 +225,7 @@
   - 診断方法
     - [SQL診断](/information-schema/information-schema-sql-diagnostics.md)
     - [ステートメントサマリーテーブル](/statement-summary-tables.md)
-    - [Top SQL を使用して高コストクエリを特定する](/dashboard/top-sql.md)
+    - [Top SQL を使用して高コストのクエリを特定する](/dashboard/top-sql.md)
     - [ログを使用して高負荷なクエリを特定する](/identify-expensive-queries.md)
     - [クラスターのオンサイト情報を保存および復元する](/sql-plan-replayer.md)
     - [TiKVにおけるステイル読み取りとsafe-tsの理解](/troubleshoot-stale-read.md)
@@ -365,6 +365,7 @@
         - [tiup cluster clean](/tiup/tiup-component-cluster-clean.md)
         - [tiup cluster deploy](/tiup/tiup-component-cluster-deploy.md)
         - [tiup cluster destroy](/tiup/tiup-component-cluster-destroy.md)
+        - [tiup cluster detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md)
         - [tiup cluster disable](/tiup/tiup-component-cluster-disable.md)
         - [tiup cluster display](/tiup/tiup-component-cluster-display.md)
         - [tiup cluster edit-config](/tiup/tiup-component-cluster-edit-config.md)

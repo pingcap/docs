@@ -68,8 +68,6 @@ summary: TiDB Cloud が TiDB X インスタンス向けに個別のプロジェ�
 
     - `GET /api/v1beta/projects/{project_id}/clusters/{cluster_id}`
     - `DELETE /api/v1beta/projects/{project_id}/clusters/{cluster_id}`
-    - `GET /api/v1beta/projects/{project_id}/clusters/{cluster_id}/imports`
-    - `POST /api/v1beta/projects/{project_id}/clusters/{cluster_id}/imports`
 
 > **Note:**
 >

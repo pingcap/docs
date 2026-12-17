@@ -175,6 +175,8 @@ TiDB Cloudコンソールから組織のコンソール監査ログをエクス�
 | ConnectBranchGitHub | {{{ .starter }}} または{{{ .essential }}} インスタンスをGitHubリポジトリに接続してブランチ統合を有効にする                                   |
 | DisconnectBranchGitHub | {{{ .starter }}} または{{{ .essential }}} インスタンスを GitHub リポジトリから切断してブランチ統合を無効にする                           |
 | UpdateAuthenticationMethod | Cloud Organization SSO の認証方法を更新する                                    |
+| FSControlPlaneAccess | ファイルシステムのコントロールプレーンにアクセスする |
+| ApplyFSWorkspaceManagedToken | コンソールの Files ページにアクセスするときに、管理された読み取り専用ファイルシステムトークンを生成する    |
 
 ## コンソール監査ログフィールド {#console-audit-log-fields}
 
