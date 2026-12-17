@@ -1,15 +1,15 @@
 ---
-title: TiDB Cloud Premium Sysbench Performance Report v26.3.99
-summary: Explore the Sysbench test environment, procedures, and performance results for TiDB Cloud Premium v26.3.99 on AWS Graviton4.
+title: TiDB Cloud Premium Sysbench Performance Report for TiDB-X-CLOUD.202603.1
+summary: Explore the Sysbench test environment, procedures, and performance results for TiDB Cloud Premium running TiDB-X-CLOUD.202603.1.
 ---
 
-# TiDB Cloud Premium Sysbench Performance Report v26.3.99
+# TiDB Cloud Premium Sysbench Performance Report for TiDB-X-CLOUD.202603.1
 
-This document provides the Sysbench performance test steps and results for TiDB Cloud Premium v26.3.99.
+This document provides the Sysbench performance test steps and results for TiDB Cloud Premium running TiDB-X-CLOUD.202603.1.
 
 ## Test overview
 
-These tests demonstrate the Sysbench performance of TiDB Cloud Premium v26.3.99 in online transaction processing (OLTP) scenarios.
+These tests demonstrate the Sysbench performance of TiDB Cloud Premium running TiDB-X-CLOUD.202603.1 in online transaction processing (OLTP) scenarios.
 
 ## Test environment
 

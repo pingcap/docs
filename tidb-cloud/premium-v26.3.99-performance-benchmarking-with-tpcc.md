@@ -1,15 +1,15 @@
 ---
-title: TiDB Cloud Premium TPC-C Performance Report v26.3.99
-summary: Explore the TPC-C test environment, procedures, and performance results for TiDB Cloud Premium v26.3.99 on AWS Graviton4.
+title: TiDB Cloud Premium TPC-C Performance Report for TiDB-X-CLOUD.202603.1
+summary: Explore the TPC-C test environment, procedures, and performance results for TiDB Cloud Premium running TiDB-X-CLOUD.202603.1.
 ---
 
-# TiDB Cloud Premium TPC-C Performance Report v26.3.99
+# TiDB Cloud Premium TPC-C Performance Report for TiDB-X-CLOUD.202603.1
 
-This document provides the TPC-C performance test steps and results for TiDB Cloud Premium v26.3.99.
+This document provides the TPC-C performance test steps and results for TiDB Cloud Premium running TiDB-X-CLOUD.202603.1.
 
 ## Test overview
 
-These tests demonstrate the TPC-C performance of TiDB Cloud Premium v26.3.99 in online transaction processing (OLTP) scenarios.
+These tests demonstrate the TPC-C performance of TiDB Cloud Premium running TiDB-X-CLOUD.202603.1 in online transaction processing (OLTP) scenarios.
 
 ## Test environment
 
@@ -54,35 +54,50 @@ printf '\n'
 ```
 
 1. In the [TiDB Cloud console](https://tidbcloud.com/), create a TiDB Cloud Premium cluster that meets the [test environment](#test-environment) requirements.
-2. Use BR to restore the pre-generated dataset to the `tpcc` database. The dataset contains 1,000 warehouses and uses clustered indexes. The reported tests restored this dataset rather than running `go-tpc prepare`.
+2. On the benchmark executor, connect to the cluster and create an empty database named `tpcc`.
 
-    The following command runs inside the BR Job container in the cluster namespace. It requires access to the benchmark S3 bucket, the internal PD endpoint, and the mounted client certificates. Set `${BACKUP_BUCKET}` and `${BACKUP_PREFIX}` to the S3 bucket and backup prefix for the pre-generated dataset. Set `${ACCESS_KEY}`, `${SECRET_KEY}`, and `${KEYSPACE_NAME}` to the values for the test environment. Replace `/path/to/client-key.pem`, `/path/to/ca.pem`, and `/path/to/client.pem` with the paths to the client private key, CA certificate, and client certificate mounted in the BR container, respectively.
-
-    ```shell
-    ./br restore db \
-      --db tpcc \
-      --storage "s3://${BACKUP_BUCKET}/${BACKUP_PREFIX}?access-key=${ACCESS_KEY}&secret-access-key=${SECRET_KEY}" \
-      --pd "db-pd:2379" \
-      --send-credentials-to-tikv=true \
-      --keyspace-name="${KEYSPACE_NAME}" \
-      --with-sys-table=false \
-      --check-requirements=false \
-      --checksum=false \
-      --key /path/to/client-key.pem \
-      --ca /path/to/ca.pem \
-      --cert /path/to/client.pem
+    ```sql
+    CREATE DATABASE tpcc;
     ```
 
-    This command describes the internal benchmark setup and requires access to that environment. After restoring the data, wait until the Regions are healthy.
+3. Install go-tpc on the benchmark executor:
 
-3. Run `ANALYZE TABLE` to collect statistics for the test tables, and warm up the cluster.
-4. Run the following command to stress test the cluster. Set `${HOST}` to your actual host. Use the `PASSWORD` variable set earlier. Set `${THREAD}` to `100`, `200`, and `400` in separate tests. Each test at a given concurrency level lasts two hours.
+    ```shell
+    curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/pingcap/go-tpc/master/install.sh | sh
+    ```
+
+4. Run the following command to generate 1,000 warehouses in the `tpcc` database. Set `${HOST}` to your cluster host and `${PREPARE_THREADS}` to the number of threads to use for loading data. Use the `PASSWORD` variable set earlier.
+
+    ```shell
+    go-tpc tpcc --host "${HOST}" -P 4000 --warehouses 1000 prepare -D tpcc -T "${PREPARE_THREADS}" -p "${PASSWORD}" --use-clustered-index=true
+    ```
+
+    The `--use-clustered-index=true` option explicitly creates clustered primary keys, matching the index type used in the reported tests. This option is enabled by default in go-tpc, so no additional `tidb_enable_clustered_index` setting is required. Let data preparation and its consistency checks complete before proceeding.
+
+    The reported tests restored a pre-generated 1,000-warehouse dataset using BR in the internal benchmark environment. The `prepare` command provides a customer-accessible way to generate a dataset with the same warehouse count and clustered primary keys; it does not reproduce the original backup.
+
+5. Collect statistics for the test tables, and warm up the cluster. In a SQL connection to the cluster, run:
+
+    ```sql
+    USE tpcc;
+    ANALYZE TABLE customer;
+    ANALYZE TABLE district;
+    ANALYZE TABLE history;
+    ANALYZE TABLE item;
+    ANALYZE TABLE new_order;
+    ANALYZE TABLE order_line;
+    ANALYZE TABLE orders;
+    ANALYZE TABLE stock;
+    ANALYZE TABLE warehouse;
+    ```
+
+6. Run the following command to stress test the cluster. Set `${HOST}` to your actual host. Use the `PASSWORD` variable set earlier. Set `${THREAD}` to `100`, `200`, and `400` in separate tests. Each test at a given concurrency level lasts two hours.
 
     ```shell
     go-tpc tpcc --host ${HOST} -P 4000 --warehouses 1000 run -D tpcc -T ${THREAD} --time 2h0m0s -p "${PASSWORD}" --ignore-error
     ```
 
-5. Extract the tpmC value for `NEW_ORDER` from the results.
+7. Extract the tpmC value for `NEW_ORDER` from the results.
 
     The tpmC metric measures the number of NewOrder transactions processed per minute.
 

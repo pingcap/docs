@@ -493,7 +493,7 @@
   - [Troubleshoot Inconsistency Between Data and Indexes](/troubleshoot-data-inconsistency-errors.md)
   - [Notifications](/tidb-cloud/notifications.md)
   - Benchmarks
-    - v26.3.99
+    - TiDB-X-CLOUD.202603.1
       - [TPC-C Performance Test Report](/tidb-cloud/premium-v26.3.99-performance-benchmarking-with-tpcc.md)
       - [Sysbench Performance Test Report](/tidb-cloud/premium-v26.3.99-performance-benchmarking-with-sysbench.md)
 - Support Plan
