@@ -345,9 +345,9 @@ To list the optimizer settings that TiDB consults when it optimizes a statement,
 The following is an example:
 
 ```sql
-CREATE TABLE t1 (a INT, b INT, c INT, KEY(a), KEY(b));
+CREATE TABLE t2 (a INT, b INT, c INT, KEY(a), KEY(b));
 SET tidb_opt_index_scan_cost_factor = 2;
-EXPLAIN FORMAT = "vars" SELECT * FROM t1 WHERE b = 1 ORDER BY a LIMIT 5;
+EXPLAIN FORMAT = "vars" SELECT * FROM t2 WHERE b = 1 ORDER BY a LIMIT 5;
 ```
 
 ```sql
