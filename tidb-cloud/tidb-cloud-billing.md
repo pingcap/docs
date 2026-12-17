@@ -11,29 +11,49 @@ TiDB Cloud charges according to the resources that you consume.
 
 ### Pricing for TiDB Cloud Dedicated
 
+<CustomContent language="en,zh">
+
 See [TiDB Cloud Dedicated Pricing Details](https://www.pingcap.com/tidb-dedicated-pricing-details/).
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+See [TiDB Cloud Dedicated Pricing Details](https://pingcap.co.jp/tidb-dedicated-pricing-details/).
+
+</CustomContent>
 
 ### Pricing for {{{ .starter }}} {#pricing-for-starter}
 
+<CustomContent language="en,zh">
+
 See [{{{ .starter }}} Pricing Details](https://www.pingcap.com/tidb-cloud-starter-pricing-details/).
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+See [{{{ .starter }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-starter-pricing-details/).
+
+</CustomContent>
 
 ### Pricing for {{{ .essential }}} {#pricing-for-essential}
 
-For {{{ .essential }}}, you are charged based on the number of provisioned Request Capacity Units (RCUs), **not** on the actual usage by your application. See [{{{ .essential }}} Pricing Details](https://www.pingcap.com/tidb-cloud-essential-pricing-details/).
+For {{{ .essential }}}, you are charged based on the number of provisioned Request Capacity Units (RCUs), **not** on the actual usage by your application. <CustomContent language="en,zh">See [{{{ .essential }}} Pricing Details](https://www.pingcap.com/tidb-cloud-essential-pricing-details/).</CustomContent><CustomContent language="ja">See [{{{ .essential }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-essential-pricing-details/).</CustomContent>
 
 ### Pricing for {{{ .premium }}} {#pricing-for-premium}
 
-For {{{ .premium }}}, you are billed based on the actual [Request Capacity Unit (RCU)](/tidb-cloud/tidb-cloud-glossary.md#request-capacity-unit-rcu) consumption and the storage that you actually use, rather than the underlying backend nodes or provisioned disk size. See [{{{ .premium }}} Pricing Details](https://www.pingcap.com/tidb-cloud-premium-pricing-details/).
+For {{{ .premium }}}, you are billed based on the actual [Request Capacity Unit (RCU)](/tidb-cloud/tidb-cloud-glossary.md#request-capacity-unit-rcu) consumption and the storage that you actually use, rather than the underlying backend nodes or provisioned disk size. <CustomContent language="en,zh">See [{{{ .premium }}} Pricing Details](https://www.pingcap.com/tidb-cloud-premium-pricing-details/).</CustomContent><CustomContent language="ja">See [{{{ .premium }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-premium-pricing-details/).</CustomContent>
 
 ### Pricing for {{{ .byoc }}} {#pricing-for-byoc}
 
 {{{ .byoc}}} costs include infrastructure charges paid directly to your cloud provider, a PingCAP BYOC service fee based on provisioned vCPU capacity, and a separate support fee. BYOC requires the [Enterprise support plan or higher](/tidb-cloud/connected-care-overview.md#connected-care).
 
-For pricing information about {{{ .byoc }}}, [contact Sales](https://www.pingcap.com/contact-us/).
+For pricing information about {{{ .byoc }}}, <CustomContent language="en,zh">[contact Sales](https://www.pingcap.com/contact-us/).</CustomContent><CustomContent language="ja">[contact Sales](https://pingcap.co.jp/contact-us/).</CustomContent>
 
 ### Pricing for {{{ .lake }}} {#pricing-for-lake}
 
-For TiDB Cloud Lake, your costs consist of warehouse, storage, and cloud service fees. For details, see [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/).
+For TiDB Cloud Lake, your costs consist of warehouse, storage, and cloud service fees. <CustomContent language="en,zh">For details, see [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/).</CustomContent><CustomContent language="ja">For details, see [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/ja/tidbcloudlake/pricing-billing/).</CustomContent>
 
 ### Pricing for TiDB Cloud Filesystem
 
@@ -268,7 +288,17 @@ If you have agreed with our sales on a contract and received an email to review 
 3. On the **Billing** page, click the **Contract** tab.
 4. On the **Contract** tab, locate the contract you want to review, and then click **...** in the row of the contract.
 
+<CustomContent language="en,zh">
+
 To learn more about contracts, feel free to [contact our sales](https://www.pingcap.com/contact-us/).
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+To learn more about contracts, feel free to [contact our sales](https://pingcap.co.jp/contact-us/).
+
+</CustomContent>
 
 ## Billing from cloud provider marketplace
 
