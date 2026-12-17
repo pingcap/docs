@@ -267,7 +267,7 @@ summary: TiUP Playgroundを使ってTiDB Self-Managedを素早く使い始める
 
 TiDBクラスターをデプロイする前に、ターゲットマシンが以下の要件を満たしていることを確認してください。
 
-- TiDB でサポートされている Linux ディストリビューションがインストールされています。現在推奨されるオペレーティングシステムについては、[OSおよびプラットフォームの要件](/hardware-and-software-requirements.md#os-and-platform-requirements) を参照してください。
+- TiDB でサポートされている Linux ディストリビューションがインストールされています。現在推奨されるオペレーティングシステムについては、[TiDBのソフトウェアおよびハードウェア要件](/hardware-and-software-requirements.md#os-and-platform-requirements) を参照してください。
 - Linux OSはインターネットにアクセスできる環境にあり、TiDBおよび関連ソフトウェアのインストールパッケージをダウンロードするにはインターネット接続が必要です。
 
 TiDBクラスターの最小トポロジーは、以下のインスタンスで構成されます。

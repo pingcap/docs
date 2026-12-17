@@ -81,7 +81,7 @@ tiup cluster [command] [flags]
 - [rename](/tiup/tiup-component-cluster-rename.md) : クラスターの名前を変更する
 - [clean](/tiup/tiup-component-cluster-clean.md) : 指定されたクラスターからデータを削除します
 - [destroy](/tiup/tiup-component-cluster-destroy.md) : 指定されたクラスターを破棄する
-- [tiup cluster detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md) : 指定された Grafana インスタンスを、実行状態とファイルを保持したまま TiUP の管理対象から削除します
+- [detach-grafana](/tiup/tiup-component-cluster-detach-grafana.md) : 指定された Grafana インスタンスを、実行状態とファイルを保持したまま TiUP の管理対象から削除します
 - [audit](/tiup/tiup-component-cluster-audit.md) : 指定されたクラスターの操作監査ログを照会します
 - [replay](/tiup/tiup-component-cluster-replay.md) : 指定されたコマンドを再試行します
 - [enable](/tiup/tiup-component-cluster-enable.md) : マシンの再起動後にクラスターサービスの自動有効化を有効にします
