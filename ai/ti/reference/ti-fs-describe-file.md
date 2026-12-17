@@ -99,7 +99,7 @@ TiDB Cloud Filesystem は、画像、音声、動画ファイルの内容を確�
 | `media.format` | 完全な形式名。例: `QuickTime / MOV`。 |
 | `media.start_seconds`, `media.end_seconds` | 秒単位の開始時刻と終了時刻。 |
 | `media.duration_seconds` | 秒単位の再生時間。 |
-| `media.width`, `media.height` | ピクセル単位の画像または動画の寸法。 |
+| `media.width`, `media.height` | ピクセル単位の画像または動画の幅と高さ。 |
 | `media.resolution` | ピクセル単位の画像または動画の解像度。例: `320x240`。 |
 | `media.aspect_ratio` | アスペクト比。例: `4:3`。 |
 | `media.frame_rate` | 1 秒あたりのフレーム数で表したフレームレート。 |
@@ -116,7 +116,7 @@ TiDB Cloud Filesystem は、画像、音声、動画ファイルの内容を確�
 | `media.streams[].language` | トラックの言語タグ。 |
 | `media.streams[].start_seconds`, `media.streams[].end_seconds` | 秒単位のトラックの開始時刻と終了時刻。 |
 | `media.streams[].duration_seconds` | 秒単位のトラックの再生時間。 |
-| `media.streams[].width`, `media.streams[].height` | ピクセル単位のフレーム寸法。 |
+| `media.streams[].width`, `media.streams[].height` | ピクセル単位のフレームの幅と高さ。 |
 | `media.streams[].resolution` | ピクセル単位のフレーム解像度。例: `320x240`。 |
 | `media.streams[].aspect_ratio` | フレームのアスペクト比。例: `4:3`。 |
 | `media.streams[].frame_rate` | 1 秒あたりのフレーム数で表したフレームレート。 |
