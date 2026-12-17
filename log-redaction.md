@@ -5,7 +5,7 @@ summary: Learn the log redaction in TiDB components.
 
 # Log Redaction
 
-TiDB components can write sensitive user data to logs. Starting from v8.5.9 and v9.0.0, supported components enable log redaction by default. Existing TiDB clusters retain the stored value of [`tidb_redact_log`](/system-variables.md#tidb_redact_log) after an upgrade. TiCDC log redaction is supported only in the [TiCDC new architecture](/ticdc/ticdc-architecture.md).
+TiDB component logs might contain sensitive user data. Starting from v8.5.9 and v9.0.0, log redaction is enabled by default for the components covered in this document. For TiDB clusters upgraded from earlier versions, [`tidb_redact_log`](/system-variables.md#tidb_redact_log) retains its pre-upgrade value. If `tidb_redact_log` is set to the default value `OFF` before the upgrade, it remains `OFF` afterward and does not automatically change to `ON`. TiCDC log redaction is supported only in the [TiCDC new architecture](/ticdc/ticdc-architecture.md).
 
 ## Log redaction in TiDB side
 
