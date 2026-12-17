@@ -30,7 +30,7 @@ You can use the APIs to perform the following maintenance operations on the TiCD
 - [Evict an owner node](#evict-an-owner-node)
 - [Dynamically adjust the log level of the TiCDC server](#dynamically-adjust-the-log-level-of-the-ticdc-server)
 
-The request body and returned values of all APIs are in JSON format. A successful request returns a `200 OK` message. The following sections describe the specific usage of the APIs.
+All APIs use JSON for request bodies and return JSON by default. When you [query a specific replication task](#query-a-specific-replication-task), you can also use the `Accept` header to request a TOML response. A successful request returns `200 OK`.
 
 In the following examples, the listening IP address of the TiCDC server is `127.0.0.1` and the port is `8300`. You can specify the IP address and port bound to TiCDC via `--addr=ip:port` when starting the TiCDC server.
 
@@ -758,7 +758,7 @@ This API is a synchronous interface. If the request is successful, the detailed 
 
 | Header name | Description |
 | :---------- | :---------- |
-| `Accept` | The response format. Starting from v8.5.9, this API supports returning responses in TOML format. Set this header to `application/toml` to return TOML. If this header is omitted or set to `application/json`, the response is returned in JSON. (Optional) |
+| `Accept` | The response format. Starting from v8.5.9 and v9.0.0, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports TOML responses for this API. To get a TOML response, set this header to `application/toml`. If you omit this header or set it to `application/json`, TiCDC returns JSON. (Optional) |
 
 ### Examples
 
@@ -780,7 +780,9 @@ To return the detailed information in TOML, set the `Accept` request header to `
 curl -X GET -H "Accept: application/toml" http://127.0.0.1:8300/api/v2/changefeeds/test1
 ```
 
-If the request is successful, the response header is `Content-Type: application/toml; charset=utf-8`. TiCDC returns the changefeed details in TOML format, with field names in kebab-case.
+If the request succeeds, TiCDC returns the changefeed details in TOML with the response header `Content-Type: application/toml; charset=utf-8`. Most field names use kebab-case, such as `sink-uri`. If the changefeed encounters a runtime error, the `[error]` table uses the field names `Time`, `Addr`, `Code`, and `Message`.
+
+The `[config]` table and its subtables contain the changefeed configuration. TiCDC returns some durations as human-readable strings, such as `sync-point-interval = "10m0s"`. It returns `checkpoint-time` as a quoted string, such as `"2026-06-30 10:20:30.000"`, and `create-time` as an unquoted TOML date-time value.
 
 ## Query whether a specific replication task is completed
 
