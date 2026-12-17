@@ -9,7 +9,7 @@ On the Top SQL page of TiDB Dashboard, you can view and analyze the most resourc
 
 - After you enable Top SQL, this feature continuously collects CPU workload data from existing TiDB and TiKV nodes and retains the data for up to 30 days.
 - Starting from v8.5.7 and v9.0.0, you can also enable **TiKV Network IO collection (multi-dimensional)** in the Top SQL settings to further view metrics such as `Network Bytes` and `Logical IO Bytes` for specified TiKV nodes, and perform aggregation analysis in dimensions of `By Query`, `By Table`, `By DB`, and `By Region`.
-- Starting from v8.5.9, after you enable **TiKV Network IO collection (multi-dimensional)**, you can enable **detailed TiKV IO dimensions** to analyze logical read, logical write, and Read IOPS hotspots separately.
+- Starting from v8.5.9 and v9.0.0, after you enable **TiKV Network IO collection (multi-dimensional)**, you can enable **detailed TiKV IO dimensions** to analyze logical read, logical write, and Read IOPS hotspots separately.
 
 Top SQL provides the following features:
 
@@ -87,7 +87,7 @@ server_configs:
 
 For more information about TiUP topology configuration, see [TiUP cluster topology file configuration](/tiup/tiup-cluster-topology-reference.md).
 
-#### (Optional) Enable detailed TiKV I/O dimensions <span class="version-mark">New in v8.5.9</span>
+#### (Optional) Enable detailed TiKV I/O dimensions <span class="version-mark">New in v8.5.9 and v9.0.0</span> {#optional-enable-detailed-tikv-io-dimensions}
 
 After you enable **TiKV Network IO collection (multi-dimensional)**, the **Enable detailed TiKV IO dimensions** switch appears in the settings panel. After you enable this switch and save the settings, TiKV additionally collects RocksDB block read counts and selects Top N records independently based on logical read bytes, logical write bytes, and RocksDB block read counts. Top SQL displays the results for each dimension:
 
@@ -145,13 +145,13 @@ The following are the common steps to use Top SQL.
 
         ![Select aggregation dimension](/media/dashboard/v8.5.9-top-sql-usage-select-agg-by.png)
 
-    - The default sort order is `Order By CPU` (sorted by CPU time), and you can also select `Order By Network` (sorted by network bytes). When you select a TiKV node, you can also sort by logical I/O. If [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions-new-in-v859) are disabled, `Order By Logical IO` (sorted by logical I/O bytes) is available. Once both network I/O collection and detailed I/O dimensions are enabled on all TiKV nodes, the sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` replace `Order By Logical IO`.
+    - The default sort order is `Order By CPU` (sorted by CPU time), and you can also select `Order By Network` (sorted by network bytes). When you select a TiKV node, you can also sort by logical I/O. If [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions) are disabled, `Order By Logical IO` (sorted by logical I/O bytes) is available. Once both network I/O collection and detailed I/O dimensions are enabled on all TiKV nodes, the sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` replace `Order By Logical IO`.
 
         ![Select sort dimension](/media/dashboard/v8.5.9-top-sql-usage-select-order-by.png)
 
     > **Note:**
     >
-    > On TiKV nodes, collecting new data for `By Region`, `Order By Network`, and `Order By Logical IO` requires [enabling TiKV Network IO collection (multi-dimensional)](#optional-enable-tikv-network-io-collection-new-in-v857-and-v900). After you disable TiKV Network IO collection, you can still select these views to inspect historical data that has not expired. The page displays a warning that new data cannot be fully collected. The sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` are displayed only when all TiKV nodes have enabled both network I/O collection and [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions-new-in-v859).
+    > On TiKV nodes, collecting new data for `By Region`, `Order By Network`, and `Order By Logical IO` requires [enabling TiKV Network IO collection (multi-dimensional)](#optional-enable-tikv-network-io-collection-new-in-v857-and-v900). After you disable TiKV Network IO collection, you can still select these views to inspect historical data that has not expired. The page displays a warning that new data cannot be fully collected. The sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` are displayed only when all TiKV nodes have enabled both network I/O collection and [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions).
 
 5. Observe the resource consumption hotspot records in the chart and table.
 
