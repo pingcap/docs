@@ -437,13 +437,13 @@ To learn about the performance of TiDB v8.5.0, you can refer to the [performance
 
 ### The performance test of MySQL and TiDB by our DBA shows that the performance of a standalone TiDB is not as good as MySQL
 
-This answer applies to self-managed TiDB clusters, not TiDB Cloud Starter.
+This answer applies to TiDB Self-Managed clusters, not TiDB Cloud Starter.
 
 TiDB is designed for scenarios where sharding is used because the capacity of a MySQL standalone is limited, and where strong consistency and complete distributed transactions are required. One of the advantages of TiDB is pushing down computing to the storage nodes to execute concurrent computing.
 
 TiDB is not suitable for tables of small size (such as below ten million level), because its strength in concurrency cannot be shown with a small size of data and limited Regions. A typical example is the counter table, in which records of a few lines are updated high frequently. In TiDB, these lines become several Key-Value pairs in the storage engine, and then settle into a Region located on a single node. The overhead of background replication to guarantee strong consistency and operations from TiDB to TiKV leads to a poorer performance than a MySQL standalone.
 
-For small projects that need a fully managed serverless option with a free tier, consider [TiDB Cloud Starter](/tidb-cloud/starter/).
+For small projects that need a fully managed offering with free quota, consider [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter&compatibility=mysql#starter).
 
 ## Backup and restoration
 
