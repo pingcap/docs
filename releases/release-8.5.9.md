@@ -153,6 +153,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 |--------|------------------------------|------|
 | [`tidb_stmt_summary_group_by_user`](/statement-summary-tables.md#parameter-configuration) | Newly added | A global Boolean variable that controls whether statement summaries are grouped by executing user. The default value is `OFF` in TiDB Self-Managed. Changing the value clears existing in-memory summary data but does not affect persisted history. |
 | [`tidb_stmt_summary_persist_evicted`](/statement-summary-tables.md#persist-statements-summary) | Newly added | A global Boolean variable that controls whether individual LRU-evicted records are written to the statement summary log in persistent mode. The default value is `OFF` in TiDB Self-Managed. These records are marked with `"evicted": true` and are not returned by statement summary history tables. The asynchronous buffer can drop records when full. |
+| [`tidb_enable_adaptive_limit_scan`](/system-variables.md#tidb_enable_adaptive_limit_scan) | Newly added | A Boolean variable with GLOBAL and SESSION scope that reduces unnecessary scanning for eligible ordered `LIMIT` queries. Fresh clusters default to `ON`. Upgraded clusters initialize missing values to `OFF` and preserve existing values. |
 |  |  |  |
 
 ### Configuration parameters
