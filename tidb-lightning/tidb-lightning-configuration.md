@@ -64,7 +64,7 @@ TiDB Lightning has two configuration classes: "global" and "task", and they have
 - Controls whether to redact sensitive information in TiDB Lightning logs. When the value is `true`, sensitive information is replaced with `?`.
 - Log redaction is controlled by the global configuration loaded at startup or the `--redact-info-log=<bool>` command-line flag. In server mode, a submitted task cannot change this setting. To change it, restart TiDB Lightning with the desired global configuration or command-line flag.
 - Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
-- If this item is omitted from the global configuration, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` in the global configuration.
+- Starting from v8.5.9 and v9.0.0, if this item is omitted from the global configuration and the `--redact-info-log` command-line flag is not explicitly specified, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` in the global configuration.
 - Value options: `false`, `true`
 - Starting from v8.5.9 and v9.0.0, an explicit command-line value overrides the global configuration file. In versions earlier than v8.5.9 and v9.0.0, `--redact-info-log=false` leaves `redact-info-log = true` in the configuration file unchanged. To disable log redaction in those versions, set `redact-info-log = false` in the configuration file.
 
