@@ -16,11 +16,11 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
     - 自動テーブルマッピングにより、Amazon Aurora および RDS のスナップショットのインポートを簡素化しました。
 
-        Amazon S3 から Amazon Aurora MySQL または Amazon RDS for MySQL のスナップショットファイルをインポートすると、TiDB Cloud がソースフォルダのレイアウトを認識し、ソースからターゲットへのテーブルマッピングを自動的に生成します。インポートを開始する前に、マッピングを確認できます。
+        Amazon S3 から Amazon Aurora MySQL または Amazon RDS for MySQL のスナップショットファイルをインポートすると、TiDB Cloud がソースフォルダーのレイアウトを認識し、ソースからターゲットへのテーブルマッピングを自動的に生成します。インポートを開始する前に、マッピングを確認できます。
 
         この機能は、すべての {{{ .premium }}} インスタンス、および TiDB `CLOUD.202603.x` 以降を実行する {{{ .essential }}} インスタンスで利用できます。
 
-        詳細は、[Import Snapshot Files from Cloud Storage into TiDB Cloud Essential or TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium) を参照してください。
+        詳細は、[クラウドストレージから TiDB Cloud Essential または TiDB Cloud Premium にスナップショットファイルをインポートする](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium) を参照してください。
 
 - **TiDB Cloud Filesystem**
 
@@ -31,7 +31,7 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
       さらに、[コンソール監査ログ](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) には、ファイルシステムのコントロールプレーンへのアクセスと、ユーザーが **Files** ページにアクセスした際の管理対象読み取り専用ファイルシステムトークンの自動生成も記録されます。
 
-      詳細は、[TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/) を参照してください。
+      詳細は、[TiDB Cloud Filesystem のイベント](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/) を参照してください。
 
 **API の変更**
 
