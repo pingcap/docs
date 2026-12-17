@@ -196,7 +196,7 @@ TiDB Cloud コンソールでスコープ付きトークンを置き換えるに
 
 ファイルシステムトークンをローテーションするには、[`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-token.md) を使用します。
 
-アプリケーションの更新中も古いトークンを引き続き使用できるようにするには、たとえば `--grace 5m` のように猶予期間をリクエストします。コマンド出力の `previous_expires_at` の期限までに更新を完了してください。猶予期間が付与されない場合、このフィールドは省略されます。更新手順については、[Update applications during the grace period](/ai/ti/reference/ti-fs-refresh-file-system-token.md#update-applications-during-the-grace-period)を参照してください。
+アプリケーションの更新中も古いトークンを引き続き使用できるようにするには、たとえば `--grace 5m` のように猶予期間をリクエストします。コマンド出力の `previous_expires_at` の期限までに更新を完了してください。猶予期間が付与されない場合、このフィールドは省略されます。更新手順については、[猶予期間中にアプリケーションを更新する](/ai/ti/reference/ti-fs-refresh-file-system-token.md#update-applications-during-the-grace-period)を参照してください。
 
 ローカルに保存されたトークンを更新すると、CLI はローカル認証情報を自動的に更新します。`--fs-token` または `TI_FS_TOKEN` を通じて提供されたトークンを更新すると、CLI は新しいトークンをローカルに保存せず、コマンド出力で返します。
 

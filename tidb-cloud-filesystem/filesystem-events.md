@@ -1,9 +1,9 @@
 ---
-title: TiDB Cloud Filesystem Events
+title: TiDB Cloud Filesystem のイベント
 summary: TiDB Cloud Filesystem のイベントを表示し、イベント履歴をフィルタリングし、サポートされているイベントタイプと保持ポリシーを確認する方法を説明します。
 ---
 
-# TiDB Cloud Filesystem Events
+# TiDB Cloud Filesystem のイベント
 
 TiDB Cloud Filesystem は、各ファイルシステムの過去のイベントを記録します。*イベント* には、ファイルシステム管理操作（使用量制限の更新やアクセストークンの生成など）に加え、その発生時刻と実行者が記録されます。
 
@@ -37,7 +37,7 @@ TiDB Cloud Filesystem は、各ファイルシステムの過去のイベント�
 
 <div label="CLI" value="cli">
 
-開始する前に、[TiDB Cloud CLI をインストール](/tidb-cloud-filesystem/filesystem-quick-start.md#step-1-install-tidb-cloud-cli)し、[TiDB Cloud API keys を使用して設定](/tidb-cloud-filesystem/filesystem-quick-start.md#step-2-configure-tidb-cloud-cli)してください。イベントの表示には API keys が必要です。ファイルシステムトークンではイベント履歴へのアクセス権は付与されません。
+開始する前に、[TiDB Cloud CLI をインストール](/tidb-cloud-filesystem/filesystem-quick-start.md#step-1-install-tidb-cloud-cli)し、[TiDB Cloud API キーを使用して設定](/tidb-cloud-filesystem/filesystem-quick-start.md#step-2-configure-tidb-cloud-cli)してください。イベントの表示には API キーが必要です。ファイルシステムトークンではイベント履歴へのアクセス権は付与されません。
 
 ファイルシステムの最近のイベントを一覧表示します。`<file-system-id>` は実際の ID に置き換えてください。ID が不明な場合は、`ti fs list-file-systems` を実行して確認できます。
 
@@ -133,7 +133,7 @@ TiDB Cloud Filesystem は、次の種類のイベントを記録します。
 
 - **Message**: 変更内容の要約。省略表示されたメッセージにカーソルを合わせると全文を確認できます。
 - **Time**: イベントが記録された時刻。
-- **Triggered by**: イベントを実行した主体。ユーザーのメールアドレス、API key identifier、または `workspace_token` などの呼び出し元タイプで識別されます。バックグラウンドジョブによって完了したイベントには `system` と表示されます。
+- **Triggered by**: イベントを実行した主体。ユーザーのメールアドレス、API キー識別子、または `workspace_token` などの呼び出し元タイプで識別されます。バックグラウンドジョブによって完了したイベントには `system` と表示されます。
 
 ## イベント保持ポリシー {#event-retention-policy}
 
