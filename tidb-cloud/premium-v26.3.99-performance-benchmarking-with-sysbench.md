@@ -67,30 +67,15 @@ printf '\n'
 ```
 
 1. In the [TiDB Cloud console](https://tidbcloud.com/), create a TiDB Cloud Premium cluster that meets the [test environment](#test-environment) requirements.
-2. Prepare the test data in the `test` database.
-
-    The benchmark environment restored a pre-generated dataset using BR. The following command runs inside the BR Job container in the cluster namespace. It requires access to the benchmark S3 bucket, the internal PD endpoint, and the mounted client certificates. Set `${BACKUP_BUCKET}` and `${BACKUP_PREFIX}` to the S3 bucket and backup prefix for the pre-generated dataset. Set `${ACCESS_KEY}`, `${SECRET_KEY}`, and `${KEYSPACE_NAME}` to the values for the test environment. Replace `/path/to/client-key.pem`, `/path/to/ca.pem`, and `/path/to/client.pem` with the paths to the client private key, CA certificate, and client certificate mounted in the BR container, respectively.
-
-    ```shell
-    ./br restore db \
-      --db test \
-      --storage "s3://${BACKUP_BUCKET}/${BACKUP_PREFIX}?access-key=${ACCESS_KEY}&secret-access-key=${SECRET_KEY}" \
-      --pd "db-pd:2379" \
-      --send-credentials-to-tikv=true \
-      --keyspace-name="${KEYSPACE_NAME}" \
-      --with-sys-table=false \
-      --check-requirements=false \
-      --checksum=false \
-      --key /path/to/client-key.pem \
-      --ca /path/to/ca.pem \
-      --cert /path/to/client.pem
-    ```
-
-    This command describes the internal benchmark setup. If you do not have access to that setup, create the `test` database and use `sysbench prepare` to generate a dataset with the same table and row counts:
+2. On the benchmark executor, connect to the newly created cluster and create the `test` database:
 
     ```sql
     CREATE DATABASE IF NOT EXISTS test;
     ```
+
+3. Install sysbench on the benchmark executor by following [Building and installing from source](https://github.com/akopytov/sysbench#building-and-installing-from-source).
+
+    Run the following `sysbench prepare` command to generate 32 tables with 10,000,000 rows per table in the `test` database. Set `${HOST}`, `${PORT}`, and `${THREAD}` to the connection details and preparation thread count for your environment. Use the `PASSWORD` variable set earlier.
 
     ```shell
     sysbench oltp_common \
@@ -104,10 +89,10 @@ printf '\n'
       prepare --tables=32 --table-size=10000000
     ```
 
-    Set the connection variables and preparation thread count for your environment before running the command. The generated dataset has the same scale as the restored dataset, but is not the original benchmark backup. After loading the data, wait until the Regions are healthy.
+    After loading the data, wait until the Regions are healthy.
 
-3. Run `ANALYZE TABLE` to collect statistics for the test tables, and warm up the cluster.
-4. Run the following command for each workload: `oltp_point_select`, `oltp_read_write`, `oltp_update_non_index`, `oltp_update_index`, and `oltp_insert`. Set `${WORKLOAD}`, `${HOST}`, and `${PORT}` to your actual values. Use the `PASSWORD` variable set earlier. For each workload, set `${THREAD}` to `100`, `200`, and `400` in separate tests. Each test at a given concurrency level lasts 20 minutes.
+4. Run `ANALYZE TABLE` to collect statistics for the test tables, and warm up the cluster.
+5. Run the following command for each workload: `oltp_point_select`, `oltp_read_write`, `oltp_update_non_index`, `oltp_update_index`, and `oltp_insert`. Set `${WORKLOAD}`, `${HOST}`, and `${PORT}` to your actual values. Use the `PASSWORD` variable set earlier. For each workload, set `${THREAD}` to `100`, `200`, and `400` in separate tests. Each test at a given concurrency level lasts 20 minutes.
 
     ```shell
     sysbench ${WORKLOAD} run \
