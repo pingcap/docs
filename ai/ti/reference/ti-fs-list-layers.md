@@ -5,7 +5,7 @@ summary: List layers in a file system.
 
 # ti fs list-layers
 
-Lists layers for the selected file system.
+Lists layers for the selected file system. Text output includes the current fence value in the `FENCE` column.
 
 > **Note:**
 >
