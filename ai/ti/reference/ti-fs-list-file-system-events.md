@@ -36,7 +36,7 @@ ti fs list-file-system-events
 | `--file-system-id <string>` | はい | 変更ログを読み取る対象のファイルシステムです。このオプションは明示的に指定する必要があります。`TI_FS_FILE_SYSTEM_ID` では置き換えられません。 |
 | `--type <string>` | いいえ | [イベントタイプ](#event-types)でフィルタリングします。フラグを繰り返して指定するか、値をカンマで区切って指定します。省略した場合は、すべてのタイプが含まれます。 |
 | `--status <string>` | いいえ | `started`、`succeeded`、`failed`、`cancelled`、または `skipped` でフィルタリングします。 |
-| `--author <string>` | いいえ | 記録された作成者に完全一致させます。例として、API キー認証では `apikey-<public-key>`、コンソールユーザーでは `user@example.com` のようなメールアドレス、workspace token では `workspace_token` があります。 |
+| `--author <string>` | いいえ | 記録された作成者に完全一致させます。例として、API キー認証では `apikey-<public-key>`、コンソールユーザーでは `user@example.com` のようなメールアドレス、ワークスペーストークンでは `workspace_token` があります。 |
 | `--author-contains <string>` | いいえ | 記録された作成者に対して、大文字小文字を区別しない部分一致を行います。 |
 | `--start-time <string>` | いいえ | この時刻以降（この時刻を含む）に記録されたイベントを含めます。`2026-12-01T00:00:00Z` のように、日付、時刻、タイムゾーンを指定してください。省略した場合、開始時刻フィルタは適用されません。 |
 | `--end-time <string>` | いいえ | この時刻以前（この時刻を含む）に記録されたイベントを含めます。`2026-12-02T00:00:00Z` のように、日付、時刻、タイムゾーンを指定してください。省略した場合、終了時刻フィルタは適用されません。 |
@@ -65,8 +65,8 @@ ti fs list-file-system-events
 | `EventUpdateFilesystemProject` | 関連付けられたプロジェクトを変更します。 |
 | `EventUpdateFilesystemExtractConfig` | コンテンツ抽出設定を更新します。 |
 | `EventUpdateFilesystemEmbeddingConfig` | 埋め込み設定を更新します。 |
-| `EventUpdateFilesystemObjectNamespace` | オブジェクトストレージの namespace バインディングを更新します。 |
-| `EventDeleteFilesystemObjectNamespace` | オブジェクトストレージの namespace バインディングをクリアします。 |
+| `EventUpdateFilesystemObjectNamespace` | オブジェクトストレージの名前空間バインディングを更新します。 |
+| `EventDeleteFilesystemObjectNamespace` | オブジェクトストレージの名前空間バインディングをクリアします。 |
 | `EventGenerateFilesystemToken` | ファイルシステムトークンを生成します。 |
 | `EventRevokeFilesystemToken` | ファイルシステムトークンを失効させます。 |
 | `EventActivateFilesystemToken` | ファイルシステムトークンを有効化します（`ti fs enable-file-system-token`）。 |
@@ -125,7 +125,7 @@ ti fs list-file-system-events
 
 JSON 出力には、`file_system_id`、`events`、`total`、およびオプションの `next_before_id` カーソルが含まれます。各イベントには `id`、`created_at`、`type`、`status`、`summary` が含まれ、利用可能な場合は `author`、`resource`、`detail` も含まれます。
 
-`resource` オブジェクトが存在する場合、その `kind` によって影響を受けたリソースを識別し、利用可能な場合はその `id` と `name` も含まれます。
+`resource` オブジェクトが存在する場合、このオブジェクトは影響を受けたリソースを `kind` と、利用可能な場合は `id` および `name` によって識別します。
 
 `total` は、すべてのページにわたる一致イベント数を表します。1 つの操作で、`started` の後に `succeeded` または `failed` が続くように複数のイベントが生成されることがあるため、この数は操作数を上回る場合があります。同じ操作のイベントをグループ化するには、`detail.operation_id` を使用してください。
 

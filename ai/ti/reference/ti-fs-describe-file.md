@@ -49,17 +49,17 @@ ti fs describe-file
       --query '{duration_seconds: media.duration_seconds, codecs: media.streams[].codec}'
     ```
 
-## 出力
+## 出力 {#output}
 
 このコマンドは、デフォルトでファイルまたはディレクトリのメタデータを JSON として返します。メディアファイルには、コンテナ情報とトラック情報を含む `media` オブジェクトが含まれることもあります。
 
 読みやすい要約を表示するには `--output text` を使用します。利用可能な場合、`File type:` にはファイルタイプが表示され、`Created:` には RFC 3339 形式（UTC）の作成時刻（`btime`）が表示されます。メディアファイルでは、`Media:` にファイルの概要が表示され、`Tracks:` に各トラックの詳細（コーデック、解像度、フレームレートなど）が一覧表示されます。
 
-### 共通メタデータ
+### 共通メタデータ {#common-metadata}
 
 すべての結果には `path`、`size_bytes`、`is_dir` が含まれます。その他のメタデータフィールドは、該当する場合に含まれます。主なフィールドは次のとおりです。
 
-| Field | Description |
+| フィールド | 説明 |
 | --- | --- |
 | `path` | リモートのファイルまたはディレクトリのパス。 |
 | `size_bytes` | バイト単位のサイズ。 |
@@ -88,11 +88,11 @@ ti fs describe-file
 }
 ```
 
-### メディアメタデータ
+### メディアメタデータ {#media-metadata}
 
 TiDB Cloud Filesystem は、画像、音声、動画ファイルの内容を確認して、その形式とトラックを識別します。確認に成功すると、CLI は返された情報を共通メタデータとともに `media` オブジェクトに表示します。
 
-| Field | Description |
+| フィールド | 説明 |
 | --- | --- |
 | `media.file_type` | メディア内容から識別されたファイルタイプ。 |
 | `media.container` | コンテナ形式の短い名前または別名。例: `mov,mp4,m4a,3gp,3g2,mj2`。 |
@@ -108,7 +108,7 @@ TiDB Cloud Filesystem は、画像、音声、動画ファイルの内容を確�
 
 `media.streams` 内の各オブジェクトは 1 つのトラックを表します。
 
-| Field | Description |
+| フィールド | 説明 |
 | --- | --- |
 | `media.streams[].index` | ファイル内のトラックインデックス。 |
 | `media.streams[].type` | トラックタイプ。例: `audio`、`video`。 |
