@@ -43,7 +43,7 @@ TiDB MCPサーバーを特定のMCPクライアントで使用する詳細な例
 TiDB MCPサーバーは、MCPクライアント向けに以下のトランスポートをサポートしています。
 
 - 標準入出力（STDIO）トランスポート（デフォルト）
-- サーバー送信イベント（SSE）トランスポート
+- Server-Sent Events（SSE）トランスポート
 - Streamable HTTPトランスポート。`pytidb[mcp]` v0.0.15以降でサポートされています
 
 TiDB MCPサーバーはデフォルトでSTDIOを使用するため、事前にスタンドアロンサーバーを起動する必要はありません。
@@ -56,7 +56,7 @@ TiDB MCPサーバーはデフォルトでSTDIOを使用するため、事前に�
 
 ネットワークトランスポートをリモートクライアントに公開する場合、現在の `tidb-mcp-server` CLIには組み込みの認証オプションがありません。可能な場合はデフォルトのループバックバインディングを使用してください。リモートアクセスの場合は、認証を行うリバースプロキシまたはその他のネットワークアクセス制御の背後にサーバーを配置してください。
 
-デフォルトのループバックバインディングでは、サーバーは `Host` ヘッダーと `Origin` ヘッダーがある場合はそれを検証します。アップストリームの `Host` ヘッダーにループバックアドレスとポート（たとえば `127.0.0.1:8000`）を送信するようにリバースプロキシを設定してください。`Host` にポートが含まれていない場合や外部ホスト名を使用している場合、サーバーは `421 Invalid Host header` を返します。`Origin` がループバック許可リスト外の場合は、`403 Invalid Origin header` を返します。
+デフォルトのループバックバインディングでは、サーバーは `Host` ヘッダーと、存在する場合は `Origin` ヘッダーを検証します。アップストリームの `Host` ヘッダーにループバックアドレスとポート（たとえば `127.0.0.1:8000`）を送信するようにリバースプロキシを設定してください。`Host` にポートが含まれていない場合や外部ホスト名を使用している場合、サーバーは `421 Invalid Host header` を返します。`Origin` がループバック許可リスト外の場合は、`403 Invalid Origin header` を返します。
 
 `0.0.0.0` のような非ループバックバインディングでは、CLIはこれらのチェックを無効のままにします。リッスンポートに直接接続できるクライアントは、設定されたTiDBユーザーの権限でツールを実行できます。
 
@@ -93,7 +93,7 @@ STDIOモードを使用してMCPクライアントにTiDB MCPサーバーを設�
     }
     ```
 
-### サーバー送信イベント（SSE）モード {#server-sent-events-sse-mode}
+### Server-Sent Events（SSE）モード {#server-sent-events-sse-mode}
 
 MCP仕様では、HTTP+SSEはstreamable HTTPに置き換えられ、非推奨になっています。TiDB MCP Serverは引き続きSSEをサポートしていますが、新しいリモートデプロイでは、MCPクライアントが対応している場合はstreamable HTTPを使用してください。
 
@@ -137,7 +137,7 @@ MCPクライアントでSSEモードを使用してTiDB MCPサーバーを設定
     }
     ```
 
-### Streamable HTTPモード
+### Streamable HTTPモード {#streamable-http-mode}
 
 streamable HTTPモードを使用してMCPクライアントにTiDB MCPサーバーを設定するには、以下の手順を実行してください。
 
@@ -169,7 +169,7 @@ streamable HTTPモードを使用してMCPクライアントにTiDB MCPサーバ
 
     デフォルトのstreamable HTTPエンドポイントは `http://127.0.0.1:8000/mcp` です。
 
-6. `TiDB` MCPサーバー構成を、AI application's configuration fileの`mcpServers`セクションに追加します。
+6. `TiDB` MCPサーバー構成を、AIアプリケーション設定ファイルの`mcpServers`セクションに追加します。
 
     ```json
     {
