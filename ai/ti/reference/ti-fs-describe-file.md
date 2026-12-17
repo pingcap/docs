@@ -65,8 +65,8 @@ ti fs describe-file
 | `size_bytes` | バイト単位のサイズ。 |
 | `is_dir` | ディレクトリの場合は `true`、ファイルの場合は `false`。 |
 | `revision` | リビジョン番号。 |
-| `mtime` | Unix 秒で表した更新時刻。 |
-| `btime` | Unix 秒で表した作成時刻。 |
+| `mtime` | Unix タイムスタンプ（秒）で表した更新時刻。 |
+| `btime` | Unix タイムスタンプ（秒）で表した作成時刻。 |
 | `content_type` | 保存されている MIME コンテンツタイプ。例: `text/plain`、`video/mp4`。 |
 | `file_type` | 可能な場合はファイル内容から識別されたファイルタイプ。それ以外の場合は、保存されているコンテンツタイプまたはファイル拡張子から判定されます。値: `image`、`audio`、`video`、`document`、`archive`、`other`。 |
 | `mode`, `has_mode` | 数値の POSIX モードビットと、モードメタデータが利用可能であることを示す指標。 |
