@@ -69,7 +69,7 @@ ti fs describe-file
 | `btime` | Unix タイムスタンプ（秒）で表した作成時刻。 |
 | `content_type` | 保存されている MIME コンテンツタイプ。例: `text/plain`、`video/mp4`。 |
 | `file_type` | ファイルタイプ。可能な場合はファイル内容から識別され、それ以外の場合は保存されているコンテンツタイプまたはファイル拡張子から判定されます。値: `image`、`audio`、`video`、`document`、`archive`、`other`。 |
-| `mode`, `has_mode` | 数値の POSIX モードビットと、モードメタデータが利用可能であることを示す指標。 |
+| `mode`, `has_mode` | 数値で表した POSIX モードビットと、モードメタデータが利用可能であることを示す指標。 |
 | `resource_id` | リソース識別子。 |
 | `nlink` | ハードリンク数。 |
 | `tags` | キーと値のペアとして表したファイルタグ。 |
