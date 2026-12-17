@@ -57,7 +57,7 @@ TiDB Lightning has two configuration classes: "global" and "task", and they have
     - `false`: only the logs related to the import are output, and the logs of other dependent components are not output.
     - `true`: logs from both the import process and other dependent components are output, and gRPC debugging is enabled, which can be used for diagnosis.
 
-### security
+### security {#global-security}
 
 #### `redact-info-log`
 
@@ -615,7 +615,7 @@ Configures how CSV files are parsed.
 ### tidb.security
 
 - Specifies certificates and keys for TLS-enabled MySQL connections.
-- Default value: the copy of the [`security`](#security-1) section.
+- Default value: the copy of the [`security`](#security) section.
 
 #### `ca-path`
 
