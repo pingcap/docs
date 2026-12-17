@@ -3,7 +3,7 @@ title: TiDB Cloud Billing
 summary: TiDB Cloudの課金体系について学びましょう。
 ---
 
-# TiDB Cloud課金 {#tidb-cloud-billing}
+# TiDB Cloud課金 {#tidb-cloud-billing} <!--Corresponding EN commit: 61ce6baf3a39e5044250751f06cd85167d098bd8-->
 
 TiDB Cloudは、お客様が使用したリソースに応じて課金されます。
 
@@ -11,29 +11,49 @@ TiDB Cloudは、お客様が使用したリソースに応じて課金されま�
 
 ### TiDB Cloud Dedicatedの料金プラン {#pricing-for-tidb-cloud-dedicated}
 
+<CustomContent language="en,zh">
+
 [TiDB Cloud Dedicatedの料金詳細](https://www.pingcap.com/tidb-dedicated-pricing-details/)を参照してください。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+[TiDB Cloud Dedicatedの料金詳細](https://pingcap.co.jp/tidb-dedicated-pricing-details/)を参照してください。
+
+</CustomContent>
 
 ### {{{ .starter }}}の料金プラン {#pricing-for-starter}
 
+<CustomContent language="en,zh">
+
 [{{{ .starter }}}の料金詳細](https://www.pingcap.com/tidb-cloud-starter-pricing-details/)を参照してください。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+[{{{ .starter }}}の料金詳細](https://pingcap.co.jp/tidb-cloud-starter-pricing-details/)を参照してください。
+
+</CustomContent>
 
 ### {{{ .essential }}}の価格設定 {#pricing-for-essential}
 
-{{{ .essential }}}では、アプリケーションの実際の使用量で**はなく**、プロビジョニングされたリクエストキャパシティユニット (RCU) の数に基づいて課金されます。[{{{ .essential }}} の価格詳細](https://www.pingcap.com/tidb-cloud-essential-pricing-details/)をご覧ください。
+{{{ .essential }}}では、アプリケーションの実際の使用量で**はなく**、プロビジョニングされたリクエストキャパシティユニット (RCU) の数に基づいて課金されます。<CustomContent language="en,zh">[{{{ .essential }}} の価格詳細](https://www.pingcap.com/tidb-cloud-essential-pricing-details/)をご覧ください。</CustomContent><CustomContent language="ja">[{{{ .essential }}} の価格詳細](https://pingcap.co.jp/tidb-cloud-essential-pricing-details/)をご覧ください。</CustomContent>
 
 ### {{{ .premium }}} の価格設定 {#pricing-for-premium}
 
-{{{ .premium }}} の場合、基礎となるバックエンドノードやプロビジョニングされたディスクサイズではなく、実際の[リクエストキャパシティユニット（RCU）](/tidb-cloud/tidb-cloud-glossary.md#request-capacity-unit-rcu)の消費量と実際に使用するストレージに基づいて請求されます。 [{{{ .premium }}}の料金詳細](https://www.pingcap.com/tidb-cloud-premium-pricing-details/)をご覧ください。
+{{{ .premium }}} の場合、基礎となるバックエンドノードやプロビジョニングされたディスクサイズではなく、実際の[リクエストキャパシティユニット（RCU）](/tidb-cloud/tidb-cloud-glossary.md#request-capacity-unit-rcu)の消費量と実際に使用するストレージに基づいて請求されます。<CustomContent language="en,zh">[{{{ .premium }}}の料金詳細](https://www.pingcap.com/tidb-cloud-premium-pricing-details/)をご覧ください。</CustomContent><CustomContent language="ja">[{{{ .premium }}}の料金詳細](https://pingcap.co.jp/tidb-cloud-premium-pricing-details/)をご覧ください。</CustomContent>
 
 ### {{{ .byoc }}} の料金 {#pricing-for-byoc}
 
 {{{ .byoc}}} の費用には、クラウドプロバイダーに直接支払うインフラ料金、プロビジョニングされた vCPU キャパシティに基づく PingCAP BYOC サービス料金、および別途のサポート料金が含まれます。BYOC を利用するには、[Enterprise サポートプラン以上](/tidb-cloud/connected-care-overview.md#connected-care) が必要です。
 
-{{{ .byoc }}} の料金情報については、[営業担当にお問い合わせください](https://www.pingcap.com/contact-us/)。
+{{{ .byoc }}} の料金情報については、<CustomContent language="en,zh">[営業担当にお問い合わせください](https://www.pingcap.com/contact-us/)。</CustomContent><CustomContent language="ja">[営業担当にお問い合わせください](https://pingcap.co.jp/contact-us/)。</CustomContent>
 
 ### {{{ .lake }}} の料金 {#pricing-for-lake}
 
-TiDB Cloud Lake の料金は、ウェアハウス、ストレージ、クラウドサービスの各料金で構成されます。詳細については、[TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/) を参照してください。
+TiDB Cloud Lake の料金は、warehouse、ストレージ、クラウドサービスの各料金で構成されます。<CustomContent language="en,zh">詳細については、[TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/) を参照してください。</CustomContent><CustomContent language="ja">詳細については、[TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/ja/tidbcloudlake/pricing-billing/) を参照してください。</CustomContent>
 
 ### TiDB Cloud Filesystem の料金 {#pricing-for-tidb-cloud-filesystem}
 
@@ -43,7 +63,7 @@ TiDB Cloud Filesystem では、読み取り、書き込み、ストレージ、�
 
 組織内で`Organization Owner`または`Organization Billing Manager`の役割を担っている場合は、 TiDB Cloudの請求書情報を管理できます。それ以外の場合は、このセクションをスキップしてください。
 
-支払い方法を設定した後、コストが割り当て (デフォルトでは 500 ドル) に達すると、 TiDB Cloud は請求書を生成します。割り当てを引き上げたい場合、または月に 1回の請求書を受け取りたい場合は、[営業担当者にお問い合わせください](https://www.pingcap.com/contact-us/)。
+支払い方法を設定した後、コストが割り当て (デフォルトでは 500 ドル) に達すると、 TiDB Cloud は請求書を生成します。割り当てを引き上げたい場合、または月に 1回の請求書を受け取りたい場合は、<CustomContent language="en,zh">[営業担当者にお問い合わせください](https://www.pingcap.com/contact-us/)。</CustomContent><CustomContent language="ja">[営業担当者にお問い合わせください](https://pingcap.co.jp/contact-us/)。</CustomContent>
 
 <CustomContent language="en,zh">
 
@@ -268,7 +288,17 @@ TiDB Cloudは、概念実証（PoC）ユーザー向けに一定数のクレジ�
 3. **Billing**ページで、 **Contract**タブをクリックします。
 4. **Contract**タブで、確認したい契約を見つけ、その契約の行にある**...**をクリックします。
 
+<CustomContent language="en,zh">
+
 契約について詳しく知りたい場合は、[営業担当者にお問い合わせください](https://www.pingcap.com/contact-us/)。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+契約について詳しく知りたい場合は、[営業担当者にお問い合わせください](https://pingcap.co.jp/contact-us/)。
+
+</CustomContent>
 
 ## クラウドプロバイダーマーケットプレイスからの請求 {#billing-from-cloud-provider-marketplace}
 
