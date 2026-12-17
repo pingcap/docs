@@ -63,7 +63,7 @@ TiDB Cloud Filesystem uses pay-as-you-go pricing for reads, writes, storage, and
 
 If you are in the `Organization Owner` or `Organization Billing Manager` role of your organization, you can manage the invoice information of TiDB Cloud. Otherwise, skip this section.
 
-After you set up the payment method, TiDB Cloud will generate an invoice once your cost reaches a quota, which is $500 by default. If you want to raise the quota or receive one invoice per month, you can [contact our sales](https://www.pingcap.com/contact-us/).
+After you set up the payment method, TiDB Cloud will generate an invoice once your cost reaches a quota, which is $500 by default. If you want to raise the quota or receive one invoice per month, you can <CustomContent language="en,zh">[contact Sales](https://www.pingcap.com/contact-us/).</CustomContent><CustomContent language="ja">[contact Sales](https://pingcap.co.jp/contact-us/).</CustomContent>
 
 <CustomContent language="en,zh">
 
