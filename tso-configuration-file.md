@@ -78,8 +78,9 @@ Configuration items related to security
 ### `redact-info-log`
 
 - Controls whether to enable log redaction in TSO node logs.
-- When you set the configuration value to `true`, user data is redacted in TSO node logs.
+- When it is set to `true`, sensitive values in TSO node logs are replaced with `?`.
 - Optional value: `false`, `true`, `"marker"`
+- When it is set to `"marker"`, sensitive values in TSO node logs are enclosed in `‹` and `›`, but their original values remain visible in the logs.
 - Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
 - If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false`.
 - This configuration item cannot be changed online. Restart the TSO node after changing it.
