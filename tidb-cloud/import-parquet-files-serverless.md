@@ -91,7 +91,7 @@ summary: 了解如何将 Apache Parquet 文件从 Amazon S3、GCS、Azure Blob S
 
 - 如果你的 Parquet 文件位于阿里云对象存储服务（OSS），请为你的 {{{ .starter }}} 或 Essential 实例[配置阿里云对象存储服务（OSS）访问](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)。
 
-## 第 4 步：导入 Parquet 文件
+## 第 4 步：导入 Parquet 文件 {#step-4-import-parquet-files}
 
 要将 Parquet 文件导入到 TiDB Cloud Starter 或 TiDB Cloud Essential，请按照以下步骤操作：
 

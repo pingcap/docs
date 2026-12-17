@@ -60,6 +60,8 @@ Token 名称不是唯一的，因此在执行启用、禁用或删除操作时�
 
 如果刷新操作报告 `fs.token_refresh_ambiguous`，表示响应已丢失，结果未知。旧 Token 可能仍然可用（如果轮换从未提交），也可能已经失效，而替换 Token 无法恢复。不要使用旧 Token 重试刷新。请改用 TiDB Cloud 凭据生成一个独立的所有者 Token。
 
+如果刷新使用了宽限期，旧值在其过期时间允许的前提下，可以在返回的 `previous_expires_at` 之前继续通过身份验证。如果你尝试使用旧值刷新时，CLI 报告 `token refresh conflict`（HTTP 409），请改用当前的替换值。再次刷新、禁用或（权限）回收都可能更早结束这段重叠期。
+
 如果你在传入文件系统 Token 时，文件命令报告 `invalid API key` 且退出码为 1，请先检查 Token 状态，再检查你的 API key 对。即使 API key 对正确，被删除或禁用的 Token 也会产生此消息。
 
 如果 Token 变异操作报告 `fs.token_mount_active`，请停止使用该挂载的应用程序，关闭打开的文件，并使用错误中给出的精确路径执行卸载：

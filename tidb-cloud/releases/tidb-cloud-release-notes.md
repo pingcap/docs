@@ -8,6 +8,39 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 本页面列出了 [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) 在 2026 年的发布说明。
 
+## 2026 年 12 月 15 日 {#december-15-2026}
+
+**常规变更**
+
+- **TiDB Cloud Essential 和 Premium**
+
+    - 通过自动表映射简化 Amazon Aurora 和 RDS 快照导入。
+
+        当你从 Amazon S3 导入 Amazon Aurora MySQL 或 Amazon RDS for MySQL 快照文件时，TiDB Cloud 会识别源文件夹布局，并自动生成源表到目标表的映射。你可以在开始导入前查看这些映射。
+
+        此功能适用于所有 {{{ .premium }}} 实例，以及运行 TiDB `CLOUD.202603.x` 或更高版本的 {{{ .essential }}} 实例。
+
+        更多信息，参见 [将快照文件从云存储导入到 TiDB Cloud Essential 或 TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium)。
+
+- **TiDB Cloud Filesystem**
+
+    - 支持跟踪 TiDB Cloud Filesystem 事件和访问。
+
+        - [TiDB Cloud 控制台](https://tidbcloud.com/) 现在为每个 Filesystem 提供 **Events** 页面，你可以在其中查看已执行的文件系统管理操作，包括其状态、发生时间以及触发者。
+        - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) 现已支持 [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) 命令，你可以使用该命令查看已记录的文件系统管理操作，并按事件类型、状态和作者进行筛选。
+
+      此外，[控制台审计日志](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) 还会记录文件系统控制面访问，以及用户访问 **Files** 页面时自动生成托管只读文件系统 Token 的操作。
+
+      更多信息，参见 [TiDB Cloud Filesystem 事件](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/)。
+
+**API 变更**
+
+- 从 2026 年 12 月 15 日起，TiDB Cloud 不再支持 TiDB Cloud API v1beta 中已弃用的导入端点。
+
+    此变更仅影响 v1beta 导入端点。TiDB Cloud API 的所有其他功能均不受影响。
+
+    如需通过 TiDB Cloud API 导入数据，请改用 [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) 中的导入端点。
+
 ## 2026 年 12 月 8 日 {#december-8-2026}
 
 **常规变更**

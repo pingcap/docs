@@ -25,6 +25,9 @@
 - [使用文件和目录](/tidb-cloud-filesystem/work-with-filesystem-data.md)
 - [共享文件系统](/tidb-cloud-filesystem/filesystem-sharing.md)
 - [管理使用限制](/tidb-cloud-filesystem/manage-filesystem-limits.md)
+- 事件与审计
+  - [Filesystem 事件](/tidb-cloud-filesystem/filesystem-events.md)
+  - [控制台审计日志](/tidb-cloud/tidb-cloud-console-auditing.md)
 - [管理文件系统 layer 和 checkpoint](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [管理 Git 工作区](/tidb-cloud-filesystem/manage-git-workspaces.md)
 - [在文件系统中使用日志（Journal）](/tidb-cloud-filesystem/use-filesystem-journals.md)

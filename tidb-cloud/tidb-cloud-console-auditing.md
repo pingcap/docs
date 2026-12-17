@@ -175,6 +175,8 @@ TiDB Cloud 提供了控制台审计日志功能，帮助你追踪用户在 [TiDB
 | ConnectBranchGitHub               | 将 TiDB Cloud Starter 或 TiDB Cloud Essential 实例与 GitHub 仓库连接以启用分支集成 |
 | DisconnectBranchGitHub            | 断开 TiDB Cloud Starter 或 TiDB Cloud Essential 实例与 GitHub 仓库的连接以禁用分支集成 |
 | UpdateAuthenticationMethod        | 更新 Cloud Organization SSO 的认证方式                                |
+| FSControlPlaneAccess              | 访问文件系统控制面                                                    |
+| ApplyFSWorkspaceManagedToken      | 在控制台访问 Files 页面时生成托管的只读文件系统 Token                 |
 
 ## 控制台审计日志字段
 

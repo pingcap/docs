@@ -24,31 +24,16 @@ category: quick start
 
     默认会显示 [**My TiDB**](https://tidbcloud.com/tidbs) 页面。
 
-3. 对于新注册用户，TiDB Cloud 会自动为你创建一个名为 `Instance0` 的默认 {{{ .starter }}} 实例。
+3. 点击 **Create Resource**。
 
-    - 如果你想立即使用该默认 {{{ .starter }}} 实例体验 TiDB Cloud 的功能，请继续阅读 [第 2 步：体验 SQL Editor](#step-2-try-sql-editor)。
-    - 如果你想自行创建新的 {{{ .starter }}} 实例，请按照以下步骤操作：
+4. 在 **Create Resource** 页面，选择 **Starter** 作为你的套餐。输入 {{{ .starter }}} 实例名称，然后选择云服务商和目标区域。
 
-        1. 点击 **Create Resource**。
-        2. 在 **Create Resource** 页面，**Starter** 会被默认选中。输入 {{{ .starter }}} 实例名称，选择云服务商和目标区域，然后点击 **Create**。你的 {{{ .starter }}} 实例将在大约 30 秒内创建完成。
+5. 点击 **Create**。你的 {{{ .starter }}} 实例将在大约 30 秒内创建完成。
 
-        <CustomContent language="en,zh">
-
-        > **注意**
-        >
-        > - {{{ .starter }}} 已在 AWS 上正式开放，在阿里云上为公测版。本文档后续步骤以 AWS 为例。
-        > - TiDB Cloud 是一项全托管服务。PingCAP 负责底层云基础设施的运营和管理。你只能通过 TiDB Cloud 控制台访问底层资源。
-
-        </CustomContent>
-
-        <CustomContent language="ja">
-
-        > **注意**
-        >
-        > - {{{ .starter }}} 已在 AWS 上正式开放。本文档后续步骤以 AWS 为例。
-        > - TiDB Cloud 是一项全托管服务。PingCAP 负责底层云基础设施的运营和管理。你只能通过 TiDB Cloud 控制台访问底层资源。
-
-        </CustomContent>
+    > **Note**
+    >
+    > - {{{ .starter }}} 已在 AWS 上正式开放<CustomContent language="en,zh">，在阿里云上为公测</CustomContent>。本文档后续步骤以 AWS 为例。
+    > - TiDB Cloud 是一项全托管服务。PingCAP 负责底层云基础设施的运营和管理。你只能通过 TiDB Cloud 控制台访问底层资源。
 
 ## 第 2 步：体验 SQL Editor {#step-2-try-sql-editor}
 
