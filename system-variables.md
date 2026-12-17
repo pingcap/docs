@@ -2000,7 +2000,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Type: Boolean
 - Default value: `ON`
 - This variable controls whether to enable adaptive admission control for certain ordered `LIMIT` queries. It dynamically adjusts the scan workload based on the number of rows that the query still needs to process, to reduce unnecessary resource consumption.
-- For newly created clusters of v8.5.9 or later, the default value of this variable is `ON`. For clusters upgraded from earlier versions, the default value of this variable is `OFF` after the upgrade.
+- For newly created clusters of v8.5.9 or later, the default value of this variable is `ON`. For clusters upgraded from earlier versions to v8.5.9 or later, the default value of this variable is `OFF` after the upgrade.
 
 ### tidb_enable_analyze_snapshot <span class="version-mark">New in v6.2.0</span>
 
