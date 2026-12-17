@@ -63,8 +63,6 @@ Google翻訳を使えば、ドキュメントを様々な言語で閲覧でき�
 
 貢献者になるには[TiDB ドキュメント貢献ガイド](/CONTRIBUTING.md)ご覧ください！🤓
 
-<a href="https://next.ossinsight.io/widgets/official/compose-recent-active-contributors?repo_id=63995402&limit=30" target="_blank" style="display: block;" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://next.ossinsight.io/widgets/official/compose-recent-active-contributors/thumbnail.png?repo_id=63995402&limit=30&image_size=auto&color_scheme=dark" width="655" height="auto" /><img alt="pingcap/docs のアクティブな貢献者 - 過去 28日間" src="https://next.ossinsight.io/widgets/official/compose-recent-active-contributors/thumbnail.png?repo_id=63995402&limit=30&image_size=auto&color_scheme=light" width="655" height="auto" /></picture></a>
-
 ## ライセンス {#license}
 
 TiDB v7.0 以降のすべてのドキュメントは、 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)条件に基づいて利用できます。
