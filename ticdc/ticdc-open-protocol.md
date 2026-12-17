@@ -44,16 +44,18 @@ Value:
 
 ### Control the number and size of Events in a Message
 
-Open Protocol can encode one or more Row Changed Events into a single Message. The following Kafka sink parameters control the number of Row Changed Events in a Message and the Message size:
+When replicating data to Kafka using Avro or Canal-JSON, each Message contains one row change. Open Protocol can encode multiple Row Changed Events into a single Message. The following Kafka sink parameters control Open Protocol batching:
 
 | Parameter | Description |
 | --- | --- |
 | `max-batch-size` | The maximum number of Row Changed Events in a Message. The default value is `16`. |
-| `max-message-bytes` | The Message size threshold. |
+| `max-message-bytes` | The size threshold when encoding multiple Row Changed Events into a single Message. The default value is `10 MB`. |
 
-The Kafka sink compares the `max-message-bytes` value configured in the changefeed with the message size limit allowed by Kafka and uses the smaller value as the actual threshold. This prevents a Message encoded in a batch from exceeding the size allowed by Kafka. For how Kafka determines its message size limit, see [Kafka message size limit](/ticdc/ticdc-sink-to-kafka.md#kafka-message-size-limit).
+Starting from v8.5.9, TiCDC using the [new architecture](/ticdc/ticdc-architecture.md) compares the `max-message-bytes` value configured in the changefeed with the message size limit allowed by Kafka and uses the smaller value as the batching threshold. For more information about how Kafka determines its message size limit, see [Kafka message size limit](/ticdc/ticdc-sink-to-kafka.md#kafka-message-size-limit).
 
 When the number of Row Changed Events in a Message reaches `max-batch-size`, or adding the next Row Changed Event would cause the Message to exceed the effective size threshold, subsequent Row Changed Events are written to a new Message.
+
+In these versions using the new architecture, if a Message encoded from a single Row Changed Event exceeds `max-message-bytes` but does not exceed the Kafka message size limit, the Event is still sent as a separate Message. For the classic architecture or earlier versions using the new architecture, `max-message-bytes` also limits the size of a single message. Exceeding the limit triggers large-message handling, or returns `ErrMessageTooLarge` if large-message handling is not configured.
 
 ## Event format
 

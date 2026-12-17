@@ -108,19 +108,24 @@ If the result of `pd-ctl service-gc-safepoint --pd <pd-addrs>` does not have `gc
 
 ## How do I handle the `ErrMessageTooLarge` error returned by Kafka sink?
 
-How you handle this error depends on the TiCDC version:
+This error indicates that the message to be sent exceeds the Kafka or TiCDC local message size limit. How you handle this error depends on the TiCDC architecture and version. Check the `newarch` setting in your TiCDC server configuration to determine whether the [new architecture](/ticdc/ticdc-architecture.md) is enabled.
 
-**v8.5.8 and later versions**: increase the Kafka topic's `max.message.bytes` value based on the message size reported in the error. When the Kafka sink is rebuilt, it reads the configuration again, and the changefeed automatically resumes replication.
-
-If the changefeed does not resume automatically, make sure that the Kafka account used by the changefeed has permission to read the topic and broker configurations. For more information, see [Kafka message size limit](/ticdc/ticdc-sink-to-kafka.md#kafka-message-size-limit).
-
-**Versions earlier than v8.5.8**:
+**TiCDC v8.5.9 and later versions using the new architecture**:
 
 1. Determine the size of the message to be sent from the error message.
 2. Set the Kafka topic's `max.message.bytes` value to at least the message size.
-3. Pause the changefeed, set `max-message-bytes` to the same value as `max.message.bytes`, and then resume the changefeed.
 
-When adjusting the Kafka message size limit, also check the following related configurations:
+You do not need to change the changefeed's `max-message-bytes` value. When the Kafka sink is rebuilt, it reads the effective Kafka message size limit again, and the changefeed automatically resumes replication.
+
+If the changefeed does not resume automatically, make sure that the Kafka account used by the changefeed has permission to read the topic and broker configurations. For more information, see [Kafka message size limit](/ticdc/ticdc-sink-to-kafka.md#kafka-message-size-limit).
+
+**TiCDC using the classic architecture, or versions earlier than v8.5.9 using the new architecture**:
+
+1. Determine the size of the message to be sent from the error message.
+2. Set the Kafka topic's `max.message.bytes` value to at least 128 bytes larger than the message size to allow for the protocol overhead reserved by TiCDC.
+3. Pause the changefeed, set `max-message-bytes` to the same value as the updated `max.message.bytes`, and then resume the changefeed.
+
+When adjusting the Kafka message size limit, also check the following related configurations to ensure that Kafka can receive, replicate, and consume the larger messages:
 
 ```ini
 # The maximum message size accepted by the topic
