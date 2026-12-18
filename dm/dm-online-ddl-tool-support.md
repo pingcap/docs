@@ -23,7 +23,7 @@ For the working principles and implementation methods of DM for online DDL tools
 
 In v2.0.5 and later versions, you need to use the `online-ddl` configuration item in the `task` configuration file.
 
-- If the upstream MySQL/MariaDB (at the same time) uses the gh-ost or pt-osc tool, set `online-ddl` to `true` in the task configuration file:
+- If you use gh-ost, pt-osc, or both on the upstream MySQL or MariaDB instance, set `online-ddl` to `true` in the task configuration file.
 
 ```yml
 online-ddl: true
