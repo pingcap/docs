@@ -20,7 +20,7 @@ TiDB Cloud exports full snapshots (Dumpling) and incremental changes (TiCDC) to 
 
 - **Premium** or **BYOC**: use the [TiDB Cloud console **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake/?plan=premium) UI to set up and manage export and import in one place.
 - **Essential**: use the console **Export** and **Changefeed** features to [manually set up a data pipeline to TiDB Cloud Lake](https://docs.pingcap.com/tidbcloud/data-pipeline-essential-sink-to-lake/?plan=essential).
-- **Dedicated**: use [Dumpling](https://docs.pingcap.com/tidb/stable/dumpling-overview) and the console **Changefeed** feature to [manually set up a data pipeline to TiDB Cloud Lake](https://docs.pingcap.com/tidbcloud/data-pipeline-dedicated-sink-to-lake/).
+- **Dedicated**: use the [TiDB Cloud console **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake/?plan=dedicated) UI to set up and manage export and import in one place.
 
 ## Create TiDB Data Source
 
