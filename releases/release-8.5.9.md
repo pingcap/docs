@@ -61,7 +61,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Support querying TiCDC changefeed configuration in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[asynccommit](https://github.com/asynccommit) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6793 -->
 
-    TiCDC now supports retrieving changefeed details in TOML format through the Open API v2 by specifying the Accept: application/toml header. JSON remains the default response format. Users can extract and reuse the replication settings from the [config] section.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can request changefeed details in TOML by sending the `Accept: application/toml` header with `GET /api/v2/changefeeds/{changefeed_id}`. JSON remains the default. You can extract and reuse the replication settings from the `[config]` section.
 
     For more information, see [Documentation](/ticdc/ticdc-open-api-v2.md#return-toml).
 
