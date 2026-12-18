@@ -71,6 +71,8 @@ You can perform full collection using the following syntax.
 
 `WITH NUM SAMPLES` and `WITH FLOAT_NUM SAMPLERATE` correspond to two different algorithms of collecting samples.
 
+Starting from v8.5.9 and v9.0.0, you can also specify `WITH DEFAULT BUCKETS`, `WITH DEFAULT TOPN`, `WITH DEFAULT SAMPLES`, or `WITH DEFAULT SAMPLERATE` to reset a persisted configuration. For more information, see [Reset persisted configurations](#reset-persisted-configurations).
+
 See [Histograms](#histogram), [Top-N](#top-n) and [CMSketch](#count-min-sketch) (Count-Min Sketch) for detailed explanations. For `SAMPLES`/`SAMPLERATE`, see [Improve collection performance](#improve-collection-performance).
 
 For information on persisting the options for easier reuse, see [Persist `ANALYZE` configurations](#persist-analyze-configurations).
@@ -301,6 +303,32 @@ SELECT sample_num, sample_rate, buckets, topn, column_choice, column_ids FROM my
 ```
 
 TiDB will overwrite the previously recorded persistent configuration using the new configurations specified by the latest `ANALYZE` statement. For example, if you run `ANALYZE TABLE t WITH 200 TOPN;`, it will set the top 200 values in the `ANALYZE` statement. Subsequently, executing `ANALYZE TABLE t WITH 0.1 SAMPLERATE;` will set both the top 200 values and a sampling rate of 0.1 for auto `ANALYZE` statements, similar to `ANALYZE TABLE t WITH 200 TOPN, 0.1 SAMPLERATE;`.
+
+### Reset persisted configurations
+
+Because each `ANALYZE` statement only overwrites the configurations it specifies, a persisted configuration stays in effect until you replace it with another value. Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number to reset a persisted configuration. For example, the following statement resets the sampling rate, so that TiDB calculates it from the table size again:
+
+```sql
+ANALYZE TABLE t WITH DEFAULT SAMPLERATE;
+```
+
+The current `ANALYZE` operation uses the system default for that configuration, and the corresponding value is cleared from `mysql.analyze_options`, so subsequent manual and automatic `ANALYZE` operations use the system default again.
+
+`DEFAULT` is supported for `BUCKETS`, `TOPN`, `SAMPLES`, and `SAMPLERATE`. You can combine it with other configurations in the same statement. For example, the following statement stops using a fixed number of samples and collects statistics using a sampling rate of `0.1` instead:
+
+```sql
+ANALYZE TABLE t WITH DEFAULT SAMPLES, 0.1 SAMPLERATE;
+```
+
+This combination is useful because `WITH NUM SAMPLES` takes precedence over `WITH FLOAT_NUM SAMPLERATE` during collection. If a number of samples is already persisted, specifying only a sampling rate does not take effect until you reset the number of samples.
+
+> **Note:**
+>
+> If the `ANALYZE` configuration persistence feature is disabled, `DEFAULT` only makes the current `ANALYZE` operation use the system default. The previously recorded configuration is left unchanged.
+
+For a partitioned table, resetting a configuration for the whole table clears the configuration of the table and of all its partitions.
+
+Resetting a configuration for a specific partition, such as `ANALYZE TABLE t PARTITION p0 WITH DEFAULT BUCKETS;`, only takes effect when [`tidb_partition_prune_mode`](/system-variables.md#tidb_partition_prune_mode-new-in-v51) is set to `static`. In this case, the reset applies to that partition only. The partition then uses the table-level persisted configuration if one exists, or the system default otherwise. When `tidb_partition_prune_mode` is `dynamic`, which is the default value, TiDB ignores partition-level configurations and returns a warning, in the same way as for other partition-level `ANALYZE` configurations.
 
 ### Disable ANALYZE configuration persistence
 
