@@ -24,7 +24,7 @@ jobs:
       )
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0  # Fetch all history for all branches and tags
 
@@ -62,7 +62,7 @@ jobs:
           cat $GITHUB_OUTPUT
 
       - name: AI Doc Reviewer
-        uses: qiancai/ai-doc-reviewer@main
+        uses: qiancai/ai-doc-reviewer@538773b4670be62244886f4e79b944a1bd49dd88 # main
         continue-on-error: false  # Ensure workflow fails if the action fails
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
