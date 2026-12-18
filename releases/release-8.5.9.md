@@ -125,12 +125,12 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Support filtering Kafka UPDATE events based on changed columns [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
 
-    TiCDC now supports `ignore-update-only-columns` for Kafka changefeeds. When an UPDATE changes only the specified non-key columns, TiCDC skips the entire event. Updates that change primary key columns, unique key columns, or other columns are still replicated.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can set `ignore-update-only-columns` for Kafka changefeeds to skip an entire `UPDATE` event when only the listed non-key columns change. This rule keeps events that change a primary key column, a unique key column, or any unlisted column.
 
 
 * Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507--> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
 
-    TiCDC now supports sink.mysql-config.txn-order-tables for MySQL-compatible sinks to preserve transaction boundaries and upstream commit order within each matched table. The default list is empty. Existing fault recovery and replay semantics remain unchanged.
+    For MySQL-compatible sinks, set `sink.mysql-config.txn-order-tables` to preserve transaction boundaries and upstream commit order within each matched table. The list is empty by default. TiCDC rejects rules that match a replicated partitioned table. Recovery and replay semantics remain unchanged.
 
     For more information, see [Documentation](link).
 
