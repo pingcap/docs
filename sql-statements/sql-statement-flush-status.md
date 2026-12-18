@@ -6,7 +6,7 @@ aliases: ['/docs/dev/sql-statements/sql-statement-flush-status/','/docs/dev/refe
 
 # FLUSH STATUS
 
-This statement is included for compatibility with MySQL. It has no effect on TiDB, which uses Prometheus and Grafana for centralized metrics collection instead of `SHOW STATUS`.
+`FLUSH STATUS` resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) setting unchanged.
 
 ## Synopsis
 

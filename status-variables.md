@@ -132,3 +132,10 @@ Additionally, the [FLUSH STATUS](/sql-statements/sql-statement-flush-status.md) 
 - Scope: SESSION | GLOBAL
 - Type: String
 - The timestamp of the [GC](/garbage-collection-overview.md) safe point.
+
+### tidb_keys_examined
+
+- Scope: SESSION
+- Type: Integer
+- The cumulative number of keys examined by statements in the current session, including `SELECT`, `UPDATE`, and `DELETE` statements. TiDB tracks this count even when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) is `0`.
+- Run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';` to view the count. Run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md) to reset the count to zero for the current session.
