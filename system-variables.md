@@ -1591,6 +1591,7 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 
 - This variable only applies to pessimistic transactions. For optimistic transactions, use [`tidb_constraint_check_in_place`](#tidb_constraint_check_in_place) instead.
 - When this variable is set to `OFF`, TiDB defers the unique constraint check of a unique index (to the next time when executing a statement that requires a lock to the index or to the time when committing the transaction). This helps improve performance but might be an unexpected behavior for some applications. See [Constraints](/constraints.md#pessimistic-transactions) for details.
+- If [`tidb_enable_select_for_share`](#tidb_enable_select_for_share) is `ON` or the current transaction has already requested shared locks with `FOR SHARE` or `LOCK IN SHARE MODE`, TiDB checks for duplicate keys when it acquires locks, even if `tidb_constraint_check_in_place_pessimistic` is `OFF`.
 - Disabling this variable might cause TiDB to return a `LazyUniquenessCheckFailure` error in pessimistic transactions. When this error occurs, TiDB rolls back the current transaction.
 - When this variable is disabled, you cannot use [`SAVEPOINT`](/sql-statements/sql-statement-savepoint.md) in pessimistic transactions.
 - When this variable is disabled, committing a pessimistic transaction might return a `Write conflict` or `Duplicate entry` error. When such an error occurs, TiDB rolls back the current transaction.
@@ -2537,7 +2538,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Possible values: `OFF`, `ON`, `WARN`
 - By default, TiDB returns an error when you attempt to use the syntax for functionality that is not yet implemented. When the variable value is set to `ON`, TiDB silently ignores such cases of unavailable functionality, which is helpful if you cannot make changes to the SQL code.
 - Enabling `noop` functions controls the following behaviors:
-    * `LOCK IN SHARE MODE` syntax
+    * `FOR SHARE` and `LOCK IN SHARE MODE` when both [`tidb_enable_select_for_share`](#tidb_enable_select_for_share) and `tidb_enable_shared_lock_promotion` are `OFF`
     * `SQL_CALC_FOUND_ROWS` syntax
     * `START TRANSACTION READ ONLY` and `SET TRANSACTION READ ONLY` syntax
     * The `tx_read_only`, `transaction_read_only`, `offline_mode`, `super_read_only`, `read_only` and `sql_auto_is_null` system variables
@@ -2820,6 +2821,22 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Value options: `OFF`, `ON`
 - This variable controls whether TiDB enables chunk objects cache. If the value is `ON`, TiDB prefers to use the cached chunk object and only requests from the system if the requested object is not in the cache. If the value is `OFF`, TiDB requests chunk objects from the system directly.
 
+### tidb_enable_select_for_share
+
+- Scope: SESSION | GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `OFF`
+- This variable enables [shared locking reads](/pessimistic-transaction.md#shared-locking-reads) with `SELECT ... FOR SHARE` and `SELECT ... LOCK IN SHARE MODE` in pessimistic transactions. Only TiDB Classic supports this feature. Setting the variable to `ON` on TiDB X returns error `1231`.
+- Before enabling this variable, upgrade all TiKV nodes to the same version as TiDB or later. If your cluster has TiFlash replicas, upgrade TiFlash to v8.5.6 or later. TiDB does not check the TiKV or TiFlash version when you enable this variable.
+- When this variable is `ON`, it takes precedence over both [`tidb_enable_shared_lock_promotion`](#tidb_enable_shared_lock_promotion-new-in-v830) and [`tidb_enable_noop_functions`](#tidb_enable_noop_functions-new-in-v40).
+- When this variable is `OFF` and `tidb_enable_shared_lock_promotion` is `ON`, TiDB treats both clauses as `FOR UPDATE`.
+- When both variables are `OFF`, `tidb_enable_noop_functions` determines the behavior.
+    - `OFF` (default) returns error `1235`.
+    - `WARN` ignores the clause and returns a warning.
+    - `ON` silently ignores the clause.
+
 ### tidb_enable_shared_lock_promotion <span class="version-mark">New in v8.3.0</span>
 
 - Scope: SESSION | GLOBAL
@@ -2827,8 +2844,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Boolean
 - Default value: `OFF`
-- This variable controls whether to enable the feature of upgrading shared locks to exclusive locks. TiDB does not support `SELECT LOCK IN SHARE MODE` by default. When the variable value is `ON`, TiDB tries to upgrade the `SELECT LOCK IN SHARE MODE` statement to `SELECT FOR UPDATE` and add a pessimistic lock. The default value of this variable is `OFF`, which means that the feature of upgrading shared locks to exclusive locks is disabled.
-- Enabling this variable takes effect on the `SELECT LOCK IN SHARE MODE` statement, regardless of whether [`tidb_enable_noop_functions`](/system-variables.md#tidb_enable_noop_functions-new-in-v40) is enabled or not.
+- When this variable is `ON` and [`tidb_enable_select_for_share`](#tidb_enable_select_for_share) is `OFF`, TiDB treats `FOR SHARE` and `LOCK IN SHARE MODE` as `FOR UPDATE`, regardless of [`tidb_enable_noop_functions`](#tidb_enable_noop_functions-new-in-v40).
 
 ### tidb_enable_slow_log
 

@@ -620,6 +620,10 @@ TiDB is compatible with the error codes in MySQL, and in most cases returns the 
 
     Check the state/monitor/log of the TiFlash server.
 
+* Error Number: 9015
+
+    TiDB lost a [shared lock](/pessimistic-transaction.md#shared-locking-reads) while upgrading it to an exclusive lock and rolled back the transaction. Retry the entire transaction.
+
 ### MySQL native error messages
 
 * Error Number: 2013 (HY000)
