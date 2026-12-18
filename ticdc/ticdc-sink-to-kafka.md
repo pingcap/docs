@@ -358,7 +358,7 @@ column-selectors = [
 
 ## 単一の大きなテーブルの負荷を複数の TiCDC ノードにスケールアウトする {#scale-out-the-load-of-a-single-large-table-to-multiple-ticdc-nodes}
 
-この機能は、単一の大規模テーブルのデータレプリケーション範囲を、データ量と1分あたりの変更行数に応じて複数の範囲に分割し、各範囲でレプリケートされるデータ量と変更行数をほぼ同じにします。この機能は、これらの範囲を複数のTiCDCノードに分散してレプリケートすることで、複数のTiCDCノードが同時に単一の大規模テーブルをレプリケーションできるようにします。この機能により、以下の2つの問題を解決できます。
+この機能は、単一の大規模テーブルのデータレプリケーション範囲を複数の範囲に分割し、それらを複数の TiCDC ノードに分散して並列レプリケーションを行います。この機能を有効にすると、TiCDC はテーブル内のリージョン数に基づいてレプリケーション範囲を分割できます。`write-key-threshold` が `0` より大きい場合、TiCDC は書き込みトラフィックに基づいてレプリケーション範囲を分割することもできます。TiCDC のクラシックアーキテクチャでは、`write-key-threshold` は上流 PD Region の `written_keys` 統計を使用します。TiCDC の新しいアーキテクチャでは、`write-key-threshold` はシンク DML イベントの 1 秒あたりのバイト数を使用します。この機能により、以下の2つの問題を解決できます。
 
 - 単一の TiCDC ノードでは、大きな単一のテーブルを速やかに複製できません。
 - TiCDC ノードによって消費されるリソース (CPU やメモリなど) は均等に分散されません。
@@ -376,14 +376,16 @@ enable-table-across-nodes = true
 # When you enable this feature, it only takes effect for tables with the number of regions greater than the `region-threshold` value. For the TiCDC new architecture, the default value is `10000`; for the TiCDC classic architecture, the default value is `100000`.
 
 region-threshold = 10000
-# When you enable this feature, it takes effect for tables with the number of rows modified per minute greater than the `write-key-threshold` value.
+# When you enable this feature, it takes effect for tables whose write traffic exceeds the `write-key-threshold` value.
 # Note:
-# * The default value of `write-key-threshold` is 0, which means that the feature does not split the table replication range according to the number of rows modified in a table by default.
-# * You can configure this parameter according to your cluster workload. For example, if it is configured as 30000, it means that the feature will split the replication range of a table when the number of modified rows per minute in the table exceeds 30000.
+# * The default value of `write-key-threshold` is 0, which disables traffic-based table splitting by default.
+# * In the TiCDC classic architecture, `write-key-threshold` uses the upstream PD Region `written_keys` statistics.
+# * In the TiCDC new architecture, `write-key-threshold` is measured in sink DML event bytes per second. If you set a positive value smaller than 10485760 (10 MiB), TiCDC automatically adjusts it to 10485760, so do not reuse classic-architecture values directly.
+# * In the TiCDC new architecture, 10485760 (10 MiB) is the smallest positive value that takes effect without adjustment.
 # * When `region-threshold` and `write-key-threshold` are configured at the same time:
-#   TiCDC will check whether the number of modified rows is greater than `write-key-threshold` first.
+#   TiCDC will check whether the write traffic is greater than `write-key-threshold` first.
 #   If not, next check whether the number of Regions is greater than `region-threshold`.
-write-key-threshold = 30000
+write-key-threshold = 10485760
 ```
 
 次の SQL文を使用して、テーブルに含まれるリージョンの数を照会できます。

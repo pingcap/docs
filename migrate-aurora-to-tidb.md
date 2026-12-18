@@ -173,6 +173,12 @@ TiDBクラスターでTLSを有効にする必要がある場合は、 [TiDB Lig
 
 インポート中に問題が発生した場合は、 [TiDB LightningFAQ](/tidb-lightning/tidb-lightning-faq.md)を参照してトラブルシューティングを行ってください。
 
+## データを検証する {#validate-data}
+
+完全なデータのインポートが完了したら、[sync-diff-inspector](/sync-diff-inspector/sync-diff-inspector-overview.md) を使用して、Amazon Aurora と TiDB のデータが同一であるかどうかを検証できます。増分データのレプリケーションに DM を使用しない場合は、検証が完了するまで、スナップショットのエクスポート時点から Amazon Aurora を変更しないでください。そうしないと、スナップショットのエクスポート後に Amazon Aurora に対して行われた書き込みが差分として報告されます。
+
+増分データのレプリケーションにも DM を使用する場合は、Amazon Aurora への書き込みを停止し、増分レプリケーションが追いつくのを待ってから、検証を実行してください。長時間にわたる増分移行のシナリオでは、Amazon Aurora と TiDB のデータが継続的に変化するため、すべてのテーブルに対して完全なデータ検証を実行することは困難です。この場合は、[DM の継続的データ検証](/dm/dm-continuous-data-validation.md) を使用して、移行中に変更された行を検証できます。これは、完全インポートで変更されなかった行は検証しません。
+
 ## 増分データをTiDBに複製する（オプション） {#replicate-incremental-data-to-tidb-optional}
 
 ### 前提条件 {#prerequisites}

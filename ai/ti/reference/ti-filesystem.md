@@ -16,6 +16,7 @@ summary: ファイルシステムリソース、ファイル、レイヤー、�
 | [`create-file-system`](/ai/ti/reference/ti-fs-create-file-system.md) | ファイルシステムとその初期オーナートークンを作成します。 |
 | [`list-file-systems`](/ai/ti/reference/ti-fs-list-file-systems.md) | 有効なリージョン内のファイルシステムを一覧表示します。 |
 | [`describe-file-system`](/ai/ti/reference/ti-fs-describe-file-system.md) | ID で 1 つのファイルシステムの詳細を表示します。 |
+| [`list-file-system-events`](/ai/ti/reference/ti-fs-list-file-system-events.md) | ファイルシステムの変更イベントを一覧表示します。 |
 | [`check-file-system`](/ai/ti/reference/ti-fs-check-file-system.md) | ファイルシステムの選択、ルーティング、認証情報、およびデータプレーンアクセスを確認します。 |
 | [`delete-file-system`](/ai/ti/reference/ti-fs-delete-file-system.md) | ファイルシステムを完全に削除します。 |
 | [`import-file-system-token`](/ai/ti/reference/ti-fs-import-file-system-token.md) | 既存のファイルシステムトークンをローカルにインポートして選択します。 |

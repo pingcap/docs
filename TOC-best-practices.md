@@ -1,5 +1,4 @@
 <!-- markdownlint-disable MD007 -->
-
 <!-- markdownlint-disable MD041 -->
 
 # 目次
@@ -25,7 +24,6 @@
 ## オペレーション
 
 - [負荷分散にHAProxyを使用する](/best-practices/haproxy-best-practices.md)
-- [読み取り専用ストレージノードを使用する](/best-practices/readonly-nodes.md)
 - [Grafana を使用して TiDB を監視する](/best-practices/grafana-monitor-best-practices.md)
 
 ## 性能チューニング

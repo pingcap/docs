@@ -8,6 +8,53 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 このページには、2026年の[TiDB Cloud](https://www.pingcap.com/tidb-cloud/)のリリースノートが掲載されています。
 
+## 2026年12月15日 {#december-15-2026}
+
+**一般的な変更**
+
+- **TiDB Cloud Essential and Premium**
+
+    - 自動テーブルマッピングにより、Amazon Aurora および RDS のスナップショットのインポートを簡素化しました。
+
+        Amazon S3 から Amazon Aurora MySQL または Amazon RDS for MySQL のスナップショットファイルをインポートすると、TiDB Cloud がソースフォルダーのレイアウトを認識し、ソースからターゲットへのテーブルマッピングを自動的に生成します。インポートを開始する前に、マッピングを確認できます。
+
+        この機能は、すべての {{{ .premium }}} インスタンス、および TiDB `CLOUD.202603.x` 以降を実行する {{{ .essential }}} インスタンスで利用できます。
+
+        詳細は、[クラウドストレージから TiDB Cloud Essential または TiDB Cloud Premium にスナップショットファイルをインポートする](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium) を参照してください。
+
+- **TiDB Cloud Filesystem**
+
+    - TiDB Cloud Filesystem のイベントとアクセスの追跡をサポートしました。
+
+        - [TiDB Cloud コンソール](https://tidbcloud.com/) で、各ファイルシステムに **Events** ページが提供されるようになりました。このページでは、実行されたファイルシステム管理操作について、そのステータス、発生時刻、実行者を確認できます。
+        - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) で [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) コマンドがサポートされるようになりました。これにより、記録されたファイルシステム管理操作を表示し、イベントタイプ、ステータス、作成者でフィルタリングできます。
+
+      さらに、[コンソール監査ログ](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) には、ファイルシステムのコントロールプレーンへのアクセスと、ユーザーが **Files** ページにアクセスした際の管理対象読み取り専用ファイルシステムトークンの自動生成も記録されます。
+
+      詳細は、[TiDB Cloud Filesystem のイベント](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/) を参照してください。
+
+**API の変更**
+
+- 2026年12月15日以降、TiDB Cloud は TiDB Cloud API v1beta の非推奨のインポートエンドポイントをサポートしなくなりました。
+
+    この変更の影響を受けるのは v1beta のインポートエンドポイントのみです。TiDB Cloud API のその他すべての機能には影響ありません。
+
+    TiDB Cloud API 経由でデータをインポートするには、代わりに [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) のインポートエンドポイントを使用してください。
+
+## 2026年12月8日 {#december-8-2026}
+
+**一般的な変更**
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated が、Google Cloud KMS を使用した顧客管理暗号化キー（CMEK）をサポートするようになりました。
+
+        組織オーナーは、**Organization Settings** > **CMEK** で、CMEK が有効な Dedicated プロジェクト用の Google Cloud KMS キーを設定できます。そのプロジェクトでクラスターを作成すると、TiDB Cloud は選択した Google Cloud リージョン用に設定されたキーを自動的に使用して、クラスターのノードディスクとバックアップデータを暗号化します。
+
+        キーはクラスターと同じリージョンに存在する必要があり、CMEK 設定は作成後に変更または削除できません。
+
+        詳細については、[Google Cloud での顧客管理の暗号化キーを使用した保存時の暗号化](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp) を参照してください。
+
 ## 2026年12月1日 {#december-1-2026}
 
 **一般的な変更**
@@ -88,6 +135,22 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 ## 2026年10月27日 {#october-27-2026}
 
 **一般的な変更**
+
+- **TiDB Cloud Starter**
+
+    - [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) の全文検索機能が拡張されました。
+
+        これまでは、1 つのテーブルに `MULTILINGUAL` または `STANDARD` のフルテキストインデックスを 1 つしか作成できませんでした。各インデックスは 1 つのスコア付きカラムのみをサポートし、フィルタープッシュダウンはサポートしていませんでした。
+
+        現在は次のことが可能です。
+
+        - **フルテキストインデックススキャンにメタデータフィルターをプッシュできます。** インデックスにフィルターカラムを追加して、上位の結果を選択する前にフィルターを適用できます。`exact` 属性は `=` と `IN` をサポートします。`path_hierarchy` 属性は、`path LIKE '/src/%'` のように、パス区切り文字で終わる `LIKE` プレフィックスフィルターをサポートします。
+        - **`NGRAM` パーサーを使用してプレフィックスと部分文字列を照合できます。** たとえば、`WITH PARSER NGRAM(min_gram=3, max_gram=3)` で定義されたインデックスでは、`handle` の検索で `HandleRequest`、`RequestHandler`、`handle_error` に一致させることができます。
+        - **1 つのフルテキストインデックスで複数のカラムを検索できます。** `FTS_MATCH_WORD('query', col1, col2)` は、指定したいずれかのカラムがクエリに一致する行に一致し、それらの BM25 スコアを組み合わせます。
+        - **クエリ時に各スコア付きカラムのパーサーを選択できます。** 1 つのフルテキストインデックス内で 1 つのカラムに対して複数のパーサーを定義し、その後クエリ内でカラム名の後にパーサー名を指定できます。たとえば、`FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)` のように指定します。複数カラムのクエリでは、1 つのインデックスが要求されたすべてのカラムとパーサーの組み合わせを提供する必要があります。
+        - **同じテーブルに複数のフルテキストインデックスを作成できます。** 同じカラムでも、インデックスごとに異なるパーサーを使用できます。インデックスを選択するには `USE_INDEX` オプティマイザーヒントを使用し、除外するには `IGNORE_INDEX` を使用します。
+
+      詳細については、[SQLによる全文検索](/ai/guides/vector-search-full-text-search-sql.md) を参照してください。
 
 - **TiDB Cloud Essential**
 
@@ -249,9 +312,9 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 **一般的な変更**
 
-* **TiDB Cloud CLI**
+- TiDB Cloud CLI
 
-  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) は、[TiDB Cloud Starter](/tidb-cloud/select-cluster-tier.md#starter) インスタンスと TiDB Cloud Filesystem 内のファイルシステムを管理するためのパブリックプレビューとして利用できるようになりました。TiDB Cloud Filesystem は、AI エージェントと自動化ワークロード向けに設計されたサーバーレスの分散ファイルシステムです。
+  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) は、[TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) インスタンスと TiDB Cloud Filesystem 内のファイルシステムを管理するためのパブリックプレビューとして利用できるようになりました。TiDB Cloud Filesystem は、AI エージェントと自動化ワークロード向けに設計されたサーバーレスの分散ファイルシステムです。
 
   `ti` を直接使用することも、スクリプト、CI ジョブ、AI エージェントに実行させて TiDB Cloud ワークフローを自動化することもできます。`ti` を使用すると、TiDB Cloud Starter インスタンスの作成と管理、SQL ステートメントの実行、ファイルコマンドまたはサポートされているマウントを通じた永続的なファイルシステムワークスペースの作成とアクセスが可能です。デフォルトの JSON 出力、JMESPath 出力クエリ、および該当するコマンドでの `--wait` と `--dry-run` のサポートにより、自動化が簡素化されます。
 

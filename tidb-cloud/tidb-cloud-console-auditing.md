@@ -44,12 +44,16 @@ TiDB Cloudは、 [TiDB Cloudコンソール](https://tidbcloud.com)上のユー�
 
 ## コンソール監査ログをエクスポートする {#export-console-audit-logs}
 
-組織のコンソール監査ログをエクスポートするには、次の手順を実行します。
+TiDB Cloudコンソールから組織のコンソール監査ログをエクスポートするには、次の手順を実行します。
 
 1. [TiDB Cloudコンソール](https://tidbcloud.com)で、左上隅のコンボボックスを使用して対象の組織に切り替えます。
 2. 左側のナビゲーションペインで、 **Console Audit Logging**をクリックします。
 3. （オプション）コンソール監査ログの特定の部分をエクスポートする必要がある場合は、さまざまな条件でフィルタリングできます。それ以外の場合は、この手順をスキップしてください。
 4. **Download logs**をクリックし、JSON または CSV で希望のエクスポート形式を選択します。
+
+> **Note:**
+>
+> プログラムでコンソール監査ログを取得するには、[TiDB Cloud IAM API](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/) を使用して [List audit logs](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam/#tag/Audit-Log/paths/~1auditLogs/get) エンドポイントを呼び出します。
 
 ## コンソール監査ログストレージポリシー {#console-audit-log-storage-policy}
 
@@ -171,6 +175,8 @@ TiDB Cloudは、 [TiDB Cloudコンソール](https://tidbcloud.com)上のユー�
 | ConnectBranchGitHub | {{{ .starter }}} または{{{ .essential }}} インスタンスをGitHubリポジトリに接続してブランチ統合を有効にする                                   |
 | DisconnectBranchGitHub | {{{ .starter }}} または{{{ .essential }}} インスタンスを GitHub リポジトリから切断してブランチ統合を無効にする                           |
 | UpdateAuthenticationMethod | Cloud Organization SSO の認証方法を更新する                                    |
+| FSControlPlaneAccess | ファイルシステムのコントロールプレーンにアクセスする |
+| ApplyFSWorkspaceManagedToken | コンソールの Files ページにアクセスするときに、管理された読み取り専用ファイルシステムトークンを生成する    |
 
 ## コンソール監査ログフィールド {#console-audit-log-fields}
 

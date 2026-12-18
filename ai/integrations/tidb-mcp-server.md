@@ -40,14 +40,27 @@ TiDB MCPサーバーを特定のMCPクライアントで使用する詳細な例
 
 ## セットアップ手順 {#setup-steps}
 
-TiDB MCPサーバーは、MCPクライアントとの統合に関して2つのモードをサポートしています。
+TiDB MCPサーバーは、MCPクライアント向けに以下のトランスポートをサポートしています。
 
-- 標準入出力（STDIO）モード（デフォルト）
-- サーバー送信イベント（SSE）モード
+- 標準入出力（STDIO）トランスポート（デフォルト）
+- Server-Sent Events（SSE）トランスポート
+- Streamable HTTPトランスポート。`pytidb[mcp]` v0.0.15以降でサポートされています
 
-TiDB MCPサーバーはデフォルトでSTDIOモードを使用するため、事前にスタンドアロンサーバーを起動する必要はありません。
+TiDB MCPサーバーはデフォルトでSTDIOを使用するため、事前にスタンドアロンサーバーを起動する必要はありません。
 
-MCPクライアントでTiDB MCPサーバーを設定するには、以下のいずれかのモードを選択できます。
+ネットワークトランスポートでは、以下のCLIオプションまたは環境変数を使用して、リッスンするインターフェースとポートを設定できます。
+
+- `--transport [stdio|sse|streamable-http]` または `TIDB_MCP_TRANSPORT`
+- `--host` または `TIDB_MCP_HOST` でリッスンホストを設定します。デフォルト値は `127.0.0.1` です。
+- `--port` または `TIDB_MCP_PORT` でリッスンポートを設定します。デフォルト値は `8000` です。
+
+ネットワークトランスポートをリモートクライアントに公開する場合、現在の `tidb-mcp-server` CLIには組み込みの認証オプションがありません。可能な場合はデフォルトのループバックバインディングを使用してください。リモートアクセスの場合は、認証を行うリバースプロキシまたはその他のネットワークアクセス制御の背後にサーバーを配置してください。
+
+デフォルトのループバックバインディングでは、サーバーは `Host` ヘッダーと、存在する場合は `Origin` ヘッダーを検証します。アップストリームの `Host` ヘッダーにループバックアドレスとポート（たとえば `127.0.0.1:8000`）を送信するようにリバースプロキシを設定してください。`Host` にポートが含まれていない場合や外部ホスト名を使用している場合、サーバーは `421 Invalid Host header` を返します。`Origin` がループバック許可リスト外の場合は、`403 Invalid Origin header` を返します。
+
+`0.0.0.0` のような非ループバックバインディングでは、CLIはこれらのチェックを無効のままにします。リッスンポートに直接接続できるクライアントは、設定されたTiDBユーザーの権限でツールを実行できます。
+
+MCPクライアントに合ったトランスポートを選択してください。
 
 ### STDIOモード {#stdio-mode}
 
@@ -80,7 +93,9 @@ STDIOモードを使用してMCPクライアントにTiDB MCPサーバーを設�
     }
     ```
 
-### サーバー送信イベント（SSE）モード {#server-sent-events-sse-mode}
+### Server-Sent Events（SSE）モード {#server-sent-events-sse-mode}
+
+MCP仕様では、HTTP+SSEはstreamable HTTPに置き換えられ、非推奨になっています。TiDB MCP Serverは引き続きSSEをサポートしていますが、新しいリモートデプロイでは、MCPクライアントが対応している場合はstreamable HTTPを使用してください。
 
 MCPクライアントでSSEモードを使用してTiDB MCPサーバーを設定するには、以下の手順を実行してください。
 
@@ -90,21 +105,21 @@ MCPクライアントでSSEモードを使用してTiDB MCPサーバーを設定
 
 3. 接続パラメーターを取得するには、右上隅の**Connect**をクリックしてください。
 
-4. 接続パラメーターを含む`.env`ファイルを作成します。
-
-    `.env`ファイルの例:
+4. Bashまたはzshで、既存の `TIDB_DATABASE_URL` をクリアして、サーバーが個別の接続パラメーターを使用するようにします。`{host}` は **Connect** ダイアログの完全なホスト名に、`{prefix}` はユーザー名プレフィックスに、`test` はデータベース名に置き換えてください。プロンプトが表示されたらTiDBパスワードを入力します。
 
     ```bash
-    cat > .env <<EOF
-    TIDB_HOST={gateway-region}.prod.aws.tidbcloud.com
-    TIDB_PORT=4000
-    TIDB_USERNAME={prefix}.root
-    TIDB_PASSWORD={password}
-    TIDB_DATABASE=test
-    EOF
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    printf 'TiDB password: '
+    IFS= read -r -s TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
     ```
 
-5. `--transport sse`オプションを指定して TiDB MCP サーバーを起動します。
+5. 同じシェルセッションで、`--transport sse`オプションを指定して TiDB MCP サーバーを起動します。
 
     ```bash
     uvx --from "pytidb[mcp]" tidb-mcp-server --transport sse
@@ -117,6 +132,50 @@ MCPクライアントでSSEモードを使用してTiDB MCPサーバーを設定
       "mcpServers": {
         "TiDB": {
           "url": "http://localhost:8000/sse"
+        }
+      }
+    }
+    ```
+
+### Streamable HTTPモード {#streamable-http-mode}
+
+streamable HTTPモードを使用してMCPクライアントにTiDB MCPサーバーを設定するには、以下の手順を実行してください。
+
+1. `pytidb[mcp]` v0.0.15以降を使用していることを確認してください。
+
+2. TiDB Cloudコンソールで、[**My TiDB**](https://tidbcloud.com/tidbs)ページに移動し、対象の{{{ .starter }}}インスタンスの名前をクリックして概要ページに移動します。
+
+3. 接続パラメーターを取得するには、右上隅の**Connect**をクリックしてください。
+
+4. Bashまたはzshで、既存の `TIDB_DATABASE_URL` をクリアして、サーバーが個別の接続パラメーターを使用するようにします。`{host}` は **Connect** ダイアログの完全なホスト名に、`{prefix}` はユーザー名プレフィックスに、`test` はデータベース名に置き換えてください。プロンプトが表示されたらTiDBパスワードを入力します。
+
+    ```bash
+    unset TIDB_DATABASE_URL
+    export TIDB_HOST='{host}'
+    export TIDB_PORT=4000
+    export TIDB_USERNAME='{prefix}.root'
+    export TIDB_DATABASE='test'
+    printf 'TiDB password: '
+    IFS= read -r -s TIDB_PASSWORD
+    printf '\n'
+    export TIDB_PASSWORD
+    ```
+
+5. 同じシェルセッションで、`--transport streamable-http`オプションを指定してTiDB MCPサーバーを起動します。
+
+    ```bash
+    uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport streamable-http --host 127.0.0.1 --port 8000
+    ```
+
+    デフォルトのstreamable HTTPエンドポイントは `http://127.0.0.1:8000/mcp` です。
+
+6. `TiDB` MCPサーバー構成を、AIアプリケーション設定ファイルの`mcpServers`セクションに追加します。
+
+    ```json
+    {
+      "mcpServers": {
+        "TiDB": {
+          "url": "http://127.0.0.1:8000/mcp"
         }
       }
     }
@@ -138,6 +197,8 @@ TiDB MCPサーバーは、MCPクライアントに以下の操作（ツール）
     - `db_name` : 切り替え先のデータベース名（文字列、必須）
     - `username` : データベースユーザー名（文字列、オプション）
     - `password` : データベースパスワード（文字列、オプション）
+
+    CLIはstreamable HTTPをステートレスモードで実行します。各リクエストは個別のデータベース接続を使用するため、`switch_database` の呼び出しはそのリクエストにのみ影響します。別のデータベース内のテーブルにアクセスするには、SQL文でテーブル名を `<db_name>.<table_name>` として修飾してください。後続のリクエストのデフォルトデータベースを変更するには、streamable HTTPのセットアップで示したように、サーバーを起動する前に `TIDB_DATABASE` を設定してください。
 
 - `show_tables` - 現在のデータベース内のすべてのテーブルを表示します
 

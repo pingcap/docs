@@ -136,7 +136,7 @@
     - [クラウドストレージからサンプルデータ（SQLファイル）をインポートする](/tidb-cloud/import-sample-data-serverless.md)
     - [クラウドストレージからCSVファイルをインポートする](/tidb-cloud/import-csv-files-serverless.md)
     - [クラウドストレージからParquetファイルをインポートする](/tidb-cloud/import-parquet-files-serverless.md)
-    - [クラウドストレージからスナップショットファイルをインポートする](/tidb-cloud/import-snapshot-files-serverless.md)
+    - [クラウドストレージからスナップショットファイルをインポートする](/tidb-cloud/import-snapshot-files-tidb-x.md)
     - [MySQL CLI を使用したインポート](/tidb-cloud/import-with-mysql-cli-serverless.md)
   - 参照
     - [TiDB Cloudの外部ストレージアクセスを設定する](/tidb-cloud/configure-external-storage-access.md)

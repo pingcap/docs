@@ -91,6 +91,7 @@
       - [refresh-file-system-token](/ai/ti/reference/ti-fs-refresh-file-system-token.md)
       - [list-file-systems](/ai/ti/reference/ti-fs-list-file-systems.md)
       - [describe-file-system](/ai/ti/reference/ti-fs-describe-file-system.md)
+      - [list-file-system-events](/ai/ti/reference/ti-fs-list-file-system-events.md)
       - [describe-file-system-extract-configuration](/ai/ti/reference/ti-fs-describe-file-system-extract-configuration.md)
       - [update-file-system-extract-configuration](/ai/ti/reference/ti-fs-update-file-system-extract-configuration.md)
       - [describe-file-system-embedding-configuration](/ai/ti/reference/ti-fs-describe-file-system-embedding-configuration.md)
@@ -189,6 +190,11 @@
 
 - [ベクトルデータ型](/ai/reference/vector-search-data-types.md)
 - [ベクトル関数と演算子](/ai/reference/vector-search-functions-and-operators.md)
-- [ベクトル検索インデックス](/ai/reference/vector-search-index.md)
-- [ベクトル検索の性能チューニング](/ai/reference/vector-search-improve-performance.md)
-- [ベクトル検索の制限事項](/ai/reference/vector-search-limitations.md)
+- ベクトル検索
+  - [ベクトル検索インデックス](/ai/reference/vector-search-index.md)
+  - [ベクトル検索の性能チューニング](/ai/reference/vector-search-improve-performance.md)
+  - [ベクトル検索の制限](/ai/reference/vector-search-limitations.md)
+- 全文検索
+  - [全文検索インデックス](/ai/reference/full-text-search-index.md)
+  - [全文検索関数](/ai/reference/full-text-search-functions-tidb.md)
+  - [全文検索の制限事項](/ai/reference/full-text-search-limitations.md)

@@ -27,7 +27,7 @@ summary: TiDB Cloudは、 TiDBの優れた機能すべてをクラウドに提�
 
 [HTAPを試してみる](https://docs.pingcap.com/ja/tidbcloud/tidb-cloud-htap-quickstart/?plan=starter)
 
-[TiDB Cloud CLIを使用する](https://docs.pingcap.com/ja/tidbcloud/get-started-with-cli/?plan=starter)
+[TiDB Cloud CLI を試す](https://docs.pingcap.com/ja/ai/ti-quick-start/)
 
 </LearningPath>
 

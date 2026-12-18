@@ -25,6 +25,9 @@
 - [ファイルとディレクトリを操作する](/tidb-cloud-filesystem/work-with-filesystem-data.md)
 - [ファイルシステムを共有する](/tidb-cloud-filesystem/filesystem-sharing.md)
 - [使用量制限を管理する](/tidb-cloud-filesystem/manage-filesystem-limits.md)
+- イベントと監査
+  - [ファイルシステムイベント](/tidb-cloud-filesystem/filesystem-events.md)
+  - [コンソール監査ログ](/tidb-cloud/tidb-cloud-console-auditing.md)
 - [ファイルシステムのレイヤーとチェックポイントを管理する](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [Git ワークスペースを管理する](/tidb-cloud-filesystem/manage-git-workspaces.md)
 - [ファイルシステムでジャーナルを使用する](/tidb-cloud-filesystem/use-filesystem-journals.md)

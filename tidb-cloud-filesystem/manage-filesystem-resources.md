@@ -111,6 +111,24 @@ CLI は、ファイルシステム数やローカルに保存された認証情�
 
 </SimpleTab>
 
+## ファイルシステムの変更イベントを確認する {#inspect-file-system-change-events}
+
+変更ログを使用して、ファイルシステムで記録された操作（ステータス、作成者、概要を含む）を確認します。これは、エントリがアプリケーションまたはエージェントによって書き込まれるアプリケーションの[ジャーナル](/tidb-cloud-filesystem/use-filesystem-journals.md)とは異なります。
+
+TiDB Cloud API 認証情報を設定し、`--file-system-id` でファイルシステム ID を指定します。`list-file-system-events` コマンドは `TI_FS_FILE_SYSTEM_ID` を無視します。このコマンドはファイルシステムトークンでは実行できず、ローカルに保存されたファイルシステムトークンも不要です。
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --status failed \
+  --limit 20 \
+  --output text
+```
+
+イベントは新しいものから順に返されます。ログには状態の変化が記録されますが、すべてのファイル読み取りや、イベント開始前に拒否されたすべてのリクエストが記録されるわけではありません。1 つの操作で、開始イベントと終了イベントが別々に生成されることがあるため、イベント数は操作数と一致しません。
+
+タイプと作成者のフィルター、およびカーソルページネーションについては、[`ti fs list-file-system-events`](/ai/ti/reference/ti-fs-list-file-system-events.md) を参照してください。
+
 ## アクセスを確認する {#check-access}
 
 CLI がファイルシステムにアクセスできるかどうかを確認します。

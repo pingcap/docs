@@ -20,7 +20,7 @@ aliases: ['/ja/tidb/stable/dev-guide-build-cluster-in-cloud/','/ja/tidb/dev/dev-
 
 3. [**My TiDB**](https://tidbcloud.com/tidbs)ページで、 **Create Resource**をクリックします。
 
-4. **Create Resource**ページでは、デフォルトで**Starter**が選択されています。TiDB Cloud Starterインスタンスの名前を入力し、作成先のクラウドプロバイダーとリージョンを選択してください。
+4. **Create Resource**ページで、プランとして**Starter**を選択します。TiDB Cloud Starterインスタンスの名前を入力し、作成先のクラウドプロバイダーとリージョンを選択してください。
 
 5. **Create**をクリックして、 TiDB Cloud Starterインスタンスを作成します。
 
