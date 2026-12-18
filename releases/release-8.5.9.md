@@ -61,7 +61,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Support querying TiCDC changefeed configuration in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[asynccommit](https://github.com/asynccommit) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6793 -->
 
-    TiCDC now supports querying a changefeed's configuration as TOML from the API — add the Accept: application/toml header to GET /api/v2/changefeeds/{id}; without it the response stays JSON as before. The TOML output uses the same field names as changefeed create --config, so an exported config can be fed back directly to recreate an identical changefeed in another cluster.
+    TiCDC now supports retrieving changefeed details in TOML format through the Open API v2 by specifying the Accept: application/toml header. JSON remains the default response format. Users can extract and reuse the replication settings from the [config] section.
 
     For more information, see [Documentation](/ticdc/ticdc-open-api-v2.md#return-toml).
 
@@ -123,15 +123,14 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](link).
 
-* Support event-level and column-level filtering for TiCDC changefeeds [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
+* Support filtering Kafka UPDATE events based on changed columns [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
 
-    Add per-table column-selectors for TiCDC Kafka Sink changefeeds, supporting include/exclude patterns (e.g. a, *, !b, column*) to selectively replicate columns, preventing sensitive or unneeded data from reaching downstream. Unmatched tables retain current behavior.
+    TiCDC now supports `ignore-update-only-columns` for Kafka changefeeds. When an UPDATE changes only the specified non-key columns, TiCDC skips the entire event. Updates that change primary key columns, unique key columns, or other columns are still replicated.
 
-    For more information, see [Documentation](/ticdc/ticdc-filter.md#event-filter-rules).
 
 * Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507--> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
 
-    TiCDC now supports an opt-in `txn-order-tables` option for MySQL-compatible sinks that guarantees transactions on the matched tables are written to the downstream in upstream commit order, so downstream readers get a consistent per-table history and no longer need their own sequencing or dedup logic. Set `sink.mysql-config.txn-order-tables` with the regular table-filter syntax to select the tables; it defaults to empty, so existing changefeeds keep their current behavior.
+    TiCDC now supports sink.mysql-config.txn-order-tables for MySQL-compatible sinks to preserve transaction boundaries and upstream commit order within each matched table. The default list is empty. Existing fault recovery and replay semantics remain unchanged.
 
     For more information, see [Documentation](link).
 
