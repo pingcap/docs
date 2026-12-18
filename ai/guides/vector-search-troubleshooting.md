@@ -77,6 +77,8 @@ Keep required business filters. Moving a filter after candidate retrieval change
 
 ## Step 2. Check for unindexed data
 
+`TIFLASH_INDEXES` is experimental and is not recommended for use in production environments. Its fields can change. Check `DESC INFORMATION_SCHEMA.TIFLASH_INDEXES;` for your version before using the query. See [`TIFLASH_INDEXES`](/information-schema/information-schema-tiflash-indexes.md).
+
 Even when the plan has `annIndex:`, inspect index build status, especially after bulk loading or during continuous writes:
 
 ```sql
@@ -101,8 +103,6 @@ Identify the intended vector index by `INDEX_NAME` and inspect each TiFlash inst
 | No rows are returned | Verify the database, table, index, and replica status. An empty result does not establish build completion. |
 
 Recent writes can reside in the Delta layer, and query performance can differ from that of fully indexed data. Unindexed data does not mean unsearchable data. For query behavior during index building, see [View index build progress](/ai/reference/vector-search-index.md#view-index-build-progress).
-
-`TIFLASH_INDEXES` is experimental and is not recommended for use in production environments. Its fields can change. Check `DESC INFORMATION_SCHEMA.TIFLASH_INDEXES;` for your version before using the query. See [`TIFLASH_INDEXES`](/information-schema/information-schema-tiflash-indexes.md).
 
 **Next step:** If data remains unindexed, retain samples showing its trend. Before manually triggering a Delta-to-Stable merge, review [View index build progress](/ai/reference/vector-search-index.md#view-index-build-progress) and [`ALTER TABLE ... COMPACT`](/sql-statements/sql-statement-alter-table-compact.md), including CPU and I/O costs. If these checks reveal no outstanding issue, compare first and subsequent executions.
 
