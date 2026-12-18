@@ -99,7 +99,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Changefeed Debezium protocol supports start_ts in output messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6039 -->
 
-    TiCDC Debezium JSON DML messages can now carry the source transaction `start_ts` alongside `commit_ts`, giving downstream consumers a stable key to join change events with application-side attribution records. Enable it with the sink URI parameter `debezium-include-start-ts=true` or `[sink.debezium] include-start-ts = true`; it is disabled by default for compatibility.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can include `source.start_ts` alongside `source.commit_ts` in Debezium JSON DML messages to correlate change events with application records. Set `debezium-include-start-ts=true` in the sink URI or set `include-start-ts = true` under `[sink.debezium]` in the changefeed configuration file. This option is disabled by default.
 
     For more information, see [Documentation](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
 
@@ -113,13 +113,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Decouple TiCDC Kafka batch size from the Kafka message size limit [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
 
-    Decouple the Kafka sink batch threshold from Kafka's message-size limit, so increasing the Kafka topic or broker limit can unblock a large row event without changing the TiCDC changefeed configuration
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), the `max-message-bytes` parameter controls the Kafka sink batch size, while the Kafka topic or broker configuration determines the maximum message size. This lets you replicate large row events by increasing the Kafka message size limit without changing the changefeed configuration.
 
     For more information, see [Documentation](/ticdc/ticdc-sink-to-kafka.md#configure-sink-uri-for-kafka).
 
 * Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480--> <!-- pr: https://github.com/pingcap/ticdc/pull/5809 -->
 
-    Add the debezium-avro protocol for the Kafka sink, combining Debezium envelope fields (before, after, source, op, ts_ms) with Confluent Avro wire format and Schema Registry integration, enabling customers with Debezium-based Avro ecosystems to consume TiCDC data directly.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can use the `debezium-avro` protocol for Kafka sinks. It combines Debezium envelope fields (`before`, `after`, `source`, `op`, and `ts_ms`) with the Confluent Avro wire format and Schema Registry integration so existing Debezium Avro consumers can read TiCDC events directly.
 
     For more information, see [Documentation](link).
 
