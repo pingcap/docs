@@ -35,11 +35,15 @@ PD affinity scheduling is disabled by default. Before setting affinity for table
     pd-ctl config set schedule.affinity-schedule-limit 4
     ```
 
-2. (Optional) Modify the PD configuration item [`schedule.max-affinity-merge-region-size`](/pd-configuration-file.md#max-affinity-merge-region-size-new-in-v855-and-v900) as needed. The default value is `256` MiB. It controls the size threshold for automatically merging adjacent small Regions within the same affinity group. Setting it to `0` disables the automatic merging of adjacent small Regions within affinity groups.
+2. (Optional) Modify the PD configuration item [`schedule.max-affinity-merge-region-size`](/pd-configuration-file.md#max-affinity-merge-region-size-new-in-v855-and-v900) as needed. It controls the size threshold for automatically merging adjacent small Regions within the same affinity group and derives the automatic Region split-suppression threshold:
+
+    - Classic TiDB architecture: defaults to `256` MiB (`10,000` keys/MiB), deriving an automatic split-suppression threshold of `(256 + 10) * 4 = 1064` MiB (`10,640,000` keys).
+    - TiDB X (NextGen) architecture: defaults to `1024` MiB (`100,000` keys/MiB), deriving an automatic split-suppression threshold of `(1024 + 10) * 4 = 4136` MiB (`413,600,000` keys).
+    - Setting `schedule.max-affinity-merge-region-size` to `0` disables both automatic affinity Region merges and automatic split suppression.
 
 ## Usage
 
-This section describes how to configure affinity for tables or partitions and how to view affinity scheduling status.
+This section describes how to configure affinity for tables or partitions, configure the affinity balance policy, and view affinity scheduling status.
 
 ### Configure table or partition affinity
 
@@ -80,11 +84,59 @@ Disable table affinity:
 ALTER TABLE t1 AFFINITY = '';
 ```
 
+### Configure affinity balance policy <span class="version-mark">New in v9.0.0</span>
+
+Starting from v9.0.0, after affinity is enabled for a table or partition, you can use the `AFFINITY_POLICY` option in an `ALTER TABLE` statement to configure the balance policy of affinity groups and control whether PD automatically adjusts their target stores in the background:
+
+- Table-level syntax (applies to all affinity groups of the table; supported for tables with `AFFINITY = 'table'` or `AFFINITY = 'partition'` enabled):
+
+    ```sql
+    ALTER TABLE <table_name> AFFINITY_POLICY = '<auto|fixed>';
+    ```
+
+- Partition-level syntax (supported only for partitioned tables with `AFFINITY = 'partition'` enabled; executing it on a table without affinity or without partition-level affinity returns an error):
+
+    ```sql
+    ALTER TABLE <table_name> PARTITION <partition_name> AFFINITY_POLICY = '<auto|fixed>';
+    ```
+
+The `=` sign in the statement is optional, and policy values are case-insensitive. Valid values are as follows:
+
+| Policy value | Effect |
+|---|---|
+| `'auto'` (default) | Allows PD to automatically adjust the target stores of the affinity group in the background according to the table-level balance policy to balance distribution across nodes. |
+| `'fixed'` | Pins the current target stores of the affinity group so that it does not participate in background affinity group rebalancing by PD (except when nodes become unavailable, such as due to node failure or decommissioning). |
+
+> **Note:**
+>
+> - `AFFINITY_POLICY` must be executed as the sole operation in an `ALTER TABLE` statement and cannot be combined with other `ALTER TABLE` changes in the same statement (a leading `ALGORITHM = ...` clause is supported).
+> - When you execute a table-level `ALTER TABLE <table_name> AFFINITY_POLICY = '<auto|fixed>'` statement on a partitioned table, TiDB submits policy updates to PD in batches. If a PD error occurs mid-batch, the statement fails in a partially succeeded state: partitions in committed batches keep the new policy, while remaining partitions retain the previous policy. In this case, run [`SHOW AFFINITY`](/sql-statements/sql-statement-show-affinity.md) to inspect the `Balance_policy` of each partition, and re-execute the same idempotent `ALTER TABLE ... AFFINITY_POLICY` statement after troubleshooting so all partitions converge to the target policy.
+
+**Examples**
+
+Set the affinity balance policy of a non-partitioned table `t1` to `'fixed'`:
+
+```sql
+ALTER TABLE t1 AFFINITY_POLICY = 'fixed';
+```
+
+Set the affinity balance policy of partition `p0` in partitioned table `tp1` to `'fixed'`:
+
+```sql
+ALTER TABLE tp1 PARTITION p0 AFFINITY_POLICY = 'fixed';
+```
+
+Reset the affinity balance policy of all affinity groups in partitioned table `tp1` to `'auto'`:
+
+```sql
+ALTER TABLE tp1 AFFINITY_POLICY = 'auto';
+```
+
 ### View affinity information
 
 You can view table or partition affinity information in the following ways:
 
-- Execute the [`SHOW AFFINITY`](/sql-statements/sql-statement-show-affinity.md) statement. In the `Status` column, you can view tables or partitions with affinity enabled and their scheduling status. The meanings of the values in the `Status` column are as follows:
+- Execute the [`SHOW AFFINITY`](/sql-statements/sql-statement-show-affinity.md) statement to view the scheduling status (`Status` column) and affinity balance policy (`Balance_policy` column, introduced in v9.0.0, with values `auto`, `fixed`, or `NULL` when the corresponding PD affinity group does not exist or is unavailable; in versions earlier than v9.0.0 such as v8.5.5, `SHOW AFFINITY` returns only the first 8 columns without `Balance_policy`) for tables or partitions with affinity enabled. The meanings of the values in the `Status` column are as follows:
 
     - `Pending`: PD has not started affinity scheduling for the table or partition, such as when Leaders or Voters are not yet determined.
     - `Preparing`: PD is scheduling Regions to meet affinity requirements.
@@ -95,15 +147,31 @@ You can view table or partition affinity information in the following ways:
 
 ## Notes
 
-- **Automatic splitting of Regions**: when a Region belongs to an affinity group and affinity is in effect, automatic splitting of that Region is disabled by default to avoid the creation of too many Regions that could weaken the affinity effect. Automatic splitting is triggered only when the Region size exceeds four times the value of [`schedule.max-affinity-merge-region-size`](/pd-configuration-file.md#max-affinity-merge-region-size-new-in-v855-and-v900). Note that splits triggered by components other than TiKV or PD (such as manual splits triggered by [`SPLIT TABLE`](/sql-statements/sql-statement-split-region.md)) are not subject to this restriction.
+- **Automatic splitting and split suppression of Regions**: when a Region belongs to an affinity group and affinity is in effect, PD automatically derives a split-suppression threshold from [`schedule.max-affinity-merge-region-size`](/pd-configuration-file.md#max-affinity-merge-region-size-new-in-v855-and-v900) using the formula `(max-affinity-merge-region-size + 10) * 4` MiB, suppressing automatic Region splitting by default to avoid creating too many Regions that could weaken the affinity effect:
+
+    - Classic TiDB architecture: `schedule.max-affinity-merge-region-size` defaults to `256` MiB (`10,000` keys/MiB), deriving an automatic split-suppression threshold of `(256 + 10) * 4 = 1064` MiB (`10,640,000` keys).
+    - TiDB X (NextGen) architecture: `schedule.max-affinity-merge-region-size` defaults to `1024` MiB (`100,000` keys/MiB), deriving an automatic split-suppression threshold of `(1024 + 10) * 4 = 4136` MiB (`413,600,000` keys).
+    - Automatic splitting is triggered only when a Region exceeds the derived size or key-count threshold. Setting `schedule.max-affinity-merge-region-size` to `0` disables both automatic affinity Region merges and automatic split suppression. Note that splits triggered by components other than TiKV or PD (such as manual splits triggered by [`SPLIT TABLE`](/sql-statements/sql-statement-split-region.md)) are not subject to this restriction.
 
 - **Degradation and expiration mechanism**: if the TiKV nodes hosting the target Leaders or Voters in an affinity group become unavailable (for example, due to node failure or insufficient disk space), if a Leader is evicted, or if there is a conflict with existing placement rules, PD marks the affinity group as degraded. During degradation, affinity scheduling for the corresponding table or partition is paused.
 
     - If the affected nodes recover within 10 minutes, PD resumes scheduling based on the original affinity settings.
     - If the affected nodes do not recover within 10 minutes, the affinity group is marked as expired. At this point, PD restores normal scheduling behavior (the status in [`SHOW AFFINITY`](/sql-statements/sql-statement-show-affinity.md) returns to `Pending`), and automatically updates Leaders and Voters in the affinity group to re-enable affinity scheduling.
 
+- **Lifecycle and compatibility of affinity balance policy**:
+
+    - The affinity balance policy is stored in PD runtime affinity group metadata rather than persisted in TiDB table schema definitions. Therefore, [`SHOW CREATE TABLE`](/sql-statements/sql-statement-show-create-table.md), `CREATE TABLE ... LIKE`, and [Dumpling](/dumpling-overview.md) do not include or copy this runtime policy.
+    - When an affinity group is recreated by `TRUNCATE TABLE` or `TRUNCATE PARTITION`, the new affinity group inherits the `Balance_policy` of the original affinity group.
+    - When you disable affinity with `ALTER TABLE ... AFFINITY = ''` (or `'none'`) and re-enable it later, the `Balance_policy` of the new affinity group resets to `'auto'`.
+    - **[`FLASHBACK CLUSTER`](/sql-statements/sql-statement-flashback-cluster.md)**: in the classic TiDB architecture, `FLASHBACK CLUSTER` does not roll back PD runtime `Balance_policy` changes (for example, flashing back to a point before `'fixed'` was configured does not automatically revert the policy to `'auto'`). After flashback completes, check `Balance_policy` for each table or partition using `SHOW AFFINITY` and re-adjust it with `ALTER TABLE ... AFFINITY_POLICY` as needed. In the TiDB X (NextGen) architecture, `FLASHBACK CLUSTER` is not supported and returns MySQL error `1235`.
+    - **Backup and restore (BR, PITR, and snapshot backup)**:
+        - TiDB Cloud NextGen (TiDB X) snapshot backup and restore automatically preserve PD affinity groups, balance policies, and key-range rules.
+        - Classic [BR](/br/backup-and-restore-overview.md) and [PITR](/br/br-pitr-guide.md) restore table `AFFINITY` schema definitions, while PD runtime affinity groups are automatically recreated within 5 to 10 minutes by the TiDB DDL Owner background reconciler using the default `'auto'` policy. To retain `'fixed'` policies across backup or migration, record all `'fixed'` settings with `SHOW AFFINITY` beforehand; after restore completes, re-apply `ALTER TABLE ... AFFINITY_POLICY = 'fixed'` on the target tables or partitions and verify with `SHOW AFFINITY`.
+    - **Data replication and migration ([DM](/dm/dm-overview.md) and [TiCDC](/ticdc/ticdc-overview.md))**: DM and TiCDC do not automatically replicate `AFFINITY` table options or runtime `AFFINITY_POLICY` settings to downstream clusters. Configure `AFFINITY` and `AFFINITY_POLICY` explicitly on downstream tables when needed, and verify the configuration using `SHOW AFFINITY`.
+    - When upgrading a cluster to use the `AFFINITY_POLICY` feature, upgrade PD first and then upgrade TiDB.
+
 ## Related statements and configurations
 
-- `AFFINITY` option in [`CREATE TABLE`](/sql-statements/sql-statement-create-table.md) and [`ALTER TABLE`](/sql-statements/sql-statement-alter-table.md)
+- `AFFINITY` option in [`CREATE TABLE`](/sql-statements/sql-statement-create-table.md), and `AFFINITY` and `AFFINITY_POLICY` options in [`ALTER TABLE`](/sql-statements/sql-statement-alter-table.md)
 - [`SHOW AFFINITY`](/sql-statements/sql-statement-show-affinity.md)
 - PD configuration items: [`schedule.affinity-schedule-limit`](/pd-configuration-file.md#affinity-schedule-limit-new-in-v855-and-v900) and [`schedule.max-affinity-merge-region-size`](/pd-configuration-file.md#max-affinity-merge-region-size-new-in-v855-and-v900)
