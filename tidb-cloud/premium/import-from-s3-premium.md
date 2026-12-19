@@ -15,7 +15,7 @@ This document describes how to import CSV files from Amazon Simple Storage Servi
 ## Limitations
 
 - To ensure data consistency, {{{ .premium }}} and {{{ .byoc }}} allow importing CSV files into empty tables only. If the target table already contains data, import into a staging table and then copy the rows using the `INSERT ... SELECT` statement.
-- During the public preview, the user interface currently supports Amazon S3 as the only storage provider. Support for additional providers will be added in future releases.
+- The user interface currently supports Amazon S3 as the only storage provider. Support for additional providers will be added in future releases.
 - Each import job maps a single source pattern to one destination table.
 
 ## Step 1. Prepare the CSV files
