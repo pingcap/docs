@@ -45,11 +45,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### DB operations
 
-* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21936, https://github.com/pingcap/docs/pull/24853 --> <!-- pr: https://github.com/pingcap/tidb/pull/72580 -->
+* Support restoring backups to different database or table names using BR (experimental) [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21936, https://github.com/pingcap/docs/pull/24853 --> <!-- pr: https://github.com/pingcap/tidb/pull/72580 -->
 
-    BR now supports restoring a backup to a different schema or table name, so a copy of a dataset can be restored under a new name without overwriting the tables that are currently in use. Existing tables are left untouched, and the restored data lands in the renamed schema or table directly.
+    You can now use BR to restore a database or table under a different name. For example, you can restore a historical copy of a table alongside the original table to compare data or recover accidentally deleted records without affecting the original table.
 
-    Use `--rename` to specify database-level or table-level mappings, for example, `--rename 'source_db:target_db'` or `--rename 'source_db.orders:target_db.orders_backup'`. This option supports snapshot restore and point-in-time recovery (PITR), including log-only restore. Incremental snapshot restore with `--rename` is not supported.
+    Use the `--rename` option to specify database or table name mappings, such as `--rename 'source_db:target_db'` or `--rename 'source_db.orders:target_db.orders_backup'`. Before the first restore, make sure that the target tables do not exist. Also specify `--with-sys-table=false`, because `--rename` does not support restoring system tables.
+
+    This feature supports snapshot restore and point-in-time recovery (PITR), including log-only restore. It does not support incremental snapshot restore.
 
     For more information, see [Documentation](/br/br-snapshot-manual.md).
 
@@ -59,9 +61,11 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](link).
 
-* Support querying TiCDC changefeed configuration in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[asynccommit](https://github.com/asynccommit) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6793 -->
+* Support querying TiCDC changefeed details in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[asynccommit](https://github.com/asynccommit) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6793 -->
 
-    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can request changefeed details in TOML by sending the `Accept: application/toml` header with `GET /api/v2/changefeeds/{changefeed_id}`. JSON remains the default. You can extract and reuse the replication settings from the `[config]` section.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can now query changefeed details in TOML format through the TiCDC Open API. This makes it easier to review and reuse the replication settings of an existing changefeed when creating a new one.
+
+    To request a TOML response, set the `Accept` header to `application/toml` when calling `GET /api/v2/changefeeds/{changefeed_id}`. The `[config]` table and its subtables contain the changefeed configuration. TiCDC returns JSON by default.
 
     For more information, see [Documentation](/ticdc/ticdc-open-api-v2.md#return-toml).
 
@@ -105,19 +109,25 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
 
-* Support exporting data to Parquet files with Dumpling [#68069](https://github.com/pingcap/tidb/issues/68069) @[D3Hunter](https://github.com/D3Hunter) **tw@qiancai** **fd@alastori** <!--2504--> <!-- doc pr: https://github.com/pingcap/docs/pull/23933 --> <!-- pr: https://github.com/pingcap/tidb/pull/72788 -->
+* Support exporting data to Apache Parquet files using Dumpling [#68069](https://github.com/pingcap/tidb/issues/68069) @[D3Hunter](https://github.com/D3Hunter) **tw@qiancai** **fd@alastori** <!--2504--> <!-- doc pr: https://github.com/pingcap/docs/pull/23933 --> <!-- pr: https://github.com/pingcap/tidb/pull/72788 -->
 
-    Support exporting table data directly in Apache Parquet format using Dumpling, avoiding an additional CSV-to-Parquet conversion step for downstream analytics.
+    You can now use Dumpling to export table data directly to Apache Parquet files for downstream analytics, eliminating the need to export data to CSV files and convert them to Parquet separately.
 
-    Use `--filetype parquet` to export data in Parquet format. The exported files can also be imported using TiDB Lightning, including compressed Parquet files with numbered file names.
+    To export data in Parquet format, specify `--filetype parquet`. Dumpling exports table schemas as SQL files and compresses Parquet files using Snappy by default. You can use `--parquet-compress` to change the compression algorithm or disable compression.
+
+    To import the exported files, use TiDB Lightning v8.5.9 or later. Earlier versions do not correctly recognize the default compressed Parquet file names.
 
     For more information, see [Documentation](/dumpling-overview.md#export-to-parquet-files).
 
-* Decouple TiCDC Kafka batch size from the Kafka message size limit [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832, https://github.com/pingcap/docs/pull/23352 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
+* Support replicating large row changes to Kafka without increasing the batching threshold [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832, https://github.com/pingcap/docs/pull/23352 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
 
-    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), the `max-message-bytes` parameter controls the Kafka sink batch size, while the Kafka topic or broker configuration determines the maximum message size. This lets you replicate large row events by increasing the Kafka message size limit without changing the changefeed configuration.
+    With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), TiCDC can now send a single row change as a separate Kafka message even if the encoded message exceeds `max-message-bytes`, provided that it fits within the Kafka message size limit. Previously, exceeding `max-message-bytes` also triggered large-message handling or caused replication to fail if large-message handling was not configured.
 
-    For more information, see [Documentation](/ticdc/ticdc-sink-to-kafka.md#configure-sink-uri-for-kafka).
+    This lets you replicate large row changes without increasing the size of batches for smaller row changes. When using Open Protocol, TiCDC uses the smaller of `max-message-bytes` and the Kafka message size limit as the batching threshold.
+
+    Make sure that the Kafka account used by the changefeed can read the topic and broker message size configurations. Otherwise, TiCDC falls back to `max-message-bytes` as its local message size limit.
+
+    For more information, see [Documentation](/ticdc/ticdc-sink-to-kafka.md#kafka-message-size-limit).
 
 * Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480--> <!-- doc pr: https://github.com/pingcap/docs/pull/23270, https://github.com/pingcap/docs-cn/pull/22169 --> <!-- pr: https://github.com/pingcap/ticdc/pull/5809 -->
 
