@@ -186,7 +186,7 @@ To rotate a token, use the CLI, because the TiDB Cloud console does not provide 
 
 <div label="Console" value="console">
 
-To replace a scoped token in the TiDB Cloud console, [create a new token](#generate-and-delegate-a-scoped-token) with the required path, permissions, and expiration. Distribute and validate the new token before retiring the old one. Then, go to the **Access Tokens** page of the target file system, locate the row of the old token, click **...**, and then select **Delete**.
+To replace a scoped token in the TiDB Cloud console, [create a new token](#generate-and-delegate-a-scoped-token) with the required path, permissions, and expiration. Update applications to use the new token and verify access before retiring the old one. Then, go to the **Access Tokens** page of the target file system, locate the row of the old token, click **...**, and then select **Delete**.
 
 To replace an owner token, [generate another owner token with the CLI](#generate-an-owner-token) before deleting the old one in the TiDB Cloud console.
 
@@ -196,13 +196,17 @@ To replace an owner token, [generate another owner token with the CLI](#generate
 
 Use [`refresh-file-system-token`](/ai/ti/reference/ti-fs-refresh-file-system-token.md) to rotate a file system token.
 
+To keep the old token usable while you update applications, request a grace period, for example, `--grace 5m`. Complete the updates before the `previous_expires_at` deadline in the command output. This field is omitted if no grace period is granted. For the update procedure, see [Update applications during the grace period](/ai/ti/reference/ti-fs-refresh-file-system-token.md#update-applications-during-the-grace-period).
+
 When you refresh a locally stored token, the CLI automatically updates the local credential. When you refresh a token provided through `--fs-token` or `TI_FS_TOKEN`, the CLI returns the new token in the command output without storing it locally.
 
 > **Note:**
 >
 > If a refresh request times out, the service might have rotated the token without returning the new value to you. Do not retry with the old token. Generate a new owner token using TiDB Cloud API credentials.
 
-Before retiring a token, distribute and validate its replacement. Then revoke the old token by its token ID:
+If you refreshed the token, do not delete it to retire the old value. Both values share the same token ID, so deleting the token also revokes the new value.
+
+If you generated a separate replacement token, update your applications to use it and verify access. Then run the following command with the old token's ID to revoke it.
 
 ```shell
 ti fs delete-file-system-token \

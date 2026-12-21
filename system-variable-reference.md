@@ -3543,7 +3543,6 @@ Referenced in:
 Referenced in:
 
 - [Best Practices for Local Reads in Three-Data-Center Deployments](/best-practices/three-dc-local-read.md)
-- [Best Practices for Read-Only Storage Nodes](/best-practices/readonly-nodes.md)
 - [Follower Read](/follower-read.md)
 - [Follower Read](/develop/dev-guide-use-follower-read.md)
 - [Optimizer Hints](/optimizer-hints.md)

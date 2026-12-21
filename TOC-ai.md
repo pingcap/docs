@@ -62,6 +62,7 @@
   - Command Reference
     - [Overview](/ai/ti/reference/ti-cli-reference.md)
     - [configure](/ai/ti/reference/ti-configure.md)
+    - [exec](/ai/ti/reference/ti-exec.md)
     - [update](/ai/ti/reference/ti-update.md)
     - `ti db` Commands for Managing TiDB Cloud Starter Instances
       - [Overview](/ai/ti/reference/ti-starter-database.md)
@@ -90,6 +91,7 @@
       - [refresh-file-system-token](/ai/ti/reference/ti-fs-refresh-file-system-token.md)
       - [list-file-systems](/ai/ti/reference/ti-fs-list-file-systems.md)
       - [describe-file-system](/ai/ti/reference/ti-fs-describe-file-system.md)
+      - [list-file-system-events](/ai/ti/reference/ti-fs-list-file-system-events.md)
       - [describe-file-system-extract-configuration](/ai/ti/reference/ti-fs-describe-file-system-extract-configuration.md)
       - [update-file-system-extract-configuration](/ai/ti/reference/ti-fs-update-file-system-extract-configuration.md)
       - [describe-file-system-embedding-configuration](/ai/ti/reference/ti-fs-describe-file-system-embedding-configuration.md)
@@ -188,6 +190,11 @@
 
 - [Vector Data Types](/ai/reference/vector-search-data-types.md)
 - [Vector Functions and Operators](/ai/reference/vector-search-functions-and-operators.md)
-- [Vector Search Index](/ai/reference/vector-search-index.md)
-- [Vector Search Performance Tuning](/ai/reference/vector-search-improve-performance.md)
-- [Vector Search Limitations](/ai/reference/vector-search-limitations.md)
+- Vector Search
+  - [Vector Search Index](/ai/reference/vector-search-index.md)
+  - [Vector Search Performance Tuning](/ai/reference/vector-search-improve-performance.md)
+  - [Vector Search Limitations](/ai/reference/vector-search-limitations.md)
+- Full-Text Search
+  - [Full-Text Search Index](/ai/reference/full-text-search-index.md)
+  - [Full-Text Search Functions](/ai/reference/full-text-search-functions-tidb.md)
+  - [Full-Text Search Limitations](/ai/reference/full-text-search-limitations.md)

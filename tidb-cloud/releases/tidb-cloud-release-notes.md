@@ -8,9 +8,149 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 15, 2026
+
+**General changes**
+
+- **TiDB Cloud Essential and Premium**
+
+    - Simplify Amazon Aurora and RDS snapshot imports with automatic table mapping.
+
+        When you import Amazon Aurora MySQL or Amazon RDS for MySQL snapshot files from Amazon S3, TiDB Cloud recognizes the source folder layout and automatically generates source-to-target table mappings. You can review the mappings before starting the import.
+
+        This feature is available for all {{{ .premium }}} instances and for {{{ .essential }}} instances running TiDB `CLOUD.202603.x` or later.
+
+        For more information, see [Import Snapshot Files from Cloud Storage into TiDB Cloud Essential or TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/import-snapshot-files-tidb-x/?plan=premium).
+
+- **TiDB Cloud Filesystem**
+
+    - Support tracking TiDB Cloud Filesystem events and access.
+
+        - The [TiDB Cloud console](https://tidbcloud.com/) now provides an **Events** page for each filesystem, where you can view file system management operations performed, including their status, when they occurred, and who triggered them.
+        - [TiDB Cloud CLI v0.2.13](https://github.com/tidbcloud/ti-cli/releases) now supports the [`ti fs list-file-system-events`](https://docs.pingcap.com/ai/ti-fs-list-file-system-events/) command, which lets you view recorded file system management operations and filter them by event type, status, and author.
+
+      In addition, [console audit logs](https://docs.pingcap.com/tidbcloud-filesystem/tidb-cloud-console-auditing/) also record file system control plane access and the automatic generation of managed read-only file system tokens when users access the **Files** page.
+
+      For more information, see [TiDB Cloud Filesystem Events](https://docs.pingcap.com/tidbcloud-filesystem/filesystem-events/).
+
+**API changes**
+
+- Starting from December 15, 2026, TiDB Cloud no longer supports the deprecated import endpoints in TiDB Cloud API v1beta.
+
+    This change only affects the v1beta import endpoints. All other TiDB Cloud API functionality remains unaffected.
+
+    To import data via the TiDB Cloud API, use the import endpoints in [TiDB Cloud API v1beta1](https://docs.pingcap.com/api/tidb-cloud-api-v1beta1/) instead.
+
+## December 8, 2026
+
+**General changes**
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated now supports customer-managed encryption keys (CMEK) using Google Cloud KMS.
+
+        Organization owners can configure a Google Cloud KMS key for a CMEK-enabled Dedicated project under **Organization Settings** > **CMEK**. When creating a cluster in that project, TiDB Cloud automatically uses the key configured for the selected Google Cloud region to encrypt node disks and backup data for the cluster.
+
+        The key must be in the same region as the clusters, and the CMEK configuration cannot be changed or removed after creation.
+
+        For more information, see [Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud](https://docs.pingcap.com/tidbcloud/tidb-cloud-encrypt-cmek-gcp).
+
+## December 1, 2026
+
+**General changes**
+
+- **TiDB Cloud Essential and Premium**
+
+    - Support restoring Essential backups to Premium instances.
+
+        You can now use **Cross Plan Restore** to restore a backup snapshot from an active or deleted TiDB Cloud Essential instance to a new TiDB Cloud Premium instance, making it easier to migrate workloads from Essential to Premium or recover data in Premium. This feature supports Essential instances hosted on AWS and running TiDB version `CLOUD.202603.x` or later.
+
+        For more information, see [Restore backups from a different plan type](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type).
+
+- **Console changes**
+
+    - TiDB Cloud now supports organization-level multi-factor authentication (MFA) enforcement for password sign-in.
+
+        Organization owners can enable this setting in **Organization Settings** > **Authentication** to require members who sign in with a password to set up personal MFA or complete MFA verification before accessing the organization in the TiDB Cloud console.
+
+        For more information, see [Enforce multi-factor authentication for an organization](https://docs.pingcap.com/tidbcloud/tidb-cloud-password-authentication/#enforce-multi-factor-authentication-for-an-organization).
+
+## November 24, 2026
+
+**General changes**
+
+- **TiDB Cloud Premium**
+
+    - TiDB Cloud Premium introduces organization-level management for Customer-Managed Encryption Keys (CMEK) on AWS and Alibaba Cloud. In addition, the **Dual-Layer Data Encryption** option is now renamed to **Enhanced Data Encryption** in the console.
+
+        - You can register and authorize a CMEK once under **Organization Settings** > **CMEK**, and then reuse this CMEK for **Enhanced Data Encryption** in the same cloud provider and region.
+        - You can enable **Enhanced Data Encryption** when creating a TiDB Cloud Premium instance or on an existing TiDB Cloud Premium instance.
+
+      When restoring a CMEK-protected Premium backup, TiDB Cloud automatically matches the original key, which must be registered and available in the original cloud provider and region. TiDB Cloud also prevents you from removing a key while it is still required by an instance, backup snapshot, or in-progress restore.
+
+      For more information, see [Enhanced Data Encryption](https://docs.pingcap.com/tidbcloud/enhanced-data-encryption-premium/?plan=premium).
+
+- **TiDB Cloud Dedicated**
+
+    - TiDB Cloud Dedicated supports skipping pre-import compatibility checks on a per-import basis.
+
+        - For each import, you can enable the **Ignore compatibility checks** option on the import page to skip CDC and Point-in-time Restore (PITR) compatibility checks without requesting a cluster-level workaround from TiDB Cloud Support.
+        - The **Ignore compatibility checks** option is disabled by default and applies only to the import in which it is enabled.
+
+      For more information, see the import documentation:
+
+        - [Import Sample Data (SQL Files) from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-sample-data/)
+        - [Import CSV Files from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-csv-files/)
+        - [Import Apache Parquet Files from Cloud Storage into TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/import-parquet-files/)
+
+**Console changes**
+
+- TiDB Cloud now streamlines the Cross-Plan Restore experience with a unified entry point and a simplified two-step workflow.
+
+    You can easily restore backups from an active or deleted TiDB Cloud Dedicated cluster hosted on AWS to a new TiDB Cloud Essential or Premium instance. Select a backup, configure the destination instance's capacity, encryption, and high availability, and review the estimated monthly price before restoring.
+
+    For more information, see the following documentation:
+
+    - [Restore backups from a different plan type to a new TiDB Cloud Essential instance](https://docs.pingcap.com/tidbcloud/backup-and-restore-serverless/?plan=essential#restore-backups-from-a-different-plan-type)
+    - [Restore backups from a different plan type to a new TiDB Cloud Premium instance](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)
+
+## November 10, 2026
+
+**Console changes**
+
+- TiDB Cloud now supports IP allow lists for API keys. Organization owners can specify allowed IPv4 addresses or CIDR ranges for each API key in the TiDB Cloud console. After an allow list is configured, the API key can be used to send control plane API requests only from the specified IP addresses, reducing the risk of unauthorized use.
+
+    For more information, see [API key management](https://docs.pingcap.com/tidbcloud/api/v1beta2/#section/Authentication/API-key-management).
+
+## November 6, 2026
+
+**API changes**
+
+- **TiDB Cloud Essential**
+
+    - [TiDB Cloud API v1beta2](https://docs.pingcap.com/tidbcloud/api/v1beta2/) now supports managing TiDB Cloud Essential instances running TiDB version `CLOUD.202603.x` or later.
+
+        For TiDB Cloud Essential instances running TiDB v8.5.3 or earlier, use the [v1beta1 API](https://docs.pingcap.com/tidbcloud/api/v1beta1/serverless/) instead.
+
 ## October 27, 2026
 
 **General changes**
+
+- **TiDB Cloud Starter**
+
+    - Extend the full-text search capabilities for [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter).
+
+        Previously, a table could have only one `MULTILINGUAL` or `STANDARD` full-text index. Each index supported only one scored column and did not support filter pushdown.
+
+        Now you can:
+
+        - **Push metadata filters into full-text index scans.** Add filter columns to the index to apply filters before selecting the top-ranked results. The `exact` attribute supports `=` and `IN`. The `path_hierarchy` attribute supports `LIKE` prefix filters that end at a path delimiter, such as `path LIKE '/src/%'`.
+        - **Match prefixes and substrings with the `NGRAM` parser.** For example, an index defined with `WITH PARSER NGRAM(min_gram=3, max_gram=3)` lets a search for `handle` match `HandleRequest`, `RequestHandler`, and `handle_error`.
+        - **Search multiple columns with a single full-text index.** `FTS_MATCH_WORD('query', col1, col2)` matches rows in which any of the specified columns matches the query and combines their BM25 scores.
+        - **Choose a parser for each scored column at query time.** Define multiple parsers for a column in one full-text index, then specify the parser by name after the column in the query, for example, `FTS_MATCH_WORD('handle', content_text WITH PARSER ngram)`. In a multi-column query, one index must provide all the requested column and parser combinations.
+        - **Create multiple full-text indexes on the same table.** The same column can use different parsers across indexes. Use the `USE_INDEX` optimizer hint to select an index or `IGNORE_INDEX` to exclude one.
+
+      For more information, see [Full-Text Search with SQL](/ai/guides/vector-search-full-text-search-sql.md).
 
 - **TiDB Cloud Essential**
 
@@ -172,9 +312,9 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 **General changes**
 
-* **TiDB Cloud CLI**
+- TiDB Cloud CLI
 
-  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) is now available in public preview for managing [TiDB Cloud Starter](/tidb-cloud/select-cluster-tier.md#starter) instances and file systems in TiDB Cloud Filesystem. TiDB Cloud Filesystem is a serverless distributed file system designed for AI agents and automation workloads.
+  [TiDB Cloud CLI (`ti`)](https://github.com/tidbcloud/ti-cli) is now available in public preview for managing [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter#starter) instances and file systems in TiDB Cloud Filesystem. TiDB Cloud Filesystem is a serverless distributed file system designed for AI agents and automation workloads.
 
   You can use `ti` directly or let your scripts, CI jobs, and AI agents run it to automate TiDB Cloud workflows. With `ti`, you can create and manage TiDB Cloud Starter instances, execute SQL statements, and create and access persistent file system workspaces through file commands or supported mounts. JSON output by default, JMESPath output queries, and support for `--wait` and `--dry-run` on applicable commands simplify automation.
 
@@ -198,7 +338,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         You can use these endpoints to create, list, get, delete, pause, resume, and scale changefeeds for real-time data replication to downstream systems, including Apache Kafka, MySQL, Amazon S3, and Alibaba Cloud OSS.
 
-        For more information, see [Changefeed API v1beta2 Reference](https://docs.pingcap.com/tidbcloud/api/v1beta2/premium/#tag/Changefeed).
+        For more information, see [Changefeed API v1beta2 Reference](https://docs.pingcap.com/tidbcloud/api/v1beta2/#tag/Changefeed).
 
 ## September 1, 2026
 
@@ -568,8 +708,8 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
     - Introduce the following backup API endpoints for [TiDB Cloud Premium](/tidb-cloud/select-cluster-tier.md#premium), enabling unified management for both active and deleted instances within your organization.
 
-        - [List backups](https://docs.pingcap.com/tidbcloud/api/v1beta2/premium/#tag/Backup/operation/BackupService_ListBackups): lists backups for both active and deleted TiDB Cloud Premium instances (in the recycle bin) within your organization.
-        - [Delete a backup](https://docs.pingcap.com/tidbcloud/api/v1beta2/premium/#tag/Backup/operation/BackupService_DeleteBackup): deletes a specific backup within your organization by `backupId`.
+        - [List backups](https://docs.pingcap.com/tidbcloud/api/v1beta2/#tag/Backup/operation/BackupService_ListBackups): lists backups for both active and deleted TiDB Cloud Premium instances (in the recycle bin) within your organization.
+        - [Delete a backup](https://docs.pingcap.com/tidbcloud/api/v1beta2/#tag/Backup/operation/BackupService_DeleteBackup): deletes a specific backup within your organization by `backupId`.
 
 ## June 2, 2026
 
@@ -597,7 +737,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         You can use your own keys in Alibaba Cloud Key Management Service (KMS) to encrypt data at rest, giving you greater control over data security and compliance.
 
-        This feature is now available upon request. For more information, see [Dual-Layer Data Encryption](/tidb-cloud/premium/dual-layer-data-encryption-premium.md).
+        This feature is now available upon request. For more information, see [Enhanced Data Encryption](/tidb-cloud/premium/enhanced-data-encryption-premium.md).
 
     - Provide two new TTL monitoring metrics on the **Metrics** page (**Instance Overview** tab) for TiDB Cloud Premium instances.
 
@@ -730,7 +870,7 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
     - **Backup**: manage backups for TiDB Cloud Premium instances, including backup-based restore.
     - **Region**: retrieve available regions for creating TiDB Cloud Premium instances.
 
-  For more information, see [TiDB Cloud Premium API](https://docs.pingcap.com/tidbcloud/api/v1beta2/premium/).
+  For more information, see [TiDB Cloud Premium API](https://docs.pingcap.com/tidbcloud/api/v1beta2/).
 
 ## April 14, 2026
 

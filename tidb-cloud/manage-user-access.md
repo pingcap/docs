@@ -103,10 +103,11 @@ At the organization level, TiDB Cloud defines five roles, in which `Organization
 
 | Permission  | `Organization Owner` | `Organization Billing Manager` | `Organization Billing Viewer` | `Organization Console Audit Manager` | `Organization Viewer` |
 |---|---|---|---|---|---|
-| Manage organization settings, such as projects, API keys, and time zones. | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Manage organization settings, such as projects, API keys, authentication settings, and time zones. | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Invite users to or remove users from an organization, and edit organization roles of users. | ✅ | ❌ | ❌ | ❌ | ❌ |
 | All the permissions of `Project Owner` for all projects in the organization, and all the permissions of TiDB X instance roles for all TiDB X instances in the organization. | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Create projects with Customer-Managed Encryption Key (CMEK) enabled. | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Manage and view registered CMEK keys for [Enhanced Data Encryption](/tidb-cloud/premium/enhanced-data-encryption-premium.md) on {{{ .premium }}} instances (**Organization Settings** > **CMEK**). | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Edit payment information for the organization. | ✅ | ✅ | ❌ | ❌ | ❌ |
 | View bills and use [cost explorer](/tidb-cloud/tidb-cloud-billing.md#cost-explorer). | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Manage TiDB Cloud [console audit logging](/tidb-cloud/tidb-cloud-console-auditing.md) for the organization. | ✅ | ❌ | ❌ | ✅ | ❌ |
