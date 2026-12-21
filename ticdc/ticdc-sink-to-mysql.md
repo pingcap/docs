@@ -119,7 +119,7 @@ For example, add the following configuration to the Changefeed configuration fil
 txn-order-tables = ["sales.orders", "sales.ledger_*", "!sales.ledger_tmp"]
 ```
 
-This configuration applies to the `sales.orders` table and tables in the `sales` database whose names start with `ledger_`, but excludes the `sales.ledger_tmp` table. In the new TiCDC architecture, if [table routing](/ticdc/ticdc-table-routing.md) is also configured, this parameter matches upstream database and table names. This configuration does not change the synchronization scope specified by `filter.rules`.
+This configuration applies to the `sales.orders` table and tables in the `sales` database whose names start with `ledger_`, but excludes the `sales.ledger_tmp` table. In the new TiCDC architecture, if [table routing](/ticdc/ticdc-table-routing.md) is also configured, this parameter matches upstream database and table names. This configuration does not change the replication scope specified by `filter.rules`.
 
 When creating a replication task, specify the configuration file using `--config=changefeed.toml`. For existing replication tasks, you can modify this parameter by following the procedure in [Update changefeed configurations](/ticdc/ticdc-manage-changefeed.md#update-task-configuration). When updating the configuration, omitting `txn-order-tables` in the new TiCDC architecture keeps the existing rules. In the old TiCDC architecture, if the update request contains `replica_config`, you need to explicitly keep the existing rules; otherwise, this feature is disabled. Setting it to `[]` disables this feature.
 
@@ -127,8 +127,8 @@ When using this feature, note the following:
 
 - TiCDC guarantees the integrity of single-table transactions for matched tables. Even if `transaction-atomicity` is set to `none`, TiCDC does not split single-table transactions. Each single-table transaction is committed independently and is not merged with other transactions for batch commit.
 - The transaction order guarantee applies only within the same table. It does not guarantee the atomicity of cross-table transactions or the transaction commit order across different tables.
-- Matched tables cannot be partitioned tables, nor can they be tables that have already undergone table-level task splitting. `scheduler.enable-table-across-nodes` must be `false`. If a matched table becomes a partitioned table through DDL during synchronization, or if an already split table matches this rule, the Changefeed reports an error.
-- Transactions for the same matched table need to be committed in order, which might reduce the data synchronization throughput of that table. It is recommended to enable this feature only for tables that require transaction ordering.
+- Matched tables cannot be partitioned tables, nor can they be tables that have already undergone table-level task splitting. `scheduler.enable-table-across-nodes` must be `false`. If a matched table becomes a partitioned table through DDL during replication, or if an already split table matches this rule, the Changefeed reports an error.
+- Transactions for the same matched table need to be committed in order, which might reduce the replication throughput of that table. It is recommended to enable this feature only for tables that require transaction ordering.
 
 ## Permissions required for the downstream database user
 

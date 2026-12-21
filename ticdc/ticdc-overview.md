@@ -47,7 +47,7 @@ TiCDC has the following key capabilities:
 
     - TiCDC enables the redo log to ensure eventual consistency of data replication.
     - TiCDC ensures that the order of single-row updates is consistent with the upstream.
-    - By default, TiCDC does not ensure that the downstream transactions are executed in the same order as the upstream transactions. Starting from v8.5.9, you can [configure specified tables to be synchronized in the upstream transaction commit order](/ticdc/ticdc-sink-to-mysql.md#keep-the-transaction-commit-order-for-specified-tables). This feature does not guarantee the transaction commit order across different tables.
+    - By default, TiCDC does not ensure that the downstream transactions are executed in the same order as the upstream transactions. Starting from v8.5.9, you can [configure TiCDC to replicate specified tables in the upstream transaction commit order](/ticdc/ticdc-sink-to-mysql.md#keep-the-transaction-commit-order-for-specified-tables). This feature does not guarantee the transaction commit order across different tables.
 
     > **Note:**
     >

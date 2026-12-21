@@ -433,9 +433,9 @@ The following parameters take effect only when the downstream is a MySQL-compati
 
 #### `txn-order-tables` <span class="version-mark">New in v8.5.9</span>
 
-- Specifies the tables that need to be synchronized according to the commit order of upstream transactions. The value is an array of strings. The matching rules use the [table filter syntax](/table-filter.md#syntax), and whether matching is case-sensitive is controlled by [`case-sensitive`](#case-sensitive).
+- Specifies the tables that need to be replicated according to the commit order of upstream transactions. The value is an array of strings. The matching rules use the [table filter syntax](/table-filter.md#syntax), and whether matching is case-sensitive is controlled by [`case-sensitive`](#case-sensitive).
 - Default value: `[]`, indicating that this feature is disabled.
-- For matched tables, TiCDC preserves the integrity of single-table transactions, neither splitting a single transaction nor merging multiple transactions, and commits them to the downstream in the commit order of upstream transactions. Unmatched tables keep their original synchronization behavior.
+- For matched tables, TiCDC preserves the integrity of single-table transactions, neither splitting a single transaction nor merging multiple transactions, and commits them to the downstream in the commit order of upstream transactions. Unmatched tables keep their original replication behavior.
 - For usage limitations and configuration examples, see [Preserve the commit order of transactions for specified tables](/ticdc/ticdc-sink-to-mysql.md#keep-the-transaction-commit-order-for-specified-tables).
 
 ### sink.kafka-config
