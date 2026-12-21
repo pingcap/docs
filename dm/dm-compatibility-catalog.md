@@ -40,7 +40,7 @@ MySQL 8.4 source support is **experimental**, not GA. Before production use, ver
 
 > **Warning:**
 >
-> This feature is experimental. It is not recommended that you use it in the production environment. It might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tiflow/issues) on GitHub.
+> This feature is experimental. Common foreign key replication scenarios have been verified, but test coverage is limited. Before production use, validate your migration scenario against the limitations in this section and check data consistency. The behavior and limitations of this feature might change in later releases. The experimental label describes validation maturity, not support response times or bug-fix commitments. If you find a bug, you can report an [issue](https://github.com/pingcap/tiflow/issues) on GitHub.
 
 Starting from v8.5.6, DM provides **experimental** support for replicating tables that use foreign key constraints. This support includes the following improvements:
 
