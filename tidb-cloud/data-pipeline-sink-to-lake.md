@@ -52,7 +52,7 @@ To create a data pipeline, you need to configure the destination, the external s
 
 An external stage is the object storage that bridges the two sides of a data pipeline: TiDB Cloud writes the exported snapshot and the captured row changes to the stage, and TiDB Cloud Lake loads the data from the stage into the target warehouse. For more information, see [Why does a data pipeline require an external stage?](/tidb-cloud/data-pipeline-lake-faq.md#why-does-a-data-pipeline-require-an-external-stage).
 
-TiDB Cloud Data Pipeline supports Amazon S3 and Alibaba Cloud OSS as the external stage. Create the bucket in the same region as your <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, and complete the provider-side setup first. The configuration steps vary depending on your cloud provider:
+<CustomContent plan="dedicated">TiDB Cloud Data Pipeline supports Amazon S3 as the external stage.</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud Data Pipeline supports Amazon S3 and Alibaba Cloud OSS as the external stage.</CustomContent> Create the bucket in the same region as your <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, and complete the provider-side setup first. The configuration steps vary depending on your cloud provider:
 
 <SimpleTab>
 <div label="Amazon S3">
