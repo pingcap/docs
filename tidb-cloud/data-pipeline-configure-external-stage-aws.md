@@ -69,7 +69,7 @@ Use this option if you cannot use CloudFormation, or if your organization requir
 #### 2.1 Collect the required values
 
 1. In the TiDB Cloud console, open the **Create Data Pipeline** page, go to the **External Stage** area, and enter your **Bucket URI**.
-2. Under **Bucket Access**, select **AWS Role ARN**, click **learn how to create a new IAM Role in AWS** to expand the details area.
+2. Under **Bucket Access**, select **AWS Role ARN**, and then click **learn how to create a new IAM Role in AWS** to expand the details area.
 3. Copy the following values from the **Manual** tab of the details area. You need all of them for the trust policy in [2.2](#22-create-the-role-and-attach-the-policies):
 
     <CustomContent plan="dedicated">
