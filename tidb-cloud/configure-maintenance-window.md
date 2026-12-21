@@ -40,7 +40,7 @@ During a maintenance window, some operations are allowed, while some are not.
 
 To avoid potential disruptions, it is important to be aware of the maintenance schedules and plan your operations accordingly.
 
-For every maintenance window, TiDB Cloud sends four email notifications to all project members at the following time points:
+For every maintenance window, TiDB Cloud sends four email notifications only to members with the `Organization Owner` role at the following time points:
 
 - Two weeks before a maintenance window starts (excluding urgent maintenance tasks)
 - 72 hours before a maintenance window starts
