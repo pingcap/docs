@@ -1,6 +1,7 @@
 ---
 title: Sink to TiDB Cloud Lake
 summary: Learn how to create, monitor, and manage a data pipeline that replicates data from a TiDB Cloud instance to TiDB Cloud Lake.
+aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 ---
 
 <!-- markdownlint-disable MD029 -->
@@ -25,9 +26,9 @@ In TiDB Cloud, you can use Data Pipeline to replicate full data and incremental 
 
 Before you begin, make sure that you have:
 
-- A <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>. Note the region in which it is deployed.
-- A warehouse in TiDB Cloud Lake that is in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent>. If you do not have one yet, create it in the [TiDB Cloud Lake console](https://lake.tidbcloud.com/) first. Only warehouses in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> can be selected when you create the data pipeline.
-- An external stage bucket: an Amazon S3 bucket or an Alibaba Cloud OSS bucket. Create it in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent>.
+- A <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster on AWS</CustomContent>. Note the region in which it is deployed.
+- A warehouse in TiDB Cloud Lake that is on the same cloud provider and in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent>. If you do not have one yet, create it in the [TiDB Cloud Lake console](https://lake.tidbcloud.com/) first. Only warehouses on the same cloud provider and in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> can be selected when you create the data pipeline.
+- An external stage bucket: <CustomContent plan="dedicated">an Amazon S3 bucket.</CustomContent><CustomContent plan="premium,byoc">an Amazon S3 bucket or an Alibaba Cloud OSS bucket.</CustomContent> Create it in the same region as your <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent>.
 - The user name and password of a TiDB database user that can read the source tables.
 
 ## Create a data pipeline
@@ -36,7 +37,7 @@ To create a data pipeline, you need to configure the destination, the external s
 
 ### Step 1. Configure the destination
 
-1. In the [TiDB Cloud console](https://tidbcloud.com/), navigate to the overview page of the target <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **Data** > **Data Pipeline** in the left navigation pane, and then click **Create Data Pipeline** in the upper-right corner.
+1. In the [TiDB Cloud console](https://tidbcloud.com/), navigate to the overview page of the source <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **Data** > **Data Pipeline** in the left navigation pane, and then click **Create Data Pipeline** in the upper-right corner.
 2. In the **Destination** area, configure the following fields:
 
     - **Destination**: select **TiDB Cloud Lake**.
@@ -117,7 +118,7 @@ In the **Replication Data** area, configure how the data is replicated:
 
     > **Note:**
     >
-    > The export runs through this group's SQL endpoint, so its CPU and memory are shared with the snapshot. Pick a group with spare capacity. Only the full snapshot uses this group; incremental replication is unaffected.
+    > The full snapshot export consumes CPU and memory resources of the selected TiDB node group and might affect other workloads running on that group. Select a node group with sufficient available capacity. This setting does not affect incremental replication.
 
 4. **Replication Capacity Units**: the processing power allocated for incremental replication, shown together with the maximum replication throughput it supports. For example, `2 RCUs (the maximum replication throughput is 5,000 rows/s)`.
 
@@ -129,10 +130,8 @@ In the **Replication Data** area, configure how the data is replicated:
 
 6. **Sync Objects**: select which objects are replicated.
 
-    - **Customize** (default): specify explicit rules in **Table Filter Rules**. The rule syntax is the same as the [TiCDC table filter rules](https://docs.pingcap.com/tidb/stable/ticdc-filter#table-filter). By default, one `*.*` rule replicates all non-system tables. The **Filter results** panel shows the databases and tables that match the rules.
-    - **All**: replicate all tables from all databases. The table filter rules configuration is hidden.
-
-    Optionally, select **Case-sensitive** to make the matching of database and table names in the filter rules case-sensitive. By default, matching is case-insensitive.
+    - **Custom**: specify explicit rules in **Table Filter Rules**. The rule syntax is the same as the [TiCDC table filter rules](https://docs.pingcap.com/tidb/stable/ticdc-filter#table-filter). By default, one `*.*` rule replicates all non-system tables. The **Filter results** panel shows the databases and tables that match the rules.
+    - **All** (default): replicate all non-system tables. The table filter rules configuration is hidden.
 
     > **Note:**
     >
@@ -142,7 +141,7 @@ In the **Replication Data** area, configure how the data is replicated:
 
 8. Click **Create**.
 
-    The pipeline enters **Creating** while the full snapshot is being exported. For **Full Data + Incremental Data**, the status changes to **Running** when incremental replication starts.
+    The pipeline enters **Creating** while the full snapshot is being exported. For **Full Data + Incremental Data**, the status changes to **Running** when incremental replication starts. For **Full Data**, the pipeline finishes successfully when its status changes to **Completed**. Check the status on the **Data Pipeline** page.
 
 </CustomContent>
 
@@ -179,7 +178,7 @@ In the **Replication Data** area, configure how the data is replicated:
 
 ### Edit a data pipeline
 
-To edit a data pipeline, go to the **Data Pipeline** of your target <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Edit**.
+To edit a data pipeline, go to the **Data Pipeline** of your source <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Edit**.
 
 Editing is disabled while a data pipeline is `Running`. Pause the pipeline first, then edit it, and resume it afterwards to apply the changes.
 
@@ -197,13 +196,13 @@ The destination type and the sync mode cannot be changed after the pipeline is c
 - **Pause**: stops data replication and marks the pipeline as `Paused`. No data is lost, and the replication progress is preserved. A pipeline cannot be paused while it is being created or while the full snapshot is being exported.
 - **Resume**: continues replication from where it was paused, including ingestion into TiDB Cloud Lake.
 
-To pause and resume a data pipeline, go to the **Data Pipeline** of your target <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Pause** or **Resume**.
+To pause and resume a data pipeline, go to the **Data Pipeline** of your source <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Pause** or **Resume**.
 
 ### Delete a data pipeline
 
 To delete a data pipeline, take the following steps:
 
-1. Go to the **Data Pipeline** of your target <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Delete**.
+1. Go to the **Data Pipeline** of your source <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent>, click **...** in the row of the pipeline, and then click **Delete**.
 2. Read the warning and confirm the operation. Deleting a data pipeline:
 
     - Immediately stops all data replication.
