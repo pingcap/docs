@@ -12,7 +12,7 @@ In TiDB Cloud, you can use Data Pipeline to replicate full data and incremental 
 
 > **Note:**
 >
-> - Data Pipeline to TiDB Cloud Lake is currently in **private preview** for <CustomContent plan="premium">{{{ .premium }}}</CustomContent><CustomContent plan="byoc">{{{ .byoc }}}</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}}</CustomContent> and is only available upon request. To request this feature, click **?** in the lower-right corner of the [TiDB Cloud console](https://tidbcloud.com), and then click **Support Tickets** to go to the [Help Center](https://tidb.support.pingcap.com/servicedesk/customer/portals). Create a ticket, enter "Apply for `Data Pipeline to TiDB Cloud Lake`" in the **Description** field, and then click **Submit**.
+> - Data Pipeline to TiDB Cloud Lake is currently in **private preview** for {{{ .dedicated }}} clusters on AWS and for {{{ .premium }}} and {{{ .byoc }}} instances, and is available upon request. To request private preview access, click **?** in the lower-right corner of the [TiDB Cloud console](https://tidbcloud.com), and then click **Support Tickets** to go to the [Help Center](https://tidb.support.pingcap.com/servicedesk/customer/portals). Create a ticket, enter "Apply for `Data Pipeline to TiDB Cloud Lake`" in the **Description** field, and then click **Submit**.
 > - The Data Pipeline feature is built on TiCDC, so it has the same [restrictions as TiCDC](https://docs.pingcap.com/tidb/stable/ticdc-overview#unsupported-scenarios).
 
 ## Restrictions
@@ -81,6 +81,8 @@ An external stage is the object storage that bridges the two sides of a data pip
 
 </div>
 
+<CustomContent plan="premium,byoc">
+
 <div label="Alibaba Cloud OSS">
 
 For the complete OSS-side setup, including the RAM user, its permissions, and the access keys, see [Set Up an Alibaba Cloud OSS External Stage for TiDB Cloud Data Pipeline](/tidb-cloud/data-pipeline-configure-external-stage-alibaba-cloud.md).
@@ -98,6 +100,8 @@ For the complete OSS-side setup, including the RAM user, its permissions, and th
 > For Alibaba Cloud OSS, only access key authentication is supported, and event-driven ingestion with SQS is not available.
 
 </div>
+
+</CustomContent>
 
 </SimpleTab>
 

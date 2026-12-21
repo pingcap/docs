@@ -27,35 +27,12 @@ For more information, see [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq
 
 ## Availability
 
-<CustomContent plan="premium">
-
 | Plan | Status |
 | ---- | ------ |
 | {{{ .premium }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview, and it is available upon request. |
+| {{{ .byoc }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview, and it is available upon request. |
 | {{{ .dedicated }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview on AWS, and it is available upon request. |
 | {{{ .essential }}} | Data Pipeline is not available in the TiDB Cloud console yet. To use a data pipeline, you need to set it up manually. |
-
-</CustomContent>
-
-<CustomContent plan="byoc">
-
-| Plan | Status |
-| ---- | ------ |
-| {{{ .premium }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview, and it is available upon request. |
-| {{{ .dedicated }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview on AWS, and it is available upon request. |
-| {{{ .essential }}} | Data Pipeline is not available in the TiDB Cloud console yet. To use a data pipeline, you need to set it up manually. |
-
-</CustomContent>
-
-<CustomContent plan="dedicated">
-
-| Plan | Status |
-| ---- | ------ |
-| {{{ .premium }}} and {{{ .byoc }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview upon request. |
-| {{{ .dedicated }}} | Data Pipeline is available in the [TiDB Cloud console](https://tidbcloud.com) in private preview on AWS, and it is available upon request. |
-| {{{ .essential }}} | Data Pipeline is not available in the TiDB Cloud console yet. To use a data pipeline, you need to set it up manually. |
-
-</CustomContent>
 
 > **Note:**
 >
@@ -72,7 +49,7 @@ Refer to the guide for your plan:
 
 > **Note:**
 >
-> The **Data Pipeline** page and the management operations in this section are available for {{{ .premium }}}, {{{ .byoc }}}, and {{{ .dedicated }}} only. For {{{ .essential }}}, you configure and maintain the data pipeline manually.
+> The **Data Pipeline** page and the management operations in this section are available for {{{ .dedicated }}} clusters on AWS and for {{{ .premium }}} and {{{ .byoc }}} instances. For {{{ .essential }}}, you configure and maintain the data pipeline manually.
 
 To view and manage your data pipelines, take the following steps:
 
