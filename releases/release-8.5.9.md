@@ -25,7 +25,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting).
 
-* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
+* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- doc pr: https://github.com/pingcap/docs/pull/24846, https://github.com/pingcap/docs-cn/pull/22170 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can enable experimental low-latency mode by setting `performance-mode = "low-latency"` in the changefeed configuration. This mode can reduce checkpoint lag at the cost of higher CPU usage. The actual improvement depends on the workload. The default mode remains `"throughput"`.
 
@@ -45,7 +45,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### DB operations
 
-* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21936 --> <!-- pr: https://github.com/pingcap/tidb/pull/72580 -->
+* Support restoring backups to different database or table names [#51711](https://github.com/pingcap/tidb/issues/51711) @[LykxSassinator](https://github.com/LykxSassinator) **tw@qiancai** **fd@ginkgoch** <!--2007--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21936, https://github.com/pingcap/docs/pull/24853 --> <!-- pr: https://github.com/pingcap/tidb/pull/72580 -->
 
     BR now supports restoring a backup to a different schema or table name, so a copy of a dataset can be restored under a new name without overwriting the tables that are currently in use. Existing tables are left untouched, and the restored data lands in the renamed schema or table directly.
 
@@ -53,7 +53,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/br/br-snapshot-manual.md).
 
-* Introduce a repository storage layout for BR backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
+* Introduce a repository storage layout for BR backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
     Add repository layout (--storage-layout=repo) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
 
@@ -111,13 +111,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/dumpling-overview.md#export-to-parquet-files).
 
-* Decouple TiCDC Kafka batch size from the Kafka message size limit [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
+* Decouple TiCDC Kafka batch size from the Kafka message size limit [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832, https://github.com/pingcap/docs/pull/23352 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), the `max-message-bytes` parameter controls the Kafka sink batch size, while the Kafka topic or broker configuration determines the maximum message size. This lets you replicate large row events by increasing the Kafka message size limit without changing the changefeed configuration.
 
     For more information, see [Documentation](/ticdc/ticdc-sink-to-kafka.md#configure-sink-uri-for-kafka).
 
-* Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480--> <!-- pr: https://github.com/pingcap/ticdc/pull/5809 -->
+* Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480--> <!-- doc pr: https://github.com/pingcap/docs/pull/23270, https://github.com/pingcap/docs-cn/pull/22169 --> <!-- pr: https://github.com/pingcap/ticdc/pull/5809 -->
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can use the `debezium-avro` protocol for Kafka sinks. It combines Debezium envelope fields (`before`, `after`, `source`, `op`, and `ts_ms`) with the Confluent Avro wire format and Schema Registry integration so existing Debezium Avro consumers can read TiCDC events directly.
 
@@ -128,7 +128,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can set `ignore-update-only-columns` for Kafka changefeeds to skip an entire `UPDATE` event when only the listed non-key columns change. This rule keeps events that change a primary key column, a unique key column, or any unlisted column.
 
 
-* Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507--> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
+* Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22149 --> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
 
     For MySQL-compatible sinks, set `sink.mysql-config.txn-order-tables` to preserve transaction boundaries and upstream commit order within each matched table. The list is empty by default. TiCDC rejects rules that match a replicated partitioned table. Recovery and replay semantics remain unchanged.
 
