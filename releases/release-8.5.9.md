@@ -15,7 +15,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Performance
 
-* Support automatic Region pre-splitting for index creation (experimental) [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2401--> <!-- doc pr: https://github.com/pingcap/docs/pull/24591 --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
+* Support automatic Region pre-splitting during index creation (experimental) [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2401--> <!-- doc pr: https://github.com/pingcap/docs/pull/24591 --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
 
     Specify `PRE_SPLIT_REGIONS AUTO` in `CREATE INDEX` or `ALTER TABLE ... ADD INDEX` to let TiDB derive Region split boundaries from leading-column statistics. This feature is disabled by default and reduces manual configuration while helping reduce write hotspots during index creation, especially with concurrent DML writes.
 
@@ -75,13 +75,15 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/statement-summary-tables.md#parameter-configuration).
 
-* Add separate logical read, logical write, and RocksDB block read dimensions to Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506--> <!-- doc pr: https://github.com/pingcap/docs/pull/23532, https://github.com/pingcap/docs/pull/23539 --> <!-- pr: https://github.com/tikv/tikv/pull/20047 -->
+* Support analyzing logical reads, logical writes, and RocksDB block reads separately in Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506--> <!-- doc pr: https://github.com/pingcap/docs/pull/23532, https://github.com/pingcap/docs/pull/23539 --> <!-- pr: https://github.com/tikv/tikv/pull/20047 -->
 
-    Top SQL adds independent Top N selection and display for logical read bytes, logical write bytes, and foreground RocksDB block reads. These dimensions help identify read-heavy and write-heavy SQL statements separately and locate queries that cause RocksDB block reads, without relying on the combined logical I/O ranking.
+    In TiDB Dashboard and TiDB Cloud Clinic, you can now use Top SQL to identify SQL statements that read the most data, write the most data, or trigger the most RocksDB block reads on a TiKV node. Previously, the combined logical I/O ranking could make it difficult to distinguish read-intensive statements from write-intensive ones.
 
-    To enable these dimensions in TiDB Dashboard, enable **TiKV Network IO collection (multi-dimensional)**, then enable **Enable detailed TiKV IO dimensions** in the Top SQL settings panel and save the settings. Both options must be enabled on all TiKV nodes. The three dimensions replace **Order By Logical IO**, while CPU and network dimensions remain available. The **Read IOPS** dimension measures foreground RocksDB block reads, not the actual IOPS of the underlying storage device. Enabling detailed I/O dimensions increases reporting volume and storage overhead.
+    When you enable detailed TiKV I/O dimensions, Top SQL ranks SQL statements independently by **Logical Read** (bytes), **Logical Write** (bytes), and **Read IOPS**. These three dimensions replace the combined **Logical IO** dimension. **Read IOPS** counts RocksDB block reads triggered by foreground TiKV requests and does not represent the actual IOPS of the underlying storage device.
 
-    For more information, see [Documentation](/dashboard/top-sql.md#optional-enable-detailed-tikv-io-dimensions-new-in-v859).
+    To use these dimensions, enable both TiKV network I/O collection and detailed TiKV I/O dimensions on all TiKV nodes. Enabling detailed I/O dimensions increases the volume of monitoring data and storage overhead.
+
+    For more information, see [Documentation](/dashboard/top-sql.md#optional-enable-detailed-tikv-io-dimensions).
 
 ### Security
 
