@@ -121,7 +121,7 @@ txn-order-tables = ["sales.orders", "sales.ledger_*", "!sales.ledger_tmp"]
 
 This configuration applies to the `sales.orders` table and tables in the `sales` database whose names start with `ledger_`, but excludes the `sales.ledger_tmp` table. In the new TiCDC architecture, if [table routing](/ticdc/ticdc-table-routing.md) is also configured, this parameter matches upstream database and table names. This configuration does not change the synchronization scope specified by `filter.rules`.
 
-When creating a replication task, specify the configuration file using `--config=changefeed.toml`. For existing replication tasks, you can modify this parameter by following the procedure in [Update changefeed configurations](/ticdc/ticdc-manage-changefeed.md#更新同步任务配置). When updating the configuration, omitting `txn-order-tables` in the new TiCDC architecture keeps the existing rules. In the old TiCDC architecture, if the update request contains `replica_config`, you need to explicitly keep the existing rules; otherwise, this feature is disabled. Setting it to `[]` disables this feature.
+When creating a replication task, specify the configuration file using `--config=changefeed.toml`. For existing replication tasks, you can modify this parameter by following the procedure in [Update changefeed configurations](/ticdc/ticdc-manage-changefeed.md#update-task-configuration). When updating the configuration, omitting `txn-order-tables` in the new TiCDC architecture keeps the existing rules. In the old TiCDC architecture, if the update request contains `replica_config`, you need to explicitly keep the existing rules; otherwise, this feature is disabled. Setting it to `[]` disables this feature.
 
 When using this feature, note the following:
 

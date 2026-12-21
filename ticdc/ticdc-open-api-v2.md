@@ -355,7 +355,7 @@ The `sink.csv` parameters are described as follows:
 
 | Parameter name | Description |
 |:---|:---|
-| `txn_order_tables` | `STRING ARRAY` type. Supported starting from v8.5.9. Specifies the tables for which the upstream transaction commit order needs to be preserved. The default value is `[]`. This parameter takes effect only when the downstream is a MySQL-compatible database. For details, see [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859). (Optional) |
+| `txn_order_tables` | `STRING ARRAY` type. Supported starting from v8.5.9. Specifies the tables for which the upstream transaction commit order needs to be preserved. The default value is `[]`. This parameter takes effect only when the downstream is a MySQL-compatible database. For more information, see [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859). (Optional) |
 
 `sink.cloud_storage_config` parameters are described as follows:
 
