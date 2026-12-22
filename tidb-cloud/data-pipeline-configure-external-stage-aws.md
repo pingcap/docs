@@ -13,16 +13,16 @@ TiDB Cloud writes data to your S3 bucket, and TiDB Cloud Lake reads data from it
 
 - An AWS account with permissions to manage IAM, S3, and optionally SQS resources.
 - A TiDB Cloud account with a TiDB Cloud Lake warehouse.
-- An S3 bucket in the same region as your TiDB Cloud instance. If you do not have one yet, create it in [Create an S3 Bucket](#step-1-create-an-s3-bucket).
+- An S3 bucket in the same region as your TiDB Cloud instance or cluster. If you do not have one yet, create it in [Create an S3 Bucket](#step-1-create-an-s3-bucket).
 
 ## Step 1. Create an S3 bucket
 
 > **Tip:**
 >
-> If you already have an S3 bucket ready, skip this step and just make sure your bucket region matches the region of your TiDB Cloud instance.
+> If you already have an S3 bucket ready, skip this step and just make sure your bucket region matches the region of your TiDB Cloud instance or cluster.
 
 1. Open the [AWS S3 Console](https://console.aws.amazon.com/s3/) and create a new bucket.
-2. Select a region, and make sure this region matches the region of your TiDB Cloud instance.
+2. Select a region, and make sure this region matches the region of your TiDB Cloud instance or cluster.
 3. (Optional) Create a folder (prefix) inside the bucket to organize TiDB Cloud data (for example, `s3://tidb-cloud-lake-data/my-cluster/`).
 
 ## Step 2. Configure bucket access
@@ -437,4 +437,4 @@ After completing the AWS setup, you have all the values required by the External
 - **Bucket access**: the Role ARN (options 1 and 2), or the Access Key ID and Secret Access Key (option 3).
 - **SQS queue URL** (optional).
 
-In the [TiDB Cloud console](https://tidbcloud.com), navigate to the Data Pipeline configuration page for your TiDB Cloud instance, and enter these values in the **External Stage** settings to complete the data pipeline setup.
+In the [TiDB Cloud console](https://tidbcloud.com), navigate to the Data Pipeline configuration page for your TiDB Cloud instance or cluster, and enter these values in the **External Stage** settings to complete the data pipeline setup.

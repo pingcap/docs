@@ -5,12 +5,12 @@ summary: Learn how to create and manage a data pipeline that replicates full and
 
 # Data Pipeline
 
-TiDB Cloud Data Pipeline replicates full data and incremental changes from your TiDB Cloud instance to TiDB Cloud Lake, without requiring a third-party ETL tool. For continuous replication, it first exports a full snapshot of the selected source data, and then continuously replicates row changes so that the data in TiDB Cloud Lake stays up to date.
+TiDB Cloud Data Pipeline replicates full data and incremental changes from your TiDB Cloud instance or cluster to TiDB Cloud Lake, without requiring a third-party ETL tool. For continuous replication, it first exports a full snapshot of the selected source data, and then continuously replicates row changes so that the data in TiDB Cloud Lake stays up to date.
 
 You can use Data Pipeline for the following scenarios:
 
 - **One-time data loading**: export a full snapshot to TiDB Cloud Lake for initial data loading or migration.
-- **Continuous data synchronization**: keep TiDB Cloud Lake in sync with your TiDB Cloud instance for analytics and reporting workloads.
+- **Continuous data synchronization**: keep TiDB Cloud Lake in sync with your TiDB Cloud instance or cluster for analytics and reporting workloads.
 
 ## How it works
 
@@ -21,7 +21,7 @@ A data pipeline with continuous replication operates in two phases:
 
 You can also configure a pipeline to export only a full snapshot without ongoing replication.
 
-An **external stage** (Amazon S3 or Alibaba Cloud OSS) is used as the intermediate storage between your TiDB Cloud instance and TiDB Cloud Lake. TiDB Cloud writes exported snapshots and captured row changes to the stage, and TiDB Cloud Lake loads data from the stage into the target warehouse. This decouples the write rate from the consumption rate, improving reliability and giving you control over cost and latency.
+An **external stage** (Amazon S3 or Alibaba Cloud OSS) is used as the intermediate storage between your TiDB Cloud instance or cluster and TiDB Cloud Lake. TiDB Cloud writes exported snapshots and captured row changes to the stage, and TiDB Cloud Lake loads data from the stage into the target warehouse. This decouples the write rate from the consumption rate, improving reliability and giving you control over cost and latency.
 
 For more information, see [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md).
 
