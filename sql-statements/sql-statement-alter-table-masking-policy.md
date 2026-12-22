@@ -38,7 +38,7 @@ Each operation requires `ALTER` on the target table and the corresponding global
 | `DISABLE MASKING POLICY` | Stops result masking and operation restrictions while retaining the policy definition. | `ALTER MASKING POLICY` |
 | `DROP MASKING POLICY` | Removes the definition and stops result masking and operation restrictions. | `DROP MASKING POLICY` |
 
-`ADD MASKING POLICY` uses the same [policy name, target column, expression, and default rules](/sql-statements/sql-statement-create-masking-policy.md#options-and-behavior) as `CREATE MASKING POLICY`. For `OR REPLACE` or `IF NOT EXISTS`, use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md).
+`ADD MASKING POLICY` follows the same [rules for policy names, target columns, expressions, and defaults](/sql-statements/sql-statement-create-masking-policy.md#options-and-behavior) as `CREATE MASKING POLICY`. For `OR REPLACE` or `IF NOT EXISTS`, use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md).
 
 For the scope of each restriction, see [Restrict operations that read protected columns](/masking-policy.md#restrict-operations-that-read-protected-columns).
 

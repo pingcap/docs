@@ -29,7 +29,7 @@ You need at least one of `SELECT`, `INSERT`, `UPDATE`, or `REFERENCES` on the ta
 | `Column_name` | The column bound to the policy. |
 | `Expression` | The SQL expression that determines the masked result. |
 | `Status` | `ENABLED` or `DISABLED`. |
-| `Function_type` | `MASK_FULL`, `MASK_PARTIAL`, `MASK_NULL`, or `MASK_DATE` for an expression whose outermost function is that masking function. Other expressions, such as `CASE`, report `CUSTOM`. |
+| `Function_type` | If the outermost function in the expression is `MASK_FULL`, `MASK_PARTIAL`, `MASK_NULL`, or `MASK_DATE`, this column shows that function name. For other expressions, such as `CASE`, it shows `CUSTOM`. |
 | `Restrict_on` | The configured restriction names, separated by commas, or `NONE` if the policy has no restrictions. |
 
 ## Examples
