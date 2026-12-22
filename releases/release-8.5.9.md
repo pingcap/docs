@@ -27,7 +27,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting).
 
-* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- doc pr: https://github.com/pingcap/docs/pull/24846, https://github.com/pingcap/docs-cn/pull/22170 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
+* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- doc pr: https://github.com/pingcap/docs/pull/24846, https://github.com/pingcap/docs-cn/pull/22166 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can enable experimental low-latency mode by setting `performance-mode = "low-latency"` in the changefeed configuration. This mode can reduce checkpoint lag at the cost of higher CPU usage. The actual improvement depends on the workload. The default mode remains `"throughput"`.
 
