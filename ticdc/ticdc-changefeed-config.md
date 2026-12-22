@@ -44,6 +44,9 @@ This section introduces the configuration of a replication task.
     - `"throughput"`: uses the default replication mode.
     - `"low-latency"`: enables the experimental low-latency mode. For usage limits, expected benefits, and configuration examples, see [TiCDC Low-Latency Mode](/ticdc/ticdc-low-latency.md).
 
+> **Warning:**
+>
+> This feature is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you find a bug, report it by submitting an [issue](https://github.com/pingcap/ticdc/issues) on GitHub.
 ### `memory-quota`
 
 - Specifies the memory quota (in bytes) that can be used in the capture server by the sink manager. If the value is exceeded, the overused part will be recycled by the go runtime.
