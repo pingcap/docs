@@ -93,13 +93,14 @@ ALTER TABLE t1 ENGINE_ATTRIBUTE='{"storage_class":"STANDARD"}';
 
 Partitioned tables **do not support** the `STORAGE_CLASS` syntactic sugar and must use `ENGINE_ATTRIBUTE`.
 
-Partition attributes support three selector types (cannot be mixed) plus a table-level default:
+You can specify a table-level default and use one selector type per rule:
 
 | Configuration Method | Syntax | Applicable Partition Types | Purpose |
 |-|-|-|-|
 | Table-level default | `{"storage_class":"IA"}` | All | Set all partitions to IA uniformly |
 | By partition name | `"names_in":["p1","p2"]` | All | Specify an exact list of partition names |
-| By range | `"less_than":"2024-01-01"` | RANGE / RANGE COLUMNS | Match partitions by boundary value |
+| By range | `"less_than":"2024-01-01"` | RANGE / RANGE COLUMNS | Match partitions by a fixed boundary |
+| By range (time interval) | `"less_than":"INTERVAL 3 YEAR"` | RANGE / RANGE COLUMNS | Move older partitions to IA automatically |
 | By list value | `"values_in":["1","2"]` | LIST / LIST COLUMNS | Match partitions by list value |
 
 #### Example A: table-level IA with specific partitions overridden to Standard
@@ -167,6 +168,37 @@ PARTITION BY LIST (status) (
 ```
 
 Result: p_pending / p_paid → IA, p_shipped / p_completed → Standard.
+
+#### Example D: move older partitions to IA automatically
+
+To move partitions to IA as they age, specify a time interval in `less_than`. For example, the following statements move a partition to IA when its upper bound is at least three years in the past:
+
+```sql
+CREATE TABLE events (
+    event_date DATE NOT NULL
+)
+PARTITION BY RANGE COLUMNS (event_date) (
+    PARTITION p_before_nov VALUES LESS THAN ('2023-11-01'),
+    PARTITION p202311 VALUES LESS THAN ('2023-12-01'),
+    PARTITION p_future VALUES LESS THAN (MAXVALUE)
+);
+
+ALTER TABLE events ENGINE_ATTRIBUTE='{
+    "storage_class":[
+        {"tier":"ia","less_than":"INTERVAL 3 YEAR"}
+    ]
+}';
+```
+
+TiDB subtracts the interval from the current UTC time to calculate the cutoff. A partition qualifies for IA if its upper bound is less than or equal to the cutoff. The session and global time zones do not affect this calculation. TiDB evaluates the rule when you set it and reevaluates it every 24 hours by default. Storage class changes are asynchronous.
+
+For example, on November 1, 2026 (UTC), the cutoff is November 1, 2023. The upper bound of `p_before_nov` equals the cutoff, so the partition qualifies for IA. `p202311` remains in Standard until the first evaluation on or after December 1, 2026 (UTC). The interval never matches `p_future` because its upper bound is `MAXVALUE`.
+
+When you specify a time interval, the following rules apply:
+
+- Use `INTERVAL n UNIT`, where `n` is a positive integer and `UNIT` is `DAY`, `WEEK`, `MONTH`, `QUARTER`, or `YEAR`.
+- Use `RANGE COLUMNS` on a single `DATE` or `DATETIME` column, or `RANGE` on `TO_DAYS(col)`, `TO_SECONDS(col)`, `YEAR(col)`, or `UNIX_TIMESTAMP(col)`. For a `TIMESTAMP` column, use `RANGE (UNIX_TIMESTAMP(col))`.
+- Set `tier` to `"ia"` and omit `transitions` from the same rule. A separate `names_in` rule takes precedence over the interval rule for the partitions it names.
 
 #### Partition selector rules
 
