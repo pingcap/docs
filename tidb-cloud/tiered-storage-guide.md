@@ -99,7 +99,8 @@ You can specify a table-level default and use one selector type per rule:
 |-|-|-|-|
 | Table-level default | `{"storage_class":"IA"}` | All | Set all partitions to IA uniformly |
 | By partition name | `"names_in":["p1","p2"]` | All | Specify an exact list of partition names |
-| By range | `"less_than":"2024-01-01"` | RANGE / RANGE COLUMNS | Match partitions by a fixed boundary |
+| By range (fixed boundary) | `"less_than":"2000000"` | RANGE | Match partitions by a fixed integer boundary |
+| By range (fixed boundary) | `"less_than":"2024-01-01"` | RANGE COLUMNS on a DATE column | Match partitions by a fixed date boundary |
 | By range (time interval) | `"less_than":"INTERVAL 3 YEAR"` | RANGE / RANGE COLUMNS | Move older partitions to IA automatically |
 | By list value | `"values_in":["1","2"]` | LIST / LIST COLUMNS | Match partitions by list value |
 
