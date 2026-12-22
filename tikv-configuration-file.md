@@ -2247,6 +2247,7 @@ Configuration items related to security.
 + Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
 + If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` or `"off"`.
 + This configuration item can be changed online. The new value takes effect after the online configuration change is applied. In the v8.5 release series, online changes are supported starting from v8.5.9. In v8.5.8 and earlier v8.5 releases, restart TiKV for the change to take effect.
++ Online changes can persist this configuration item as the strings `"true"` or `"false"`, which TiKV v8.5.8 and earlier v8.5 releases reject at startup. Before downgrading to these versions, convert these strings in the configuration file to the corresponding unquoted TOML booleans (`true` or `false`) or strings (`"on"` or `"off"`).
 + For details on how to use it, see [Log redaction in TiKV side](/log-redaction.md#log-redaction-in-tikv-side).
 
 ## security.encryption
