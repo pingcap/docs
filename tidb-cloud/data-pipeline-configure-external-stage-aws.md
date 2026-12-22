@@ -304,6 +304,50 @@ With this option, you create an IAM user and provide its **Access Key ID** and *
 2. Enter a user name (for example, `tidb-cloud-lake-user`), and click **Next**.
 3. On the **Set permissions** page, create or attach a policy that grants the required S3 and optional SQS permissions. Replace `YOUR_BUCKET_NAME` and `your-prefix` with your actual values, and remove the `SQSConsumerAccess` statement if you do not need event-driven ingestion:
 
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketAccess",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:AbortMultipartUpload",
+            "s3:ListMultipartUploadParts",
+            "s3:ListBucket",
+            "s3:GetBucketLocation",
+            "s3:ListBucketMultipartUploads"
+          ],
+          "Resource": [
+            "arn:aws:s3:::YOUR_BUCKET_NAME",
+            "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+          ]
+        },
+        {
+          "Sid": "SQSConsumerAccess",
+          "Effect": "Allow",
+          "Action": [
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:GetQueueAttributes",
+            "sqs:GetQueueUrl",
+            "sqs:ChangeMessageVisibility"
+          ],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
+
     ```json
     {
       "Version": "2012-10-17",
@@ -336,6 +380,8 @@ With this option, you create an IAM user and provide its **Access Key ID** and *
       ]
     }
     ```
+
+    </CustomContent>
 
 4. Click **Next**. On the **Review and create** page, review the user settings, and then click **Create user**.
 5. On the **Users** page, click the name of the user you just created, and go to the **Security credentials** tab.
