@@ -156,9 +156,9 @@ Columnar storage is billed separately. For pricing details, see [TiDB Cloud Prem
 
 ### View TiFlash charges
 
-1. Log in to the [TiDB Cloud console](https://tidbcloud.com/).
+1. In the [TiDB Cloud console](https://tidbcloud.com), switch to your target organization using the combo box in the upper-left corner.
 
-2. In the left navigation pane, click **Billing**.
+2. In the left navigation pane, click **Billing**. On the **Billing** page, the **Bills** tab is displayed by default.
 
 3. On the **Bills** tab, go to **Summary by Service**.
 
