@@ -3,9 +3,9 @@ title: Masking Functions
 summary: Learn how to use TiDB masking functions to replace entire values, preserve selected characters or date components, and return NULL.
 ---
 
-# Masking Functions
+# Masking Functions <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-Use masking functions in [masking policies](/masking-policy.md) or call them directly in SQL. TiDB supports these functions starting from v8.5.9 and v9.0.0. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
+Use masking functions in [masking policies](/masking-policy.md) or call them directly in SQL. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
 
 > **Note:**
 >
