@@ -7,6 +7,10 @@ summary: Learn how to enable low-latency mode for TiCDC changefeeds, including u
 
 Starting from v8.5.9, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports low-latency mode as an experimental feature. It reduces replication latency without changing replication correctness. The latency improvement depends on your environment and workload.
 
+> **Warning:**
+>
+> This feature is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you find a bug, report it by submitting an [issue](https://github.com/pingcap/ticdc/issues) on GitHub.
+
 ## Usage limits
 
 Use low-latency mode within the following limits:
