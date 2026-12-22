@@ -73,7 +73,7 @@ The following example lets an auditor read full phone numbers and masks the midd
       ENABLE;
     ```
 
-    `CURRENT_USER()` identifies the authenticated account, including its host component. Use the value returned by `SELECT CURRENT_USER()` for the account you want to exempt. This policy also masks results for administrators unless the expression explicitly exempts them.
+    `CURRENT_USER()` identifies the authenticated account, including its host component. To let an account read original values, first connect as that account and run `SELECT CURRENT_USER()`. In the policy expression, replace `'...'` in `WHEN CURRENT_USER() = '...'` with the returned value. This policy also masks results for administrators unless the expression explicitly exempts them.
 
 3. Connect as `masking_reader` and query the protected column:
 
@@ -204,19 +204,19 @@ Masking policies use **AT RESULT** semantics:
 
 - Ordinary `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, and `ORDER BY` processing uses original values. Grouping and deduplication happen before result masking, so different original values can appear as identical masked values in separate result rows.
 - Result expressions such as `CONCAT(phone, '!')` are evaluated using the masked column value after filtering and sorting.
-- A scalar, `IN`, or quantified-comparison subquery used in a predicate can expose a masked output to the outer comparison. This differs from a direct predicate on a base column. `MIN` and `MAX` outputs in predicate subqueries retain their original aggregate values. Unsupported predicate-output shapes can also retain original values; do not use predicate subqueries as an access-control boundary.
+- A scalar, `IN`, or quantified-comparison subquery used in a predicate can expose a masked output to the outer comparison. This differs from a direct predicate on a base column. `MIN` and `MAX` outputs in predicate subqueries retain their original aggregate values. If TiDB cannot preserve masking for the output of a predicate subquery, that output can also retain original values. Do not use predicate subqueries as an access-control boundary.
 - Snapshot and stale reads use the policy state at the read timestamp. A read from before a policy was created is not protected by that policy.
 
 The following limitations apply:
 
 - Supported policy target types include character and binary strings, the `TEXT` and `BLOB` families, integer, floating-point, and decimal types, and `DATE`, `TIME`, `DATETIME`, `TIMESTAMP`, and `YEAR`. Other types, such as `JSON`, are not supported. For the input types of individual functions, see [Masking Functions](/functions-and-operators/masking-functions.md).
-- You cannot change the type, length, or precision of a column that has a policy, even if the policy is disabled. Before dropping the policy, block access by non-exempt sessions. Change the column, then recreate the policy with an expression appropriate for the new type. Restore access only after verifying masking and operation restrictions with a non-exempt account and confirming that the GC safe point has passed the policy recreation timestamp. Historical reads from the interval without a policy can otherwise return original values.
+- You cannot change the type, length, or precision of a column that has a policy, even if the policy is disabled. Before dropping the policy, block access by non-exempt sessions. Change the column, then recreate the policy with an expression appropriate for the new type. Restore access only after verifying masking and operation restrictions with a non-exempt account and confirming that the GC safe point has passed the policy recreation timestamp. Otherwise, historical reads whose timestamps fall between dropping and recreating the policy can return original values.
 - TiDB rejects result shapes when it cannot preserve a policy, with an error starting with `masking policy cannot be preserved through`. Examples include scalar subqueries that return a protected column in the result list, window functions over protected values, recursive CTE outputs that require masking, and `UNION` outputs with incompatible protected sources.
 - `MIN` and `MAX` over a directly protected column can return a masked result. Other aggregates over protected values, such as `GROUP_CONCAT`, are rejected when their result cannot preserve the policy. `COUNT(*)` can still return row counts.
 - Result expressions over protected columns that contain functions such as `RAND()`, variable assignments, or advisory lock functions are rejected because TiDB cannot safely rebuild them for result masking. These query-shape restrictions also apply to exempt users while the policy is enabled.
 - Outside result fields, expressions that store original protected values in session state, such as `WHERE LENGTH(@v := phone) > 0`, are rejected unless the policy resolves to the original column for the current session. This check applies even with `RESTRICT ON NONE`.
 - Non-transactional DML (`BATCH`) cannot use a shard column that is masked for the current session, even with `RESTRICT ON NONE`. This also applies to `DRY RUN` and `DRY RUN QUERY`.
-- Plan-cache eligibility depends on the policy expression. The masking built-ins and supported identity conditions can use cached plans, but a policy containing `CONCAT`, for example, bypasses plan caches with the warning `masking policy contains a function that cannot be safely cached`. Do not assume all protected queries can use a cached plan.
+- Whether a query can use a cached plan depends on the policy expression. Queries whose policy expressions use masking built-ins or supported conditions based on the current user or active roles can use cached plans. However, a policy containing `CONCAT`, for example, bypasses plan caches with the warning `masking policy contains a function that cannot be safely cached`. Do not assume all protected queries can use a cached plan.
 
 ## Backup, restore, and replication
 
@@ -228,7 +228,7 @@ BR backs up `mysql.tidb_masking_policy` with other system tables when the table 
 
 The masking policy records reference table and column IDs, which can change during restore. Directly copying rows from `mysql.tidb_masking_policy` does not preserve the bindings.
 
-Before each backup, use `SHOW MASKING POLICIES FOR table_name` to save a timestamped copy of each table's policy definitions outside the source cluster, including policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
+Before each backup, use `SHOW MASKING POLICIES FOR table_name` to save a timestamped copy of the policy definitions for each table outside the source cluster, including policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
 
 Keep access by non-exempt sessions blocked throughout the restore and the following steps:
 
