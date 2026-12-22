@@ -1963,6 +1963,16 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 > - The default value of `ON` only applies to new clusters. if your cluster was upgraded from an earlier version of TiDB, the value `OFF` will be used instead.
 > - Enabling this parameter only means that one-phase commit becomes an optional mode of transaction commit. In fact, the most suitable mode of transaction commit is determined by TiDB.
 
+### `tidb_enable_adaptive_limit_scan` <span class="version-mark">New in v8.5.9</span>
+
+- Scope: SESSION | GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `ON`
+- This variable controls whether to enable adaptive admission control for certain ordered `LIMIT` queries. It dynamically adjusts the scan workload based on the number of rows that the query still needs to process, to reduce unnecessary resource consumption.
+- For newly created clusters of v8.5.9 or later, the default value of this variable is `ON`. For clusters upgraded from earlier versions to v8.5.9 or later, the default value of this variable is `OFF` after the upgrade.
+
 ### tidb_enable_analyze_snapshot <span class="version-mark">New in v6.2.0</span>
 
 - Scope: SESSION | GLOBAL
