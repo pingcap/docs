@@ -30,7 +30,6 @@
 - [Select Your Plan](/tidb-cloud/select-cluster-tier.md)
 - Deploy BYOC
   - [Onboarding Overview](/tidb-cloud/byoc/byoc-onboarding-overview.md)
-  - [Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - [Prepare AWS Environment](/tidb-cloud/byoc/byoc-prepare-environment-aws.md)
   - [Configure IAM Permissions](/tidb-cloud/byoc/byoc-configure-iam-permissions.md)
   - [Automated Region Deployment](/tidb-cloud/byoc/byoc-automated-deployment.md)
@@ -162,6 +161,7 @@
     - [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md)
 - Security
   - [Security Overview](/tidb-cloud/security-overview.md)
+  - [Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - Identity Access Control
     - [Password Authentication](/tidb-cloud/tidb-cloud-password-authentication.md)
     - [Standard SSO Authentication](/tidb-cloud/tidb-cloud-sso-authentication.md)
