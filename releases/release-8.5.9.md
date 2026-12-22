@@ -79,7 +79,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/statement-summary-tables.md#parameter-configuration).
 
-* Support analyzing logical reads, logical writes, and RocksDB block reads separately in Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506--> <!-- doc pr: https://github.com/pingcap/docs/pull/23532, https://github.com/pingcap/docs/pull/23539 --> <!-- pr: https://github.com/tikv/tikv/pull/20047 -->
+* Support analyzing logical reads, logical writes, and RocksDB block reads separately in Top SQL [#19867](https://github.com/tikv/tikv/issues/19867) [#1507](https://github.com/pingcap/kvproto/issues/1507) @[jiong-nba](https://github.com/jiong-nba) **tw@qiancai** **fd@huoyao1125** <!--2506--> <!-- doc pr: https://github.com/pingcap/docs/pull/23532, https://github.com/pingcap/docs/pull/23539 --> <!-- pr: https://github.com/tikv/tikv/pull/20047 --> <!-- component: kvproto --> <!-- pr: https://github.com/pingcap/kvproto/pull/1524 -->
 
     In TiDB Dashboard and TiDB Cloud Clinic, you can now use Top SQL to identify SQL statements that read the most data, write the most data, or trigger the most RocksDB block reads on a TiKV node. Previously, the combined logical I/O ranking could make it difficult to distinguish read-intensive statements from write-intensive ones.
 
@@ -228,7 +228,6 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
     - Reduce excessive TiKV logs during Raft transport backpressure, snapshot catch-up, and unsafe range deletion while preserving observability through metrics [#19644](https://github.com/tikv/tikv/issues/19644) @[hujiatao0](https://github.com/hujiatao0) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20396 --> <!-- exported-on-2026-12-14 -->
     - Improve automatic compaction to prioritize Regions with large amounts of reclaimable stale data and reevaluate Regions that cannot find a valid split key sooner [#20015](https://github.com/tikv/tikv/issues/20015) @[LykxSassinator](https://github.com/LykxSassinator) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20092 --> <!-- exported-on-2026-12-14 -->
     - Support limiting the number of keys scanned by TiKV coprocessor requests using `tidb_max_keys_read`. When the limit is exceeded, TiKV returns error 8274 without returning partial results. [#19557](https://github.com/tikv/tikv/issues/19557) [#20443](https://github.com/tikv/tikv/issues/20443) @[Tema](https://github.com/Tema) @[ti-chi-bot](https://github.com/ti-chi-bot) <!-- component: transaction --> <!-- pr: https://github.com/tikv/tikv/pull/20442 --> <!-- pr: https://github.com/tikv/tikv/pull/20211 --> <!-- exported-on-2026-12-14 -->
-    - Add RocksDB block read count to Top SQL resource dimensions so TiKV can report foreground RocksDB block reads through resource metering [#1507](https://github.com/pingcap/kvproto/issues/1507) @[jiong-nba](https://github.com/jiong-nba) <!-- component: kvproto --> <!-- pr: https://github.com/pingcap/kvproto/pull/1524 --> <!-- exported-on-2026-12-14 -->
 
 + PD
 
