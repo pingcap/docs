@@ -1,11 +1,12 @@
 ---
 title: Import CSV Files from Cloud Storage into {{{ .premium }}} or {{{ .byoc }}}
 summary: Learn how to import CSV files from Amazon Simple Storage Service (Amazon S3) into {{{ .premium }}} and {{{ .byoc }}} instances, and from Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} instances.
+aliases: ['/tidbcloud/import-from-s3-premium/']
 ---
 
 # Import CSV Files from Cloud Storage into {{{ .premium }}} or {{{ .byoc }}}
 
-This document describes how to import CSV files from Amazon Simple Storage Service (Amazon S3) into {{{ .premium }}} and {{{ .byoc }}} instances, and from Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} instances.
+This document describes how to import CSV files from Amazon Simple Storage Service (Amazon S3) or Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} and {{{ .byoc }}} instances.
 
 > **Tip:**
 >
@@ -160,8 +161,6 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
 
 </div>
 
-<CustomContent plan="premium">
-
 <div label="Alibaba Cloud Object Storage Service (OSS)">
 
 1. Open the **Import** page for your target {{{ .premium }}} instance.
@@ -213,8 +212,6 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
 7. When the import progress shows **Completed**, check the imported tables.
 
 </div>
-
-</CustomContent>
 
 </SimpleTab>
 
