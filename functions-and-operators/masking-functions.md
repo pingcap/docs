@@ -5,7 +5,11 @@ summary: Learn how to use TiDB masking functions to replace entire values, prese
 
 # Masking Functions
 
-Use masking functions in [masking policies](/masking-policy.md) or call them directly in SQL. TiDB supports these functions starting from v8.5.9. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
+Use masking functions in [masking policies](/masking-policy.md) or call them directly in SQL. TiDB supports these functions starting from v8.5.9 and v9.0.0. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
+
+> **Note:**
+>
+> Calling a masking function directly in a SQL statement only transforms the expression result; it does not create or enforce a masking policy.
 
 ## `MASK_FULL()`
 
@@ -54,7 +58,7 @@ The result is `NULL`.
 
 ## `MASK_DATE()`
 
-`MASK_DATE(value, date_template)` replaces components of a `DATE`, `DATETIME`, or `TIMESTAMP` value. For `DATETIME` and `TIMESTAMP`, the time portion becomes midnight and the result retains the input type and fractional seconds precision.
+`MASK_DATE(value, date_template)` replaces components of a `DATE`, `DATETIME`, or `TIMESTAMP` value. For `DATETIME` and `TIMESTAMP`, the time portion becomes midnight and the result retains the input type and fractional seconds precision. `MASK_DATE()` does not accept `TIME` or `YEAR` values.
 
 `date_template` has three components separated by hyphens. Use an uppercase `Y`, `M`, or `D` to preserve the year, month, or day, respectively. Use a fixed number to replace a component. Fixed numbers can omit leading zeroes. The resulting date must be valid.
 
