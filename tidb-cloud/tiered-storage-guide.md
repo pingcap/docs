@@ -184,11 +184,8 @@ PARTITION BY RANGE COLUMNS (event_date) (
     PARTITION p_future VALUES LESS THAN (MAXVALUE)
 );
 
-ALTER TABLE events ENGINE_ATTRIBUTE='{
-    "storage_class":[
-        {"tier":"ia","less_than":"INTERVAL 3 YEAR"}
-    ]
-}';
+ALTER TABLE events
+    ENGINE_ATTRIBUTE='{"storage_class":[{"tier":"ia","less_than":"INTERVAL 3 YEAR"}]}';
 ```
 
 TiDB subtracts the interval from the current UTC time to calculate the cutoff. A partition qualifies for IA if its upper bound is less than or equal to the cutoff. The session and global time zones do not affect this calculation. TiDB evaluates the rule when you set it and reevaluates it every 24 hours by default. Storage class changes are asynchronous.
