@@ -21,7 +21,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     To enable automatic Region pre-splitting, specify `PRE_SPLIT_REGIONS AUTO` in `CREATE INDEX` or `ALTER TABLE ... ADD INDEX`. If the table or its statistics do not meet the prerequisites, or if pre-splitting fails or times out, TiDB continues creating the index.
 
-    With fast index creation enabled, TiDB pre-splits only temporary index Regions used to record concurrent DML changes. Without concurrent DML operations, this feature is not expected to improve index backfill performance.
+    With fast index creation enabled, TiDB pre-splits only temporary index Regions used to record concurrent DML changes. In this mode, pre-splitting is not expected to improve index backfill performance without concurrent DML writes.
 
     Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `auto` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;``.
 
