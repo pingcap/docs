@@ -8,6 +8,28 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
+## December 22, 2026
+
+**General changes**
+
+- **TiDB Cloud Premium**
+
+    - TiDB Cloud Premium now lets you enable TiFlash when needed and choose its compute capacity for your analytical workloads.
+
+        - **Enable and configure TiFlash**: TiFlash is disabled by default for TiDB Cloud Premium instances. When creating or updating a TiDB Cloud Premium instance, you can enable **TiFlash (Columnar) Storage** and specify its compute capacity in capacity units (CUs). You can also disable TiFlash in the console after removing all TiFlash replicas.
+        - **Pay for the capacity you configure**: When you configure a fixed compute capacity (CUs) for TiFlash, you are billed in capacity unit hours (CU-hours) based on the configured capacity and how long it is active. This makes TiFlash compute costs more predictable. Eligible existing instances using Elastic (RCU billing) can continue to use it. Once you switch to a fixed compute capacity, you cannot switch back to Elastic (RCU billing). Row-store RCU billing and columnar storage charges remain unchanged.
+        - **Future data replication charges**: A future update will introduce separate charges based on the **billable** volume of data replication to TiFlash, including initial replica creation and subsequent data changes. These charges will apply to both CU-based and RCU-based TiFlash configurations, subject to applicable exemptions. Pricing and the effective date will be announced before billing begins.
+
+- **TiDB Cloud BYOC**
+
+    - TiDB Cloud Bring Your Own Cloud (BYOC) is now generally available on AWS.
+
+        With TiDB Cloud BYOC, you can run a fully managed distributed SQL database in your own cloud environment. The data plane runs in your cloud account, giving you control over where your data resides and how your applications access it. PingCAP manages the control plane and handles routine database operations.
+
+        To get started, [contact Sales](https://www.pingcap.com/contact-us/). The TiDB Cloud team will work with you to plan your deployment and guide you through onboarding.
+
+        For more information, see [TiDB Cloud BYOC documentation](https://docs.pingcap.com/tidbcloud/byoc/?plan=byoc).
+
 ## December 15, 2026
 
 **General changes**
