@@ -95,13 +95,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Security
 
-* Support server-side column-level masking policies [#65744](https://github.com/pingcap/tidb/issues/65744) [#67136](https://github.com/pingcap/tidb/issues/67136) @[tiancaiamao](https://github.com/tiancaiamao) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2423--> <!-- doc pr: https://github.com/pingcap/docs/pull/24770 --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
+* Support column-level data masking policies [#65744](https://github.com/pingcap/tidb/issues/65744) [#67136](https://github.com/pingcap/tidb/issues/67136) @[tiancaiamao](https://github.com/tiancaiamao) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2423--> <!-- doc pr: https://github.com/pingcap/docs/pull/24770 --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
 
-    Starting from v8.5.9, TiDB supports server-side column-level masking policies. You can define policies that return original or masked column values based on the current user or active roles. This lets you centrally control how sensitive information, such as phone numbers and card numbers, appears in query results when applications or roles share a database.
+    TiDB now supports column-level masking policies that control how sensitive data appears in query results based on the current user or active roles. For example, you can allow customer service representatives to see only the last four digits of a phone number while allowing authorized users to see the full number.
 
-    You can use SQL to create, modify, enable, disable, and inspect masking policies. The built-in `MASK_FULL()`, `MASK_PARTIAL()`, `MASK_NULL()`, and `MASK_DATE()` functions support full masking, partial masking, `NULL` replacement, and masking of date components. Policy management privileges do not automatically exempt users from masking; the policy expression determines whether a user sees original values.
+    TiDB applies masking policies to query results without modifying the stored data. Ordinary filtering, joins, grouping, and sorting continue to use the original values. Operation restrictions are disabled by default. To block selected write operations from reading protected columns, configure `RESTRICT ON`.
 
-    Masking does not change stored data. Ordinary filtering, joins, grouping, and sorting still use original values. Operation restrictions are disabled by default. To block selected write operations from reading protected columns, configure `RESTRICT ON`.
+    You can use SQL to create and manage masking policies. TiDB also provides four built-in masking functions, `MASK_FULL()`, `MASK_PARTIAL()`, `MASK_NULL()`, and `MASK_DATE()`, to mask entire values, preserve selected characters, return `NULL`, or mask date components, respectively. Policy management privileges do not automatically exempt users from masking; the policy expression determines whether a user sees original values.
 
     For more information, see [Documentation](/masking-policy.md).
 
