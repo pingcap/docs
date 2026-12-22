@@ -3,9 +3,9 @@ title: CREATE MASKING POLICY
 summary: An overview of the usage of CREATE MASKING POLICY for the TiDB database.
 ---
 
-# CREATE MASKING POLICY
+# CREATE MASKING POLICY <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-The `CREATE MASKING POLICY` statement defines how a column appears in query results. The policy can also restrict selected write operations that read the column. This statement is supported starting from TiDB v8.5.9 and v9.0.0.
+The `CREATE MASKING POLICY` statement defines how a column appears in query results. The policy can also restrict selected write operations that read the column.
 
 ## Synopsis
 

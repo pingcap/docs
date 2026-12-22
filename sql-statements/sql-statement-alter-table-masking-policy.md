@@ -3,9 +3,9 @@ title: ALTER TABLE ... MASKING POLICY
 summary: An overview of the usage of ALTER TABLE ... MASKING POLICY for the TiDB database.
 ---
 
-# ALTER TABLE ... MASKING POLICY
+# ALTER TABLE ... MASKING POLICY <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-Use `ALTER TABLE` to add, modify, enable, disable, or drop a [masking policy](/masking-policy.md) on a table. These operations are supported starting from TiDB v8.5.9 and v9.0.0.
+Use `ALTER TABLE` to add, modify, enable, disable, or drop a [masking policy](/masking-policy.md) on a table.
 
 ## Synopsis
 
