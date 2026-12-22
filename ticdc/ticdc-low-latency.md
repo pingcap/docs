@@ -14,13 +14,13 @@ Use low-latency mode within the following limits:
 - No more than 300,000 Regions per table.
 - No more than 200,000 replicated tables across the TiCDC cluster.
 - No more than 100,000 replicated tables per TiCDC node.
-- No more than 150 MB/s of total replication traffic across the TiCDC cluster.
+- No more than 150 MiB/s of total replication traffic across the TiCDC cluster.
 
 ## Expected benefits
 
 For suitable workloads, low-latency mode can reduce the changefeed checkpoint lag by approximately 40% to 60% compared with the default throughput mode. This range is for reference only. The actual improvement depends on the number of replicated tables, the number of Regions, and replication traffic. As these increase, the latency benefit tends to decrease.
 
-For example, in a set of 10-minute tests with 3 TiCDC nodes and approximately 20 MB/s of traffic, checkpoint lag decreased by approximately 62% when replicating 100,000 tables and by approximately 45% when replicating 200,000 tables.
+For example, in a set of 10-minute tests with 3 TiCDC nodes and approximately 20 MiB/s of traffic, checkpoint lag decreased by approximately 62% when replicating 100,000 tables and by approximately 45% when replicating 200,000 tables.
 
 Low-latency mode increases CPU usage. In the preceding tests, aggregate CPU usage across the TiCDC cluster increased by approximately 28% for 100,000 tables and 24% for 200,000 tables compared with throughput mode. Before using low-latency mode, test it with your actual workload, evaluate both checkpoint lag and CPU usage, ensure your cluster has enough CPU capacity to handle the additional overhead, and use the measured results to assess its benefits.
 
