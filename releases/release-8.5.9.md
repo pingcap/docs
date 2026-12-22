@@ -17,9 +17,11 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Support automatic Region pre-splitting during index creation (experimental) [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2401--> <!-- doc pr: https://github.com/pingcap/docs/pull/24591 --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
 
-    Specify `PRE_SPLIT_REGIONS AUTO` in `CREATE INDEX` or `ALTER TABLE ... ADD INDEX` to let TiDB derive Region split boundaries from leading-column statistics. This feature is disabled by default and reduces manual configuration while helping reduce write hotspots during index creation, especially with concurrent DML writes.
+    When adding an index to a large table, you can now let TiDB automatically determine Region split boundaries based on statistics for the leading index column. This eliminates the need to manually specify split boundaries and helps reduce write hotspots, especially when concurrent DML operations occur during index creation.
 
-    Automatic pre-splitting requires a non-partitioned table with at least one million rows according to statistics, a statistics health score of at least 80, and usable Version 2 statistics on the leading index column. With fast index creation enabled, it pre-splits temporary index Regions used by concurrent DML; without concurrent DML, it is not expected to improve backfill performance. If statistics are ineligible or pre-splitting fails or times out, index creation continues.
+    To enable automatic Region pre-splitting, specify `PRE_SPLIT_REGIONS AUTO` in `CREATE INDEX` or `ALTER TABLE ... ADD INDEX`. If the table or its statistics do not meet the prerequisites, or if pre-splitting fails or times out, TiDB continues creating the index.
+
+    With fast index creation enabled, TiDB pre-splits only temporary index Regions used to record concurrent DML changes. Without concurrent DML operations, this feature is not expected to improve index backfill performance.
 
     Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `auto` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;``.
 
@@ -33,11 +35,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### SQL
 
-* Support database-level read-only mode for migration and validation [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259--> <!-- doc pr: https://github.com/pingcap/docs/pull/24769 --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
+* Support database-level read-only mode [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) **tw@qiancai** **fd@expxiaoli** <!--2259--> <!-- doc pr: https://github.com/pingcap/docs/pull/24769 --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
 
-    TiDB supports setting individual databases to read-only using `ALTER DATABASE ... READ ONLY = 1`. This restricts SQL writes and most DDL operations while keeping ordinary queries available and other databases writable. During migration cutover, rollback, or data validation, you can pause application writes to a specific shard or tenant database without making the entire cluster read-only.
+    You can now set an individual database to read-only while keeping other databases in the same TiDB cluster writable. This lets you pause application writes to a specific database during migration cutover, rollback, or data validation without interrupting writes to other databases.
 
-    Enabling read-only mode requires the `ALTER` privilege on the database and waits for existing transactions that accessed the database to finish across TiDB nodes. Wait for the statement to complete before proceeding with cutover or validation. You can check the setting through `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` or `SHOW CREATE DATABASE`, and restore write access using `ALTER DATABASE ... READ ONLY = 0`.
+    To enable read-only mode, execute `ALTER DATABASE ... READ ONLY = 1`. In this mode, TiDB restricts writes and most DDL operations while allowing ordinary queries. Changing the read-only setting requires the `ALTER` privilege on the database.
+
+    When enabling read-only mode, TiDB waits for existing transactions that have accessed tables in the database to finish, including read transactions on other TiDB nodes. Before proceeding with cutover or validation, wait until TiDB finishes executing the statement. To restore write access, execute `ALTER DATABASE ... READ ONLY = 0`.
 
     All TiDB nodes must support this feature before you enable it. Users explicitly granted `RESTRICTED_REPLICA_WRITER_ADMIN` can bypass the restrictions. Physical imports through TiDB Lightning and physical `IMPORT INTO` operations that have already started can still modify data and require separate control.
 
