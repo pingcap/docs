@@ -5,7 +5,7 @@ summary: An overview of the usage of SHOW MASKING POLICIES for the TiDB database
 
 # SHOW MASKING POLICIES
 
-The `SHOW MASKING POLICIES` statement lists the enabled and disabled [masking policies](/masking-policy.md) for a table. This statement is supported starting from TiDB v8.5.9.
+The `SHOW MASKING POLICIES` statement lists the enabled and disabled [masking policies](/masking-policy.md) for a table. This statement is supported starting from TiDB v8.5.9 and v9.0.0.
 
 ## Synopsis
 

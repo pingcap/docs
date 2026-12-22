@@ -5,7 +5,7 @@ summary: An overview of the usage of CREATE MASKING POLICY for the TiDB database
 
 # CREATE MASKING POLICY
 
-The `CREATE MASKING POLICY` statement defines how a column appears in query results. The policy can also restrict selected write operations that read the column. This statement is supported starting from TiDB v8.5.9.
+The `CREATE MASKING POLICY` statement defines how a column appears in query results. The policy can also restrict selected write operations that read the column. This statement is supported starting from TiDB v8.5.9 and v9.0.0.
 
 ## Synopsis
 
@@ -24,7 +24,7 @@ Operation ::= 'INSERT_INTO_SELECT' | 'UPDATE_SELECT' | 'DELETE_SELECT' | 'CTAS'
 
 ## Options and behavior
 
-- The policy name must be unique within the table. Each column can have one policy, including a disabled policy.
+- The policy name must be unique within the table and cannot contain `*` or `/`, even when quoted. Each column can have at most one policy, including a disabled policy.
 - Use `ON table_name (column_name)` to specify a supported column in a persistent base table. For details, see [prerequisites](/masking-policy.md#prerequisites-and-privileges) and [supported types](/masking-policy.md#query-behavior-and-limitations).
 - Use `AS expression` to define the result. The expression can use the target column, constants, and functions, including [masking functions](/functions-and-operators/masking-functions.md). References to other columns cause an error.
 - Use `RESTRICT ON` to specify the [operations to restrict](/masking-policy.md#restrict-operations-that-read-protected-columns). The default is `NONE`.
