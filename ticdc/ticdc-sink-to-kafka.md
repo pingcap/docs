@@ -83,6 +83,8 @@ The following are descriptions of sink URI parameters and values that can be con
 | `compression` | The compression algorithm used when sending messages (value options are `none`, `lz4`, `gzip`, `snappy`, and `zstd`; `none` by default). Note that the Snappy compressed file must be in the [official Snappy format](https://github.com/google/snappy). Other variants of Snappy compression are not supported.|
 | `auto-create-topic` | Determines whether TiCDC creates the topic automatically when the `topic-name` passed in does not exist in the Kafka cluster (optional, `true` by default). |
 | `enable-tidb-extension` | Optional. `false` by default. When the output protocol is `canal-json`, if the value is `true`, TiCDC sends [WATERMARK events](/ticdc/ticdc-canal-json.md#watermark-event) and adds the [TiDB extension field](/ticdc/ticdc-canal-json.md#tidb-extension-field) to Kafka messages. From v6.1.0, this parameter is also applicable to the `avro` protocol. If the value is `true`, TiCDC adds [three TiDB extension fields](/ticdc/ticdc-avro-protocol.md#tidb-extension-fields) to the Kafka message. |
+| `debezium-include-start-ts` | Optional. `false` by default. Requires the new TiCDC architecture and `protocol=debezium`. When enabled, adds `source.start_ts` (the source transaction TSO) to Debezium JSON DML messages. An explicit URI value overrides `[sink.debezium] include-start-ts`, including `false` overriding `true`. Enabling it with another protocol, including `debezium-avro`, is rejected. See [TiCDC Debezium Protocol](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso). |
+| `simple-include-start-ts` | Optional. `false` by default. Requires the new TiCDC architecture, `protocol=simple`, and JSON encoding. When enabled, adds the top-level integer `startTs` (the source transaction TSO) to DML messages. An explicit URI value overrides `[sink.simple] include-start-ts`, including `false` overriding `true`. Enabling it with another protocol or `encoding-format=avro` is rejected. See [TiCDC Simple Protocol](/ticdc/ticdc-simple-protocol.md#include-the-transaction-start-tso). |
 | `max-batch-size` | New in v4.0.9. If the message protocol supports outputting multiple data changes to one Kafka message, this parameter specifies the maximum number of data changes in one Kafka message. It currently takes effect only when Kafka's `protocol` is `open-protocol` (optional, `16` by default). |
 | `enable-tls` | Whether to use TLS to connect to the downstream Kafka instance (optional, `false` by default). |
 | `ca` | The path of the CA certificate file needed to connect to the downstream Kafka instance (optional).  |
@@ -103,8 +105,8 @@ The following are descriptions of sink URI parameters and values that can be con
 | `dial-timeout` | The timeout in establishing a connection with the downstream Kafka. The default value is `10s`. |
 | `read-timeout` | The timeout in getting a response returned by the downstream Kafka. The default value is `10s`. |
 | `write-timeout` | The timeout in sending a request to the downstream Kafka. The default value is `10s`. |
-| `avro-decimal-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the DECIMAL field. The value can be `string` or `precise`, indicating either mapping the DECIMAL field to a string or a precise floating number.  |
-| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the BIGINT UNSIGNED field. The value can be `string` or `long`, indicating either mapping the BIGINT UNSIGNED field to a 64-bit signed number or a string.  |
+| `avro-decimal-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the DECIMAL field. `string` maps the DECIMAL field to a string; `precise` maps it to a precise floating number.  |
+| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the BIGINT UNSIGNED field. `string` maps the BIGINT UNSIGNED field to a string; `long` maps it to a 64-bit signed number.  |
 
 ### Best practices
 
@@ -211,7 +213,7 @@ token="xxxx"
 
 In the above configuration, `region` and `registry-name` are required fields, while `access-key`, `secret-access-key`, and `token` are optional fields. The best practice is to set the AWS credentials as environment variables or store them in the `~/.aws/credentials` file instead of setting them in the changefeed configuration file.
 
-For more information, refer to the [official AWS SDK for Go V2 documentation](https://aws.github.io/aws-sdk-go-v2/docs/configuring-sdk/#specifying-credentials).
+For more information, refer to the [official AWS SDK for Go V2 documentation](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configure-gosdk.html#specifying-credentials).
 
 ## Customize the rules for Topic and Partition dispatchers of Kafka Sink
 
