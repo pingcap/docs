@@ -470,7 +470,9 @@ The message format with handle keys only is as follows:
 }
 ```
 
-When a Kafka consumer receives a message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+When a Kafka consumer receives a Canal-JSON message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+
+When a Kafka consumer receives an Open Protocol message, it checks the `ohk` field in the message key. If this field is `true`, the message only contains the handle key of the complete data. Use the same method described above to get the complete data.
 
 > **Warning:**
 >
