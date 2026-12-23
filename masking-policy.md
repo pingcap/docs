@@ -1,11 +1,11 @@
 ---
 title: Masking Policies
-summary: Learn how to use column masking policies in TiDB to control sensitive query results, manage masking rules, and restrict data copying.
+summary: Learn how to use column masking policies in TiDB to control how sensitive data appears in query results, manage masking rules, and restrict data copying.
 ---
 
 # Masking Policies <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-Masking policies control how sensitive column values appear in query results. You can replace a value with a fully masked value, preserve selected characters, return `NULL`, or mask date components. A policy can use the current user or active roles to decide whether to return the original value.
+Masking policies control how sensitive column values appear in query results. A column with a masking policy is called a protected column. You can mask an entire value, preserve selected characters, return `NULL`, or mask date components. A policy can use the current user or active roles to decide whether to return the original value.
 
 Masking does not change stored data. TiDB applies policies when producing query results, while ordinary filtering, joins, grouping, and sorting use original values. Use masking policies to limit exposure of phone numbers, identifiers, and other sensitive fields in applications that share a database.
 
@@ -15,7 +15,7 @@ Masking does not change stored data. TiDB applies policies when producing query 
 
 ## Prerequisites and privileges
 
-Policies apply to columns in persistent base tables. Temporary tables, system tables, views, sequences, and generated columns cannot be policy targets. You can query a view over a table with masking policies; the policies on the underlying columns still apply.
+Policies apply to columns in persistent base tables. Temporary tables, system tables, views, sequences, and generated columns cannot be policy targets. When you query a protected column through a view, TiDB still applies the policy on the underlying column to the query results.
 
 To manage a policy, you need `ALTER` on the target table and the corresponding global [dynamic privilege](/privilege-management.md#dynamic-privileges):
 
@@ -35,7 +35,7 @@ GRANT DROP MASKING POLICY ON *.* TO 'security_admin'@'%';
 GRANT ALTER ON app.contacts TO 'security_admin'@'%';
 ```
 
-The `SUPER` privilege also satisfies these dynamic privilege checks. Policy management privileges do not exempt a user from masking when querying data. The policy expression determines which values the user sees. Ordinary query privileges, such as `SELECT`, are still required.
+The `SUPER` privilege also satisfies these dynamic privilege requirements. Even if you can manage masking policies, you still need the appropriate privileges, such as `SELECT`, to query data. Policy management privileges do not exempt you from masking. The policy expression determines which values you see.
 
 ## Create and use a masking policy
 
@@ -73,7 +73,7 @@ The following example lets an auditor read full phone numbers and masks the midd
       ENABLE;
     ```
 
-    `CURRENT_USER()` identifies the authenticated account, including its host component. To let an account read original values, first connect as that account and run `SELECT CURRENT_USER()`. In the policy expression, replace `'...'` in `WHEN CURRENT_USER() = '...'` with the returned value. This policy also masks results for administrators unless the expression explicitly exempts them.
+    `CURRENT_USER()` identifies the authenticated account, including its host component. To let an account read original values, first connect as that account and run `SELECT CURRENT_USER()`. For example, if the query returns `masking_auditor@%`, use `WHEN CURRENT_USER() = 'masking_auditor@%'` in the policy expression. This policy also masks results for administrators unless the expression explicitly exempts them.
 
 3. Connect as `masking_reader` and query the protected column:
 
@@ -116,7 +116,7 @@ For role-based conditions, use [`CURRENT_ROLE()`](/functions-and-operators/infor
 
 ### Create or replace a masking policy
 
-Use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) or [`ALTER TABLE ... ADD MASKING POLICY`](/sql-statements/sql-statement-alter-table-masking-policy.md) to create a policy. To replace the full definition of an existing policy, use `CREATE OR REPLACE MASKING POLICY` for the same policy name and column.
+Use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) or [`ALTER TABLE ... ADD MASKING POLICY`](/sql-statements/sql-statement-alter-table-masking-policy.md) to create a policy. To replace the full definition of an existing policy, include the `OR REPLACE` clause in `CREATE MASKING POLICY` and specify the same policy name and target column.
 
 ### Modify a masking policy
 
@@ -162,7 +162,7 @@ Use `MASK_FULL()` to replace an entire value, `MASK_PARTIAL()` to keep part of a
 
 ## Restrict operations that read protected columns
 
-`RESTRICT ON` prevents selected operations from using protected source values when the current session is not exempt from masking. Without `UPDATE_SELECT`, direct assignments such as `UPDATE t SET other_column = protected_column` can copy original values. For a non-exempt session with an enabled policy, an ordinary `INSERT INTO dst SELECT protected_column FROM src` writes masked values; `INSERT_INTO_SELECT` rejects the protected source read instead.
+For sessions subject to masking, use `RESTRICT ON` to restrict specific operations that read protected columns. For example, without `UPDATE_SELECT`, running `UPDATE t SET other_column = protected_column` can copy the original value of `protected_column` to `other_column`. When the policy is enabled and the current session is subject to masking, the behavior of `INSERT INTO dst SELECT protected_column FROM src` depends on the `INSERT_INTO_SELECT` restriction. Without this restriction, TiDB writes masked values to the destination table. With this restriction, TiDB blocks the statement from reading `protected_column`.
 
 | Operation | Scope |
 | --- | --- |
@@ -172,16 +172,16 @@ Use `MASK_FULL()` to replace an entire value, `MASK_PARTIAL()` to keep part of a
 | `CTAS` | Reserved for `CREATE TABLE ... SELECT`. TiDB does not support this SQL statement. |
 | `NONE` | No operation restrictions; the default |
 
-Specify one or more operation names in parentheses, or use `RESTRICT ON NONE` to clear them.
+Enclose one or more operation names in parentheses after `RESTRICT ON`. Separate multiple names with commas. For example, `RESTRICT ON (INSERT_INTO_SELECT, UPDATE_SELECT)` restricts both operations. To clear all operation restrictions, use `RESTRICT ON NONE`.
 
-To try `INSERT_INTO_SELECT` with the policy from [Create and use a masking policy](#create-and-use-a-masking-policy), first create a destination table and grant the reader permission to write to it. Run these statements as an administrator:
+To try `INSERT_INTO_SELECT` with the policy from [Create and use a masking policy](#create-and-use-a-masking-policy), first create a destination table and grant `masking_reader` permission to write to it. Run these statements as an administrator:
 
 ```sql
 CREATE TABLE masking_demo.phone_copy (phone VARCHAR(20));
 GRANT INSERT ON masking_demo.phone_copy TO 'masking_reader'@'%';
 ```
 
-With `mask_phone` enabled and restricting `INSERT_INTO_SELECT`, connect as `masking_reader` and attempt to copy the protected column:
+After you enable `mask_phone` and configure the `INSERT_INTO_SELECT` restriction, connect as `masking_reader` and try to copy values from the protected column:
 
 ```sql
 INSERT INTO masking_demo.phone_copy (phone)
@@ -192,7 +192,7 @@ SELECT phone FROM masking_demo.contacts;
 ERROR 8278 (HY000): Access to masked column 'phone' is blocked by the masking policy RESTRICT ON setting. Contact the policy administrator to check the expression and current user or role.
 ```
 
-For a restricted operation, TiDB evaluates session-constant user or role conditions and permits access only if the resulting policy expression is the original column. A data-dependent expression, or another expression that TiDB cannot establish as returning the original column, does not authorize the operation.
+For a restricted operation, TiDB first evaluates conditions based on the current user or active roles. TiDB allows the operation only if it can determine that the policy expression returns the protected column directly, without transforming its value. If that decision depends on data in individual rows or TiDB cannot verify that the expression returns the column directly, TiDB blocks the operation.
 
 `UPDATE_SELECT` also covers direct assignments such as `UPDATE t SET other_column = phone`, assignments in joined updates, and `INSERT ... ON DUPLICATE KEY UPDATE` assignments that read a protected column of the existing row. Assigning a column directly to itself, such as `SET phone = phone`, is allowed. Computing a new value from it, such as `SET phone = UPPER(phone)`, is restricted.
 
@@ -200,11 +200,11 @@ For direct base-table reads, the assignment check does not block comparisons in 
 
 ## Query behavior and limitations
 
-Masking policies use **AT RESULT** semantics:
+TiDB applies masking policies when it produces query results. The following rules describe how masking affects queries:
 
 - Ordinary `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, and `ORDER BY` processing uses original values. Grouping and deduplication happen before result masking, so different original values can appear as identical masked values in separate result rows.
 - Result expressions such as `CONCAT(phone, '!')` are evaluated using the masked column value after filtering and sorting.
-- A scalar, `IN`, or quantified-comparison subquery used in a predicate can expose a masked output to the outer comparison. This differs from a direct predicate on a base column. `MIN` and `MAX` outputs in predicate subqueries retain their original aggregate values. If TiDB cannot preserve masking for the output of a predicate subquery, that output can also retain original values. Do not use predicate subqueries as an access-control boundary.
+- If a predicate contains a scalar, `IN`, or quantified-comparison subquery, the outer comparison might use a masked value returned by the subquery. When a predicate compares a base column directly, TiDB uses the original value. `MIN` and `MAX` outputs in predicate subqueries retain their original aggregate values. If TiDB cannot preserve masking for the output of a predicate subquery, that output can also retain original values. Do not use predicate subqueries as an access-control boundary.
 - Snapshot and stale reads use the policy state at the read timestamp. A read from before a policy was created is not protected by that policy.
 
 The following limitations apply:
@@ -214,23 +214,23 @@ The following limitations apply:
 - TiDB rejects result shapes when it cannot preserve a policy, with an error starting with `masking policy cannot be preserved through`. Examples include scalar subqueries that return a protected column in the result list, window functions over protected values, recursive CTE outputs that require masking, and `UNION` outputs with incompatible protected sources.
 - `MIN` and `MAX` over a directly protected column can return a masked result. Other aggregates over protected values, such as `GROUP_CONCAT`, are rejected when their result cannot preserve the policy. `COUNT(*)` can still return row counts.
 - Result expressions over protected columns that contain functions such as `RAND()`, variable assignments, or advisory lock functions are rejected because TiDB cannot safely rebuild them for result masking. These query-shape restrictions also apply to exempt users while the policy is enabled.
-- Outside result fields, expressions that store original protected values in session state, such as `WHERE LENGTH(@v := phone) > 0`, are rejected unless the policy resolves to the original column for the current session. This check applies even with `RESTRICT ON NONE`.
+- Outside the result list, an expression such as `WHERE LENGTH(@v := phone) > 0` can store the original value of a protected column in session state. TiDB rejects such expressions unless it can determine that the policy expression returns the protected column directly for the current session. This check applies even with `RESTRICT ON NONE`.
 - Non-transactional DML (`BATCH`) cannot use a shard column that is masked for the current session, even with `RESTRICT ON NONE`. This also applies to `DRY RUN` and `DRY RUN QUERY`.
-- Whether a query can use a cached plan depends on the policy expression. Queries whose policy expressions use masking built-ins or supported conditions based on the current user or active roles can use cached plans. However, a policy containing `CONCAT`, for example, bypasses plan caches with the warning `masking policy contains a function that cannot be safely cached`. Do not assume all protected queries can use a cached plan.
+- Whether a query can use a cached plan depends on the policy expression. A query can use a cached plan if the expression uses built-in masking functions or supported conditions based on the current user or active roles. If the expression contains a function that cannot be safely cached, such as `CONCAT`, TiDB skips the plan cache and returns the warning `masking policy contains a function that cannot be safely cached`. Do not assume that all queries involving protected columns can use cached plans.
 
 ## Backup, restore, and replication
 
 BR backs up `mysql.tidb_masking_policy` with other system tables when the table filter selects it. A full backup includes it by default. However, BR does not restore masking policies:
 
-- Snapshot restore skips the policy system table, including when `--with-sys-table` is specified. It does not create or change policies, and preserves policies already present on the target cluster.
+- During a snapshot restore, BR skips `mysql.tidb_masking_policy` even if you specify `--with-sys-table`. BR preserves existing policies on the target cluster and does not create or modify any policies.
 - Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. You must apply policy changes made after the base backup manually on the target cluster.
 - Point-in-time recovery does not rebuild source-cluster masking policies on the target cluster.
 
 The masking policy records reference table and column IDs, which can change during restore. Directly copying rows from `mysql.tidb_masking_policy` does not preserve the bindings.
 
-Before each backup, use `SHOW MASKING POLICIES FOR table_name` to save a timestamped copy of the policy definitions for each table outside the source cluster, including policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
+Before each backup, run `SHOW MASKING POLICIES FOR table_name` for each table. Save a timestamped copy of the policy definitions outside the source cluster. Include the policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
 
-Keep access by non-exempt sessions blocked throughout the restore and the following steps:
+Keep access blocked for sessions subject to masking throughout the restore and until you complete the following steps:
 
 1. Recreate the policies on the target tables using policy DDL and the saved definitions for the target recovery point, and configure the accounts and roles referenced by the expressions.
 2. Verify query results and restricted operations using both exempt and non-exempt accounts.
