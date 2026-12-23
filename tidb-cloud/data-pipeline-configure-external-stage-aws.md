@@ -13,16 +13,16 @@ TiDB Cloud 会将数据写入你的 S3 存储桶，TiDB Cloud Lake 会从中读�
 
 - 一个具有管理 IAM、S3 以及可选的 SQS 资源权限的 AWS 账户。
 - 一个带有 TiDB Cloud Lake 计算集群的 TiDB Cloud 账户。
-- 一个与 TiDB Cloud 实例位于同一区域的 S3 存储桶。如果你还没有，可以在[创建 S3 存储桶](#step-1-create-an-s3-bucket)中创建。
+- 一个与 TiDB Cloud 实例或集群位于同一区域的 S3 存储桶。如果你还没有，可以在[创建 S3 存储桶](#step-1-create-an-s3-bucket)中创建。
 
 ## 步骤 1. 创建 S3 存储桶 {#step-1-create-an-s3-bucket}
 
-> **提示：**
+> **Tip:**
 >
-> 如果你已经准备好了 S3 存储桶，可以跳过此步骤，只需确保存储桶所在区域与 TiDB Cloud 实例所在区域一致。
+> 如果你已经准备好了 S3 存储桶，可以跳过此步骤，只需确保存储桶所在区域与 TiDB Cloud 实例或集群所在区域一致。
 
 1. 打开 [AWS S3 Console](https://console.aws.amazon.com/s3/) 并创建一个新的存储桶。
-2. 选择一个区域，并确保该区域与 TiDB Cloud 实例所在区域一致。
+2. 选择一个区域，并确保该区域与 TiDB Cloud 实例或集群所在区域一致。
 3. （可选）在存储桶内创建一个文件夹（前缀）来组织 TiDB Cloud 数据（例如，`s3://tidb-cloud-lake-data/my-cluster/`）。
 
 ## 步骤 2. 配置存储桶访问 {#step-2-configure-bucket-access}
@@ -49,7 +49,7 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
 #### 1.1 使用 CloudFormation 创建 role {#11-create-the-role-with-cloudformation}
 
 1. 在 TiDB Cloud 控制台中，打开 **Create Data Pipeline** 页面，前往 **External Stage** 区域，并输入你的 **Bucket URI**。
-2. 在 **Bucket Access** 下，选择 **AWS Role ARN**，然后点击字段下方的 CloudFormation 链接以打开对话框。
+2. 在 **Bucket Access** 下，选择 **AWS Role ARN**，点击 **learn how to create a new IAM Role in AWS** 以展开详情区域，然后前往 **Use AWS CloudFormation** 页签。
 3. 点击 **AWS Console with CloudFormation Template**。浏览器会新打开一个标签页，并进入 AWS CloudFormation 控制台，且所有参数都已预填。
 4. 在新标签页中，输入一个**堆栈名称**，如果你需要事件驱动摄取，还可以选择输入一个 **SQS queue name**。CloudFormation 会自动创建该队列及其通知策略。若要跳过，请将 SQS 字段留空。
 5. 创建堆栈，并等待状态变为 `CREATE_COMPLETE`。
@@ -69,19 +69,84 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
 #### 2.1 收集所需的值 {#21-collect-the-required-values}
 
 1. 在 TiDB Cloud 控制台中，打开 **Create Data Pipeline** 页面，前往 **External Stage** 区域，并输入你的 **Bucket URI**。
-2. 在 **Bucket Access** 下，选择 **AWS Role ARN**，然后点击字段下方的 CloudFormation 链接以打开对话框。
-3. 从对话框中的 **Having trouble?** 区域复制以下值。你在 [2.2](#22-create-the-role-and-attach-the-policies) 的信任策略中需要用到所有这些值：
+2. 在 **Bucket Access** 下，选择 **AWS Role ARN**，然后点击 **learn how to create a new IAM Role in AWS** 以展开详情区域。
+3. 从详情区域的 **Manual** 页签中复制以下值。你在 [2.2](#22-create-the-role-and-attach-the-policies) 的信任策略中需要用到所有这些值：
+
+    <CustomContent plan="dedicated">
+
+    - TiDB Cloud export role ARN
+    - TiDB Cloud changefeed role ARN
+    - TiDB Cloud 前置检查 role ARN
+    - TiDB Cloud external ID
+    - Lake platform setup & validation role ARN
+    - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     - TiDB Cloud account ID
     - TiDB Cloud external ID
-    - Lake external ID
     - Lake platform setup & validation role ARN
     - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
 
 #### 2.2 创建 role 并附加策略 {#22-create-the-role-and-attach-the-policies}
 
 1. 打开 [IAM Console](https://console.aws.amazon.com/iam/)，前往 **Roles > Create role**。
 2. 在 **Trusted entity type** 下，选择 **Custom trust policy**，并将以下内容粘贴到策略文档中。将占位符值替换为你收集到的实际值：
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowTiDBCloudExportAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud export role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudChangefeedAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud changefeed role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudPrecheckAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud precheck role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeSetupAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform setup & validation role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeLoadAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform data loading role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -112,9 +177,43 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
     }
     ```
 
+    </CustomContent>
+
 3. 输入一个 role 名称（例如，`tidb-cloud-lake-role`），然后点击 **Create role**。
 4. 打开你刚创建的 role，前往 **Permissions** 页签，然后点击 **Add permissions > Create inline policy**。
 5. 选择 **JSON** 页签，并粘贴以下内容。将 `YOUR_BUCKET_NAME` 和 `your-prefix` 替换为你的实际值；如果你不需要事件驱动摄取，请删除 `SQSConsumeAccess` 语句：
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketMetadata",
+          "Effect": "Allow",
+          "Action": ["s3:ListBucket", "s3:GetBucketLocation", "s3:ListBucketMultipartUploads"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME"
+        },
+        {
+          "Sid": "S3ObjectReadWrite",
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+        },
+        {
+          "Sid": "SQSConsumeAccess",
+          "Effect": "Allow",
+          "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl", "sqs:ChangeMessageVisibility"],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -141,6 +240,8 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
       ]
     }
     ```
+
+    </CustomContent>
 
 6. 输入一个策略名称（例如，`tidb-cloud-lake-access`），然后点击 **Create policy**。
 7. 从 role 详情页复制 role ARN。你在 TiDB Cloud 控制台配置 External Stage 时需要用到它，例如 `arn:aws:iam::123456789012:role/tidb-cloud-lake-role`。
@@ -203,6 +304,50 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
 2. 输入用户名（例如，`tidb-cloud-lake-user`），然后点击 **Next**。
 3. 在 **Set permissions** 页面，创建或附加一个策略，为其授予所需的 S3 权限以及可选的 SQS 权限。将 `YOUR_BUCKET_NAME` 和 `your-prefix` 替换为你的实际值；如果不需要事件驱动摄取，请删除 `SQSConsumerAccess` 语句：
 
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketAccess",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:AbortMultipartUpload",
+            "s3:ListMultipartUploadParts",
+            "s3:ListBucket",
+            "s3:GetBucketLocation",
+            "s3:ListBucketMultipartUploads"
+          ],
+          "Resource": [
+            "arn:aws:s3:::YOUR_BUCKET_NAME",
+            "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+          ]
+        },
+        {
+          "Sid": "SQSConsumerAccess",
+          "Effect": "Allow",
+          "Action": [
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:GetQueueAttributes",
+            "sqs:GetQueueUrl",
+            "sqs:ChangeMessageVisibility"
+          ],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
+
     ```json
     {
       "Version": "2012-10-17",
@@ -235,6 +380,8 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
       ]
     }
     ```
+
+    </CustomContent>
 
 4. 点击 **Next**。在 **Review and create** 页面，检查用户设置，然后点击 **Create user**。
 5. 在 **Users** 页面，点击刚创建的用户名，然后进入 **Security credentials** 标签页。
@@ -290,4 +437,4 @@ TiDB Cloud（向存储桶写入数据）和 TiDB Cloud Lake（从存储桶读取
 - **Bucket access**：Role ARN（选项 1 和 2），或 Access Key ID 和 Secret Access Key（选项 3）。
 - **SQS queue URL**（可选）。
 
-在 [TiDB Cloud console](https://tidbcloud.com) 中，进入你的 TiDB Cloud 实例的 Data Pipeline 配置页面，并在 **External Stage** 设置中填写这些值，以完成 Data Pipeline 设置。
+在 [TiDB Cloud console](https://tidbcloud.com) 中，进入你的 TiDB Cloud 实例或集群的 Data Pipeline 配置页面，并在 **External Stage** 设置中填写这些值，以完成数据管道设置。

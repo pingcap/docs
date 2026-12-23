@@ -121,8 +121,6 @@ TiDB Cloud 提供以下部署选项：
 
     {{{ .byoc }}} 专为需要更高控制力、安全性和合规性的大规模生产负载而设计。它使你能够在自己的 AWS 账户中运行数据平面，同时享受 TiDB Cloud 的自动化运维、弹性扩展性和企业级安全能力。
 
-    目前，{{{ .byoc }}} 在 AWS 上公测。
-
 - TiDB Cloud Dedicated
 
     TiDB Cloud Dedicated 面向关键业务，提供跨多个可用区的高可用、横向扩展和完整的 HTAP 能力。

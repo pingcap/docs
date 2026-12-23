@@ -11,29 +11,49 @@ TiDB Cloud 根据你所消耗的资源进行收费。
 
 ### TiDB Cloud Dedicated 的定价 {#pricing-for-tidb-cloud-dedicated}
 
+<CustomContent language="en,zh">
+
 参见 [TiDB Cloud Dedicated Pricing Details](https://www.pingcap.com/tidb-dedicated-pricing-details/)。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+参见 [TiDB Cloud Dedicated Pricing Details](https://pingcap.co.jp/tidb-dedicated-pricing-details/)。
+
+</CustomContent>
 
 ### {{{ .starter }}} 的定价 {#pricing-for-starter}
 
+<CustomContent language="en,zh">
+
 参见 [{{{ .starter }}} Pricing Details](https://www.pingcap.com/tidb-cloud-starter-pricing-details/)。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+参见 [{{{ .starter }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-starter-pricing-details/)。
+
+</CustomContent>
 
 ### {{{ .essential }}} 的定价 {#pricing-for-essential}
 
-对于 {{{ .essential }}}，收费依据是已预配的 Request Capacity Units (RCUs) 数量，**而不是**应用程序的实际使用量。参见 [{{{ .essential }}} Pricing Details](https://www.pingcap.com/tidb-cloud-essential-pricing-details/)。
+对于 {{{ .essential }}}，收费依据是已预配的 Request Capacity Units (RCUs) 数量，**而不是**应用程序的实际使用量。<CustomContent language="en,zh">参见 [{{{ .essential }}} Pricing Details](https://www.pingcap.com/tidb-cloud-essential-pricing-details/)。</CustomContent><CustomContent language="ja">参见 [{{{ .essential }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-essential-pricing-details/)。</CustomContent>
 
 ### {{{ .premium }}} 的定价 {#pricing-for-premium}
 
-对于 {{{ .premium }}}，计费依据是已预配的 Request Capacity Units (RCUs) 数量以及你实际使用的存储，而不是底层后端节点或已预配的磁盘大小。由于 {{{ .premium }}} 当前处于私有预览阶段，你可以[联系我们的销售团队](https://www.pingcap.com/contact-us/)了解定价详情。
+对于 {{{ .premium }}}，计费依据是实际消耗的 [Request Capacity Unit (RCU)](/tidb-cloud/tidb-cloud-glossary.md#request-capacity-unit-rcu) 以及你实际使用的存储，而不是底层后端节点或已预配的磁盘大小。<CustomContent language="en,zh">参见 [{{{ .premium }}} Pricing Details](https://www.pingcap.com/tidb-cloud-premium-pricing-details/)。</CustomContent><CustomContent language="ja">参见 [{{{ .premium }}} Pricing Details](https://pingcap.co.jp/tidb-cloud-premium-pricing-details/)。</CustomContent>
 
 ### {{{ .byoc }}} 的定价 {#pricing-for-byoc}
 
 {{{ .byoc}}} 的费用包括直接支付给云服务提供商的基础设施费用、基于已配置 vCPU 容量收取的 PingCAP BYOC 服务费，以及单独的支持费用。BYOC 需要[企业支持计划或更高级别计划](/tidb-cloud/connected-care-overview.md#connected-care)。
 
-如需了解 {{{ .byoc }}} 的定价信息，请[联系销售](https://www.pingcap.com/contact-us/)。
+如需了解 {{{ .byoc }}} 的定价信息，请<CustomContent language="en,zh">[联系销售](https://www.pingcap.com/contact-us/)。</CustomContent><CustomContent language="ja">[联系销售](https://pingcap.co.jp/contact-us/)。</CustomContent>
 
 ### {{{ .lake }}} 的定价 {#pricing-for-lake}
 
-对于 TiDB Cloud Lake，你的费用由 warehouse、storage 和 cloud service fee 构成。详情请参见 [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/)。
+对于 TiDB Cloud Lake，你的费用由计算集群 (Warehouse)、存储和云服务费用构成。<CustomContent language="en,zh">详情请参见 [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/tidbcloudlake/pricing-billing/)。</CustomContent><CustomContent language="ja">详情请参见 [TiDB Cloud Lake Pricing & Billing](https://docs.pingcap.com/ja/tidbcloudlake/pricing-billing/)。</CustomContent>
 
 ### TiDB Cloud Filesystem 的定价 {#pricing-for-tidb-cloud-filesystem}
 
@@ -43,7 +63,7 @@ TiDB Cloud Filesystem 对读、写、存储和互联网出口流量采用按量�
 
 如果你在组织中拥有 `Organization Owner` 或 `Organization Billing Manager` 角色，则可以管理 TiDB Cloud 的发票信息。否则，请跳过本节。
 
-设置支付方式后，当你的费用达到某个额度时，TiDB Cloud 会生成发票，默认额度为 $500。如果你希望提高该额度或每月接收一张发票，可以[联系我们的销售团队](https://www.pingcap.com/contact-us/)。
+设置支付方式后，当你的费用达到某个额度时，TiDB Cloud 会生成发票，默认额度为 $500。如果你希望提高该额度或每月接收一张发票，可以<CustomContent language="en,zh">[联系我们的销售团队](https://www.pingcap.com/contact-us/)。</CustomContent><CustomContent language="ja">[联系我们的销售团队](https://pingcap.co.jp/contact-us/)。</CustomContent>
 
 <CustomContent language="en,zh">
 
@@ -267,7 +287,17 @@ TiDB Cloud 为概念验证 (PoC) 用户提供一定数量的 credits。一个 cr
 3. 在 **Billing** 页面上，点击 **Contract** 页签。
 4. 在 **Contract** 页签上，找到你要查看的合同，然后点击该合同所在行中的 **...**。
 
+<CustomContent language="en,zh">
+
 如需了解有关合同的更多信息，欢迎[联系我们的销售团队](https://www.pingcap.com/contact-us/)。
+
+</CustomContent>
+
+<CustomContent language="ja">
+
+如需了解有关合同的更多信息，欢迎[联系我们的销售团队](https://pingcap.co.jp/contact-us/)。
+
+</CustomContent>
 
 ## 来自云服务商 Marketplace 的计费 {#billing-from-cloud-provider-marketplace}
 
