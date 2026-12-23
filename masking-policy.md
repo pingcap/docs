@@ -172,9 +172,9 @@ For sessions subject to masking, use `RESTRICT ON` to restrict specific operatio
 | `CTAS` | Reserved for `CREATE TABLE ... SELECT`. TiDB does not support this SQL statement. |
 | `NONE` | No operation restrictions; the default |
 
-Enclose one or more operation names in parentheses after `RESTRICT ON`. Separate multiple names with commas. For example, `RESTRICT ON (INSERT_INTO_SELECT, UPDATE_SELECT)` restricts both operations. To clear all operation restrictions, use `RESTRICT ON NONE`.
+After `RESTRICT ON`, enclose one or more operation names in parentheses and separate multiple names with commas. For example, `RESTRICT ON (INSERT_INTO_SELECT, UPDATE_SELECT)` restricts both operations. To clear all operation restrictions, use `RESTRICT ON NONE`.
 
-To try `INSERT_INTO_SELECT` with the policy from [Create and use a masking policy](#create-and-use-a-masking-policy), first create a destination table and grant `masking_reader` permission to write to it. Run these statements as an administrator:
+This example uses the policy from [Create and use a masking policy](#create-and-use-a-masking-policy) to demonstrate how `INSERT_INTO_SELECT` works. First, run the following statements as an administrator to create a destination table and grant `masking_reader` permission to write to it:
 
 ```sql
 CREATE TABLE masking_demo.phone_copy (phone VARCHAR(20));
@@ -216,25 +216,25 @@ The following limitations apply:
 - Result expressions over protected columns that contain functions such as `RAND()`, variable assignments, or advisory lock functions are rejected because TiDB cannot safely rebuild them for result masking. These query-shape restrictions also apply to exempt users while the policy is enabled.
 - Outside the result list, an expression such as `WHERE LENGTH(@v := phone) > 0` can store the original value of a protected column in session state. TiDB rejects such expressions unless it can determine that the policy expression returns the protected column directly for the current session. This check applies even with `RESTRICT ON NONE`.
 - Non-transactional DML (`BATCH`) cannot use a shard column that is masked for the current session, even with `RESTRICT ON NONE`. This also applies to `DRY RUN` and `DRY RUN QUERY`.
-- Whether a query can use a cached plan depends on the policy expression. A query can use a cached plan if the expression uses built-in masking functions or supported conditions based on the current user or active roles. If the expression contains a function that cannot be safely cached, such as `CONCAT`, TiDB skips the plan cache and returns the warning `masking policy contains a function that cannot be safely cached`. Do not assume that all queries involving protected columns can use cached plans.
+- Whether a query can use a cached plan depends on the policy expression. A query can use a cached plan if the expression uses built-in masking functions or supported conditions based on the current user or active roles. If the expression contains a function that cannot be safely cached, such as `CONCAT`, TiDB skips the plan cache and returns the warning `masking policy contains a function that cannot be safely cached`. As a result, some queries that reference protected columns cannot use cached plans.
 
 ## Backup, restore, and replication
 
 BR backs up `mysql.tidb_masking_policy` with other system tables when the table filter selects it. A full backup includes it by default. However, BR does not restore masking policies:
 
-- During a snapshot restore, BR skips `mysql.tidb_masking_policy` even if you specify `--with-sys-table`. BR preserves existing policies on the target cluster and does not create or modify any policies.
+- Even if you specify `--with-sys-table`, BR skips `mysql.tidb_masking_policy` during a snapshot restore. BR does not create or modify masking policies and preserves existing policies on the target cluster.
 - Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. You must apply policy changes made after the base backup manually on the target cluster.
 - Point-in-time recovery does not rebuild source-cluster masking policies on the target cluster.
 
 The masking policy records reference table and column IDs, which can change during restore. Directly copying rows from `mysql.tidb_masking_policy` does not preserve the bindings.
 
-Before each backup, run `SHOW MASKING POLICIES FOR table_name` for each table. Save a timestamped copy of the policy definitions outside the source cluster. Include the policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
+Before each backup, run `SHOW MASKING POLICIES FOR table_name` for each table and save a timestamped copy of its policy definitions outside the source cluster. Include the policy names, target columns, expressions, restrictions, and status. Save a new copy whenever policies change, and retain earlier copies.
 
 Keep access blocked for sessions subject to masking throughout the restore and until you complete the following steps:
 
 1. Recreate the policies on the target tables using policy DDL and the saved definitions for the target recovery point, and configure the accounts and roles referenced by the expressions.
 2. Verify query results and restricted operations using both exempt and non-exempt accounts.
-3. Restore access only after confirming that the GC safe point has passed the recreation timestamp of the last required policy.
+3. After recreating all required policies, check that the GC safe point has advanced past the timestamp of the last policy recreation. Only then can you restore access.
 
 Log-backup files can contain policy metadata because log backup records changes across the data key range. Masking does not redact stored backup data.
 
