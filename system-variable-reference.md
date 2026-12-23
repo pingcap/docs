@@ -1265,6 +1265,13 @@ Referenced in:
 - [Troubleshoot Increased Read and Write Latency](/troubleshoot-cpu-issues.md)
 - [TiDB 2.1 RC1 Release Notes](/releases/release-2.1-rc.1.md)
 
+### tidb_ddl_reorg_task_concurrency_limit
+
+Referenced in:
+
+- [System Variables](/system-variables.md#tidb_ddl_reorg_task_concurrency_limit-new-in-v900)
+- [TiDB Distributed eXecution Framework (DXF)](/tidb-distributed-execution-framework.md)
+
 ### tidb_ddl_reorg_worker_cnt
 
 Referenced in:
@@ -1360,6 +1367,13 @@ Referenced in:
 - [TiDB 8.3.0 Release Notes](/releases/release-8.3.0.md)
 - [TiDB 8.1.0 Release Notes](/releases/release-8.1.0.md)
 - [TiDB 8.0.0 Release Notes](/releases/release-8.0.0.md)
+
+### tidb_dxf_task_concurrency_limit
+
+Referenced in:
+
+- [System Variables](/system-variables.md#tidb_dxf_task_concurrency_limit-new-in-v900)
+- [TiDB Distributed eXecution Framework (DXF)](/tidb-distributed-execution-framework.md)
 
 ### tidb_enable_1pc
 
@@ -2678,6 +2692,7 @@ Referenced in:
 Referenced in:
 
 - [System Variables](/system-variables.md#tidb_max_dist_task_nodes-new-in-v856-and-v900)
+- [TiDB Distributed eXecution Framework (DXF)](/tidb-distributed-execution-framework.md)
 
 ### tidb_max_paging_size
 
