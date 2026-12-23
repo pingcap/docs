@@ -5,7 +5,7 @@ summary: Learn how PingCAP and customers share responsibilities for managing and
 
 # Shared Responsibilities for TiDB Cloud BYOC
 
-TiDB Cloud Bring Your Own Cloud (BYOC) follows a shared responsibility model. PingCAP and customers work together to manage and secure the BYOC environment.
+TiDB Cloud BYOC (Bring Your Own Cloud) follows a shared responsibility model. PingCAP and customers work together to manage and secure the BYOC environment.
 
 The following tables provide a general overview of how responsibilities are shared between PingCAP and customers.
 
