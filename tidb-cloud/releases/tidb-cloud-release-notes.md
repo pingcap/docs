@@ -8,20 +8,6 @@ aliases: ['/tidbcloud/supported-tidb-versions','/tidbcloud/release-notes','/ai/v
 
 This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) in 2026.
 
-## December 22, 2026
-
-**General changes**
-
-- **TiDB Cloud BYOC**
-
-    - TiDB Cloud Bring Your Own Cloud (BYOC) is now generally available on AWS.
-
-        With TiDB Cloud BYOC, you can run a fully managed distributed SQL database in your own cloud environment. The data plane runs in your cloud account, giving you control over where your data resides and how your applications access it. PingCAP manages the control plane and handles routine database operations.
-
-        To get started, [contact Sales](https://www.pingcap.com/contact-us/). The TiDB Cloud team will work with you to plan your deployment and guide you through onboarding.
-
-        For more information, see [TiDB Cloud BYOC documentation](https://docs.pingcap.com/tidbcloud/byoc/?plan=byoc).
-
 ## December 15, 2026
 
 **General changes**
