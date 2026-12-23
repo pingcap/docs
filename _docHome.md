@@ -145,12 +145,6 @@ PingCAP とコミュニティが主催するイベントについて学びます
 
 </DocHomeCard>
 
-<DocHomeCard href="https://ossinsight.io/" icon="ossinsight" label="OSS Insight">
-
-TiDB Cloudを利用して、あらゆる GitHub リポジトリを詳細に分析する強力な洞察ツール。
-
-</DocHomeCard>
-
 <DocHomeCard href="https://github.com/pingcap/docs/blob/master/CONTRIBUTING.md" icon="contributor" label="Contribute">
 
 ドキュメントを改善するために一緒に働きましょう!
