@@ -25,7 +25,7 @@ Operation ::= 'INSERT_INTO_SELECT' | 'UPDATE_SELECT' | 'DELETE_SELECT' | 'CTAS'
 ## Options and behavior
 
 - The policy name must be unique within the table and cannot contain `*` or `/`, even when quoted. Each column can have at most one policy, including a disabled policy.
-- Use `ON table_name (column_name)` to specify the target table and column. The table must be a persistent base table. The column must have a supported data type and cannot be a generated column. For details, see [prerequisites](/masking-policy.md#prerequisites-and-privileges) and [supported types](/masking-policy.md#query-behavior-and-limitations).
+- Use `ON table_name (column_name)` to specify the target table and column. The table must be a persistent base table. The target column cannot be a generated column and must have a supported data type. For details, see [prerequisites](/masking-policy.md#prerequisites-and-privileges) and [supported types](/masking-policy.md#query-behavior-and-limitations).
 - Use `AS expression` to define the result. The expression can use the target column, constants, and functions, including [masking functions](/functions-and-operators/masking-functions.md). References to other columns cause an error.
 - Use `RESTRICT ON` to specify the [operations to restrict](/masking-policy.md#restrict-operations-that-read-protected-columns). The default is `NONE`.
 - Use `ENABLE` or `DISABLE` to set the policy state. If you omit this option, TiDB enables the policy.
