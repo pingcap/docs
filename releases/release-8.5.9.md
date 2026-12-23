@@ -406,7 +406,6 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 + TiKV
 
-    - Fix the issue that canceled Azure Blob downloads might retain response bodies and buffers [#20409](https://github.com/tikv/tikv/issues/20409) @[hujiatao0](https://github.com/hujiatao0) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20410 --> <!-- exported-on-2026-12-14 -->
     - Fix the issue that a stalled upload to Google Cloud Storage using the `gcp_v2` backend can block log backups on a TiKV node indefinitely. Each object upload now times out after 15 minutes [#20227](https://github.com/tikv/tikv/issues/20227) @[madhavramesh](https://github.com/madhavramesh) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20417 --> <!-- exported-on-2026-12-14 -->
     - Fix the issue that BR snapshot restore fails during metadata collection when a split-created region has no persisted initial Raft state [#20093](https://github.com/tikv/tikv/issues/20093) @[YuJuncen](https://github.com/YuJuncen) <!-- component: br --> <!-- pr: https://github.com/tikv/tikv/pull/20365 --> <!-- exported-on-2026-12-14 -->
     - Fix the issue that splitting Regions might cause latency spikes in TiKV [#18256](https://github.com/tikv/tikv/issues/18256) @[overvenus](https://github.com/overvenus) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/18739 --> <!-- exported-on-2026-12-14 -->
