@@ -17,7 +17,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 
 ## 限制 {#restrictions}
 
-- TiDB Cloud Lake 的计算集群 (Warehouse) 必须与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud 实例</CustomContent>位于**同一云服务提供方**和**同一 Region**。
+- TiDB Cloud Lake 的计算集群 (Warehouse) 必须与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud 实例</CustomContent>位于**同一云服务提供商**和**同一 Region**。
 - 只有带有**主键**的表才能进行增量同步。没有主键的表会在创建管道时显示在 **Filter results** 面板中。如果这些表被包含在同步范围内，其增量同步会被跳过。
 - 每个 <CustomContent plan="premium">{{{ .premium }}} 实例</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} 实例</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent>最多可以创建 100 个 changefeed。每个启用增量同步的 Data Pipeline 会占用一个 changefeed 配额。
 - 删除 Data Pipeline**不会**删除已经写入 TiDB Cloud Lake 的数据，也不会删除计算集群中的目标数据库和表。
@@ -27,7 +27,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 开始之前，请确保你已具备以下条件：
 
 - 一个 <CustomContent plan="premium">{{{ .premium }}} 实例</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} 实例</CustomContent><CustomContent plan="dedicated">部署在 AWS 上的 {{{ .dedicated }}} 集群</CustomContent>。请记下其部署所在的 Region。
-- 一个位于 TiDB Cloud Lake 中、且与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供方和同一 Region 的计算集群。如果你还没有，请先在 [TiDB Cloud Lake 控制台](https://lake.tidbcloud.com/) 中创建。创建 Data Pipeline 时，只能选择与您的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供方和同一 Region 的计算集群。
+- 一个位于 TiDB Cloud Lake 中、且与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供商和同一 Region 的计算集群。如果你还没有，请先在 [TiDB Cloud Lake 控制台](https://lake.tidbcloud.com/) 中创建。创建 Data Pipeline 时，只能选择与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供商和同一 Region 的计算集群。
 - 一个外部 stage 存储桶：<CustomContent plan="dedicated">Amazon S3 存储桶。</CustomContent><CustomContent plan="premium,byoc">Amazon S3 存储桶或 Alibaba Cloud OSS 存储桶。</CustomContent>请在与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>相同的 Region 中创建它。
 - 一个可读取源表的 TiDB 数据库用户的用户名和密码。
 
@@ -41,7 +41,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 2. 在 **Destination** 区域中，配置以下字段：
 
     - **Destination**：选择 **TiDB Cloud Lake**。
-    - **Warehouse**：选择目标计算集群。列表中仅显示与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供方和同一 Region 的计算集群。如果没有可用的计算集群，请先在 [TiDB Cloud Lake](https://lake.tidbcloud.com/) 中创建一个，然后刷新列表。
+    - **Warehouse**：选择目标计算集群。列表中仅显示与你的 <CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent><CustomContent plan="premium,byoc">实例</CustomContent>处于同一云服务提供商和同一 Region 的计算集群。如果没有可用的计算集群，请先在 [TiDB Cloud Lake](https://lake.tidbcloud.com/) 中创建一个，然后刷新列表。
 
 3. （可选）在 **Database Prefix**、**Database Suffix**、**Table Prefix** 和 **Table Suffix** 字段中配置目标命名规则。这四个字段默认都为空，表示在 TiDB Cloud Lake 中创建的数据库和表将保持与源端相同的名称：
 
@@ -52,7 +52,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 
 外部 stage 是连接 Data Pipeline 两端的对象存储：TiDB Cloud 将导出的快照和捕获到的行变更写入 stage，TiDB Cloud Lake 再从 stage 中将数据加载到目标计算集群。更多信息，请参阅[为什么 Data Pipeline 需要外部 stage？](/tidb-cloud/data-pipeline-lake-faq.md#why-does-a-data-pipeline-require-an-external-stage)。
 
-<CustomContent plan="dedicated">TiDB Cloud Data Pipeline 支持使用 Amazon S3 作为外部 stage。</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud Data Pipeline 支持使用 Amazon S3 和 Alibaba Cloud OSS 作为外部 stage。</CustomContent>请在与你的 <CustomContent plan="premium">{{{ .premium }}} 实例</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} 实例</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent>相同的 Region 中创建存储桶，并先完成云服务提供方侧的配置。
+<CustomContent plan="dedicated">TiDB Cloud Data Pipeline 支持使用 Amazon S3 作为外部 stage。</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud Data Pipeline 支持使用 Amazon S3 和 Alibaba Cloud OSS 作为外部 stage。</CustomContent>请在与你的 <CustomContent plan="premium">{{{ .premium }}} 实例</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} 实例</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} 集群</CustomContent>相同的 Region 中创建存储桶，并先完成云服务提供商侧的配置。
 
 <SimpleTab>
 <div label="Amazon S3">
@@ -137,7 +137,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
     - **Custom**：在 **Table Filter Rules** 中指定显式规则。规则语法与 [TiCDC 表过滤规则](https://docs.pingcap.com/tidb/stable/ticdc-filter#table-filter) 相同。默认情况下，单条 `*.*` 规则会同步所有非系统表。**Filter results** 面板会显示与规则匹配的数据库和表。
     - **All**（默认）：同步所有非系统表。此时会隐藏表过滤规则配置。
 
-    > **注意：**
+    > **Note:**
     >
     > 只有带有主键的表才能进行增量同步。没有主键的表会单独列在 **Filter results** 面板中，并在增量同步时被跳过。请在创建 Data Pipeline 前为这些表添加主键，或使用如 `"!test.tbl1"` 之类的过滤规则将其排除。
 
@@ -153,7 +153,7 @@ aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 
 3. **Changefeed Capacity Units**：为增量同步分配的处理能力，并同时显示其支持的最大同步吞吐。例如，`2 CCUs (the maximum replication throughput is 5,000 rows/s)`。
 
-    > **注意：**
+    > **Note:**
     >
     > Changefeed Capacity Units 用于衡量分配给数据流处理的能力。此设置用于配置增量同步的性能。如果你选择 **Full Data** 作为同步模式，则不会消耗 CCU，因为不会执行增量同步。
 

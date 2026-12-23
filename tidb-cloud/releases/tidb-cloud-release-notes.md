@@ -16,7 +16,7 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
     - TiDB Cloud Bring Your Own Cloud (BYOC) 现已在 AWS 上正式发布。
 
-        使用 TiDB Cloud BYOC，你可以在自己的云环境中运行一个全托管的分布式 SQL 数据库。数据面运行在你的云账户中，使你能够控制数据的存储位置以及应用程序如何访问这些数据。PingCAP 管理控制面并处理数据库的日常例程操作。
+        使用 TiDB Cloud BYOC，你可以在自己的云环境中运行一个全托管的分布式 SQL 数据库。数据面运行在你的云账户中，使你能够控制数据的存储位置以及应用程序如何访问这些数据。PingCAP 管理控制面并处理例行的数据库操作。
 
         如需开始使用，请[联系销售团队](https://www.pingcap.com/contact-us/)。TiDB Cloud 团队将与你一起规划部署并指导你完成入门流程。
 
