@@ -431,7 +431,7 @@ The sample configuration is as follows:
 # large-message-handle-option is introduced in v7.3.0.
 # Defaults to "none". When the message size exceeds the limit, the changefeed fails.
 # When set to "handle-key-only", if the message size exceeds the limit, only the handle key is sent in the data field. If the message size still exceeds the limit, the changefeed fails.
-large-message-handle-option = "claim-check"
+large-message-handle-option = "handle-key-only"
 ```
 
 ### Consume messages with handle keys only
@@ -560,6 +560,7 @@ When `claim-check-raw-value` is set to `true`, the changefeed sends the `value` 
 An example configuration is as follows:
 
 ```toml
+[sink]
 protocol = "simple"
 
 [sink.kafka-config.large-message-handle]
