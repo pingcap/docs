@@ -188,18 +188,21 @@
   - [応答とステータスコード](/tidb-cloud/data-service-response-and-status-code.md)
 - ストリームデータ
   - [変更フィード](/tidb-cloud/changefeed-overview.md)
+  - [Data Pipeline](/tidb-cloud/data-pipeline.md)
   - [MySQLシンクへ](/tidb-cloud/changefeed-sink-to-mysql.md)
   - [Kafkaシンクへ](/tidb-cloud/changefeed-sink-to-apache-kafka.md)
   - [Pulsarシンクへ](/tidb-cloud/changefeed-sink-to-apache-pulsar.md)
   - [TiDB Cloud Sinkへ](/tidb-cloud/changefeed-sink-to-tidb-cloud.md)
   - [クラウドストレージへ](/tidb-cloud/changefeed-sink-to-cloud-storage.md)
-  - [TiDB Cloud Lake へ](/tidb-cloud/data-pipeline-dedicated-sink-to-lake.md)
+  - [TiDB Cloud Lake へ](/tidb-cloud/data-pipeline-sink-to-lake.md)
   - 参照
     - [AWSでセルフホスト型のKafkaプライベートリンクサービスをセットアップする](/tidb-cloud/setup-aws-self-hosted-kafka-private-link-service.md)
     - [Azureでセルフホスト型Kafkaプライベートリンクサービスをセットアップする](/tidb-cloud/setup-azure-self-hosted-kafka-private-link-service.md)
     - [Google Cloud でセルフホスト型の Kafka プライベートサービスコネクトを設定する](/tidb-cloud/setup-self-hosted-kafka-private-service-connect.md)
     - [Changefeeds用のプライベートエンドポイントを設定する](/tidb-cloud/set-up-sink-private-endpoint.md)
+    - [TiDB Cloud Data Pipeline 用の外部 stage を設定する (AWS)](/tidb-cloud/data-pipeline-configure-external-stage-aws.md)
     - [TiDB Cloud Lake 統合の SQL 互換性](/tidb-cloud/data-pipeline-lake-sql-compatibility.md)
+    - [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md)
 - セキュリティ
   - [セキュリティ概要](/tidb-cloud/security-overview.md)
   - IDアクセス制御
@@ -624,7 +627,7 @@
   - [Connected Careの概要](/tidb-cloud/connected-care-overview.md)
   - [Connected Careの詳細](/tidb-cloud/connected-care-detail.md)
   - Connected Careサポートサービスの特長
-    - [Connected: Clinic Service](/tidb-cloud/tidb-cloud-clinic.md)
+    - [接続済み: Clinic Service](/tidb-cloud/tidb-cloud-clinic.md)
     - [Connected: IMでのAIチャット](/tidb-cloud/connected-ai-chat-in-im.md)
     - Connected: TiDB CloudアラートのIMサブスクリプション
       - [Slack経由で購読する](/tidb-cloud/monitor-alert-slack.md)

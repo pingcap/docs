@@ -121,8 +121,6 @@ TiDB Cloudは、以下の導入オプションを提供します。
 
     {{{ .byoc }}}は、より高度な制御、セキュリティ、およびコンプライアンスを必要とする大規模な本番ワークロード向けに設計されています。TiDB Cloudの自動運用、伸縮自在なスケーラビリティ、エンタープライズグレードのセキュリティの利点を活用しながら、自身のAWSアカウントでデータプレーンを実行できます。
 
-    現在、{{{ .byoc }}}はAWS上でパブリックプレビュー版として提供されています。
-
 - TiDB Cloud Dedicated
 
     TiDB Cloud Dedicatedは、ミッションクリティカルなビジネス向けに設計されており、複数のアベイラビリティゾーンにわたる高可用性、水平スケーリング、および完全な[HTAP](https://en.wikipedia.org/wiki/Hybrid_transactional/analytical_processing)機能を提供します。

@@ -3,7 +3,7 @@ title: TiDB Cloud Billing
 summary: TiDB Cloudの課金体系について学びましょう。
 ---
 
-# TiDB Cloud課金 {#tidb-cloud-billing} <!--Corresponding EN commit: 61ce6baf3a39e5044250751f06cd85167d098bd8-->
+# TiDB Cloud課金 {#tidb-cloud-billing}
 
 TiDB Cloudは、お客様が使用したリソースに応じて課金されます。
 

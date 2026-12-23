@@ -5,12 +5,12 @@ summary: TiDB Cloud から TiDB Cloud Lake に完全データと増分データ�
 
 # Data Pipeline
 
-TiDB Cloud Data Pipeline は、サードパーティの ETL ツールを必要とせずに、TiDB Cloud インスタンスから TiDB Cloud Lake に完全データと増分変更をレプリケートします。継続的なレプリケーションでは、まず選択したソースデータの完全スナップショットをエクスポートし、その後、行の変更を継続的にレプリケートすることで、TiDB Cloud Lake 内のデータを最新の状態に保ちます。
+TiDB Cloud Data Pipeline は、サードパーティの ETL ツールを必要とせずに、TiDB Cloud インスタンスまたはクラスターから TiDB Cloud Lake に完全データと増分変更をレプリケートします。継続的なレプリケーションでは、まず選択したソースデータの完全スナップショットをエクスポートし、その後、行の変更を継続的にレプリケートすることで、TiDB Cloud Lake 内のデータを最新の状態に保ちます。
 
 Data Pipeline は、次のシナリオで使用できます。
 
 - **一度限りのデータロード**: 初期データロードまたは移行のために、完全スナップショットを TiDB Cloud Lake にエクスポートします。
-- **継続的なデータ同期**: 分析およびレポートのワークロード向けに、TiDB Cloud Lake を TiDB Cloud インスタンスと同期した状態に保ちます。
+- **継続的なデータ同期**: 分析およびレポートのワークロード向けに、TiDB Cloud Lake を TiDB Cloud インスタンスまたはクラスターと同期した状態に保ちます。
 
 ## 仕組み {#how-it-works}
 
@@ -21,31 +21,18 @@ Data Pipeline は、次のシナリオで使用できます。
 
 継続的なレプリケーションを行わず、完全スナップショットのみをエクスポートするようにパイプラインを設定することもできます。
 
-**外部 stage**（Amazon S3 または Alibaba Cloud OSS）は、TiDB Cloud インスタンスと TiDB Cloud Lake の間の中間ストレージとして使用されます。TiDB Cloud は、エクスポートしたスナップショットとキャプチャした行変更を stage に書き込み、TiDB Cloud Lake は stage からターゲット Warehouse にデータをロードします。これにより、書き込みレートと消費レートが分離され、信頼性が向上するとともに、コストとレイテンシーを制御できます。
+**外部 stage**（Amazon S3 または Alibaba Cloud OSS）は、TiDB Cloud インスタンスまたはクラスターと TiDB Cloud Lake の間の中間ストレージとして使用されます。TiDB Cloud は、エクスポートしたスナップショットとキャプチャした行変更を stage に書き込み、TiDB Cloud Lake は stage からターゲット Warehouse にデータをロードします。これにより、書き込みレートと消費レートが分離され、信頼性が向上するとともに、コストとレイテンシーを制御できます。
 
 詳細については、[Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md) を参照してください。
 
 ## 利用可能状況 {#availability}
 
-<CustomContent plan="premium">
-
 | プラン | ステータス |
 | ---- | ------ |
 | {{{ .premium }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
-| {{{ .dedicated }}} | Data Pipeline はまだ TiDB Cloud コンソールでは利用できません。データパイプラインを使用するには、手動でセットアップする必要があります。 |
+| {{{ .byoc }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
+| {{{ .dedicated }}} | Data Pipeline は AWS 上の [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
 | {{{ .essential }}} | Data Pipeline はまだ TiDB Cloud コンソールでは利用できません。データパイプラインを使用するには、手動でセットアップする必要があります。 |
-
-</CustomContent>
-
-<CustomContent plan="byoc">
-
-| プラン | ステータス |
-| ---- | ------ |
-| {{{ .premium }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
-| {{{ .dedicated }}} | Data Pipeline はまだ TiDB Cloud コンソールでは利用できません。データパイプラインを使用するには、手動でセットアップする必要があります。 |
-| {{{ .essential }}} | Data Pipeline はまだ TiDB Cloud コンソールでは利用できません。データパイプラインを使用するには、手動でセットアップする必要があります。 |
-
-</CustomContent>
 
 > **Note:**
 >
@@ -55,15 +42,14 @@ Data Pipeline は、次のシナリオで使用できます。
 
 ご利用のプランに応じたガイドを参照してください。
 
-- TiDB Cloud Premium および {{{ .byoc }}}: [TiDB Cloud Lake への Data Pipeline をセットアップする](/tidb-cloud/data-pipeline-sink-to-lake.md)
-- TiDB Cloud Dedicated: [TiDB Cloud Lake にデータをレプリケートするデータパイプラインを手動でセットアップする](/tidb-cloud/data-pipeline-dedicated-sink-to-lake.md)
+- TiDB Cloud Premium、{{{ .byoc }}}、および {{{ .dedicated }}}: [TiDB Cloud Lake への Data Pipeline をセットアップする](/tidb-cloud/data-pipeline-sink-to-lake.md)
 - TiDB Cloud Essential: [TiDB Cloud Lake にデータをレプリケートするデータパイプラインを手動でセットアップする](/tidb-cloud/data-pipeline-essential-sink-to-lake.md)
 
 ## Data Pipeline ページを表示する {#view-the-data-pipeline-page}
 
 > **Note:**
 >
-> **Data Pipeline** ページおよびこのセクションの管理操作は、{{{ .premium }}} と {{{ .byoc }}} でのみ利用できます。{{{ .dedicated }}} と {{{ .essential }}} では、データパイプラインを手動で設定および管理します。
+> **Data Pipeline** ページおよびこのセクションの管理操作は、AWS 上の {{{ .dedicated }}} クラスターと、{{{ .premium }}} および {{{ .byoc }}} インスタンスで利用できます。{{{ .essential }}} では、データパイプラインを手動で設定および管理します。
 
 データパイプラインを表示および管理するには、次の手順を実行します。
 
@@ -73,7 +59,7 @@ Data Pipeline は、次のシナリオで使用できます。
     >
     > 複数の組織に所属している場合は、まず左上のコンボボックスを使用して対象の組織に切り替えてください。
 
-2. 対象の {{{ .premium }}} または {{{ .byoc }}} インスタンス名をクリックして概要ページに移動し、左側のナビゲーションペインで **Data** > **Data Pipeline** をクリックします。**Data Pipeline** ページが表示されます。
+2. ソースの <CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">{{{ .premium }}} または {{{ .byoc }}} インスタンス</CustomContent>の名前をクリックしてその概要ページに移動し、左側のナビゲーションペインで **Data** > **Data Pipeline** をクリックします。**Data Pipeline** ページが表示されます。
 
 **Data Pipeline** ページでは、データパイプラインの作成、既存のデータパイプライン一覧の表示、および既存のデータパイプラインの管理（パイプラインの一時停止、再開、編集、削除など）ができます。
 
@@ -84,11 +70,11 @@ Data Pipeline は、次のシナリオで使用できます。
 - **Pause**: データレプリケーションを停止し、パイプラインを `Paused` としてマークします。データが失われることはなく、レプリケーションの進行状況は保持されます。パイプラインの作成中、または完全スナップショットのエクスポート中は、一時停止できません。
 - **Resume**: 一時停止した位置からレプリケーションを再開します。これには TiDB Cloud Lake への取り込みも含まれます。
 
-データパイプラインを一時停止または再開するには、対象の {{{ .premium }}} または {{{ .byoc }}} インスタンスの **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Pause** または **Resume** をクリックします。
+データパイプラインを一時停止または再開するには、ソースの <CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">{{{ .premium }}} または {{{ .byoc }}} インスタンス</CustomContent>の **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Pause** または **Resume** をクリックします。
 
 ### データパイプラインを編集する {#edit-a-data-pipeline}
 
-データパイプラインを編集するには、対象の {{{ .premium }}} または {{{ .byoc }}} インスタンスの **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Edit** をクリックします。
+データパイプラインを編集するには、ソースの <CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">{{{ .premium }}} または {{{ .byoc }}} インスタンス</CustomContent>の **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Edit** をクリックします。
 
 データパイプラインが `Running` の間は編集できません。まずパイプラインを一時停止し、その後編集して、変更を適用するために再開してください。
 
@@ -105,7 +91,7 @@ Data Pipeline は、次のシナリオで使用できます。
 
 データパイプラインを削除するには、次の手順を実行します。
 
-1. 対象の {{{ .premium }}} または {{{ .byoc }}} インスタンスの **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Delete** をクリックします。
+1. ソースの <CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">{{{ .premium }}} または {{{ .byoc }}} インスタンス</CustomContent>の **Data Pipeline** ページに移動し、パイプラインの行にある **...** をクリックしてから、**Delete** をクリックします。
 2. 警告を確認し、操作を確定します。データパイプラインを削除すると、次のようになります。
 
     - すべてのデータレプリケーションが直ちに停止します。

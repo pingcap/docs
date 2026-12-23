@@ -13,16 +13,16 @@ TiDB Cloud はデータをお使いの S3 バケットに書き込み、TiDB Clo
 
 - IAM、S3、および必要に応じて SQS リソースを管理する権限を持つ AWS アカウント
 - TiDB Cloud Lake Warehouse を持つ TiDB Cloud アカウント
-- TiDB Cloud インスタンスと同じリージョンにある S3 バケット。まだない場合は、[S3 バケットを作成する](#step-1-create-an-s3-bucket) で作成してください。
+- TiDB Cloud インスタンスまたはクラスターと同じリージョンにある S3 バケット。まだない場合は、[S3 バケットを作成する](#step-1-create-an-s3-bucket) で作成してください。
 
 ## ステップ 1. S3 バケットを作成する {#step-1-create-an-s3-bucket}
 
 > **Tip:**
 >
-> すでに S3 バケットを用意している場合は、この手順をスキップし、バケットのリージョンが TiDB Cloud インスタンスのリージョンと一致していることだけ確認してください。
+> すでに S3 バケットを用意している場合は、この手順をスキップし、バケットのリージョンが TiDB Cloud インスタンスまたはクラスターのリージョンと一致していることだけ確認してください。
 
 1. [AWS S3 Console](https://console.aws.amazon.com/s3/) を開き、新しいバケットを作成します。
-2. リージョンを選択し、そのリージョンが TiDB Cloud インスタンスのリージョンと一致していることを確認します。
+2. リージョンを選択し、そのリージョンが TiDB Cloud インスタンスまたはクラスターのリージョンと一致していることを確認します。
 3. （オプション）バケット内にフォルダー（プレフィックス）を作成して、TiDB Cloud データを整理します（例: `s3://tidb-cloud-lake-data/my-cluster/`）。
 
 ## ステップ 2. バケットアクセスを設定する {#step-2-configure-bucket-access}
@@ -49,11 +49,11 @@ TiDB Cloud はデータをお使いの S3 バケットに書き込み、TiDB Clo
 #### 1.1 CloudFormation でロールを作成する {#11-create-the-role-with-cloudformation}
 
 1. TiDB Cloud コンソールで **Create Data Pipeline** ページを開き、**External Stage** エリアに移動して **Bucket URI** を入力します。
-2. **Bucket Access** で **AWS Role ARN** を選択し、フィールドの下にある CloudFormation リンクをクリックしてダイアログを開きます。
+2. **Bucket Access** で **AWS Role ARN** を選択し、**learn how to create a new IAM Role in AWS** をクリックして詳細エリアを展開し、**Use AWS CloudFormation** タブに移動します。
 3. **AWS Console with CloudFormation Template** をクリックします。すべてのパラメーターが事前入力された状態で、AWS CloudFormation コンソールが新しいブラウザータブで開きます。
-4. 新しいタブで **stack name** を入力し、イベント駆動の取り込みが必要な場合は任意で **SQS queue name** を入力します。CloudFormation はキューとその通知ポリシーを自動的に作成します。不要な場合は SQS フィールドを空のままにしてください。
+4. 新しいタブで **stack name** を入力し、イベント駆動の取り込みが必要な場合は任意で **SQS queue name** を入力します。CloudFormation はキューとその通知ポリシーを自動的に作成します。スキップする場合は、SQS フィールドを空のままにしてください。
 5. スタックを作成し、ステータスが `CREATE_COMPLETE` になるまで待ちます。
-6. スタックの **Outputs** タブで、TiDB Cloud コンソールで External Stage を設定する際に必要な以下の値を記録します。
+6. スタックの **Outputs** タブで、TiDB Cloud コンソールで External Stage を設定する際に必要な値を記録します。
 
     - **Role ARN**: `RoleARN` の値
     - **SQS queue URL**（SQS を有効にした場合のみ）: `https://sqs.<region>.amazonaws.com/<account-id>/<queue-name>` 形式のキュー URL
@@ -69,19 +69,84 @@ CloudFormation を使用できない場合、または組織の要件により�
 #### 2.1 必要な値を収集する {#21-collect-the-required-values}
 
 1. TiDB Cloud コンソールで **Create Data Pipeline** ページを開き、**External Stage** エリアに移動して **Bucket URI** を入力します。
-2. **Bucket Access** で **AWS Role ARN** を選択し、フィールドの下にある CloudFormation リンクをクリックしてダイアログを開きます。
-3. ダイアログの **Having trouble?** エリアから以下の値をコピーします。これらはすべて [2.2](#22-create-the-role-and-attach-the-policies) の信頼ポリシーで必要です。
+2. **Bucket Access** で **AWS Role ARN** を選択し、**learn how to create a new IAM Role in AWS** をクリックして詳細エリアを展開します。
+3. 詳細エリアの **Manual** タブから以下の値をコピーします。これらはすべて [2.2](#22-create-the-role-and-attach-the-policies) の信頼ポリシーで必要です。
+
+    <CustomContent plan="dedicated">
+
+    - TiDB Cloud export role ARN
+    - TiDB Cloud changefeed role ARN
+    - TiDB Cloud precheck role ARN
+    - TiDB Cloud external ID
+    - Lake platform setup & validation role ARN
+    - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     - TiDB Cloud account ID
     - TiDB Cloud external ID
-    - Lake external ID
     - Lake platform setup & validation role ARN
     - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
 
 #### 2.2 ロールを作成し、ポリシーをアタッチする {#22-create-the-role-and-attach-the-policies}
 
 1. [IAM Console](https://console.aws.amazon.com/iam/) を開き、**Roles > Create role** に移動します。
 2. **Trusted entity type** で **Custom trust policy** を選択し、以下をポリシードキュメントに貼り付けます。プレースホルダーの値は収集した値に置き換えてください。
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowTiDBCloudExportAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud export role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudChangefeedAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud changefeed role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudPrecheckAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud precheck role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeSetupAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform setup & validation role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeLoadAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform data loading role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -112,9 +177,43 @@ CloudFormation を使用できない場合、または組織の要件により�
     }
     ```
 
+    </CustomContent>
+
 3. ロール名を入力し（例: `tidb-cloud-lake-role`）、**Create role** をクリックします。
 4. 作成したロールを開き、**Permissions** タブに移動して **Add permissions > Create inline policy** をクリックします。
 5. **JSON** タブを選択し、以下を貼り付けます。`YOUR_BUCKET_NAME` と `your-prefix` は実際の値に置き換え、イベント駆動の取り込みが不要な場合は `SQSConsumeAccess` ステートメントを削除してください。
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketMetadata",
+          "Effect": "Allow",
+          "Action": ["s3:ListBucket", "s3:GetBucketLocation", "s3:ListBucketMultipartUploads"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME"
+        },
+        {
+          "Sid": "S3ObjectReadWrite",
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+        },
+        {
+          "Sid": "SQSConsumeAccess",
+          "Effect": "Allow",
+          "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl", "sqs:ChangeMessageVisibility"],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -141,6 +240,8 @@ CloudFormation を使用できない場合、または組織の要件により�
       ]
     }
     ```
+
+    </CustomContent>
 
 6. ポリシー名を入力し（例: `tidb-cloud-lake-access`）、**Create policy** をクリックします。
 7. ロール詳細ページから ロール ARN をコピーします。これは TiDB Cloud コンソールで External Stage を設定する際に必要です。例: `arn:aws:iam::123456789012:role/tidb-cloud-lake-role`
@@ -203,6 +304,50 @@ S3 イベント通知を設定して、バケットからのオブジェクト�
 2. ユーザー名（例: `tidb-cloud-lake-user`）を入力し、**Next** をクリックします。
 3. **Set permissions** ページで、必要な S3 権限と、必要に応じて SQS 権限を付与するポリシーを作成またはアタッチします。`YOUR_BUCKET_NAME` と `your-prefix` は実際の値に置き換えてください。イベント駆動の取り込みが不要な場合は、`SQSConsumerAccess` ステートメントを削除してください。
 
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketAccess",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:AbortMultipartUpload",
+            "s3:ListMultipartUploadParts",
+            "s3:ListBucket",
+            "s3:GetBucketLocation",
+            "s3:ListBucketMultipartUploads"
+          ],
+          "Resource": [
+            "arn:aws:s3:::YOUR_BUCKET_NAME",
+            "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+          ]
+        },
+        {
+          "Sid": "SQSConsumerAccess",
+          "Effect": "Allow",
+          "Action": [
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:GetQueueAttributes",
+            "sqs:GetQueueUrl",
+            "sqs:ChangeMessageVisibility"
+          ],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
+
     ```json
     {
       "Version": "2012-10-17",
@@ -235,6 +380,8 @@ S3 イベント通知を設定して、バケットからのオブジェクト�
       ]
     }
     ```
+
+    </CustomContent>
 
 4. **Next** をクリックします。**Review and create** ページでユーザー設定を確認し、**Create user** をクリックします。
 5. **Users** ページで、作成したユーザー名をクリックし、**Security credentials** タブに移動します。
@@ -290,4 +437,4 @@ AWS の設定が完了すると、External Stage の設定に必要な値がす�
 - **Bucket access**: Role ARN（オプション 1 と 2）、または Access Key ID と Secret Access Key（オプション 3）。
 - **SQS queue URL**（オプション）。
 
-[TiDB Cloud コンソール](https://tidbcloud.com) で TiDB Cloud インスタンスの Data Pipeline 設定ページに移動し、**External Stage** 設定にこれらの値を入力して、データパイプラインのセットアップを完了してください。
+[TiDB Cloud コンソール](https://tidbcloud.com) で TiDB Cloud インスタンスまたはクラスターの Data Pipeline 設定ページに移動し、**External Stage** 設定にこれらの値を入力して、データパイプラインのセットアップを完了してください。

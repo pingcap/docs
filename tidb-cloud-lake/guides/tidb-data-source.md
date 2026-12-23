@@ -20,7 +20,7 @@ TiDB Cloud は、完全スナップショット (Dumpling) と増分変更 (TiCD
 
 - **Premium** または **BYOC**: [TiDB Cloud コンソールの **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake/?plan=premium) UI を使用して、エクスポートとインポートを 1 か所で設定および管理します。
 - **Essential**: コンソールの **Export** および **Changefeed** 機能を使用して、[TiDB Cloud Lake へのデータパイプラインを手動で設定](https://docs.pingcap.com/tidbcloud/data-pipeline-essential-sink-to-lake/?plan=essential)します。
-- **Dedicated**: [Dumpling](https://docs.pingcap.com/tidb/stable/dumpling-overview) とコンソールの **Changefeed** 機能を使用して、[TiDB Cloud Lake へのデータパイプラインを手動で設定](https://docs.pingcap.com/tidbcloud/data-pipeline-dedicated-sink-to-lake/)します。
+- **Dedicated on AWS**: [TiDB Cloud コンソールの **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake) UI を使用して、エクスポートとインポートを 1 か所で設定および管理します。
 
 ## TiDB データソースを作成する {#create-tidb-data-source}
 

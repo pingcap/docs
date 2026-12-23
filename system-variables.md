@@ -5494,7 +5494,7 @@ SHOW WARNINGS;
 - ヒント[SET_VAR](/optimizer-hints.md#set_varvar_namevar_value)に適用: はい
 - デフォルト値: `2097152` （2 MiB）
 - 範囲: `[0, 9223372036854775807]` 、バイト単位。単位が"KiB|MiB|GiB|TiB"のメモリ形式もサポートされています。 `0`は制限なしを意味します。
-- この変数は、プリペアドプランキャッシュまたは非プリペアドプランキャッシュにキャッシュできるプランの最大サイズを制御します。プランのサイズがこの値を超える場合、プランはキャッシュされません。詳細については、 [プリペアドプランキャッシュのメモリ管理](/sql-prepared-plan-cache.md#memory-management-of-prepared-plan-cache)と[非プリペアドプランキャッシュ](/sql-plan-management.md#usage)を参照してください。
+- この変数は、プリペアドプランキャッシュまたは非プリペアドプランキャッシュにキャッシュできるプランの最大サイズを制御します。プランのサイズがこの値を超える場合、プランはキャッシュされません。詳細については、 [プリペアドプランキャッシュのメモリ管理](/sql-prepared-plan-cache.md#memory-management-of-prepared-plan-cache)と[非プリペアドプランキャッシュ](/sql-non-prepared-plan-cache.md)を参照してください。
 
 ### tidb_pprof_sql_cpu <span class="version-mark">New in v4.0</span>
 

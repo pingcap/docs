@@ -9,8 +9,6 @@ TiDB Cloud BYOC (Bring Your Own Cloud) は、TiDB Cloud のフルマネージド
 
 TiDB Cloud BYOC のデプロイプロセスは、お客様の組織と TiDB Cloud チームが共同で進める取り組みです。このプロセスには、安全なインフラストラクチャの準備、自動プロビジョニング、および包括的な検証が含まれます。BYOC のオンボーディングを開始するには、[営業担当にお問い合わせください](https://www.pingcap.com/contact-us/)。
 
-<!--TO confirm: might need to state that currently only AWS is supported and the word AWS is not used in title for future content scale.-->
-
 ## デプロイフェーズ {#deployment-phases}
 
 | フェーズ | 担当 | 説明 |

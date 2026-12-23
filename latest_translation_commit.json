@@ -1,4 +1,12 @@
 {
   "target": "release-8.5",
-  "sha": "e12029ef4e7e6ef0df836a54fb73074ef818a855"
+  "sha": "f449b4d9a5ec210409db1a52ce83b6a33d47c761",
+  "pending": {
+    "tidb-cloud/byoc/byoc-shared-responsibilities.md": "e12029ef4e7e6ef0df836a54fb73074ef818a855"
+  },
+  "toc_exclusion_group_translations": {
+    "TOC-tidb-cloud-byoc.md": {
+      "Data Access Control": "データアクセス制御"
+    }
+  }
 }
