@@ -26,7 +26,7 @@ DatabaseOption ::=
 
 Use `READ ONLY = 1` to enable database-level read-only mode. Use `READ ONLY = 0` or `READ ONLY = DEFAULT` to restore write access. The equals sign is optional. If you omit the database name, the statement applies to the current database.
 
-Changing the setting requires the `ALTER` privilege on the database. System databases cannot be set to read-only. Enabling read-only mode waits for existing transactions that have accessed the database to finish across TiDB nodes.
+Changing the setting requires the `ALTER` privilege on the database. System databases cannot be set to read-only. When you enable read-only mode, TiDB waits for existing transactions that have accessed the database to finish, including those on other TiDB nodes.
 
 Specify `READ ONLY` separately from other database options. The option is not supported in `CREATE DATABASE`.
 

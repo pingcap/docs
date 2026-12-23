@@ -1,6 +1,6 @@
 ---
 title: SCHEMATA_EXTENSIONS
-summary: Learn how to query the SCHEMATA_EXTENSIONS table to check database-level read-only settings for databases visible to your TiDB user.
+summary: Learn how to query the SCHEMATA_EXTENSIONS table to check database-level read-only settings for databases visible to the current user.
 ---
 
 # SCHEMATA_EXTENSIONS
