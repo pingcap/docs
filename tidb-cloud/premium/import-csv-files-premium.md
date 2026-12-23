@@ -1,11 +1,12 @@
 ---
 title: Import CSV Files from Cloud Storage into {{{ .premium }}} or {{{ .byoc }}}
 summary: Learn how to import CSV files from Amazon Simple Storage Service (Amazon S3) into {{{ .premium }}} and {{{ .byoc }}} instances, and from Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} instances.
+aliases: ['/tidbcloud/import-from-s3-premium/']
 ---
 
 # Import CSV Files from Cloud Storage into {{{ .premium }}} or {{{ .byoc }}}
 
-This document describes how to import CSV files from Amazon Simple Storage Service (Amazon S3) into {{{ .premium }}} and {{{ .byoc }}} instances, and from Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} instances.
+This document describes how to import CSV files from Amazon Simple Storage Service (Amazon S3) or Alibaba Cloud Object Storage Service (OSS) into {{{ .premium }}} and {{{ .byoc }}} instances.
 
 > **Tip:**
 >
@@ -15,14 +16,6 @@ This document describes how to import CSV files from Amazon Simple Storage Servi
 ## Limitations
 
 To ensure data consistency, {{{ .premium }}} and {{{ .byoc }}} allow importing CSV files into empty tables only. To import data into an existing table that already contains data, you can import the data into a temporary empty table by following this document, and then use the `INSERT SELECT` statement to copy the data to the target existing table.
-
-<CustomContent plan="byoc">
-
-> **Note:**
->
-> Currently, {{{ .byoc }}} does not support importing CSV files from Alibaba Cloud OSS.
-
-</CustomContent>
 
 ## Step 1. Prepare the CSV files
 
@@ -95,11 +88,7 @@ To allow {{{ .premium }}} or {{{ .byoc }}} to access CSV files in cloud storage,
 
     </CustomContent>
 
-<CustomContent plan="premium">
-
-- If your CSV files are located in Alibaba Cloud Object Storage Service (OSS), [configure Alibaba Cloud Object Storage Service (OSS) access](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access) for your {{{ .premium }}} instance.
-
-</CustomContent>
+- If your CSV files are located in Alibaba Cloud Object Storage Service (OSS), [configure Alibaba Cloud Object Storage Service (OSS) access](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access) for your {{{ .premium }}} or {{{ .byoc }}} instance.
 
 ## Step 4. Import CSV files
 
@@ -160,11 +149,9 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
 
 </div>
 
-<CustomContent plan="premium">
-
 <div label="Alibaba Cloud Object Storage Service (OSS)">
 
-1. Open the **Import** page for your target {{{ .premium }}} instance.
+1. Open the **Import** page for your target {{{ .premium }}} or {{{ .byoc }}} instance.
 
     1. Log in to the [TiDB Cloud console](https://tidbcloud.com/) and navigate to the [**My TiDB**](https://tidbcloud.com/tidbs) page.
 
@@ -172,7 +159,7 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
         >
         > If you are in multiple organizations, use the combo box in the upper-left corner to switch to your target organization first.
 
-    2. Click the name of your target {{{ .premium }}} instance to go to its overview page, and then click **Data** > **Import** in the left navigation pane.
+    2. Click the name of your target {{{ .premium }}} or {{{ .byoc }}} instance to go to its overview page, and then click **Data** > **Import** in the left navigation pane.
 
 2. Click **Import data from Cloud Storage**.
 
@@ -183,18 +170,18 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
         - When importing one file, enter the source file URI in the following format `oss://[bucket_name]/[data_source_folder]/[file_name].csv`. For example, `oss://sampledata/ingest/TableName.01.csv`.
         - When importing multiple files, enter the source folder URI in the following format `oss://[bucket_name]/[data_source_folder]/`. For example, `oss://sampledata/ingest/`.
     - **Credential**: you can use an AccessKey pair to access your bucket. For more information, see [Configure Alibaba Cloud Object Storage Service (OSS) access](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access).
-    - **Test Bucket Access**: click this button after the credentials are in place to confirm that {{{ .premium }}} can reach the bucket.
+    - **Test Bucket Access**: click this button after the credentials are in place to confirm that {{{ .premium }}} or {{{ .byoc }}} can reach the bucket.
     - **Target Connection**: provide the TiDB username and password that will run the import. Optionally, click **Test Connection** to validate the credentials.
 
 4. Click **Next**.
 
-5. In the **Source Files Mapping** section, {{{ .premium }}} scans the bucket and proposes mappings between the source files and destination tables.
+5. In the **Source Files Mapping** section, {{{ .premium }}} or {{{ .byoc }}} scans the bucket and proposes mappings between the source files and destination tables.
 
     When a directory is specified in **Source Files URI**, the **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** option is selected by default.
 
     > **Note:**
     >
-    > When a single file is specified in **Source Files URI**, the **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** option is not displayed, and {{{ .premium }}} automatically populates the **Source** field with the file name. In this case, you only need to select the target database and table for data import.
+    > When a single file is specified in **Source Files URI**, the **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** option is not displayed, and {{{ .premium }}} or {{{ .byoc }}} automatically populates the **Source** field with the file name. In this case, you only need to select the target database and table for data import.
 
     - Leave automatic mapping enabled to apply the [file naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) to your source files and target tables. Keep **CSV** selected as the data format.
 
@@ -208,13 +195,11 @@ To import the CSV files to {{{ .premium }}} or {{{ .byoc }}}, take the following
     > - **Source**: enter a filename pattern such as `TableName.01.csv`. Wildcards `*` and `?` are supported (for example, `my-data*.csv`).
     > - **Target Database** and **Target Table**: choose the destination objects for the matched files.
 
-6. {{{ .premium }}} automatically scans the source path. Review the scan results, check the data files found and corresponding target tables, and then click **Start Import**.
+6. {{{ .premium }}} or {{{ .byoc }}} automatically scans the source path. Review the scan results, check the data files found and corresponding target tables, and then click **Start Import**.
 
 7. When the import progress shows **Completed**, check the imported tables.
 
 </div>
-
-</CustomContent>
 
 </SimpleTab>
 
