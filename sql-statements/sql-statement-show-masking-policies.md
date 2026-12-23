@@ -47,9 +47,13 @@ CREATE MASKING POLICY mask_phone
 SHOW MASKING POLICIES FOR masking_show_demo;
 ```
 
-| Policy_name | Column_name | Expression | Status | Function_type | Restrict_on |
-| --- | --- | --- | --- | --- | --- |
-| `mask_phone` | `phone` | ``MASK_FULL(`phone`)`` | `ENABLED` | `MASK_FULL` | `INSERT_INTO_SELECT` |
+```text
++-------------+-------------+--------------------+---------+---------------+--------------------+
+| Policy_name | Column_name | Expression         | Status  | Function_type | Restrict_on        |
++-------------+-------------+--------------------+---------+---------------+--------------------+
+| mask_phone  | phone       | MASK_FULL(`phone`) | ENABLED | MASK_FULL     | INSERT_INTO_SELECT |
++-------------+-------------+--------------------+---------+---------------+--------------------+
+```
 
 The following query returns only policies for the `phone` column.
 
