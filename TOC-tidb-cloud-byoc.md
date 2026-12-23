@@ -161,6 +161,7 @@
     - [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md)
 - Security
   - [Security Overview](/tidb-cloud/security-overview.md)
+  - [Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - Identity Access Control
     - [Password Authentication](/tidb-cloud/tidb-cloud-password-authentication.md)
     - [Standard SSO Authentication](/tidb-cloud/tidb-cloud-sso-authentication.md)
