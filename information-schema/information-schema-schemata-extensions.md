@@ -5,7 +5,7 @@ summary: Learn how to query the SCHEMATA_EXTENSIONS table to check database-leve
 
 # SCHEMATA_EXTENSIONS
 
-The `SCHEMATA_EXTENSIONS` table provides [database-level read-only settings](/database-read-only.md) for databases visible to the current user.
+Use the `SCHEMATA_EXTENSIONS` table to check which databases have [database-level read-only mode](/database-read-only.md) enabled. The table lists only databases visible to the current user.
 
 | Column | Type | Description |
 | --- | --- | --- |

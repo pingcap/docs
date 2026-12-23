@@ -5,7 +5,7 @@ summary: Learn how to set individual TiDB databases to read-only for migration a
 
 # Database-Level Read-Only Mode
 
-Starting from v8.5.9 and v9.0.0, TiDB supports database-level read-only mode, which restricts writes to an individual database while keeping ordinary queries available. Use it for migration cutover or validation while other databases remain writable.
+Starting from v8.5.9 and v9.0.0, TiDB supports database-level read-only mode. During a migration cutover or data validation, you can set a single database to read-only to restrict writes to it. Users can still run ordinary queries on that database, and other databases can remain writable.
 
 Databases created with `CREATE DATABASE` are writable by default. The read-only setting applies across all TiDB nodes and persists after restarts. To restrict writes across the entire cluster, use [`tidb_super_read_only`](/system-variables.md#tidb_super_read_only-new-in-v531) or [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
 
@@ -50,7 +50,7 @@ FROM INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS
 WHERE SCHEMA_NAME = 'app';
 ```
 
-`OPTIONS` is `READ ONLY=1` for a read-only database, or an empty string for a writable database. [`SHOW CREATE DATABASE app`](/sql-statements/sql-statement-show-create-database.md) also shows `/* READ ONLY = 1 */` for read-only databases.
+If the database is read-only, the `OPTIONS` column contains `READ ONLY=1`, and the output of [`SHOW CREATE DATABASE app`](/sql-statements/sql-statement-show-create-database.md) also includes `/* READ ONLY = 1 */`. If the database is writable, the `OPTIONS` column contains an empty string.
 
 To restore write access:
 
@@ -91,7 +91,7 @@ To bypass read-only restrictions, you must be explicitly granted [`RESTRICTED_RE
 
 - `READ ONLY` is supported by `ALTER DATABASE`, but not `CREATE DATABASE`. Specify it separately from character set, collation, or placement options.
 - Compared with MySQL 8.0, TiDB also restricts local temporary tables and can reject write statements during `PREPARE`. `EXPLAIN` of restricted writes can also return error `3989`.
-- Cluster-wide read-only restrictions still apply. Setting a database to writable does not override them.
+- Cluster-wide read-only restrictions still apply even if you make an individual database writable.
 - When you start an `IMPORT INTO` statement, TiDB checks whether the target database is read-only. A physical import that already started can continue after the database becomes read-only. If you need the data to remain unchanged, first wait for these imports to finish or cancel them.
 - With the deprecated batch DML feature enabled (`tidb_enable_batch_dml = ON` and `tidb_dml_batch_size > 0`), batch DML statements outside an explicit transaction can commit some batches before the database becomes read-only and then fail on a subsequent batch. This applies to `INSERT` with `tidb_batch_insert = ON` and `DELETE` with `tidb_batch_delete = ON`. Previously committed batches are not rolled back. Let the statement finish before enabling read-only mode, and check for committed changes before retrying a failed statement.
 
@@ -100,7 +100,7 @@ To bypass read-only restrictions, you must be explicitly granted [`RESTRICTED_RE
 | Tool | Behavior |
 | --- | --- |
 | TiDB Lightning | If you use the `local` backend to import data into existing tables, TiDB Lightning can write directly to TiKV even when the database is read-only. If you need the data to remain unchanged, you must first wait for these physical imports to finish or cancel them. TiDB enforces SQL write restrictions for logical imports. |
-| BR and SQL `BACKUP` / `RESTORE` | If you need to block ordinary writes during and after a restore into an existing database, you must enable read-only mode and wait for `ALTER DATABASE ... READ ONLY = 1` to complete before starting the restore. BR and SQL `RESTORE` can still restore tables and sequences into that read-only database. During a snapshot restore, a newly created database inherits the backed-up read-only setting, while an existing database keeps its current setting. Point-in-time recovery (PITR) also preserves the read-only setting of an existing target database. This setting might differ from that of the source database at the selected time. If the target database is writable, users can write to restored tables before read-only protection takes effect. After the restore, query `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` to verify the target database's read-only setting. |
+| BR and SQL `BACKUP` / `RESTORE` | If you need to block ordinary writes during and after a restore into an existing database, you must enable read-only mode and wait for `ALTER DATABASE ... READ ONLY = 1` to succeed before starting the restore. BR and SQL `RESTORE` can still restore tables and sequences into that read-only database. During a snapshot restore, a newly created database inherits the backed-up read-only setting, while an existing database keeps its current setting. Point-in-time recovery (PITR) also preserves an existing target database's read-only setting, which might differ from the source database's setting at the selected time. If the target database is writable, users can write to restored tables before read-only protection takes effect. After the restore, query `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` to verify the target database's read-only setting. |
 | Dumpling | You can export read-only databases with Dumpling. If you replay the exported `CREATE DATABASE` statements, the `/* READ ONLY = 1 */` comment does not enable read-only mode. You must enable read-only mode separately if required. |
 | TiCDC | If the downstream database is MySQL, TiCDC does not replicate DDL statements that change a database's read-only setting. If needed, configure the downstream read-only setting separately. |
 | DM | If DM pauses because it cannot parse an upstream `ALTER DATABASE ... READ ONLY` statement, you can skip the statement to resume replication. If the downstream database is read-only, TiDB rejects writes from DM unless its replication user has the read-only bypass privilege. |
