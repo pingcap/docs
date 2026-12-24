@@ -118,7 +118,7 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
 
 <CustomContent plan="dedicated">
 
-3. **Export Node Group**: スナップショットエクスポートが読み取る [TiDB ノードグループ](/tidb-cloud/tidb-node-group-overview.md)。
+3. **Export Node Group**: スナップショットのエクスポートで読み取り元となる [TiDB ノードグループ](/tidb-cloud/tidb-node-group-overview.md)です。
 
     > **Note:**
     >
