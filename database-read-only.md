@@ -76,7 +76,7 @@ Without the bypass privilege, the following restrictions apply:
 | --- | --- |
 | Ordinary `SELECT`, `SHOW`, and `USE` | Allowed. |
 | `INSERT`, `REPLACE`, `UPDATE`, `DELETE`, `LOAD DATA`, and `IMPORT INTO` | TiDB rejects writes to a read-only database. |
-| DDL that modifies a read-only database or its objects, including tables, views, indexes, and sequences | TiDB rejects these statements unless they change the database's `READ ONLY` setting or compact TiFlash replicas. |
+| DDL that modifies a read-only database or its objects, including tables, views, indexes, and sequences | TiDB rejects these statements except for two operations: changing the database's `READ ONLY` setting and using [`ALTER TABLE ... COMPACT`](/sql-statements/sql-statement-alter-table-compact.md) to compact TiFlash replicas. |
 | Index maintenance | `ADMIN RECOVER INDEX` and `ADMIN CLEANUP INDEX` are rejected for indexes in a read-only database. |
 | Locking reads | TiDB rejects the read if the object to be locked is in a read-only database. |
 | `NEXTVAL` and `SETVAL` | You cannot call these functions on sequences in a read-only database. |
