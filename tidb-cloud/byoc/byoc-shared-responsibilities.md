@@ -1,17 +1,17 @@
 ---
 title: TiDB Cloud BYOC の責任共有
-summary: PingCAP と顧客が TiDB Cloud BYOC 環境の管理と保護においてどのように責任を分担するかを学びます。
+summary: PingCAP とお客様が TiDB Cloud BYOC 環境の管理と保護においてどのように責任を分担するかを学びます。
 ---
 
 # TiDB Cloud BYOC の責任共有
 
-TiDB Cloud BYOC (Bring Your Own Cloud) は、責任共有モデルに従います。PingCAP と顧客は協力して、BYOC 環境を管理し、保護します。
+TiDB Cloud BYOC (Bring Your Own Cloud) は責任共有モデルを採用しています。PingCAP とお客様が協力して、BYOC 環境を管理し、保護します。
 
-以下の表は、PingCAP と顧客の間で責任がどのように分担されるかの概要を示しています。
+以下の表は、PingCAP とお客様の間で責任がどのように分担されるかの概要を示しています。
 
 ## クラウドインフラストラクチャ管理 {#cloud-infrastructure-management}
 
-| タスク | PingCAP | 顧客 |
+| タスク | PingCAP | お客様 |
 |:---|:---:|:---:|
 | クラウドアカウントを準備する | | ✔ |
 | クラウドリソースのクォータを管理する | | ✔ |
@@ -22,7 +22,7 @@ TiDB Cloud BYOC (Bring Your Own Cloud) は、責任共有モデルに従いま�
 
 ## メンテナンスとセキュリティ {#maintenance-and-security}
 
-| タスク | PingCAP | 顧客 |
+| タスク | PingCAP | お客様 |
 |:---|:---:|:---:|
 | データベースソフトウェアをアップグレードする | ✔ | |
 | データベースソフトウェアの脆弱性にパッチを適用する | ✔ | |
@@ -31,7 +31,7 @@ TiDB Cloud BYOC (Bring Your Own Cloud) は、責任共有モデルに従いま�
 
 ## アクセス制御 {#access-control}
 
-| タスク | PingCAP | 顧客 |
+| タスク | PingCAP | お客様 |
 |:---|:---:|:---:|
 | クラウド IAM ロールと権限を管理する | ✔ | ✔ |
 | データベースユーザーと権限を管理する | | ✔ |
@@ -39,7 +39,7 @@ TiDB Cloud BYOC (Bring Your Own Cloud) は、責任共有モデルに従いま�
 
 ## データ保護と可用性 {#data-protection-and-availability}
 
-| タスク | PingCAP | 顧客 |
+| タスク | PingCAP | お客様 |
 |:---|:---:|:---:|
 | データ暗号化を管理する | ✔ | ✔ |
 | バックアップとリカバリを管理する | ✔ | ✔ |
@@ -48,7 +48,7 @@ TiDB Cloud BYOC (Bring Your Own Cloud) は、責任共有モデルに従いま�
 
 ## 監視とテクニカルサポート {#monitoring-and-technical-support}
 
-| タスク | PingCAP | 顧客 |
+| タスク | PingCAP | お客様 |
 |:---|:---:|:---:|
 | データベースの健全性を監視する | ✔ | ✔ |
 | ログ記録と監査を管理する | ✔ | ✔ |
