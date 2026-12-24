@@ -30,7 +30,7 @@ You can use the APIs to perform the following maintenance operations on the TiCD
 - [Evict an owner node](#evict-an-owner-node)
 - [Dynamically adjust the log level of the TiCDC server](#dynamically-adjust-the-log-level-of-the-ticdc-server)
 
-The request body and returned values of all APIs are in JSON format. A successful request returns a `200 OK` message. The following sections describe the specific usage of the APIs.
+All APIs accept JSON request bodies and return JSON responses by default. When you [query a specific replication task](#query-a-specific-replication-task), you can also use the `Accept` header to request a TOML response. A successful request returns `200 OK`.
 
 In the following examples, the listening IP address of the TiCDC server is `127.0.0.1` and the port is `8300`. You can specify the IP address and port bound to TiCDC via `--addr=ip:port` when starting the TiCDC server.
 
@@ -787,7 +787,15 @@ This API is a synchronous interface. If the request is successful, the detailed 
 | :-------------- | :----------------------------------- |
 | `changefeed_id` | The ID of the replication task (changefeed) to be queried. |
 
-### Example
+#### Request header
+
+| Header name | Description |
+| :---------- | :---------- |
+| `Accept` | The response format. Starting from v8.5.9, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports TOML responses for this API. To get a TOML response, set this header to `application/toml`. If you omit this header or set it to `application/json`, TiCDC returns JSON. (Optional) |
+
+### Examples
+
+#### Return JSON
 
 The following request queries the detailed information of the replication task with the ID `test1`.
 
@@ -796,6 +804,18 @@ curl -X GET http://127.0.0.1:8300/api/v2/changefeeds/test1
 ```
 
 The meanings of the JSON response body are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details.
+
+#### Return TOML
+
+To return the detailed information in TOML, set the `Accept` request header to `application/toml`:
+
+```shell
+curl -X GET -H "Accept: application/toml" http://127.0.0.1:8300/api/v2/changefeeds/test1
+```
+
+If the request succeeds, TiCDC returns the changefeed details in TOML with the response header `Content-Type: application/toml; charset=utf-8`. Most field names use kebab-case, such as `sink-uri`. If the changefeed encounters a runtime error, the `[error]` table uses the field names `Time`, `Addr`, `Code`, and `Message`.
+
+The `[config]` table and its subtables contain the changefeed configuration. TiCDC returns some duration fields as human-readable strings, such as `sync-point-interval = "10m0s"`. It returns `checkpoint-time` as a quoted string, such as `"2026-06-30 10:20:30.000"`, and `create-time` as an unquoted TOML date-time value.
 
 ## Query whether a specific replication task is completed
 
