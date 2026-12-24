@@ -408,12 +408,7 @@ Expected output:
 
 > **Note:**
 >
-<<<<<<< HEAD
-> If you specify `--full-backup-storage` as the incremental backup address for `restore point`, for restores of this backup and any previous incremental backups, you need to set the parameter `--allow-pitr-from-incremental` to `true` to make the incremental backups compatible with the subsequent log backups.
-=======
-> - If you specify `--full-backup-storage` as the incremental backup address for `restore point`, for restores of this backup and any previous incremental backups, you need to set the parameter `--allow-pitr-from-incremental` to `true` to make the incremental backups compatible with the subsequent log backups. When using `--rename`, `--full-backup-storage` does not support specifying an incremental backup.
-> - For information about checksum configuration, see [Checksum](/br/br-snapshot-manual.md#checksum).
->>>>>>> f1dc8a80f1 (br: document restore with --rename (#24853))
+> If you specify `--full-backup-storage` as the incremental backup address for `restore point`, for restores of this backup and any previous incremental backups, you need to set the parameter `--allow-pitr-from-incremental` to `true` to make the incremental backups compatible with the subsequent log backups. When using `--rename`, `--full-backup-storage` does not support specifying an incremental backup.
 
 You can run the `tiup br restore point` command to perform a PITR on a new cluster or just restore the log backup data.
 
