@@ -1538,7 +1538,7 @@ SET GLOBAL tidb_cloud_storage_allowed_endpoints = 'db-tc,storage.example.com,*.i
 
 > **Warning:**
 >
-> During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access.
+> During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. This setting preserves backward compatibility by allowing existing import jobs to continue using custom storage endpoints. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access.
 
 ### tidb_committer_concurrency <span class="version-mark">New in v6.1.0</span>
 
