@@ -560,7 +560,7 @@ tiup br restore point --pd="${PD_IP}:2379" \
 >
 > This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
 
-Starting from TiDB v8.5.9 and v9.0.0, PITR supports mapping databases and tables in backup data to different target database and table names during restore. The rename rules, usage, and limitations on views, foreign key dependencies, and system databases are consistent with [`--rename` for snapshot restore](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name):
+Starting from TiDB v8.5.9, PITR supports mapping databases and tables in backup data to different target database and table names during restore. The rename rules, usage, and limitations on views, foreign key dependencies, and system databases are consistent with [`--rename` for snapshot restore](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name):
 
 - `source_database_name:target_database_name`: restores the entire source database to the target database.
 - `source_database_name.source_table_name:target_database_name.target_table_name`: restores a single table in the source database to the target database or to another table in the same database.

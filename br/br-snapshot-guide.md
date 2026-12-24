@@ -147,7 +147,7 @@ tiup br restore full \
 
 **Restore to different database or table names (experimental feature)**
 
-Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to modify the target database or table names during restore. Because `--rename` does not support restoring system tables at the same time, and system table restore is enabled by default, you must also set `--with-sys-table=false` to skip system table restore.
+Starting from TiDB v8.5.9, you can use `--rename` to modify the target database or table names during restore. Because `--rename` does not support restoring system tables at the same time, and system table restore is enabled by default, you must also set `--with-sys-table=false` to skip system table restore.
 
 ```shell
 tiup br restore full \

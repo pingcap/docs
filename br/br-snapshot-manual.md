@@ -235,7 +235,7 @@ In the preceding command, `--db` specifies the name of the database to be restor
 > **Note:**
 >
 > - By default, when you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
-> - Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For more information, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
+> - Starting from TiDB v8.5.9, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For more information, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
 
 ### Restore a table
 
@@ -275,7 +275,7 @@ tiup br restore full \
 >
 > This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
 
-Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore snapshot backup data to a database or table with a different name from that at backup time. This feature applies to the following scenarios:
+Starting from TiDB v8.5.9, you can use `--rename` to restore snapshot backup data to a database or table with a different name from that at backup time. This feature applies to the following scenarios:
 
 - Restore backup data to the same cluster while avoiding name conflicts with existing databases or tables.
 - When doing data comparison or regression verification, restore a production backup to another database name in the test cluster.
