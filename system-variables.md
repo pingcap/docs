@@ -1539,8 +1539,6 @@ SET GLOBAL tidb_cloud_storage_allowed_endpoints = 'db-tc,storage.example.com,*.i
 > **Warning:**
 >
 > During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access.
->
-> TiDB does not migrate the SEM v2 `cloud_storage_domains` setting. If you used this setting, add the required hosts to `tidb_cloud_storage_allowed_endpoints` before resuming imports.
 
 ### tidb_committer_concurrency <span class="version-mark">New in v6.1.0</span>
 
