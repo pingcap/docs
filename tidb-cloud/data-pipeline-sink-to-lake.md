@@ -1,34 +1,34 @@
 ---
 title: TiDB Cloud Lake へのシンク
 summary: TiDB Cloud インスタンスから TiDB Cloud Lake にデータをレプリケートするデータパイプラインを作成、監視、管理する方法を学びます。
-aliases: ['tidbcloud/data-pipeline-dedicated-sink-to-lake/']
+aliases: ['/ja/tidbcloud/data-pipeline-dedicated-sink-to-lake/']
 ---
 
 <!-- markdownlint-disable MD029 -->
 
 # TiDB Cloud Lake へのシンク
 
-TiDB Cloud では、サードパーティの ETL ツールを使わずに、Data Pipeline を使用して <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> から TiDB Cloud Lake に完全データと増分変更をレプリケートできます。まず、選択したソースデータの完全スナップショットをエクスポートし、その後は行の変更を継続的にレプリケートできるため、TiDB Cloud Lake 内のデータを最新の状態に保てます。
+TiDB Cloud では、サードパーティの ETL ツールを使わずに、Data Pipeline を使用して <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> から TiDB Cloud Lake に完全データと増分変更をレプリケートできます。まず、選択したソースデータの完全スナップショットをエクスポートし、その後は行の変更を継続的にレプリケートできるため、TiDB Cloud Lake 内のデータを最新の状態に保てます。
 
 > **Note:**
 >
-> - TiDB Cloud Lake への Data Pipeline は現在、AWS 上の {{{ .dedicated }}} cluster と {{{ .premium }}} および {{{ .byoc }}} instance 向けに**プライベートプレビュー**として提供されており、リクエストに応じてのみ利用できます。プライベートプレビューへのアクセスをリクエストするには、[TiDB Cloud コンソール](https://tidbcloud.com)の右下にある **?** をクリックし、**Support Tickets** をクリックして [ヘルプセンター](https://tidb.support.pingcap.com/servicedesk/customer/portals) に移動します。チケットを作成し、**Description** フィールドに "Apply for `Data Pipeline to TiDB Cloud Lake`" と入力して、**Submit** をクリックします。
+> - TiDB Cloud Lake への Data Pipeline は現在、AWS 上の {{{ .dedicated }}} クラスターと {{{ .premium }}} および {{{ .byoc }}} インスタンス向けに**プライベートプレビュー**として提供されており、リクエストに応じて利用できます。プライベートプレビューへのアクセスをリクエストするには、[TiDB Cloud コンソール](https://tidbcloud.com)の右下にある **?** をクリックし、**Support Tickets** をクリックして [ヘルプセンター](https://tidb.support.pingcap.com/servicedesk/customer/portals) に移動します。チケットを作成し、**Description** フィールドに "Apply for `Data Pipeline to TiDB Cloud Lake`" と入力して、**Submit** をクリックします。
 > - Data Pipeline 機能は TiCDC をベースに構築されているため、[TiCDC と同じ制限](https://docs.pingcap.com/tidb/stable/ticdc-overview#unsupported-scenarios)があります。
 
 ## 制限事項 {#restrictions}
 
-- TiDB Cloud Lake の Warehouse は、<CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud instance</CustomContent> と**同じクラウドプロバイダー**かつ**同じリージョン**に存在する必要があります。
+- TiDB Cloud Lake の Warehouse は、<CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud インスタンス</CustomContent> と**同じクラウドプロバイダー**かつ**同じリージョン**に存在する必要があります。
 - 増分レプリケーションを行えるのは、**主キー**を持つテーブルのみです。主キーのないテーブルは、パイプライン作成時の **Filter results** パネルに表示されます。同期対象に含めた場合でも、それらの増分レプリケーションはスキップされます。
-- <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> ごとに、最大 100 個の changefeed を作成できます。増分レプリケーションを含む各データパイプラインは、1 つの changefeed スロットを消費します。
+- <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> ごとに、最大 100 個の changefeed を作成できます。増分レプリケーションを含む各データパイプラインは、1 つの changefeed スロットを消費します。
 - データパイプラインを削除しても、TiDB Cloud Lake にすでに書き込まれたデータや、Warehouse 内のターゲットデータベースおよびテーブルは**削除されません**。
 
 ## 前提条件 {#prerequisites}
 
 開始する前に、以下を用意してください。
 
-- <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">AWS 上の {{{ .dedicated }}} cluster</CustomContent>。デプロイされているリージョンを確認しておいてください。
-- <CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある TiDB Cloud Lake の Warehouse。まだない場合は、まず [TiDB Cloud Lake コンソール](https://lake.tidbcloud.com/) で作成してください。データパイプライン作成時に選択できるのは、<CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある Warehouse のみです。
-- 外部 stage バケット: <CustomContent plan="dedicated">Amazon S3 バケット。</CustomContent><CustomContent plan="premium,byoc">Amazon S3 バケットまたは Alibaba Cloud OSS バケット。</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> と同じリージョンに作成してください。
+- <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">AWS 上の {{{ .dedicated }}} クラスター</CustomContent>。デプロイされているリージョンを確認しておいてください。
+- <CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">インスタンス</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある TiDB Cloud Lake の Warehouse。まだない場合は、まず [TiDB Cloud Lake コンソール](https://lake.tidbcloud.com/) で作成してください。データパイプライン作成時に選択できるのは、<CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">インスタンス</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある Warehouse のみです。
+- 外部 stage バケット: <CustomContent plan="dedicated">Amazon S3 バケット。</CustomContent><CustomContent plan="premium,byoc">Amazon S3 バケットまたは Alibaba Cloud OSS バケット。</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">インスタンス</CustomContent> と同じリージョンに作成してください。
 - ソーステーブルを読み取れる TiDB データベースユーザーのユーザー名とパスワード。
 
 ## データパイプラインを作成する {#create-a-data-pipeline}
@@ -37,11 +37,11 @@ TiDB Cloud では、サードパーティの ETL ツールを使わずに、Data
 
 ### ステップ 1. 送信先を設定する {#step-1-configure-the-destination}
 
-1. [TiDB Cloud コンソール](https://tidbcloud.com/) で、対象の <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> の概要ページに移動し、左側のナビゲーションペインで **Data** > **Data Pipeline** をクリックして、右上の **Create Data Pipeline** をクリックします。
+1. [TiDB Cloud コンソール](https://tidbcloud.com/) で、ソースの <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> の概要ページに移動し、左側のナビゲーションペインで **Data** > **Data Pipeline** をクリックして、右上の **Create Data Pipeline** をクリックします。
 2. **Destination** エリアで、以下のフィールドを設定します。
 
     - **Destination**: **TiDB Cloud Lake** を選択します。
-    - **Warehouse**: ターゲットの Warehouse を選択します。表示されるのは、<CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent><CustomContent plan="premium,byoc">instance</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある Warehouse のみです。利用可能な Warehouse がない場合は、まず [TiDB Cloud Lake](https://lake.tidbcloud.com/) で作成し、その後リストを更新してください。
+    - **Warehouse**: ターゲットの Warehouse を選択します。表示されるのは、<CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent><CustomContent plan="premium,byoc">インスタンス</CustomContent> と同じクラウドプロバイダーかつ同じリージョンにある Warehouse のみです。利用可能な Warehouse がない場合は、まず [TiDB Cloud Lake](https://lake.tidbcloud.com/) で作成し、その後リストを更新してください。
 
 3. （オプション）**Database Prefix**、**Database Suffix**、**Table Prefix**、**Table Suffix** フィールドでターゲットの命名規則を設定します。デフォルトでは 4 つのフィールドはすべて空であり、この場合 TiDB Cloud Lake に作成されるデータベース名とテーブル名はソースと同じ名前になります。
 
@@ -52,7 +52,7 @@ TiDB Cloud では、サードパーティの ETL ツールを使わずに、Data
 
 外部 stage は、データパイプラインの両側をつなぐオブジェクトストレージです。TiDB Cloud はエクスポートしたスナップショットとキャプチャした行変更を stage に書き込み、TiDB Cloud Lake は stage からデータをロードしてターゲット Warehouse に取り込みます。詳細は、[データパイプラインで外部 stage が必要なのはなぜですか？](/tidb-cloud/data-pipeline-lake-faq.md#why-does-a-data-pipeline-require-an-external-stage) を参照してください。
 
-<CustomContent plan="dedicated">TiDB Cloud Data Pipeline は、外部 stage として Amazon S3 をサポートしています。</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud Data Pipeline は、外部 stage として Amazon S3 および Alibaba Cloud OSS をサポートしています。</CustomContent> バケットは <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> と同じリージョンに作成し、先にクラウドプロバイダー側の設定を完了してください。
+<CustomContent plan="dedicated">TiDB Cloud Data Pipeline は、外部 stage として Amazon S3 をサポートしています。</CustomContent><CustomContent plan="premium,byoc">TiDB Cloud Data Pipeline は、外部 stage として Amazon S3 および Alibaba Cloud OSS をサポートしています。</CustomContent> バケットは <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> と同じリージョンに作成し、先にクラウドプロバイダー側の設定を完了してください。
 
 <SimpleTab>
 <div label="Amazon S3">
@@ -118,11 +118,11 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
 
 <CustomContent plan="dedicated">
 
-3. **Export Node Group**: スナップショットエクスポートが読み取る [TiDB node group](/tidb-cloud/tidb-node-group-overview.md)。
+3. **Export Node Group**: スナップショットエクスポートが読み取る [TiDB ノードグループ](/tidb-cloud/tidb-node-group-overview.md)。
 
     > **Note:**
     >
-    > 完全スナップショットのエクスポートでは、選択した TiDB node group の CPU とメモリ リソースが消費され、そのグループで実行中の他のワークロードに影響する可能性があります。利用可能な容量が十分にある node group を選択してください。この設定は増分レプリケーションには影響しません。
+    > 完全スナップショットのエクスポートでは、選択した TiDB ノードグループの CPU とメモリリソースが消費され、そのグループで実行中の他のワークロードに影響する可能性があります。利用可能な容量が十分にあるノードグループを選択してください。この設定は増分レプリケーションには影響しません。
 
 4. **Replication Capacity Units**: 増分レプリケーションに割り当てる処理能力で、サポートされる最大レプリケーションスループットとともに表示されます。たとえば、`2 RCUs (the maximum replication throughput is 5,000 rows/s)` のように表示されます。
 
@@ -182,7 +182,7 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
 
 ### データパイプラインを編集する {#edit-a-data-pipeline}
 
-データパイプラインを編集するには、対象の <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Edit** をクリックします。
+データパイプラインを編集するには、ソースの <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Edit** をクリックします。
 
 データパイプラインが `Running` の間は編集できません。まずパイプラインを一時停止し、その後編集して、変更を適用するために再開してください。
 
@@ -200,13 +200,13 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
 - **Pause**: データレプリケーションを停止し、パイプラインを `Paused` としてマークします。データが失われることはなく、レプリケーションの進行状況も保持されます。パイプラインの作成中または完全スナップショットのエクスポート中は、一時停止できません。
 - **Resume**: 一時停止した位置からレプリケーションを再開します。これには TiDB Cloud Lake への取り込みも含まれます。
 
-データパイプラインを一時停止または再開するには、対象の <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Pause** または **Resume** をクリックします。
+データパイプラインを一時停止または再開するには、ソースの <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Pause** または **Resume** をクリックします。
 
 ### データパイプラインを削除する {#delete-a-data-pipeline}
 
 データパイプラインを削除するには、次の手順を実行します。
 
-1. 対象の <CustomContent plan="premium">{{{ .premium }}} instance</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} instance</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} cluster</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Delete** をクリックします。
+1. ソースの <CustomContent plan="premium">{{{ .premium }}} インスタンス</CustomContent><CustomContent plan="byoc">{{{ .byoc }}} インスタンス</CustomContent><CustomContent plan="dedicated">{{{ .dedicated }}} クラスター</CustomContent> の **Data Pipeline** に移動し、対象パイプラインの行にある **...** をクリックして、**Delete** をクリックします。
 2. 警告を読み、操作を確認します。データパイプラインを削除すると、次のようになります。
 
     - すべてのデータレプリケーションが即座に停止します。
