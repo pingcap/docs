@@ -3,7 +3,7 @@ title: Configure Maintenance Window
 summary: TiDB Cloud Dedicatedクラスターのメンテナンスウィンドウを設定する方法を学びましょう。
 ---
 
-# メンテナンスウィンドウの設定 {#configure-maintenance-window} <!--Corresponding EN commit: ae179c1d3f54f99e77a8fec2deb1b7c316ff61ef-->
+# メンテナンスウィンドウの設定 {#configure-maintenance-window}
 
 メンテナンスウィンドウとは、 TiDB Cloudサービスの信頼性、セキュリティ、およびパフォーマンスを確保するために、オペレーティングシステムのアップデート、セキュリティパッチの適用、インフラストラクチャのアップグレードなどの計画的なメンテナンス作業が自動的に実行される指定された期間のことです。
 

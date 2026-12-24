@@ -1,6 +1,7 @@
 ---
 title: クラウドストレージからCSVファイルを{{{ .premium }}}または{{{ .byoc }}}にインポートする
 summary: Amazon Simple Storage Service（Amazon S3）から{{{ .premium }}}および{{{ .byoc }}}インスタンスにCSVファイルをインポートする方法と、Alibaba Cloud Object Storage Service（OSS）から{{{ .premium }}}インスタンスにCSVファイルをインポートする方法を学びましょう。
+aliases: ['/ja/tidbcloud/import-from-s3-premium/']
 ---
 
 # クラウドストレージからCSVファイルを{{{ .premium }}}または{{{ .byoc }}}にインポートする
@@ -15,14 +16,6 @@ summary: Amazon Simple Storage Service（Amazon S3）から{{{ .premium }}}お�
 ## 制限事項 {#limitations}
 
 データの一貫性を確保するため、{{{ .premium }}} および {{{ .byoc }}} では、CSV ファイルを空のテーブルにのみインポートできます。すでにデータが含まれている既存のテーブルにデータをインポートするには、このドキュメントの手順に従って一時的な空のテーブルにデータをインポートし、その後 `INSERT SELECT`文を使用してデータを対象の既存テーブルにコピーします。
-
-<CustomContent plan="byoc">
-
-> **Note:**
->
-> 現在、{{{ .byoc }}} は Alibaba Cloud OSS からの CSV ファイルのインポートをサポートしていません。
-
-</CustomContent>
 
 ## ステップ1. CSVファイルを準備する {#step-1-prepare-the-csv-files}
 
@@ -95,11 +88,7 @@ CSVファイルにはスキーマ情報が含まれていないため、CSVフ�
 
     </CustomContent>
 
-<CustomContent plan="premium">
-
-- CSV ファイルが Alibaba Cloud Object Storage Service (OSS) にある場合は、 {{{ .premium }}} インスタンスの[Alibaba Cloud Object Storage Service (OSS) へのアクセスを設定](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)してください。
-
-</CustomContent>
+- CSV ファイルが Alibaba Cloud Object Storage Service (OSS) にある場合は、 {{{ .premium }}} または {{{ .byoc }}} インスタンスの[Alibaba Cloud Object Storage Service (OSS) へのアクセスを設定](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)してください。
 
 ## ステップ4. CSVファイルをインポートする {#step-4-import-csv-files}
 
@@ -160,11 +149,9 @@ CSVファイルを{{{ .premium }}} または {{{ .byoc }}} にインポートす
 
 </div>
 
-<CustomContent plan="premium">
-
 <div label="Alibaba Cloud Object Storage Service (OSS)">
 
-1. 対象の{{{ .premium }}} インスタンスの**Import**ページを開きます。
+1. 対象の{{{ .premium }}} または {{{ .byoc }}} インスタンスの**Import**ページを開きます。
 
     1. [TiDB Cloudコンソール](https://tidbcloud.com/)にログインし、[**My TiDB**](https://tidbcloud.com/tidbs)ページに移動します。
 
@@ -172,7 +159,7 @@ CSVファイルを{{{ .premium }}} または {{{ .byoc }}} にインポートす
         >
         > 複数の組織に所属している場合は、左上隅のコンボボックスを使用して、まず対象の組織に切り替えてください。
 
-    2. 対象の{{{ .premium }}} インスタンスの名前をクリックして概要ページに移動し、左側のナビゲーションペインで**Data** > **Import**をクリックします。
+    2. 対象の{{{ .premium }}} または {{{ .byoc }}} インスタンスの名前をクリックして概要ページに移動し、左側のナビゲーションペインで**Data** > **Import**をクリックします。
 
 2. **Import data from Cloud Storage**をクリックします。
 
@@ -182,19 +169,19 @@ CSVファイルを{{{ .premium }}} または {{{ .byoc }}} にインポートす
     - **Source Files URI**:
         - 1つのファイルをインポートする場合は、ソースファイルのURIを`oss://[bucket_name]/[data_source_folder]/[file_name].csv`形式で入力します。例: `oss://sampledata/ingest/TableName.01.csv`。
         - 複数のファイルをインポートする場合は、ソースフォルダーのURIを`oss://[bucket_name]/[data_source_folder]/`形式で入力します。例: `oss://sampledata/ingest/`。
-    - **Credential**: AccessKeyペアを使用してバケットにアクセスできます。詳細については、[Alibaba Cloudオブジェクトストレージサービス（OSS）へのアクセスを設定する](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)を参照してください。
-    - **Test Bucket Access**: 認証情報の入力後、このボタンをクリックして、{{{ .premium }}} がバケットにアクセスできることを確認します。
+    - **Credential**: AccessKeyペアを使用してバケットにアクセスできます。詳細については、[Alibaba Cloud Object Storage Service (OSS) へのアクセスを設定](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)を参照してください。
+    - **Test Bucket Access**: 認証情報の入力後、このボタンをクリックして、{{{ .premium }}} または {{{ .byoc }}} がバケットにアクセスできることを確認します。
     - **Target Connection**: インポートを実行するTiDBのユーザー名とパスワードを入力します。必要に応じて、**Test Connection**をクリックして認証情報を検証します。
 
 4. **Next**をクリックします。
 
-5. **Source Files Mapping**セクションでは、{{{ .premium }}} がバケットをスキャンし、ソースファイルと宛先テーブル間のマッピングを提案します。
+5. **Source Files Mapping**セクションでは、{{{ .premium }}} または {{{ .byoc }}} がバケットをスキャンし、ソースファイルと宛先テーブル間のマッピングを提案します。
 
     **Source Files URI**でディレクトリが指定されている場合、**Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping**オプションがデフォルトで選択されます。
 
     > **Note:**
     >
-    > **Source Files URI**で単一のファイルが指定されている場合、**Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping**オプションは表示されず、{{{ .premium }}} は**Source**フィールドにファイル名を自動入力します。この場合、データインポートの対象となるデータベースとテーブルを選択するだけで済みます。
+    > **Source Files URI**で単一のファイルが指定されている場合、**Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping**オプションは表示されず、{{{ .premium }}} または {{{ .byoc }}} は**Source**フィールドにファイル名を自動入力します。この場合、データインポートの対象となるデータベースとテーブルを選択するだけで済みます。
 
     - 自動マッピングを有効のままにして、[ファイル命名規則](/tidb-cloud/naming-conventions-for-data-import.md)をソースファイルとターゲットテーブルに適用します。データ形式として**CSV**を選択したままにします。
 
@@ -208,13 +195,11 @@ CSVファイルを{{{ .premium }}} または {{{ .byoc }}} にインポートす
     > - **Source**: `TableName.01.csv`のようなファイル名パターンを入力してください。ワイルドカード`*`と`?`がサポートされています（例: `my-data*.csv`）。
     > - **Target Database** と **Target Table**: 一致したファイルの宛先オブジェクトを選択します。
 
-6. {{{ .premium }}} はソースパスを自動的にスキャンします。スキャン結果を確認し、検出されたデータファイルと対応するターゲットテーブルをチェックしてから、**Start Import**をクリックしてください。
+6. {{{ .premium }}} または {{{ .byoc }}} はソースパスを自動的にスキャンします。スキャン結果を確認し、検出されたデータファイルと対応するターゲットテーブルをチェックしてから、**Start Import**をクリックしてください。
 
 7. インポートの進行状況が**Completed**と表示されたら、インポートされたテーブルを確認してください。
 
 </div>
-
-</CustomContent>
 
 </SimpleTab>
 

@@ -134,7 +134,6 @@
   - データを TiDB Cloud にインポート
     - [クラウドストレージからサンプルデータ（SQL ファイル）をインポートする](/tidb-cloud/import-sample-data-serverless.md)
     - [クラウドストレージから CSV ファイルをインポートする](/tidb-cloud/premium/import-csv-files-premium.md)
-    - [Amazon S3 から CSV ファイルをインポートする](/tidb-cloud/premium/import-from-s3-premium.md)
     - [クラウドストレージから Parquet ファイルをインポートする](/tidb-cloud/import-parquet-files-serverless.md)
     - [クラウドストレージからスナップショットファイルをインポートする](/tidb-cloud/import-snapshot-files-serverless.md)
     - [MySQL CLI を使用してデータをインポートする](/tidb-cloud/premium/import-with-mysql-cli-premium.md)
@@ -161,6 +160,7 @@
     - [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md)
 - セキュリティ
   - [セキュリティ概要](/tidb-cloud/security-overview.md)
+  - [責任共有](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - ID アクセス制御
     - [パスワード認証](/tidb-cloud/tidb-cloud-password-authentication.md)
     - [標準 SSO 認証](/tidb-cloud/tidb-cloud-sso-authentication.md)

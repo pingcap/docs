@@ -7,6 +7,12 @@ summary: TiDB Cloudの包括的なセキュリティフレームワークにつ�
 
 TiDB Cloudは、データライフサイクルのあらゆる段階を網羅する、包括的かつ柔軟なセキュリティフレームワークを提供します。このプラットフォームは、IDおよびアクセス管理、ネットワークセキュリティと分離、データアクセス制御、データベースアクセス制御、監査ログなど、あらゆる面で完全な保護を実現します。
 
+<CustomContent plan="byoc">
+
+TiDB Cloud BYOC では、セキュリティは PingCAP とお客様の共同責任です。インフラストラクチャ管理、アクセス制御、データ保護、運用において責任がどのように分担されるかの詳細については、[責任共有](/tidb-cloud/byoc/byoc-shared-responsibilities.md) を参照してください。
+
+</CustomContent>
+
 ## IDおよびアクセス管理 {#identity-and-access-management}
 
 TiDB Cloud は[メールアドレスとパスワードでログイン](/tidb-cloud/tidb-cloud-password-authentication.md)、 [標準SSO](/tidb-cloud/tidb-cloud-sso-authentication.md) 、 [組織レベルのSSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)の複数の認証方法をサポートしています。

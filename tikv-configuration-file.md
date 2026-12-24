@@ -2385,7 +2385,7 @@ TiKVの自動コンパクションの動作を設定します。
 ### `bottommost-level-force` <span class="version-mark">v7.5.7 および v8.5.4 で追加</span> {#bottommost-level-force-new-in-v757-and-v854}
 
 - RocksDBの最下位ファイルに対して強制的にコンパクションを実行するかどうかを制御します。
-- デフォルト値: `true`
+- デフォルト値: `false`
 
 ### `mvcc-read-aware-enabled` <span class="version-mark">v8.5.6の新機能</span> {#mvcc-read-aware-enabled-new-in-v856}
 
