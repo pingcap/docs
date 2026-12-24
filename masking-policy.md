@@ -3,7 +3,7 @@ title: Masking Policies
 summary: Learn how to use column masking policies in TiDB to control how sensitive data appears in query results, manage masking rules, and restrict data copying.
 ---
 
-# Masking Policies <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+# Masking Policies <span class="version-mark">New in v8.5.9</span>
 
 Masking policies control how sensitive column values appear in query results. A column with a masking policy is called a protected column. You can mask an entire value, preserve selected characters, return `NULL`, or mask date components. A policy can use the current user or active roles to decide whether to return the original value.
 
@@ -189,7 +189,7 @@ SELECT phone FROM masking_demo.contacts;
 ```
 
 ```text
-ERROR 8278 (HY000): Access to masked column 'phone' is blocked by the masking policy RESTRICT ON setting. Contact the policy administrator to check the expression and current user or role.
+ERROR 8277 (HY000): Access to masked column 'phone' is blocked by the masking policy RESTRICT ON setting. Contact the policy administrator to check the expression and current user or role.
 ```
 
 For a restricted operation, TiDB first evaluates conditions based on the current user or active roles. TiDB allows the operation only if it can determine that the policy expression returns the protected column directly, without transforming its value. If that decision depends on data in individual rows or TiDB cannot verify that the expression returns the column directly, TiDB blocks the operation.

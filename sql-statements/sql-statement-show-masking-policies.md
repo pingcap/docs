@@ -3,7 +3,7 @@ title: SHOW MASKING POLICIES
 summary: An overview of the usage of SHOW MASKING POLICIES for the TiDB database.
 ---
 
-# SHOW MASKING POLICIES <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+# SHOW MASKING POLICIES <span class="version-mark">New in v8.5.9</span>
 
 The `SHOW MASKING POLICIES` statement lists the enabled and disabled [masking policies](/masking-policy.md) for a table.
 
