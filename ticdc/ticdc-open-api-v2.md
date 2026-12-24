@@ -758,7 +758,7 @@ This API is a synchronous interface. If the request is successful, the detailed 
 
 | Header name | Description |
 | :---------- | :---------- |
-| `Accept` | The response format. Starting from v8.5.9 and v9.0.0, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports TOML responses for this API. To get a TOML response, set this header to `application/toml`. If you omit this header or set it to `application/json`, TiCDC returns JSON. (Optional) |
+| `Accept` | The response format. Starting from v8.5.9, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports TOML responses for this API. To get a TOML response, set this header to `application/toml`. If you omit this header or set it to `application/json`, TiCDC returns JSON. (Optional) |
 
 ### Examples
 
