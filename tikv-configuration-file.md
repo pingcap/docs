@@ -2376,18 +2376,14 @@ Configures the behavior of TiKV automatic compaction.
 + Minimum value: `0`
 + Maximum value: `100`
 
-<<<<<<< HEAD
-### `bottommost-level-force` <span class="version-mark">New in v7.5.7 and v8.5.4</span>
-=======
 ### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
 + When this threshold is greater than `0` and the estimated reclaimable space in a Region reaches it, TiKV marks the Region as a candidate for automatic compaction even if both the count and the percentage of redundant MVCC rows or RocksDB tombstones are below their respective thresholds.
-+ During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-v854-and-v900) is `false`.
++ During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-and-v854) is `false`.
 + If you set this threshold to `"0"`, TiKV no longer uses it to select candidates or force compaction of the bottommost level. Other criteria for automatic compaction still apply, and TiKV still uses the estimated reclaimable space to prioritize candidate Regions.
 + Default value: `"384MiB"`, which is 1.5 times the default value of `coprocessor.region-split-size`. Modifying `coprocessor.region-split-size` does not automatically adjust this threshold.
 
-### `bottommost-level-force` <span class="version-mark">New in v7.5.7, v8.5.4, and v9.0.0</span>
->>>>>>> e9ac38d2fb (tikv: document direct I/O for DDL ingest and the auto-compaction byte threshold (#24931))
+### `bottommost-level-force` <span class="version-mark">New in v7.5.7 and v8.5.4</span>
 
 + Controls whether to force compaction on the bottommost files in RocksDB. Even when this configuration item is `false`, TiKV still forces compaction of the bottommost level during automatic compaction if `redundant-bytes-threshold` is greater than `0` and the estimated reclaimable space in the Region reaches that threshold.
 + Default value: `false`
