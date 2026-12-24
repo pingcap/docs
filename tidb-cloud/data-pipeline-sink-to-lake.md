@@ -124,7 +124,7 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
     >
     > 完全スナップショットのエクスポートでは、選択した TiDB ノードグループの CPU とメモリリソースが消費され、そのグループで実行中の他のワークロードに影響する可能性があります。利用可能なキャパシティが十分にあるノードグループを選択してください。この設定は増分レプリケーションには影響しません。
 
-4. **Replication Capacity Units**: 増分レプリケーションに割り当てる処理能力で、サポートされる最大レプリケーションスループットとともに表示されます。たとえば、`2 RCUs (the maximum replication throughput is 5,000 rows/s)` のように表示されます。
+4. **Replication Capacity Units**: 増分レプリケーションに割り当てる処理能力です。サポートされる最大レプリケーションスループットとともに、`2 RCUs (the maximum replication throughput is 5,000 rows/s)` のように表示されます。
 
     > **Note:**
     >
@@ -145,7 +145,7 @@ RAM ユーザー、その権限、およびアクセスキーを含む OSS 側�
 
 8. **Create** をクリックします。
 
-    完全スナップショットのエクスポート中、パイプラインは **Creating** 状態になります。**Full Data + Incremental Data** の場合、増分レプリケーションが開始されるとステータスは **Running** に変わります。**Full Data** の場合、ステータスが **Completed** に変わると、パイプラインは正常に完了します。ステータスは **Data Pipeline** ページで確認してください。
+    完全スナップショットのエクスポート中、パイプラインは **Creating** 状態になります。**Full Data + Incremental Data** の場合、増分レプリケーションが開始されるとステータスは **Running** に変わります。**Full Data** の場合、パイプラインが正常に完了すると、ステータスが **Completed** に変わります。ステータスは **Data Pipeline** ページで確認してください。
 
 </CustomContent>
 

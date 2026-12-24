@@ -443,7 +443,7 @@ TiDBは、MySQLスタンドアロンのキャパシティが限られている�
 
 TiDB Self-Managed は、小規模なテーブル（例えば1,000万件未満）には適していません。データサイズが小さく、リージョン数が限られている場合、TiDBの並行処理能力を十分に発揮できないためです。典型的な例として、数行のレコードが頻繁に更新されるカウンターテーブルが挙げられます。TiDBでは、これらの行はストレージエンジン内で複数のキーバリューペアに変換され、単一ノード上のリージョンに格納されます。強力な一貫性を保証するためのバックグラウンドレプリケーションや、TiDBからTiKVへの操作によるオーバーヘッドのため、MySQLスタンドアロンよりもパフォーマンスが低下します。
 
-無料クォータのあるフルマネージドの提供形態を必要とする小規模プロジェクトについては、[TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter&compatibility=mysql#starter) を検討してください。
+無料クォータ付きのフルマネージドサービスが必要な小規模プロジェクトには、[TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/?plan=starter&compatibility=mysql#starter) を検討してください。
 
 ## バックアップと復元 {#backup-and-restoration}
 

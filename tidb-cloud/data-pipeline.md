@@ -31,7 +31,7 @@ Data Pipeline は、次のシナリオで使用できます。
 | ---- | ------ |
 | {{{ .premium }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
 | {{{ .byoc }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
-| {{{ .dedicated }}} | Data Pipeline は AWS 上の [TiDB Cloud コンソール](https://tidbcloud.com) でプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
+| {{{ .dedicated }}} | Data Pipeline は [TiDB Cloud コンソール](https://tidbcloud.com) で、AWS 向けにプライベートプレビューとして提供されており、リクエストに応じて利用できます。 |
 | {{{ .essential }}} | Data Pipeline はまだ TiDB Cloud コンソールでは利用できません。データパイプラインを使用するには、手動でセットアップする必要があります。 |
 
 > **Note:**
