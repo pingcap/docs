@@ -8,20 +8,6 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 このページには、2026年の[TiDB Cloud](https://www.pingcap.com/tidb-cloud/)のリリースノートが掲載されています。
 
-## 2026年12月22日 {#december-22-2026}
-
-**一般的な変更**
-
-- **TiDB Cloud BYOC**
-
-    - TiDB Cloud Bring Your Own Cloud (BYOC) が AWS で一般提供になりました。
-
-        TiDB Cloud BYOC を使用すると、お客様自身のクラウド環境でフルマネージドの分散 SQL データベースを実行できます。データプレーンはお客様のクラウドアカウント内で実行されるため、データの保存場所やアプリケーションからのアクセス方法を制御できます。PingCAP はコントロールプレーンを管理し、日常的なデータベース運用を処理します。
-
-        利用を開始するには、[Sales にお問い合わせください](https://www.pingcap.com/contact-us/)。TiDB Cloud チームがデプロイ計画の策定を支援し、オンボーディングをご案内します。
-
-        詳細については、[TiDB Cloud BYOC ドキュメント](https://docs.pingcap.com/tidbcloud/byoc/?plan=byoc)を参照してください。
-
 ## 2026年12月15日 {#december-15-2026}
 
 **一般的な変更**
