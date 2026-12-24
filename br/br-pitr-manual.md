@@ -408,7 +408,7 @@ Expected output:
 
 > **Note:**
 >
-> If you specify `--full-backup-storage` as the incremental backup address for `restore point`, for restores of this backup and any previous incremental backups, you need to set the parameter `--allow-pitr-from-incremental` to `true` to make the incremental backups compatible with the subsequent log backups.
+> If you specify `--full-backup-storage` as the incremental backup address for `restore point`, for restores of this backup and any previous incremental backups, you need to set the parameter `--allow-pitr-from-incremental` to `true` to make the incremental backups compatible with the subsequent log backups. When using `--rename`, `--full-backup-storage` does not support specifying an incremental backup.
 
 You can run the `tiup br restore point` command to perform a PITR on a new cluster or just restore the log backup data.
 
@@ -427,6 +427,7 @@ Flags:
   --pitr-batch-count uint32    specify the batch count to restore log. (default 8)
   --pitr-batch-size uint32     specify the batch size to restore log. (default 16777216)
   --pitr-concurrency uint32    specify the concurrency to restore log. (default 16)
+  --rename stringArray         rename an exact source schema or table during restore, in source:target form. Restores that write to the same target schema are treated as conflicting by the restore registry: run them serially and let each one finish before the next starts. A schema created for a rename is retained even if the restore ends up dropping every table in it
   --restored-ts string         the point of restore, used for log restore. support TSO or datetime, e.g. '400036290571534337' or '2018-05-11 01:42:23+0800'
   --start-ts string            the start timestamp which log restore from. support TSO or datetime, e.g. '400036290571534337' or '2018-05-11 01:42:23+0800'
 
@@ -552,6 +553,45 @@ tiup br restore point --pd="${PD_IP}:2379" \
 >     - Table B (table id = 2): the table name does not match the `--filter` regular expression at some point before `restored-ts`, but matches at the `restored-ts` time point. In this case, PITR restores the table.
 >     - Table C (table id = 3): the table name matches the `--filter` regular expression at some point before `restored-ts`, but does **not** match at the `restored-ts` time point. In this case, PITR does **not** restore the table.
 > - You can use the database and table filtering feature to restore part of the data online. During the online restore process, do **not** create databases or tables with the same names as the restored objects, otherwise the restore task fails due to conflicts. To avoid data inconsistency, the tables created by PITR during this restore process are not readable or writable until the restore task is complete.
+
+### Restore to a different database or table name
+
+> **Warning:**
+>
+> This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+
+Starting from TiDB v8.5.9, PITR supports mapping databases and tables in backup data to different target database and table names during restore. The rename rules, usage, and limitations on views, foreign key dependencies, and system databases are consistent with [`--rename` for snapshot restore](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name):
+
+- `source_database_name:target_database_name`: restores the entire source database to the target database.
+- `source_database_name.source_table_name:target_database_name.target_table_name`: restores a single table in the source database to the target database or to another table in the same database.
+- You can specify multiple `--rename` options in a single command, and table-level rules take precedence over database-level rules.
+- Database and table name matching is case-insensitive. Duplicate sources, duplicate targets, and multiple source objects mapped to the same target all cause an error before the restore starts.
+
+Before using `--rename`, confirm the following limitations:
+
+- You can reuse an existing target database, but the target table must not already exist before the first restore starts. Even if the existing target table is empty, the restore fails because of a table conflict.
+- Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore. You cannot use `--rename` together with `--no-schema`.
+- If `--full-backup-storage` points to an incremental backup, you cannot use `--rename` even if `--allow-pitr-from-incremental=true` is set.
+
+The following example restores only the `rename_source` database, restores its `orders` table as `archive.orders_backup`, and restores the remaining tables to the `restored_schema` database:
+
+```shell
+tiup br restore point \
+    --pd "${PD_IP}:2379" \
+    --storage 's3://backup-101/logbackup?access-key=${ACCESS-KEY}&secret-access-key=${SECRET-ACCESS-KEY}' \
+    --full-backup-storage 's3://backup-101/snapshot-202205120000?access-key=${ACCESS-KEY}&secret-access-key=${SECRET-ACCESS-KEY}' \
+    --restored-ts "${RESTORED_TS}" \
+    --with-sys-table=false \
+    --filter 'rename_source.*' \
+    --rename 'rename_source:restored_schema' \
+    --rename 'rename_source.orders:archive.orders_backup'
+```
+
+If your PITR workflow includes multiple restores, for example, restoring to point T1 first and then restoring only the logs from T1 to T2, each restore must include the same set of `--rename` rules. BR records the rules in the restore checkpoint and PITR ID Map. If a subsequent restore changes or omits these rules, BR interrupts the restore when validating the checkpoint or the previous PITR ID Map, and reports `restore rename rules do not match the log restore checkpoint` or `restore rename rules do not match the previous PiTR ID map` respectively.
+
+> **Note:**
+>
+> Even if all tables in a database newly created through `--rename` are mapped to other databases, the newly created database is still retained.
 
 ### Concurrent restore operations
 
