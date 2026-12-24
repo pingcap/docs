@@ -7,6 +7,12 @@ summary: Learn about the comprehensive security framework of TiDB Cloud, includi
 
 TiDB Cloud provides a comprehensive and flexible security framework, covering all stages of the data lifecycle. The platform offers full protection across identity and access management, network security and isolation, data access control, database access control, and audit logging.
 
+<CustomContent plan="byoc">
+
+For TiDB Cloud BYOC, security is a shared responsibility between PingCAP and customers. For more information about how responsibilities are shared across infrastructure management, access control, data protection, and operations, see [Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md).
+
+</CustomContent>
+
 ## Identity and access management
 
 TiDB Cloud supports multiple authentication methods, including [email and password login](/tidb-cloud/tidb-cloud-password-authentication.md), [standard SSO](/tidb-cloud/tidb-cloud-sso-authentication.md), and [organization-level SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md).

@@ -13,16 +13,16 @@ TiDB Cloud writes data to your S3 bucket, and TiDB Cloud Lake reads data from it
 
 - An AWS account with permissions to manage IAM, S3, and optionally SQS resources.
 - A TiDB Cloud account with a TiDB Cloud Lake warehouse.
-- An S3 bucket in the same region as your TiDB Cloud instance. If you do not have one yet, create it in [Create an S3 Bucket](#step-1-create-an-s3-bucket).
+- An S3 bucket in the same region as your TiDB Cloud instance or cluster. If you do not have one yet, create it in [Create an S3 Bucket](#step-1-create-an-s3-bucket).
 
 ## Step 1. Create an S3 bucket
 
 > **Tip:**
 >
-> If you already have an S3 bucket ready, skip this step and just make sure your bucket region matches the region of your TiDB Cloud instance.
+> If you already have an S3 bucket ready, skip this step and just make sure your bucket region matches the region of your TiDB Cloud instance or cluster.
 
 1. Open the [AWS S3 Console](https://console.aws.amazon.com/s3/) and create a new bucket.
-2. Select a region, and make sure this region matches the region of your TiDB Cloud instance.
+2. Select a region, and make sure this region matches the region of your TiDB Cloud instance or cluster.
 3. (Optional) Create a folder (prefix) inside the bucket to organize TiDB Cloud data (for example, `s3://tidb-cloud-lake-data/my-cluster/`).
 
 ## Step 2. Configure bucket access
@@ -49,7 +49,7 @@ One IAM role is shared by TiDB Cloud (which writes to the bucket) and TiDB Cloud
 #### 1.1 Create the role with CloudFormation
 
 1. In the TiDB Cloud console, open the **Create Data Pipeline** page, go to the **External Stage** area, and enter your **Bucket URI**.
-2. Under **Bucket Access**, select **AWS Role ARN**, and click the CloudFormation link below the field to open the dialog.
+2. Under **Bucket Access**, select **AWS Role ARN**, click **learn how to create a new IAM Role in AWS** to expand the details area, and go to the **Use AWS CloudFormation** tab.
 3. Click **AWS Console with CloudFormation Template**. A new browser tab opens the AWS CloudFormation console with all parameters pre-filled.
 4. In the new tab, enter a **stack name**, and optionally enter an **SQS queue name** if you need event-driven ingestion. CloudFormation creates the queue and its notification policy automatically. Leave the SQS field empty to skip it.
 5. Create the stack and wait until the status becomes `CREATE_COMPLETE`.
@@ -69,19 +69,84 @@ Use this option if you cannot use CloudFormation, or if your organization requir
 #### 2.1 Collect the required values
 
 1. In the TiDB Cloud console, open the **Create Data Pipeline** page, go to the **External Stage** area, and enter your **Bucket URI**.
-2. Under **Bucket Access**, select **AWS Role ARN**, and click the CloudFormation link below the field to open the dialog.
-3. Copy the following values from the **Having trouble?** area of the dialog. You need all of them for the trust policy in [2.2](#22-create-the-role-and-attach-the-policies):
+2. Under **Bucket Access**, select **AWS Role ARN**, and then click **learn how to create a new IAM Role in AWS** to expand the details area.
+3. Copy the following values from the **Manual** tab of the details area. You need all of them for the trust policy in [2.2](#22-create-the-role-and-attach-the-policies):
+
+    <CustomContent plan="dedicated">
+
+    - TiDB Cloud export role ARN
+    - TiDB Cloud changefeed role ARN
+    - TiDB Cloud precheck role ARN
+    - TiDB Cloud external ID
+    - Lake platform setup & validation role ARN
+    - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     - TiDB Cloud account ID
     - TiDB Cloud external ID
-    - Lake external ID
     - Lake platform setup & validation role ARN
     - Lake platform data loading role ARN
+    - Lake external ID
+
+    </CustomContent>
 
 #### 2.2 Create the role and attach the policies
 
 1. Open the [IAM Console](https://console.aws.amazon.com/iam/), go to **Roles > Create role**.
 2. Under **Trusted entity type**, select **Custom trust policy**, and paste the following into the policy document. Replace the placeholder values with the ones you collected:
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowTiDBCloudExportAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud export role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudChangefeedAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud changefeed role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowTiDBCloudPrecheckAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<TiDB Cloud precheck role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<TiDB Cloud external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeSetupAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform setup & validation role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        },
+        {
+          "Sid": "AllowLakeLoadAssumeRole",
+          "Effect": "Allow",
+          "Principal": { "AWS": "<Lake platform data loading role ARN>" },
+          "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "<Lake external ID>" } }
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -112,9 +177,43 @@ Use this option if you cannot use CloudFormation, or if your organization requir
     }
     ```
 
+    </CustomContent>
+
 3. Enter a role name (for example, `tidb-cloud-lake-role`) and click **Create role**.
 4. Open the role you just created, go to the **Permissions** tab, and click **Add permissions > Create inline policy**.
 5. Select the **JSON** tab, and paste the following. Replace `YOUR_BUCKET_NAME` and `your-prefix` with your actual values, and remove the `SQSConsumeAccess` statement if you do not need event-driven ingestion:
+
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketMetadata",
+          "Effect": "Allow",
+          "Action": ["s3:ListBucket", "s3:GetBucketLocation", "s3:ListBucketMultipartUploads"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME"
+        },
+        {
+          "Sid": "S3ObjectReadWrite",
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+          "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+        },
+        {
+          "Sid": "SQSConsumeAccess",
+          "Effect": "Allow",
+          "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl", "sqs:ChangeMessageVisibility"],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
 
     ```json
     {
@@ -141,6 +240,8 @@ Use this option if you cannot use CloudFormation, or if your organization requir
       ]
     }
     ```
+
+    </CustomContent>
 
 6. Enter a policy name (for example, `tidb-cloud-lake-access`) and click **Create policy**.
 7. Copy the role ARN from the role details page. You need it when you configure the External Stage in the TiDB Cloud console, for example `arn:aws:iam::123456789012:role/tidb-cloud-lake-role`.
@@ -203,6 +304,50 @@ With this option, you create an IAM user and provide its **Access Key ID** and *
 2. Enter a user name (for example, `tidb-cloud-lake-user`), and click **Next**.
 3. On the **Set permissions** page, create or attach a policy that grants the required S3 and optional SQS permissions. Replace `YOUR_BUCKET_NAME` and `your-prefix` with your actual values, and remove the `SQSConsumerAccess` statement if you do not need event-driven ingestion:
 
+    <CustomContent plan="dedicated">
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3BucketAccess",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:AbortMultipartUpload",
+            "s3:ListMultipartUploadParts",
+            "s3:ListBucket",
+            "s3:GetBucketLocation",
+            "s3:ListBucketMultipartUploads"
+          ],
+          "Resource": [
+            "arn:aws:s3:::YOUR_BUCKET_NAME",
+            "arn:aws:s3:::YOUR_BUCKET_NAME/your-prefix/*"
+          ]
+        },
+        {
+          "Sid": "SQSConsumerAccess",
+          "Effect": "Allow",
+          "Action": [
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:GetQueueAttributes",
+            "sqs:GetQueueUrl",
+            "sqs:ChangeMessageVisibility"
+          ],
+          "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:YOUR_QUEUE_NAME"
+        }
+      ]
+    }
+    ```
+
+    </CustomContent>
+
+    <CustomContent plan="premium,byoc">
+
     ```json
     {
       "Version": "2012-10-17",
@@ -235,6 +380,8 @@ With this option, you create an IAM user and provide its **Access Key ID** and *
       ]
     }
     ```
+
+    </CustomContent>
 
 4. Click **Next**. On the **Review and create** page, review the user settings, and then click **Create user**.
 5. On the **Users** page, click the name of the user you just created, and go to the **Security credentials** tab.
@@ -290,4 +437,4 @@ After completing the AWS setup, you have all the values required by the External
 - **Bucket access**: the Role ARN (options 1 and 2), or the Access Key ID and Secret Access Key (option 3).
 - **SQS queue URL** (optional).
 
-In the [TiDB Cloud console](https://tidbcloud.com), navigate to the Data Pipeline configuration page for your TiDB Cloud instance, and enter these values in the **External Stage** settings to complete the data pipeline setup.
+In the [TiDB Cloud console](https://tidbcloud.com), navigate to the Data Pipeline configuration page for your TiDB Cloud instance or cluster, and enter these values in the **External Stage** settings to complete the data pipeline setup.
