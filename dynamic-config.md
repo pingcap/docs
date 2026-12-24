@@ -196,7 +196,7 @@ The following TiKV configuration items can be modified dynamically:
 | `gc.auto-compaction.tombstone-percent-threshold` | The percentage of RocksDB tombstones required to trigger TiKV automatic (RocksDB) compaction |
 | `gc.auto-compaction.redundant-rows-threshold` | The number of redundant MVCC rows required to trigger TiKV automatic (RocksDB) compaction |
 | `gc.auto-compaction.redundant-rows-percent-threshold` | The percentage of redundant MVCC rows required to trigger TiKV automatic (RocksDB) compaction |
-| `gc.auto-compaction.redundant-bytes-threshold` | The threshold for the estimated reclaimable space in a Region to qualify for automatic compaction. When this threshold is set to `"0"`, TiKV does not use the estimated reclaimable space to select candidate Regions for automatic compaction. |
+| `gc.auto-compaction.redundant-bytes-threshold` | The threshold for the estimated reclaimable space in a Region to qualify for automatic compaction. When this threshold is set to `"0"`, TiKV does not use it to identify Regions as candidates for automatic compaction. |
 | `gc.auto-compaction.bottommost-level-force` | Whether to force compaction on the bottommost level files in RocksDB |
 | `{db-name}.max-total-wal-size` | The maximum size of total WAL |
 | `{db-name}.max-background-jobs` | The number of background threads in RocksDB |
