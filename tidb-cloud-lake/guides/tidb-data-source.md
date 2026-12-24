@@ -20,7 +20,7 @@ TiDB Cloud 会将全量快照（Dumpling）和增量变更（TiCDC）导出到�
 
 - **Premium** 或 **BYOC**：使用 [TiDB Cloud console **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake/?plan=premium) UI 在一个位置设置和管理导出与导入。
 - **Essential**：使用 console 的 **Export** 和 **Changefeed** 功能，[手动设置到 TiDB Cloud Lake 的数据管道](https://docs.pingcap.com/tidbcloud/data-pipeline-essential-sink-to-lake/?plan=essential)。
-- **Dedicated**：使用 [Dumpling](https://docs.pingcap.com/tidb/stable/dumpling-overview) 和 console 的 **Changefeed** 功能，[手动设置到 TiDB Cloud Lake 的数据管道](https://docs.pingcap.com/tidbcloud/data-pipeline-dedicated-sink-to-lake/)。
+- **Dedicated on AWS**：使用 [TiDB Cloud console **Data Pipeline**](https://docs.pingcap.com/tidbcloud/data-pipeline-sink-to-lake) UI 在一个位置设置和管理导出与导入。
 
 ## 创建 TiDB 数据源 {#create-tidb-data-source}
 

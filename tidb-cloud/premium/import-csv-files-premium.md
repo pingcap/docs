@@ -1,11 +1,12 @@
 ---
 title: 从云存储将 CSV 文件导入到 {{{ .premium }}} 或 {{{ .byoc }}}
 summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV 文件导入到 {{{ .premium }}} 和 {{{ .byoc }}} 实例，以及如何将 Alibaba Cloud Object Storage Service (OSS) 中的 CSV 文件导入到 {{{ .premium }}} 实例。
+aliases: ['/zh/tidbcloud/import-from-s3-premium/']
 ---
 
 # 从云存储将 CSV 文件导入到 {{{ .premium }}} 或 {{{ .byoc }}}
 
-本文档介绍如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV 文件导入到 {{{ .premium }}} 和 {{{ .byoc }}} 实例，以及如何将 Alibaba Cloud Object Storage Service (OSS) 中的 CSV 文件导入到 {{{ .premium }}} 实例。
+本文档介绍如何将 Amazon Simple Storage Service (Amazon S3) 或 Alibaba Cloud Object Storage Service (OSS) 中的 CSV 文件导入到 {{{ .premium }}} 和 {{{ .byoc }}} 实例。
 
 > **提示：**
 >
@@ -15,14 +16,6 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
 ## 限制 {#limitations}
 
 为确保数据一致性，{{{ .premium }}} 和 {{{ .byoc }}} 仅允许将 CSV 文件导入到空表中。若要将数据导入到已包含数据的现有表中，你可以按照本文档先将数据导入到一个临时空表中，然后使用 `INSERT SELECT` 语句将数据复制到目标现有表。
-
-<CustomContent plan="byoc">
-
-> **Note:**
->
-> 当前，{{{ .byoc }}} 暂不支持从 Alibaba Cloud OSS 导入 CSV 文件。
-
-</CustomContent>
 
 ## 步骤 1. 准备 CSV 文件 {#step-1-prepare-the-csv-files}
 
@@ -95,11 +88,7 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
 
     </CustomContent>
 
-<CustomContent plan="premium">
-
-- 如果你的 CSV 文件位于 Alibaba Cloud Object Storage Service (OSS)，请为你的 {{{ .premium }}} 实例[配置 Alibaba Cloud Object Storage Service (OSS) 访问](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)。
-
-</CustomContent>
+- 如果你的 CSV 文件位于 Alibaba Cloud Object Storage Service (OSS)，请为你的 {{{ .premium }}} 或 {{{ .byoc }}} 实例[配置 Alibaba Cloud Object Storage Service (OSS) 访问](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)。
 
 ## 第 4 步：导入 CSV 文件 {#step-4-import-csv-files}
 
@@ -160,11 +149,9 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
 
 </div>
 
-<CustomContent plan="premium">
-
 <div label="Alibaba Cloud Object Storage Service (OSS)">
 
-1. 为目标 {{{ .premium }}} 实例打开 **Import** 页面。
+1. 为目标 {{{ .premium }}} 或 {{{ .byoc }}} 实例打开 **Import** 页面。
 
     1. 登录 [TiDB Cloud console](https://tidbcloud.com/)，然后进入 [**My TiDB**](https://tidbcloud.com/tidbs) 页面。
 
@@ -172,7 +159,7 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
         >
         > 如果你属于多个组织，请先使用左上角的下拉框切换到目标组织。
 
-    2. 点击目标 {{{ .premium }}} 实例的名称进入其概览页面，然后在左侧导航栏中点击 **Data** > **Import**。
+    2. 点击目标 {{{ .premium }}} 或 {{{ .byoc }}} 实例的名称进入其概览页面，然后在左侧导航栏中点击 **Data** > **Import**。
 
 2. 点击 **Import data from Cloud Storage**。
 
@@ -182,19 +169,19 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
     - **Source Files URI**：
         - 导入单个文件时，按以下格式输入源文件 URI：`oss://[bucket_name]/[data_source_folder]/[file_name].csv`。例如，`oss://sampledata/ingest/TableName.01.csv`。
         - 导入多个文件时，按以下格式输入源文件夹 URI：`oss://[bucket_name]/[data_source_folder]/`。例如，`oss://sampledata/ingest/`。
-    - **Credential**：你可以使用 AccessKey 对访问 bucket。更多信息，请参见 [Configure Alibaba Cloud Object Storage Service (OSS) access](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)。
-    - **Test Bucket Access**：在凭证配置完成后点击此按钮，以确认 {{{ .premium }}} 可以访问该 bucket。
+    - **Credential**：你可以使用 AccessKey 对访问 bucket。更多信息，请参见 [配置 Alibaba Cloud Object Storage Service (OSS) 访问](/tidb-cloud/configure-external-storage-access.md#configure-alibaba-cloud-object-storage-service-oss-access)。
+    - **Test Bucket Access**：在凭证配置完成后点击此按钮，以确认 {{{ .premium }}} 或 {{{ .byoc }}} 可以访问该 bucket。
     - **Target Connection**：提供将用于执行导入的 TiDB 用户名和密码。你也可以点击 **Test Connection** 来验证凭证。
 
 4. 点击 **Next**。
 
-5. 在 **Source Files Mapping** 部分，{{{ .premium }}} 会扫描 bucket，并建议源文件与目标表之间的映射关系。
+5. 在 **Source Files Mapping** 部分，{{{ .premium }}} 或 {{{ .byoc }}} 会扫描存储桶，并建议源文件与目标表之间的映射关系。
 
     当在 **Source Files URI** 中指定的是目录时，默认会选中 **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** 选项。
 
     > **Note:**
     >
-    > 当在 **Source Files URI** 中指定的是单个文件时，不会显示 **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** 选项，并且 {{{ .premium }}} 会自动使用文件名填充 **Source** 字段。在这种情况下，你只需要为数据导入选择目标数据库和表。
+    > 当在 **Source Files URI** 中指定的是单个文件时，不会显示 **Use [File naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) for automatic mapping** 选项，并且 {{{ .premium }}} 或 {{{ .byoc }}} 会自动使用文件名填充 **Source** 字段。在这种情况下，你只需要为数据导入选择目标数据库和表。
 
     - 保持启用自动映射，以将 [file naming conventions](/tidb-cloud/naming-conventions-for-data-import.md) 应用于源文件和目标表。数据格式保持选择 **CSV**。
 
@@ -208,13 +195,11 @@ summary: 了解如何将 Amazon Simple Storage Service (Amazon S3) 中的 CSV �
     > - **Source**：输入文件名模式，例如 `TableName.01.csv`。支持通配符 `*` 和 `?`（例如，`my-data*.csv`）。
     > - **Target Database** 和 **Target Table**：为匹配到的文件选择目标对象。
 
-6. {{{ .premium }}} 会自动扫描源路径。检查扫描结果，确认找到的数据文件及其对应的目标表，然后点击 **Start Import**。
+6. {{{ .premium }}} 或 {{{ .byoc }}} 会自动扫描源路径。检查扫描结果，确认找到的数据文件及其对应的目标表，然后点击 **Start Import**。
 
 7. 当导入进度显示为 **Completed** 时，检查已导入的表。
 
 </div>
-
-</CustomContent>
 
 </SimpleTab>
 

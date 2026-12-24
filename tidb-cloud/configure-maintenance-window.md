@@ -3,7 +3,7 @@ title: 配置维护时间窗
 summary: 了解如何为你的 TiDB Cloud Dedicated 集群配置维护时间窗。
 ---
 
-# 配置维护时间窗 <!--Corresponding EN commit: ae179c1d3f54f99e77a8fec2deb1b7c316ff61ef-->
+# 配置维护时间窗
 
 维护时间窗是指在指定的时间段内，自动执行计划内的维护任务，如操作系统更新、安全补丁和基础设施升级，以确保 TiDB Cloud service 的可靠性、安全性和性能。
 

@@ -7,6 +7,12 @@ summary: 了解 TiDB Cloud 的全面安全框架，包括身份管理、网络�
 
 TiDB Cloud 提供了全面且灵活的安全框架，覆盖数据生命周期的所有阶段。该平台在身份与访问管理、网络安全与隔离、数据访问控制、数据库访问控制以及审计日志等方面，均提供了全方位的保护。
 
+<CustomContent plan="byoc">
+
+对于 TiDB Cloud BYOC，安全由 PingCAP 与客户共同负责。有关基础设施管理、访问控制、数据保护和运维等方面的责任如何划分的更多信息，请参阅[Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md)。
+
+</CustomContent>
+
 ## 身份与访问管理
 
 TiDB Cloud 支持多种身份验证方式，包括 [邮箱和密码登录](/tidb-cloud/tidb-cloud-password-authentication.md)、[标准 SSO](/tidb-cloud/tidb-cloud-sso-authentication.md) 和 [组织级 SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md)。

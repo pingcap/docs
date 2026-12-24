@@ -9,8 +9,6 @@ TiDB Cloud BYOC（Bring Your Own Cloud）是一种企业级解决方案，让您
 
 TiDB Cloud BYOC 的部署流程需要您的组织与 TiDB Cloud 团队协作完成。该流程包括安全的基础设施准备、自动化资源配置以及全面验证。要开始 BYOC 入门流程，请[联系销售](https://www.pingcap.com/contact-us/)。
 
-<!--TO confirm: might need to state that currently only AWS is supported and the word AWS is not used in title for future content scale.-->
-
 ## 部署阶段 {#deployment-phases}
 
 | 阶段 | 责任方 | 描述 |

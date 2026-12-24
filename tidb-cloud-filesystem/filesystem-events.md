@@ -5,9 +5,15 @@ summary: 了解如何查看 TiDB Cloud Filesystem 事件、筛选事件历史记
 
 # TiDB Cloud Filesystem 事件
 
-TiDB Cloud Filesystem 会为每个文件系统记录历史事件。*事件*用于记录文件系统管理操作，例如修改使用限制或生成访问 Token。你可以使用 **Events** 页面查看发生了什么、发生时间以及由谁触发。
+TiDB Cloud Filesystem 会为每个文件系统记录历史事件。*事件*用于记录文件系统管理操作（例如修改使用限制或生成访问 Token），以及该操作发生的时间和触发者。
 
-## 查看 Events 页面 {#view-the-events-page}
+## 查看事件 {#view-events}
+
+你可以使用 TiDB Cloud 控制台或 TiDB Cloud CLI 查看这些事件。
+
+<SimpleTab groupId="console-cli">
+
+<div label="Console" value="console">
 
 如需查看某个文件系统的事件，请执行以下步骤：
 
@@ -19,7 +25,72 @@ TiDB Cloud Filesystem 会为每个文件系统记录历史事件。*事件*用�
 
 2. 在左侧导航栏中，点击 **Events**。
 
-该页面默认显示最近 2 天内的事件。你可以根据需要筛选事件。
+该页面默认显示最近 2 天内的事件。你可以按类型、状态、触发者和时间范围筛选事件。
+
+如需指定自定义时间范围，请执行以下操作：
+
+1. 打开时间范围菜单，该菜单默认显示 **Past 2 days**，然后选择 **Custom**。
+2. 设置 **Start** 和 **End** 日期与时间。查看菜单底部显示的时区信息。
+3. 点击 **Apply** 以查看该时间范围内的事件。
+
+</div>
+
+<div label="CLI" value="cli">
+
+开始之前，请先[安装 TiDB Cloud CLI](/tidb-cloud-filesystem/filesystem-quick-start.md#step-1-install-tidb-cloud-cli)并[使用 TiDB Cloud API 密钥完成配置](/tidb-cloud-filesystem/filesystem-quick-start.md#step-2-configure-tidb-cloud-cli)。查看事件需要 API 密钥；文件系统 Token 不授予事件历史记录的访问权限。
+
+列出你的文件系统的最近事件。将 `<file-system-id>` 替换为其 ID。如果你不知道该 ID，请运行 `ti fs list-file-systems` 进行查找。
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --output text
+```
+
+> **Note:**
+>
+> 如果你的文件系统所在 Region 与为 CLI 配置的 Region 不同，请为 `ti fs list-file-systems` 和 `ti fs list-file-system-events` 显式指定 `--region "<region-code>"`。
+
+默认情况下，`ti fs list-file-system-events` 命令最多返回 50 条事件，按时间从新到旧排序。每一行都会显示事件发生时间、其类型和状态、触发者以及变更摘要。
+
+即使你已设置 `TI_FS_FILE_SYSTEM_ID`，也始终要在此命令中包含 `--file-system-id`。
+
+如需排查失败的操作，请添加 `--status failed`：
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --status failed \
+  --output text
+```
+
+你还可以通过添加筛选条件进一步缩小结果范围：
+
+- 如需显示特定类型的操作，请使用 `--type`，并在 [已记录的事件](#logged-events) 中列出的类型前加上 `Event` 前缀。例如，`--type EventGenerateFilesystemToken` 会显示 Token 生成事件。
+- 如需显示由特定用户触发的事件，请使用 `--author "user@example.com"` 精确匹配记录的邮箱地址，或使用 `--author-contains "example.com"` 在不区分大小写的情况下匹配其中一部分。
+
+如需获取所有匹配事件而不只是第一页，请在命令中添加 `--all`。
+
+如需查看特定时间范围内的事件，请使用 `--start-time` 和 `--end-time`。例如：
+
+```shell
+ti fs list-file-system-events \
+  --file-system-id "<file-system-id>" \
+  --start-time "2026-12-01T00:00:00Z" \
+  --end-time "2026-12-02T00:00:00Z" \
+  --all \
+  --output text
+```
+
+请按示例中的格式指定日期和时间：`T` 用于分隔日期和时间，`Z` 表示 UTC。如需使用其他时区，请将 `Z` 替换为对应的偏移。例如，`2026-12-01T08:00:00+08:00` 与 `2026-12-01T00:00:00Z` 表示同一时间。
+
+单独使用 `--start-time` 可查看某个特定时间或之后的事件，单独使用 `--end-time` 可查看某个特定时间或之前的事件。同时指定两者时，开始时间不得晚于结束时间。
+
+有关筛选条件、页面大小选项和手动分页说明的完整列表，请参见 [`list-file-system-events` reference](/ai/ti/reference/ti-fs-list-file-system-events.md)。
+
+</div>
+
+</SimpleTab>
 
 ## 已记录的事件 {#logged-events}
 

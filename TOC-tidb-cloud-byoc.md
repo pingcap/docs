@@ -134,7 +134,6 @@
   - 将数据导入 TiDB Cloud
     - [从云存储导入示例数据（SQL 文件）](/tidb-cloud/import-sample-data-serverless.md)
     - [从云存储导入 CSV 文件](/tidb-cloud/premium/import-csv-files-premium.md)
-    - [从 Amazon S3 导入 CSV 文件](/tidb-cloud/premium/import-from-s3-premium.md)
     - [从云存储导入 Parquet 文件](/tidb-cloud/import-parquet-files-serverless.md)
     - [从云存储导入快照文件](/tidb-cloud/import-snapshot-files-serverless.md)
     - [使用 MySQL CLI 导入数据](/tidb-cloud/premium/import-with-mysql-cli-premium.md)
@@ -161,6 +160,7 @@
     - [Data Pipeline 常见问题](/tidb-cloud/data-pipeline-lake-faq.md)
 - 安全
   - [安全概览](/tidb-cloud/security-overview.md)
+  - [共同责任](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - 身份访问控制
     - [密码认证](/tidb-cloud/tidb-cloud-password-authentication.md)
     - [标准 SSO 认证](/tidb-cloud/tidb-cloud-sso-authentication.md)
