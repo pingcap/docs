@@ -8,12 +8,21 @@ summary: Use Top SQL to identify queries that consume the most CPU, network, and
 On the Top SQL page of TiDB Dashboard, you can view and analyze the most resource-consuming SQL queries on a specified TiDB or TiKV node over a period of time.
 
 - After you enable Top SQL, this feature continuously collects CPU workload data from existing TiDB and TiKV nodes and retains the data for up to 30 days.
+<<<<<<< HEAD
 - Starting from v8.5.7, you can also enable **TiKV Network IO collection (multi-dimensional)** in the Top SQL settings to further view metrics such as `Network Bytes` and `Logical IO Bytes` for specified TiKV nodes, and perform aggregation analysis in dimensions of `By Query`, `By Table`, `By DB`, and `By Region`.
+=======
+- Starting from v8.5.7 and v9.0.0, you can also enable **TiKV Network IO collection (multi-dimensional)** in the Top SQL settings to further view metrics such as `Network Bytes` and `Logical IO Bytes` for specified TiKV nodes, and perform aggregation analysis in dimensions of `By Query`, `By Table`, `By DB`, and `By Region`.
+- Starting from v8.5.9 and v9.0.0, after you enable **TiKV Network IO collection (multi-dimensional)**, you can enable **detailed TiKV IO dimensions** to analyze logical read, logical write, and Read IOPS hotspots separately.
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
 
 Top SQL provides the following features:
 
 * Visualize the top `5`, `20`, or `100` SQL queries with the most resource consumption in the current time range through charts and tables, with the remaining records automatically summarized as `Others`.
+<<<<<<< HEAD
 * Display resource consumption hotspots sorted by CPU time or network bytes. When selecting a TiKV node, you can also sort by logical I/O bytes.
+=======
+* Display resource consumption hotspots sorted by CPU time or network bytes. When you select a TiKV node, you can also sort by logical I/O bytes. If you enable **detailed TiKV IO dimensions**, the sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` replace `Order By Logical IO`.
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
 * Display SQL and execution plan details by query. When selecting a TiKV node, you can also aggregate analysis in dimensions of `By Table`, `By DB`, and `By Region`.
 * Zoom in on a selected time range in the chart, manually refresh data, enable auto refresh, and export table data to CSV.
 * Collect all SQL statements that are executed, including those that are still running.
@@ -26,7 +35,11 @@ Top SQL is suitable for analyzing performance issues. The following are some typ
 * You discovered that an individual TiDB or TiKV node in the cluster has a very high CPU usage. You want to quickly locate which type of SQL is consuming a lot of CPU resources.
 * The overall cluster queries become slow. You want to find out which SQL is currently consuming the most resources, or compare the main query differences before and after the workload changes.
 * You need to locate hotspots from a higher dimension and want to aggregate and view resource consumption on the TiKV side by `Table`, `DB`, or `Region`.
+<<<<<<< HEAD
 * You need to troubleshoot TiKV hotspots from the perspective of network traffic or logical I/O, not just limited to the CPU dimension.
+=======
+* You need to troubleshoot TiKV hotspots based on network traffic, logical reads, logical writes, or Read IOPS, rather than only CPU usage.
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
 
 Top SQL cannot be used in the following scenarios:
 
@@ -72,9 +85,7 @@ To view Top SQL by `Order By Network` or `Order By Logical IO` for TiKV nodes, o
 - **Order By Network**: Sorts by the number of network bytes generated during TiKV request processing.
 - **Order By Logical IO**: Sorts by the amount of logical data (in bytes) processed by TiKV at the storage layer for TiKV requests, such as the data scanned or processed during reads and the data written by write requests.
 
-As shown in the following screenshot, the right **Settings** panel displays both the **Enable Feature** and **Enable TiKV Network IO collection (multi-dimensional)** switches.
-
-![Enable TiKV Network IO collection](/media/dashboard/v8.5-top-sql-settings-enable-tikv-network-io.png)
+The right **Settings** panel displays the **Enable Feature** and **Enable TiKV Network IO collection (multi-dimensional)** switches.
 
 **Enabling TiKV Network IO collection (multi-dimensional)** increases storage and query overhead. After enabling, the configuration is delivered to all current TiKV nodes; data display might also have a delay of about 1 minute. If some TiKV nodes fail to enable this feature, the page shows a warning, and new data might be incomplete.
 
@@ -87,6 +98,35 @@ server_configs:
 ```
 
 For more information about TiUP topology configuration, see [TiUP cluster topology file configuration](/tiup/tiup-cluster-topology-reference.md).
+
+#### (Optional) Enable detailed TiKV I/O dimensions <span class="version-mark">New in v8.5.9 and v9.0.0</span> {#optional-enable-detailed-tikv-io-dimensions}
+
+After you enable **TiKV Network IO collection (multi-dimensional)**, the **Enable detailed TiKV IO dimensions** switch appears in the settings panel. After you enable this switch and save the settings, TiKV additionally collects RocksDB block read counts and selects Top N records independently based on logical read bytes, logical write bytes, and RocksDB block read counts. Top SQL displays the results for each dimension:
+
+![Enable detailed TiKV IO dimensions](/media/dashboard/v8.5.9-top-sql-settings-enable-detailed-io.png)
+
+- **Order By Logical Read**: Sorts by the number of logical bytes read or processed by TiKV requests at the storage layer.
+- **Order By Logical Write**: Sorts by the number of logical bytes written by TiKV write requests.
+- **Order By Read IOPS**: Sorts by the number of RocksDB block reads triggered by foreground TiKV requests.
+
+After you enable detailed I/O dimensions, the three independent sort options replace `Order By Logical IO`. `Order By CPU` and `Order By Network` are unaffected.
+
+`Read IOPS` counts only RocksDB block reads recorded in foreground TiKV request contexts. It is not the actual IOPS of the underlying storage device, so do not directly compare it with device-level metrics such as those reported by `iostat`.
+
+Top SQL displays these independent sort options only when all TiKV nodes in the cluster have successfully enabled both TiKV Network IO collection and detailed I/O dimensions. If the cluster contains older TiKV nodes that do not support this configuration, or if the configuration is disabled on any node or a node is unreachable, Top SQL treats detailed I/O dimensions as disabled.
+
+Enabling detailed I/O dimensions increases the amount of data reported and the storage overhead. Data display might be delayed by about 1 minute.
+
+For newly added TiKV nodes, the detailed I/O setting does not take effect automatically. To automatically enable both network I/O collection and detailed I/O dimensions on TiKV nodes added later through TiUP scale-out, run `tiup cluster edit-config <cluster-name>` and add the following settings to the cluster configuration stored in TiUP:
+
+```yaml
+server_configs:
+  tikv:
+    resource-metering.enable-network-io-collection: true
+    resource-metering.enable-detailed-io-collection: true
+```
+
+To also apply this configuration to existing TiKV nodes, run `tiup cluster reload <cluster-name> -R tikv`. This operation performs a rolling restart of the TiKV nodes. For more information, see [Modify the configuration](/maintain-tidb-using-tiup.md#modify-the-configuration).
 
 ## Use Top SQL
 
@@ -115,25 +155,33 @@ The following are the common steps to use Top SQL.
     - Use `Limit` to display the Top `5`, `20`, or `100` SQL queries.
     - The default aggregation dimension is `By Query`. If you select a TiKV node, you can also aggregate in dimensions of `By Table`, `By DB`, or `By Region`.
 
-        ![Select aggregation dimension](/media/dashboard/v8.5-top-sql-usage-select-agg-by.png)
+        ![Select aggregation dimension](/media/dashboard/v8.5.9-top-sql-usage-select-agg-by.png)
 
+<<<<<<< HEAD
     - The default sort order is `Order By CPU` (sorted by CPU time). If you select a TiKV node and have [enabled TiKV Network IO collection (multi-dimensional)](#optional-enable-tikv-network-io-collection-new-in-v857), you can also select `Order By Network` (sorted by network bytes) or `Order By Logical IO` (sorted by logical IO bytes).
+=======
+    - The default sort order is `Order By CPU` (sorted by CPU time), and you can also select `Order By Network` (sorted by network bytes). When you select a TiKV node, you can also sort by logical I/O. If [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions) are disabled, `Order By Logical IO` (sorted by logical I/O bytes) is available. Once both network I/O collection and detailed I/O dimensions are enabled on all TiKV nodes, the sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` replace `Order By Logical IO`.
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
 
-        ![Select order by](/media/dashboard/v8.5-top-sql-usage-select-order-by.png)
+        ![Select sort dimension](/media/dashboard/v8.5.9-top-sql-usage-select-order-by.png)
 
     > **Note:**
     >
+<<<<<<< HEAD
     > `By Region`, `Order By Network`, and `Order By Logical IO` are only available when [TiKV Network IO collection (multi-dimensional)](#optional-enable-tikv-network-io-collection-new-in-v857) is enabled. If this feature is not enabled but historical data still exists, the page continues to display historical data and prompt that new data cannot be fully collected.
+=======
+    > On TiKV nodes, collecting new data for `By Region`, `Order By Network`, and `Order By Logical IO` requires [enabling TiKV Network IO collection (multi-dimensional)](#optional-enable-tikv-network-io-collection-new-in-v857-and-v900). After you disable TiKV Network IO collection, you can still select these views to inspect historical data that has not expired. The page displays a warning that new data cannot be fully collected. The sort options `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` are displayed only when all TiKV nodes have enabled both network I/O collection and [detailed TiKV I/O dimensions](#optional-enable-detailed-tikv-io-dimensions).
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
 
 5. Observe the resource consumption hotspot records in the chart and table.
 
-    ![Chart and Table](/media/dashboard/v8.5-top-sql-usage-chart.png)
+    ![Chart and Table](/media/dashboard/v8.5.9-top-sql-usage-chart.png)
 
     The bar chart shows resource consumption under the current sort dimension, with different colors representing different records. The table displays cumulative values according to the current sort dimension, and provides an `Others` row at the end to summarize all non-Top N records.
 
 6. In the `By Query` view, click a row in the table to view the execution plan details for that type of SQL.
 
-    ![Details](/media/dashboard/v8.5-top-sql-details.png)
+    ![Details](/media/dashboard/v8.5.9-top-sql-details.png)
 
     In the SQL statement details, you can view the corresponding SQL template, Query template ID, Plan template ID, and execution plan text. The SQL statement details table displays different metrics depending on the node type:
 
@@ -148,7 +196,7 @@ The following are the common steps to use Top SQL.
 
 7. On TiKV nodes, if you need to locate hotspots from a higher dimension, you can switch to `By Table`, `By DB`, or `By Region` to view the aggregated results.
 
-    ![Aggregated results at DB level](/media/dashboard/v8.5-top-sql-usage-agg-by-db-detail.png)
+    ![Aggregated results at DB level](/media/dashboard/v8.5.9-top-sql-usage-agg-by-db-detail.png)
 
 8. Based on these initial clues, you can further analyze the root cause using the [SQL Statement](/dashboard/dashboard-statement-list.md) or [Slow Queries](/dashboard/dashboard-slow-query.md) page.
 
@@ -180,6 +228,12 @@ After disabling:
 - The Top SQL page can still display previously collected, unexpired historical network IO and logical IO data.
 - New network IO and logical IO data, as well as `By Region` data, will no longer be collected.
 
+### Disable detailed TiKV I/O dimensions
+
+To continue using `Order By Network`, `Order By Logical IO`, and `By Region` while stopping collection of RocksDB block read counts, disable the **Enable detailed TiKV IO dimensions** switch and save the settings. After disabling, logical read and logical write bytes are still collected and reported separately, while Top N selection for the logical I/O dimension reverts to using their combined total. `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS` are hidden, and the combined `Order By Logical IO` option is restored.
+
+Disabling the switch in TiDB Dashboard does not update the cluster configuration stored in TiUP. If you enabled detailed I/O dimensions in TiUP, run `tiup cluster edit-config <cluster-name>` and set `resource-metering.enable-detailed-io-collection` to `false` under `server_configs.tikv`. Otherwise, detailed I/O dimensions might be enabled automatically on newly added TiKV nodes, and a subsequent TiUP reload or upgrade might re-enable the feature on existing nodes.
+
 ## Frequently asked questions
 
 **1. Top SQL cannot be enabled and the UI displays "required component NgMonitoring is not started"**.
@@ -188,7 +242,7 @@ See [TiDB Dashboard FAQ](/dashboard/dashboard-faq.md#a-required-component-ngmoni
 
 **2. Will performance be affected after enabling Top SQL?**
 
-Enabling Top SQL has a slight impact on cluster performance. According to measurements, the average performance impact is less than 3%. If you also enable TiKV Network IO collection (multi-dimensional), there will be additional storage and query overhead.
+Enabling Top SQL has a slight impact on cluster performance. According to measurements, the average performance impact is less than 3%. If you also enable TiKV Network IO collection (multi-dimensional), there will be additional storage and query overhead. Enabling detailed TiKV I/O dimensions further increases the amount of data reported and the storage overhead.
 
 **3. What is the status of this feature?**
 
@@ -209,16 +263,26 @@ The Y-axis of the Top SQL chart represents the resource consumption under the cu
 - When `Order By CPU` is selected, the Y-axis represents CPU time.
 - When `Order By Network` is selected, the Y-axis represents network bytes.
 - When `Order By Logical IO` is selected, the Y-axis represents logical IO bytes.
+- When `Order By Logical Read` is selected, the Y-axis represents logical read bytes.
+- When `Order By Logical Write` is selected, the Y-axis represents logical write bytes.
+- When `Order By Read IOPS` is selected, the Y-axis represents the number of RocksDB block reads triggered by foreground requests.
 
 **7. Does Top SQL collect running (unfinished) SQL statements?**
 
 Yes. After you enable Top SQL, TiDB Dashboard collects resource consumption for all running SQL statements, including unfinished ones.
 
-**8. Why is there no new data for `Order By Network`, `Order By Logical IO`, or `By Region`?**
+**8. Why is there no new data for sort dimensions other than CPU or for `By Region` on TiKV nodes?**
 
-These views depend on TiKV Network IO collection (multi-dimensional). You can check the following items:
+TiDB nodes also support `Order By Network` and do not depend on TiKV Network IO collection. For TiKV nodes, new data in these views depends on TiKV Network IO collection (multi-dimensional). You can check the following items:
 
 - You have selected a TiKV node.
 - The **Enable TiKV Network IO collection (multi-dimensional)** switch in the Top SQL settings panel is enabled.
+<<<<<<< HEAD
 - The relevant TiKV nodes in the cluster have all successfully enabled this configuration. If only some nodes enable this configuration, the Top SQL page prompts that new data might be incomplete.
 - For newly added TiKV nodes, you need to manually enable the **Enable TiKV Network IO collection (multi-dimensional)** switch in the Top SQL settings panel and save the changes again. To make this setting automatically enabled for newly added nodes, also enable `resource-metering.enable-network-io-collection` in the TiKV default configuration of TiUP.
+=======
+- The relevant TiKV nodes in the cluster have all successfully enabled this configuration. If only some nodes enable this configuration, the Top SQL page displays a warning that new data might be incomplete.
+- To view `Order By Logical Read`, `Order By Logical Write`, and `Order By Read IOPS`, make sure that **Enable detailed TiKV IO dimensions** is enabled and that all TiKV nodes support and enable `resource-metering.enable-detailed-io-collection`.
+- If you have added TiKV nodes, turn on **Enable TiKV Network IO collection (multi-dimensional)** for all nodes in the Top SQL settings panel. If you need detailed I/O dimensions, also turn **Enable detailed TiKV IO dimensions** back on. Save the settings to apply them to all TiKV nodes.
+- To enable network I/O collection automatically on future TiKV nodes, run `tiup cluster edit-config <cluster-name>` and set `resource-metering.enable-network-io-collection` to `true` under `server_configs.tikv`. Set `resource-metering.enable-detailed-io-collection` to `true` only if you also need detailed I/O dimensions.
+>>>>>>> ae78c0f7d3 (topsql: document detailed TiKV I/O dimensions (#23532))
