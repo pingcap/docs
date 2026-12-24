@@ -9,13 +9,13 @@ summary: TiDB Cloud のリリースノート、カーネルのバージョン管
 
 TiDB Cloud には、[クラウドプラットフォームリリース](#cloud-platform-release-notes) と [データベースカーネルリリース](#database-kernel-release-notes) の 2種類のリリースがあります。これらは独立したリリースサイクルに従い、別々に文書化されています。
 
-## クラウドプラットフォームリリースノート
+## クラウドプラットフォームリリースノート {#cloud-platform-release-notes}
 
 クラウドプラットフォームリリースには、TiDB Cloud のコンソール、API、コントロールプレーンが含まれ、すべての TiDB Cloud プランにわたる新しいプラン機能、UI の変更、統合、運用上の改善が含まれます。
 
 - [TiDB Cloud Release Notes](/tidb-cloud/releases/tidb-cloud-release-notes.md)
 
-## データベースカーネルリリースノート
+## データベースカーネルリリースノート {#database-kernel-release-notes}
 
 データベースカーネルは、SQL クエリを処理し、データを管理するコアエンジンです。TiDB Cloud プランに応じて、ご利用のリソースは異なるカーネルで実行され、それぞれ独自のリリースサイクルを持ちます。
 

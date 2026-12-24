@@ -223,7 +223,7 @@ TiDB Cloud Dedicated はTiDB がサポートするほぼすべてのワークロ
 | `validate_password.special_char_count`    | 制限なし             |
 | `wait_timeout`                            | 制限なし             |
 
-[^1]: この機能は[セキュリティ強化モード（SEM）](/system-variables.md#tidb_enable_enhanced_security)では利用できません。
+[^1]: この機能は [セキュリティ強化モード（SEM）](/system-variables.md#tidb_enable_enhanced_security) では利用できません。
 
 [^2]: DrainerとPump はTiDB Cloudではサポートされていません。
 
