@@ -1516,6 +1516,32 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 - This variable is used to set the scan index concurrency of executing the [`ADMIN CHECKSUM TABLE`](/sql-statements/sql-statement-admin-checksum-table.md) statement.
 - When the variable is set to a larger value, the execution performance of other queries is affected.
 
+### tidb_cloud_storage_allowed_endpoints <span class="version-mark">New in v8.5.9 and v9.0.0</span> {#tidb_cloud_storage_allowed_endpoints}
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: String
+- Default value: `''` (empty string) on new clusters
+- This variable specifies additional cloud storage hosts that [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and remote [`LOAD DATA`](/sql-statements/sql-statement-load-data.md) can access through the `endpoint` URI parameter. It also applies to the `CLOUD_STORAGE_URI` option in `IMPORT INTO`. Changes take effect for existing sessions.
+- With an empty string, you can use provider defaults and the [built-in exceptions for S3 access to GCS and OSS](/external-storage-uri.md#endpoint-restrictions-for-data-imports). To allow additional hosts, specify a comma-separated list of hostnames, IP addresses, or wildcard domains. Omit the scheme, port, and path.
+    - TiDB matches hostnames case-insensitively and ignores the port. For example, `db-tc` allows `http://db-tc:9000` but does not match `db-tc.default.svc.cluster.local`.
+    - `*.example.com` matches subdomains at any depth and excludes `example.com` itself. The suffix after `*.` must contain at least one dot.
+    - `*` alone or anywhere in the list allows all valid hosts, including private IP addresses. TiDB still validates every list entry and endpoint URL.
+- When [Security Enhanced Mode (SEM)](#tidb_enable_enhanced_security) is enabled, you need the `RESTRICTED_VARIABLES_ADMIN` privilege to view or change this variable.
+
+The following example allows a Kubernetes Service named `db-tc`, a storage host, and all subdomains of `internal.example`.
+
+```sql
+SET GLOBAL tidb_cloud_storage_allowed_endpoints = 'db-tc,storage.example.com,*.internal.example';
+```
+
+> **Warning:**
+>
+> During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access.
+>
+> TiDB does not migrate the SEM v2 `cloud_storage_domains` setting. If you used this setting, add the required hosts to `tidb_cloud_storage_allowed_endpoints` before resuming imports.
+
 ### tidb_committer_concurrency <span class="version-mark">New in v6.1.0</span>
 
 - Scope: GLOBAL

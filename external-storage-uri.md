@@ -13,6 +13,27 @@ The basic format of the URI is as follows:
 [scheme]://[host]/[path]?[parameters]
 ```
 
+## Endpoint restrictions for data imports
+
+Starting from TiDB v8.5.9 and v9.0.0, TiDB checks each `endpoint` parameter in remote source URIs for [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and [`LOAD DATA`](/sql-statements/sql-statement-load-data.md). The same check applies to the URI you specify in `WITH CLOUD_STORAGE_URI` for Global Sort. These checks apply whether or not Security Enhanced Mode (SEM) is enabled.
+
+To use the default endpoint of a storage provider, omit `endpoint` or leave it empty. If you specify an endpoint, use an HTTP or HTTPS URL without embedded credentials. The host must be allowed by [`tidb_cloud_storage_allowed_endpoints`](/system-variables.md#tidb_cloud_storage_allowed_endpoints) or match one of the built-in exceptions below.
+
+When you use the S3 client to access Google Cloud Storage (GCS) or Alibaba Cloud Object Storage Service (OSS), TiDB always allows `storage.googleapis.com`, `oss-<region>.aliyuncs.com`, and `<region>.oss.aliyuncs.com`, including hosts prefixed with a bucket name. These exceptions do not apply to native SDKs. For example, setting `provider=oss-sdk`, `provider=ks3-sdk`, or `provider=tos-sdk` selects a native SDK even in an `s3://` URI.
+
+The following examples show how TiDB checks endpoints when `tidb_cloud_storage_allowed_endpoints` is empty.
+
+| Storage URI | Result |
+| --- | --- |
+| `s3://bucket/data.csv` | Allowed. The S3 client uses the default Amazon S3 endpoint. |
+| `s3://bucket/data.csv?endpoint=https://s3.amazonaws.com` | Rejected. Omit `endpoint` to use the default Amazon S3 endpoint. |
+| `s3://bucket/data.csv?endpoint=https://oss-cn-hangzhou.aliyuncs.com` | Allowed. The S3 client accesses OSS. |
+| `s3://bucket/data.csv?provider=oss-sdk&endpoint=https://oss-cn-hangzhou.aliyuncs.com` | Rejected. Omit `endpoint` to let the native OSS SDK discover the bucket region, or allow the host explicitly. |
+
+For Kingsoft Cloud Object Storage (KS3), the SDK cannot determine the endpoint from the region alone. You must specify a non-empty `endpoint` in `ks3://` URIs and in `s3://` URIs that use `provider=ks3-sdk`. This requirement also applies to BR.
+
+For Azure Blob Storage, if you omit `endpoint` or leave it empty, TiDB checks that each non-empty `account-name` value consists of 3 to 24 lowercase ASCII letters or digits.
+
 ## Amazon S3 URI format
 
 <CustomContent platform="tidb">
