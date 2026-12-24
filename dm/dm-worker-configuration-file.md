@@ -18,6 +18,10 @@ name = "worker1"
 # Log configuration.
 log-level = "info"
 log-file = "dm-worker.log"
+<<<<<<< HEAD
+=======
+redact-info-log = true  # New in v8.5.9 and v9.0.0
+>>>>>>> 11a092e7ca (docs: enable log redaction by default from v8.5.9 (#24669))
 
 # DM-worker listen address.
 worker-addr = ":8262"
@@ -52,6 +56,16 @@ cert-allowed-cn = ["dm"]
 
 - Specifies the log file directory. If this parameter is not specified, the logs are printed onto the standard output.
 
+<<<<<<< HEAD
+=======
+#### `redact-info-log` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+
+- Controls whether to enable log redaction. When this configuration item is set to `true`, DM-worker replaces sensitive information in logs, including detailed query arguments, with `?`. For more information, see [Log redaction in DM-worker side](/log-redaction.md#log-redaction-in-dm-worker-side).
+- Default value: `true`
+- Value options: `false`, `true`
+- You can also set this item with the `--redact-info-log` command-line flag. An explicit command-line value overrides the configuration file. To disable log redaction, set this item to `false` or pass `--redact-info-log=false`.
+
+>>>>>>> 11a092e7ca (docs: enable log redaction by default from v8.5.9 (#24669))
 #### `worker-addr`
 
 - Specifies the address of DM-worker which provides services. You can omit the IP address and specify the port number only, such as `":8262"`.
