@@ -443,7 +443,7 @@ SET GLOBAL tidb_gc_life_time = '10m';
 |  `-c` or `--compress` |  Compresses the CSV and SQL data and table structure files exported by Dumpling. It supports the following compression algorithms: `gzip`, `snappy`, and `zstd`. This option does not apply to Parquet files.  | "" |
 | `--parquet-compress` | The compression algorithm for Parquet files. It supports `no-compression`, `snappy`, `gzip`, and `zstd`. | "snappy" |
 | `--parquet-page-size` | The target data page size for Parquet files. Specify a unit, such as `128B`, `64KiB`, `32MiB`, or `1.5GiB`. | `1MiB` |
-| `--parquet-row-group-size` | The row-group flush threshold, measured in accounted in-memory bytes. Specify a unit, such as `128B`, `64KiB`, `32MiB`, or `1.5GiB`. | `120MiB` |
+| `--parquet-row-group-size` | The row-group flush threshold. When the tracked memory usage (in bytes) of buffered data in a row group reaches or exceeds this threshold, Dumpling writes the buffered data to the Parquet file. Specify a unit, such as `128B`, `64KiB`, `32MiB`, or `1.5GiB`. | `120MiB` |
 
 ## Output filename template
 
