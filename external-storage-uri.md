@@ -29,7 +29,7 @@ The following examples show how TiDB checks endpoints when `tidb_cloud_storage_a
 | `s3://bucket/data.csv?endpoint=https://s3.amazonaws.com` | Rejected. Omit `endpoint` to use the default Amazon S3 endpoint. |
 | `s3://bucket/data.csv?endpoint=https://oss-cn-hangzhou.aliyuncs.com` | Allowed. The S3 client accesses OSS. |
 
-For Azure Blob Storage, if you omit `endpoint` or leave it empty, TiDB checks that each non-empty `account-name` value consists of 3 to 24 lowercase ASCII letters or digits.
+For Azure Blob Storage, if you omit `endpoint` or leave it empty, TiDB checks that each non-empty `account-name` value consists of 3 to 24 lowercase ASCII letters or digits. For more information, see [Azure storage account naming rules](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview#storage-account-name).
 
 ## Amazon S3 URI format
 
