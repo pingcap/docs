@@ -437,7 +437,7 @@ TiDB v8.5.0 のパフォーマンスについて知るには、 TiDB Cloud Dedic
 
 ### 当社のDBAによるMySQLとTiDBのパフォーマンステストの結果、スタンドアロンのTiDBのパフォーマンスはMySQLほど良くないことが分かった {#the-performance-test-of-mysql-and-tidb-by-our-dba-shows-that-the-performance-of-a-standalone-tidb-is-not-as-good-as-mysql}
 
-この回答は、TiDB Cloud Starter ではなく、TiDB Self-Managed クラスターに適用されます。
+この回答は TiDB Self-Managed クラスターを対象としており、TiDB Cloud Starter には当てはまりません。
 
 TiDBは、MySQLスタンドアロンのキャパシティが限られているためシャーディングが使用されるシナリオ、および強力な一貫性と完全な分散トランザクションが必要とされるシナリオ向けに設計されています。TiDBの利点の1つは、並列処理を実行するためにコンピューティング処理をストレージノードにプッシュダウンできることです。
 
