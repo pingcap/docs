@@ -2280,7 +2280,7 @@ Configuration items related to [encryption at rest](/encryption-at-rest.md) (TDE
 
 ## import
 
-Configuration items used to configure the behavior of TiDB Lightning import, BR restore, and DDL data ingest.
+Configuration items used to control how TiKV handles TiDB Lightning imports, BR restores, and DDL data ingestion.
 
 ### `num-threads`
 
@@ -2305,8 +2305,8 @@ Configuration items used to configure the behavior of TiDB Lightning import, BR 
 
 ### `use-direct-io-for-ingest` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-+ Controls whether TiKV uses direct I/O during DDL data ingest. When enabled, TiKV bypasses the operating system page cache when writing SST files and verifying file integrity. Other import and restore operations are not affected by this configuration item. For example, when performing fast index creation on a large table, extensive reads and writes of SST files might occupy the operating system page cache and cause frequently accessed data to be evicted from the cache. Subsequent queries might need to read this data again from disk, increasing query latency. Enabling this configuration item helps reduce this impact.
-+ Before enabling it, make sure that the file system where the TiKV data directory resides supports direct I/O (`O_DIRECT` on Linux). Otherwise, SST file writes during DDL data ingest will fail.
++ Controls whether TiKV uses direct I/O during DDL data ingestion. When it is enabled, TiKV bypasses the operating system page cache when writing SST files and verifying their integrity. This setting does not affect other import or restore operations. For example, during accelerated index creation on a large table, reading and writing large amounts of SST data can evict frequently accessed data from the operating system page cache. Subsequent queries might need to read this data again from disk, increasing query latency. Enabling direct I/O helps reduce this impact.
++ Before enabling this configuration item, make sure that the file system where the TiKV data directory resides supports direct I/O (`O_DIRECT` on Linux), or TiKV will fail to write SST files during DDL data ingestion.
 + After modifying this configuration item, you need to restart TiKV for the change to take effect.
 + Default value: `false`
 
@@ -2379,14 +2379,14 @@ Configures the behavior of TiKV automatic compaction.
 
 ### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
-+ When this threshold is greater than `0` and the estimated reclaimable space of a single Region reaches this threshold, TiKV marks the Region as a candidate for automatic compaction even if the number and ratio of redundant MVCC versions or RocksDB tombstones have not reached their corresponding thresholds.
-+ When TiKV executes automatic compaction on such Regions, it forcibly compacts the bottommost files in RocksDB even if [`bottommost-level-force`](#bottommost-level-force-从-v757v854-和-v900-版本开始引入) is `false`.
-+ When set to `"0"`, TiKV no longer marks Regions as candidates based on this threshold, nor does it force bottommost compaction because of this threshold. Other automatic compaction conditions still take effect, and the estimated reclaimable space still affects the priority of candidate Regions.
++ When this threshold is greater than `0` and the estimated reclaimable space in a Region reaches it, TiKV marks the Region as a candidate for automatic compaction even if both the count and the percentage of redundant MVCC rows or RocksDB tombstones are below their respective thresholds.
++ During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-v854-and-v900) is `false`.
++ If you set this threshold to `"0"`, TiKV no longer uses it to select candidates or force compaction of the bottommost level. Other criteria for automatic compaction still apply, and TiKV still uses the estimated reclaimable space to prioritize candidate Regions.
 + Default value: `"384MiB"`, which is 1.5 times the default value of `coprocessor.region-split-size`. Modifying `coprocessor.region-split-size` does not automatically adjust this threshold.
 
 ### `bottommost-level-force` <span class="version-mark">New in v7.5.7, v8.5.4, and v9.0.0</span>
 
-+ Controls whether to force compaction on the bottommost files in RocksDB. Even if this configuration item is `false`, if `redundant-bytes-threshold` is greater than `0` and the estimated reclaimable space of a Region reaches this threshold, TiKV still forcibly compacts the bottommost files during automatic compaction.
++ Controls whether to force compaction on the bottommost files in RocksDB. Even when this configuration item is `false`, TiKV still forces compaction of the bottommost level during automatic compaction if `redundant-bytes-threshold` is greater than `0` and the estimated reclaimable space in the Region reaches that threshold.
 + Default value: `false`
 
 ### `mvcc-read-aware-enabled` <span class="version-mark">New in v8.5.6 and v9.0.0</span>
