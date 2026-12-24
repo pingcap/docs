@@ -160,7 +160,7 @@
     - [Data Pipeline FAQ](/tidb-cloud/data-pipeline-lake-faq.md)
 - セキュリティ
   - [セキュリティ概要](/tidb-cloud/security-overview.md)
-  - [共有責任](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
+  - [責任共有](/tidb-cloud/byoc/byoc-shared-responsibilities.md)
   - ID アクセス制御
     - [パスワード認証](/tidb-cloud/tidb-cloud-password-authentication.md)
     - [標準 SSO 認証](/tidb-cloud/tidb-cloud-sso-authentication.md)
