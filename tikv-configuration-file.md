@@ -2302,7 +2302,7 @@ Configuration items used to control how TiKV handles TiDB Lightning imports, BR 
 >
 > In versions earlier than v6.5.0, point-in-time recovery (PITR) only supports restoring data by downloading backup files to a local directory.
 
-### `use-direct-io-for-ingest` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+### `use-direct-io-for-ingest` <span class="version-mark">New in v8.5.9</span>
 
 + Controls whether TiKV uses direct I/O during DDL data ingestion. When it is enabled, TiKV bypasses the operating system page cache when writing SST files and verifying their integrity. This setting does not affect other import or restore operations. For example, during accelerated index creation on a large table, reading and writing large amounts of SST data can evict frequently accessed data from the operating system page cache. Subsequent queries might need to read this data again from disk, increasing query latency. Enabling direct I/O helps reduce this impact.
 + Before enabling this configuration item, make sure that the file system where the TiKV data directory resides supports direct I/O (`O_DIRECT` on Linux), or TiKV will fail to write SST files during DDL data ingestion.
@@ -2376,7 +2376,7 @@ Configures the behavior of TiKV automatic compaction.
 + Minimum value: `0`
 + Maximum value: `100`
 
-### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9</span>
 
 + When this threshold is greater than `0` and the estimated reclaimable space in a Region reaches it, TiKV marks the Region as a candidate for automatic compaction even if both the count and the percentage of redundant MVCC rows or RocksDB tombstones are below their respective thresholds.
 + During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-and-v854) is `false`.
