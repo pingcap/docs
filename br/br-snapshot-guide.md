@@ -145,6 +145,32 @@ tiup br restore full \
 --storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
 ```
 
+**Restore to different database or table names (experimental feature)**
+
+Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to modify the target database or table names during restore. Because `--rename` does not support restoring system tables at the same time, and system table restore is enabled by default, you must also set `--with-sys-table=false` to skip system table restore.
+
+```shell
+tiup br restore full \
+--pd "${PD_IP}:2379" \
+--with-sys-table=false \
+--filter 'test.*' \
+--rename 'test:test_restore' \
+--storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
+```
+
+You can also restore only one table and rename it. For example, restore `test.usertable` as `test.usertable_restore`:
+
+```shell
+tiup br restore full \
+--pd "${PD_IP}:2379" \
+--with-sys-table=false \
+--filter 'test.usertable' \
+--rename 'test.usertable:test.usertable_restore' \
+--storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
+```
+
+You can specify multiple `--rename` rules, and table-level rules take precedence over database-level rules. This feature is currently an experimental feature and is not recommended for use in the production environment. For more information, including precautions, see [Restore to different database or table names](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name).
+
 ### Restore tables in the `mysql` schema
 
 - Starting from BR v5.1.0, when you back up snapshots, BR automatically backs up the **system tables** in the `mysql` schema, but does not restore these system tables by default.
