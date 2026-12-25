@@ -5,7 +5,7 @@ summary: An overview of the usage of ALTER TABLE ... MASKING POLICY for the TiDB
 
 # ALTER TABLE ... MASKING POLICY <span class="version-mark">New in v8.5.9</span>
 
-Use `ALTER TABLE` to add, modify, enable, disable, or drop a [masking policy](/masking-policy.md) on a table.
+Use `ALTER TABLE` to add, modify, enable, disable, or drop a [masking policy](/column-masking-policy.md) on a table.
 
 ## Synopsis
 
@@ -40,7 +40,7 @@ Each operation requires `ALTER` on the target table and the corresponding global
 
 `ADD MASKING POLICY` follows the same [rules for policy names, target columns, expressions, and defaults](/sql-statements/sql-statement-create-masking-policy.md#options-and-behavior) as `CREATE MASKING POLICY`. For `OR REPLACE` or `IF NOT EXISTS`, use [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md).
 
-For the scope of each restriction, see [Restrict operations that read protected columns](/masking-policy.md#restrict-operations-that-read-protected-columns).
+For the scope of each restriction, see [Restrict operations that read protected columns](/column-masking-policy.md#restrict-operations-that-read-protected-columns).
 
 ## Examples
 

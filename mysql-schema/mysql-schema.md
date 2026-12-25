@@ -27,7 +27,7 @@ These system tables contain grant information about user accounts and their priv
 
 ## Masking policy system table
 
-* `tidb_masking_policy`: the definitions and column bindings of [masking policies](/masking-policy.md), including masking expressions, operation restrictions, and policy status
+* `tidb_masking_policy`: the definitions and column bindings of [masking policies](/column-masking-policy.md), including masking expressions, operation restrictions, and policy status
 
 ## Cluster status system tables
 

@@ -31,7 +31,7 @@ Create Table: CREATE TABLE `t1` (
 
 ## Masking policy annotations
 
-Starting from TiDB v8.5.9, `SHOW CREATE TABLE` includes a SQL comment on each column with a [masking policy](/masking-policy.md). The comment shows the policy name and status, such as ``/* MASKING POLICY `mask_phone` ENABLED */``. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies.
+Starting from TiDB v8.5.9, `SHOW CREATE TABLE` includes a SQL comment on each column with a [masking policy](/column-masking-policy.md). The comment shows the policy name and status, such as ``/* MASKING POLICY `mask_phone` ENABLED */``. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies.
 
 Use [`SHOW MASKING POLICIES`](/sql-statements/sql-statement-show-masking-policies.md) to inspect the full policy definitions and [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) to recreate them.
 

@@ -5,7 +5,7 @@ summary: Learn how to use TiDB masking functions to replace entire values, prese
 
 # Masking Functions <span class="version-mark">New in v8.5.9</span>
 
-Use masking functions in [masking policies](/masking-policy.md) or call them directly in SQL. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
+Use masking functions in [masking policies](/column-masking-policy.md) or call them directly in SQL. When the argument types are valid for the function, a `NULL` argument produces `NULL`.
 
 > **Note:**
 >
@@ -48,7 +48,7 @@ The result is `138****5678`.
 
 ## `MASK_NULL()`
 
-`MASK_NULL(value)` returns SQL `NULL`. It accepts any [column type supported by masking policies](/masking-policy.md#query-behavior-and-limitations), including ordinary integers.
+`MASK_NULL(value)` returns SQL `NULL`. It accepts any [column type supported by masking policies](/column-masking-policy.md#query-behavior-and-limitations), including ordinary integers.
 
 ```sql
 SELECT MASK_NULL(12345);
@@ -77,5 +77,5 @@ The result is `1990-01-01`.
 
 ## See also
 
-- [Masking Policies](/masking-policy.md)
+- [Masking Policies](/column-masking-policy.md)
 - [CREATE MASKING POLICY](/sql-statements/sql-statement-create-masking-policy.md)
