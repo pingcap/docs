@@ -159,25 +159,59 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Behavior changes
 
-- BR v4.0.8 and earlier versions have a GCS path issue: when the backup address is `gcs://bucket/prefix` (without a trailing `/`), `backupmeta` is written to `gcs://bucket/prefixbackupmeta`, while SST files are located under `gcs://bucket/prefix/`. After this issue was fixed in [BR #647](https://github.com/pingcap/br/pull/647), BR added compatibility logic for old backup paths in [BR #677](https://github.com/pingcap/br/pull/677), falling back to looking up the old path during restore. For more information about the background of this issue, see [BR #675](https://github.com/pingcap/br/issues/675).
+* SQL `RESTORE` no longer looks up the legacy `<prefix>backupmeta` path on GCS [#73047](https://github.com/pingcap/tidb/issues/73047) @[YuJuncen](https://github.com/YuJuncen) <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
-  Starting from v8.5.9, the `RESTORE` SQL statement only looks up `<prefix>/backupmeta` and no longer looks up the old path `<prefix>backupmeta`. Therefore, if the object name in an old backup is `<prefix>backupmeta`, executing the `RESTORE` statement reports `ERROR 8125` because `backupmeta` cannot be found. Here, `<prefix>` refers to the object prefix in the bucket, for example, `prefix` in the preceding address. For the related issue, see [TiDB #73047](https://github.com/pingcap/tidb/issues/73047).
+    BR v4.0.8 and earlier versions have a GCS path issue: when the backup address is `gcs://bucket/prefix` (without a trailing `/`), `backupmeta` is written to `gcs://bucket/prefixbackupmeta`, while SST files are located under `gcs://bucket/prefix/`. After this issue was fixed in [BR #647](https://github.com/pingcap/br/pull/647), BR added compatibility logic for old backup paths in [BR #677](https://github.com/pingcap/br/pull/677), falling back to looking up the old path during restore. For more information about the background of this issue, see [BR #675](https://github.com/pingcap/br/issues/675).
 
-  If you need to restore such old backups, it is recommended to use an earlier BR version that retains this workaround and is compatible with the target TiDB version to complete the restore. Alternatively, you can use a BR version with the preceding GCS path issue fixed to regenerate the backup from the source cluster, and then use the new version to restore it. If only the old backup is available, you can first use a compatible BR to restore it to a compatible TiDB cluster, and then use a BR version with the GCS path issue fixed to back it up again.
+    Starting from v8.5.9, the `RESTORE` SQL statement only looks up `<prefix>/backupmeta` and no longer looks up the old path `<prefix>backupmeta`. Therefore, if the object name in an old backup is `<prefix>backupmeta`, executing the `RESTORE` statement reports `ERROR 8125` because `backupmeta` cannot be found. Here, `<prefix>` refers to the object prefix in the bucket, for example, `prefix` in the preceding address.
 
-- Starting from v8.5.9, TiDB and TiKV use Unicode 17 case mappings for `UPPER()` and `LOWER()`. For some characters, the result can change after the upgrade. For example, `UPPER('ƛ')` now returns `Ƛ`. During a rolling upgrade, expressions evaluated in TiDB and those pushed down to TiKV might return different results for these characters until both components are fully upgraded. [#20340](https://github.com/tikv/tikv/issues/20340) @[YangKeao](https://github.com/YangKeao) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20335 --> <!-- exported-on-2026-12-14 -->
+    If you need to restore such old backups, it is recommended to use an earlier BR version that retains this workaround and is compatible with the target TiDB version to complete the restore. Alternatively, you can use a BR version with the preceding GCS path issue fixed to regenerate the backup from the source cluster, and then use the new version to restore it. If only the old backup is available, you can first use a compatible BR to restore it to a compatible TiDB cluster, and then use a BR version with the GCS path issue fixed to back it up again.
 
-- Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `AUTO` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;`` or ``SET ROLE `auto`;``. For more information, see [Keywords](https://docs.pingcap.com/tidb/v8.5/keywords). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files -->
+* Use Unicode 17 case mappings for `UPPER()` and `LOWER()` [#20340](https://github.com/tikv/tikv/issues/20340) @[YangKeao](https://github.com/YangKeao) <!-- component: tikv --> <!-- pr: https://github.com/tikv/tikv/pull/20335 --> <!-- exported-on-2026-12-14 -->
 
-- Because each `ANALYZE` statement only overwrites the configurations it specifies, a persisted configuration stays in effect until you replace it with another value. Starting from v8.5.9, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, or `SAMPLERATE` to reset a persisted configuration. The current `ANALYZE` operation uses the system default, and the corresponding value is cleared from `mysql.analyze_options`, so subsequent manual and automatic `ANALYZE` operations use the system default again. If the `ANALYZE` configuration persistence feature is disabled (`tidb_persist_analyze_options = OFF`), `DEFAULT` only makes the current operation use the system default. The previously recorded configuration is left unchanged. For more information, see [Reset persisted configurations](https://docs.pingcap.com/tidb/v8.5/statistics#reset-persisted-configurations). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24861/files -->
+    Starting from v8.5.9, TiDB and TiKV use Unicode 17 case mappings for `UPPER()` and `LOWER()`. For some characters, the result can change after the upgrade. For example, `UPPER('ƛ')` now returns `Ƛ`.
+
+    During a rolling upgrade, expressions evaluated in TiDB and those pushed down to TiKV might return different results for these characters until both components are fully upgraded.
+
+* Introduce `AUTO` as a non-reserved keyword [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
+
+    Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `AUTO` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;`` or ``SET ROLE `auto`;``.
+
+    For more information, see [Keywords](https://docs.pingcap.com/tidb/v8.5/keywords).
+
+* Reset persisted `ANALYZE` configurations with `DEFAULT` [#69853](https://github.com/pingcap/tidb/issues/69853) @[mjonss](https://github.com/mjonss) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24861/files --> <!-- pr: https://github.com/pingcap/tidb/pull/71689 -->
+
+    Because each `ANALYZE` statement only overwrites the configurations it specifies, a persisted configuration stays in effect until you replace it with another value.
+
+    Starting from v8.5.9, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, or `SAMPLERATE` to reset a persisted configuration. The current `ANALYZE` operation uses the system default, and the corresponding value is cleared from `mysql.analyze_options`, so subsequent manual and automatic `ANALYZE` operations use the system default again.
+
+    If the `ANALYZE` configuration persistence feature is disabled (`tidb_persist_analyze_options = OFF`), `DEFAULT` only makes the current operation use the system default. The previously recorded configuration is left unchanged.
+
+    For more information, see [Reset persisted configurations](https://docs.pingcap.com/tidb/v8.5/statistics#reset-persisted-configurations).
 
 ### MySQL compatibility
 
-- The index-level `PRE_SPLIT_REGIONS` option, including `AUTO`, is a TiDB extension and is not compatible with MySQL. The index-level option differs from the table-level `PRE_SPLIT_REGIONS` option in `CREATE TABLE`. For more information, see [Region pre-splitting](https://docs.pingcap.com/tidb/v8.5/sql-statement-add-index#region-pre-splitting). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files -->
+* Index-level `PRE_SPLIT_REGIONS` is a TiDB extension to MySQL syntax [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
 
-- The `READ ONLY` option in `ALTER DATABASE` accepts `0`, `1`, and `DEFAULT`, as in MySQL 8.0. However, TiDB also restricts local temporary tables in read-only databases and can reject write statements during `PREPARE`. `EXPLAIN` of restricted writes can also return error `3989`. To bypass database-level read-only restrictions, users must be explicitly granted `RESTRICTED_REPLICA_WRITER_ADMIN`, either directly or through an active role. The `SUPER` privilege alone does not bypass these restrictions. For more information, see [Database-level read-only mode](https://docs.pingcap.com/tidb/v8.5/database-read-only#compatibility-and-limitations). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files -->
+    The index-level `PRE_SPLIT_REGIONS` option, including `AUTO`, is a TiDB extension and is not compatible with MySQL. The index-level option differs from the table-level `PRE_SPLIT_REGIONS` option in `CREATE TABLE`.
 
-- `CREATE MASKING POLICY`, the `ALTER TABLE` masking policy clauses, and `SHOW MASKING POLICIES` are TiDB extensions to MySQL syntax. `SHOW CREATE TABLE` includes a SQL comment on each column with a masking policy. The comment shows the policy name and status. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies. Use policy DDL to recreate them separately. For more information, see [Masking policy annotations](https://docs.pingcap.com/tidb/v8.5/sql-statement-show-create-table#masking-policy-annotations). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files -->
+    For more information, see [Region pre-splitting](https://docs.pingcap.com/tidb/v8.5/sql-statement-add-index#region-pre-splitting).
+
+* Database-level read-only mode restricts local temporary tables [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
+
+    The `READ ONLY` option in `ALTER DATABASE` accepts `0`, `1`, and `DEFAULT`, as in MySQL 8.0. However, TiDB also restricts local temporary tables in read-only databases and can reject write statements during `PREPARE`. `EXPLAIN` of restricted writes can also return error `3989`.
+
+    To bypass database-level read-only restrictions, users must be explicitly granted `RESTRICTED_REPLICA_WRITER_ADMIN`, either directly or through an active role. The `SUPER` privilege alone does not bypass these restrictions.
+
+    For more information, see [Database-level read-only mode](https://docs.pingcap.com/tidb/v8.5/database-read-only#compatibility-and-limitations).
+
+* Masking policy statements are TiDB extensions to MySQL syntax [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
+
+    `CREATE MASKING POLICY`, the `ALTER TABLE` masking policy clauses, and `SHOW MASKING POLICIES` are TiDB extensions to MySQL syntax.
+
+    `SHOW CREATE TABLE` includes a SQL comment on each column with a masking policy. The comment shows the policy name and status. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies. Use policy DDL to recreate them separately.
+
+    For more information, see [Masking policy annotations](https://docs.pingcap.com/tidb/v8.5/sql-statement-show-create-table#masking-policy-annotations).
 
 ### System variables
 
@@ -237,11 +271,33 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Other changes
 
-- All TiDB nodes must support database-level read-only mode before you enable it or restore read-only database metadata. During a snapshot restore, a newly created database inherits the backed-up read-only setting, while an existing database keeps its current setting. PITR also preserves an existing target database read-only setting. If you replay the `CREATE DATABASE` statements exported by Dumpling or returned by `SHOW CREATE DATABASE`, the `/* READ ONLY = 1 */` comment does not enable read-only mode. You must enable read-only mode separately using `ALTER DATABASE ... READ ONLY = 1` if required. For more information, see [Tool compatibility](https://docs.pingcap.com/tidb/v8.5/database-read-only#tool-compatibility). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files -->
+* All TiDB nodes must support database-level read-only mode [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
 
-- BR does not restore masking policies, even if you specify `--with-sys-table`. Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. PITR does not rebuild source-cluster masking policies on the target cluster. Before each backup, save a timestamped copy of policy definitions outside the source cluster. After restore, recreate the policies on the target tables and configure the accounts and roles referenced by the expressions. Verify query results and restricted operations using both exempt and non-exempt accounts. Restore access for sessions subject to masking only after the GC safe point has advanced past the timestamp of the last policy recreation. For TiCDC deployments, configure and verify policies, accounts, and roles on the downstream cluster separately. SQL-based export and validation tools can receive masked values when they run as a non-exempt account. For more information, see [Backup, restore, and replication](https://docs.pingcap.com/tidb/v8.5/column-masking-policy#backup-restore-and-replication). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files -->
+    All TiDB nodes must support database-level read-only mode before you enable it or restore read-only database metadata.
 
-- Before replaying redo logs generated by earlier versions, remove `sink.mysql-config.txn-order-tables` from the replay configuration file. If the logs do not record upstream database and table information, you also need to remove the table routing rules. During replay, the commit order of different transactions within the same table might differ from the upstream. For more information, see [Eventually consistent replication in disaster scenarios](https://docs.pingcap.com/tidb/v8.5/ticdc-sink-to-mysql#eventually-consistent-replication-in-disaster-scenarios). <!-- tw:lilin90; doc-pr: https://github.com/pingcap/docs/pull/24901/files -->
+    During a snapshot restore, a newly created database inherits the backed-up read-only setting, while an existing database keeps its current setting. PITR also preserves an existing target database read-only setting.
+
+    If you replay the `CREATE DATABASE` statements exported by Dumpling or returned by `SHOW CREATE DATABASE`, the `/* READ ONLY = 1 */` comment does not enable read-only mode. You must enable read-only mode separately using `ALTER DATABASE ... READ ONLY = 1` if required.
+
+    For more information, see [Tool compatibility](https://docs.pingcap.com/tidb/v8.5/database-read-only#tool-compatibility).
+
+* BR does not restore masking policies [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) @[bb7133](https://github.com/bb7133) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 --> <!-- pr: https://github.com/pingcap/tidb/pull/73705 -->
+
+    BR does not restore masking policies, even if you specify `--with-sys-table`. Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. PITR does not rebuild source-cluster masking policies on the target cluster.
+
+    Before each backup, save a timestamped copy of policy definitions outside the source cluster.
+
+    After restore, recreate the policies on the target tables and configure the accounts and roles referenced by the expressions. Verify query results and restricted operations using both exempt and non-exempt accounts. Restore access for sessions subject to masking only after the GC safe point has advanced past the timestamp of the last policy recreation.
+
+    For TiCDC deployments, configure and verify policies, accounts, and roles on the downstream cluster separately. SQL-based export and validation tools can receive masked values when they run as a non-exempt account.
+
+    For more information, see [Backup, restore, and replication](https://docs.pingcap.com/tidb/v8.5/column-masking-policy#backup-restore-and-replication).
+
+* Remove `txn-order-tables` when replaying redo logs from earlier versions [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) <!-- tw:lilin90; doc-pr: https://github.com/pingcap/docs/pull/24901/files --> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
+
+    Before replaying redo logs generated by earlier versions, remove `sink.mysql-config.txn-order-tables` from the replay configuration file. If the logs do not record upstream database and table information, you also need to remove the table routing rules. During replay, the commit order of different transactions within the same table might differ from the upstream.
+
+    For more information, see [Eventually consistent replication in disaster scenarios](https://docs.pingcap.com/tidb/v8.5/ticdc-sink-to-mysql#eventually-consistent-replication-in-disaster-scenarios).
 
 ## Improvements
 
