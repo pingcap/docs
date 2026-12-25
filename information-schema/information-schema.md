@@ -38,12 +38,8 @@ Many `INFORMATION_SCHEMA` tables have a corresponding `SHOW` statement. The bene
 | `REFERENTIAL_CONSTRAINTS`                                                               | Provides information on `FOREIGN KEY` constraints. |
 | `ROUTINES`                                                                              | Not implemented by TiDB. Returns zero rows. |
 | [`SCHEMATA`](/information-schema/information-schema-schemata.md)                        | Provides similar information to `SHOW DATABASES`. |
-<<<<<<< HEAD
-| `SCHEMA_PRIVILEGES`                                                                     | Summarizes the database privileges visible to the current user. |
-=======
 | [`SCHEMATA_EXTENSIONS`](/information-schema/information-schema-schemata-extensions.md) | Provides database-level read-only settings. |
-| `SCHEMA_PRIVILEGES`                                                                     | Not implemented by TiDB. Returns zero rows. |
->>>>>>> 63823b7a95 (docs: document database-level read-only mode (#24769))
+| `SCHEMA_PRIVILEGES`                                                                     | Summarizes the database privileges visible to the current user. |
 | `SESSION_STATUS`                                                                        | Not implemented by TiDB. Returns zero rows. |
 | [`SESSION_VARIABLES`](/information-schema/information-schema-session-variables.md)      | Provides similar functionality to the command `SHOW SESSION VARIABLES` |
 | [`STATISTICS`](/information-schema/information-schema-statistics.md)                    | Provides information on table indexes. |
