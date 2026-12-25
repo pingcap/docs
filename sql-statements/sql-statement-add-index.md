@@ -101,13 +101,6 @@ mysql> EXPLAIN SELECT * FROM t1 WHERE c1 = 3;
 2 rows in set (0.00 sec)
 ```
 
-<<<<<<< HEAD
-## Partial indexes
-
-> **Note:**
->
-> Partial indexes are supported starting from v8.5.7 for TiDB Self-Managed and TiDB Cloud Dedicated, and starting from CLOUD.202603.1 for TiDB Cloud Essential and Premium.
-=======
 ## Region pre-splitting
 
 Region pre-splitting divides an index key range into multiple Regions before index backfilling begins. This feature can help distribute index writes across Regions and reduce write hotspots when adding an index to a large table, especially when concurrent DML writes occur during index creation.
@@ -205,8 +198,11 @@ Automatic pre-splitting does not affect index creation if it fails or the statis
 
 To check the outcome, inspect the DDL owner's TiDB server log for `skip auto presplit index region`, `auto presplit index region failed, continue add-index`, or `split table index region finished`. The log entries include the table and index names and, depending on the outcome, a skip reason, an error, or split and scatter counts. These decisions and outcomes are not reported by `SHOW WARNINGS` or [`ADMIN SHOW DDL JOBS`](/sql-statements/sql-statement-admin-show-ddl.md).
 
-## Partial indexes <span class="version-mark">New in v8.5.7 and v9.0.0</span>
->>>>>>> 5bf88c62b0 (sql-statements: document automatic index Region pre-splitting (#24591))
+## Partial indexes
+
+> **Note:**
+>
+> Partial indexes are supported starting from v8.5.7 for TiDB Self-Managed and TiDB Cloud Dedicated, and starting from CLOUD.202603.1 for TiDB Cloud Essential and Premium.
 
 A partial index is an index built on a subset of rows in a table. When adding a partial index, you can specify a conditional expression, also known as a predicate, to define that subset of rows. The index contains entries only for the rows that satisfy the predicate.
 
