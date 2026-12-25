@@ -2625,6 +2625,16 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Default value: `OFF`
 - This variable controls whether to enable the Instance Plan Cache feature. This feature implements instance-level execution plan cache, which allows all sessions within the same TiDB instance to share the execution plan cache, thereby improving memory utilization. Before enabling Instance Plan Cache, it is recommended to disable session-level [Prepared execution plan cache](/sql-prepared-plan-cache.md) and [Non-prepared execution plan cache](/sql-non-prepared-plan-cache.md).
 
+### tidb_enable_on_duplicate_expression_reuse
+
+- Scope: SESSION | GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): Yes
+- Type: Boolean
+- Default value: `OFF`
+- Controls whether TiDB reuses common subexpressions across assignments when building an execution plan for [`INSERT ... ON DUPLICATE KEY UPDATE`](/sql-statements/sql-statement-insert.md#reuse-common-subexpressions).
+- If multiple assignments use the same complex condition, enabling this variable can reduce CPU and memory usage when TiDB rewrites expressions and resolves column indexes. TiDB skips simple expressions and non-deterministic functions such as `RAND()`.
+
 ### tidb_enable_ordered_result_mode
 
 - Scope: SESSION | GLOBAL
