@@ -474,6 +474,8 @@ When a Kafka consumer receives a Canal-JSON message, it first checks the `onlyHa
 
 When a Kafka consumer receives an Open Protocol message, it checks the `ohk` field in the message key. If this field is `true`, the message only contains the handle key of the complete data. Use the same method described above to get the complete data.
 
+For Canal-JSON messages, use `_tidb.commitTs` as `tidb_snapshot`. For Open Protocol messages, use `ts` in the message key as `tidb_snapshot`. To read inserted data or post-update data, query at that transaction timestamp. To read deleted data or pre-update data, query at the timestamp minus 1 (`commitTs - 1` or `ts - 1`).
+
 > **Warning:**
 >
 > When the Kafka consumer processes data and queries TiDB, the data might have been deleted by GC. You need to [modify the GC Lifetime of the TiDB cluster](/system-variables.md#tidb_gc_life_time-new-in-v50) to a larger value to avoid this situation.
