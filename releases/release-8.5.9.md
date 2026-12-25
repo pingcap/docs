@@ -31,7 +31,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can enable experimental low-latency mode by setting `performance-mode = "low-latency"` in the changefeed configuration. This mode can reduce checkpoint lag at the cost of higher CPU usage. The actual improvement depends on the workload. The default mode remains `"throughput"`.
 
-    For more information, see [Documentation](link).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-low-latency).
 
 ### SQL
 
@@ -59,11 +59,11 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](/br/br-snapshot-manual.md).
 
-* Introduce a repository storage layout for BR backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
+* Introduce a repository layout for BR snapshot backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
-    Add repository layout (--storage-layout=repo) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
+    Add repository layout (`--storage-layout=repo`) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
 
-    For more information, see [Documentation](link).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/br-snapshot-repository-layout).
 
 * Support querying TiCDC changefeed details in TOML format [#4936](https://github.com/pingcap/ticdc/issues/4936) @[asynccommit](https://github.com/asynccommit) **tw@qiancai** **fd@ginkgoch** <!--2494--> <!-- doc pr: https://github.com/pingcap/docs/pull/24723 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6793 -->
 
@@ -113,7 +113,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     With the [new TiCDC architecture](/ticdc/ticdc-architecture.md), you can include `source.start_ts` alongside `source.commit_ts` in Debezium JSON DML messages to correlate change events with application records. Set `debezium-include-start-ts=true` in the sink URI or set `include-start-ts = true` under `[sink.debezium]` in the changefeed configuration file. This option is disabled by default.
 
-    For more information, see [Documentation](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-debezium/#include-the-transaction-start-tso).
 
 * Support exporting data to Apache Parquet files using Dumpling [#68069](https://github.com/pingcap/tidb/issues/68069) @[D3Hunter](https://github.com/D3Hunter) **tw@qiancai** **fd@alastori** <!--2504--> <!-- doc pr: https://github.com/pingcap/docs/pull/23933 --> <!-- pr: https://github.com/pingcap/tidb/pull/72788 -->
 
