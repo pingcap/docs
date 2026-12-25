@@ -86,6 +86,8 @@ If you do not specify `LOCAL`, the file parameter must be a valid S3 or GCS path
 
 </CustomContent>
 
+Starting from TiDB v8.5.9 and v9.0.0, [endpoint restrictions](/external-storage-uri.md#endpoint-restrictions-for-data-imports) apply to remote `LOAD DATA INFILE` statements. To use the default endpoint of your storage provider, omit `endpoint`. To allow a custom endpoint, add its host to [`tidb_cloud_storage_allowed_endpoints`](/system-variables.md#tidb_cloud_storage_allowed_endpoints). `LOAD DATA LOCAL INFILE` treats the path as a client file name and skips this check.
+
 When the data files are stored on S3 or GCS, you can import individual files or use the wildcard character `*` to match multiple files to be imported. Note that wildcards do not recursively process files in subdirectories. The following are some examples:
 
 - Import a single file: `s3://<bucket-name>/path/to/data/foo.csv`

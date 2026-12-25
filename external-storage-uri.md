@@ -13,6 +13,24 @@ The basic format of the URI is as follows:
 [scheme]://[host]/[path]?[parameters]
 ```
 
+## Endpoint restrictions for data imports
+
+Starting from TiDB v8.5.9 and v9.0.0, TiDB checks each `endpoint` parameter in remote source URIs for [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and [`LOAD DATA`](/sql-statements/sql-statement-load-data.md). The same check applies to the URI you specify in `WITH CLOUD_STORAGE_URI` for Global Sort. These checks apply whether or not Security Enhanced Mode (SEM) is enabled.
+
+To use the default endpoint of a storage provider, omit `endpoint` or leave it empty. If you specify an endpoint, use an HTTP or HTTPS URL without embedded credentials. The host must be allowed by [`tidb_cloud_storage_allowed_endpoints`](/system-variables.md#tidb_cloud_storage_allowed_endpoints) or match one of the built-in exceptions below.
+
+When you use the S3 client to access Google Cloud Storage (GCS) or Alibaba Cloud Object Storage Service (OSS), TiDB always allows `storage.googleapis.com`, `oss-<region>.aliyuncs.com`, and `<region>.oss.aliyuncs.com`, including hosts prefixed with a bucket name.
+
+The following examples show how TiDB checks endpoints when `tidb_cloud_storage_allowed_endpoints` is empty.
+
+| Storage URI | Result |
+| --- | --- |
+| `s3://bucket/data.csv` | Allowed. The S3 client uses the default Amazon S3 endpoint. |
+| `s3://bucket/data.csv?endpoint=https://s3.amazonaws.com` | Rejected. Omit `endpoint` to use the default Amazon S3 endpoint. |
+| `s3://bucket/data.csv?endpoint=https://oss-cn-hangzhou.aliyuncs.com` | Allowed. The S3 client accesses OSS. |
+
+For Azure Blob Storage, if you omit `endpoint` or leave it empty, TiDB checks that each non-empty `account-name` value consists of 3 to 24 lowercase ASCII letters or digits. For more information, see [Azure storage account naming rules](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview#storage-account-name).
+
 ## Amazon S3 URI format
 
 <CustomContent platform="tidb">

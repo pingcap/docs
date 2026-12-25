@@ -35,6 +35,7 @@ The `IMPORT INTO` statement lets you import data to TiDB via the [Physical Impor
 
 ### `IMPORT INTO ... FROM FILE` restrictions
 
+- Starting from TiDB v8.5.9 and v9.0.0, [endpoint restrictions](/external-storage-uri.md#endpoint-restrictions-for-data-imports) apply to both the cloud storage source URI and the `CLOUD_STORAGE_URI` option for Global Sort. To use the default endpoint of your storage provider, omit `endpoint`. To allow a custom endpoint, add its host to [`tidb_cloud_storage_allowed_endpoints`](/system-variables.md#tidb_cloud_storage_allowed_endpoints).
 - For TiDB Self-Managed, each `IMPORT INTO` task supports importing data within 10 TiB. If you enable the [Global Sort](/tidb-global-sort.md) feature, each `IMPORT INTO` task supports importing data within 40 TiB.
 - For [TiDB Cloud Dedicated](https://docs.pingcap.com/tidbcloud/select-cluster-tier#tidb-cloud-dedicated), if your data to be imported exceeds 500 GiB, it is recommended to use TiDB nodes with at least 16 cores and enable the [Global Sort](/tidb-global-sort.md) feature, then each `IMPORT INTO` task supports importing data within 40 TiB. If your data to be imported is within 500 GiB or if the cores of your TiDB nodes are less than 16, it is not recommended to enable the [Global Sort](/tidb-global-sort.md) feature.
 - The execution of `IMPORT INTO ... FROM FILE` blocks the current connection until the import is completed. To execute the statement asynchronously, you can add the `DETACHED` option.
