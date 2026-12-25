@@ -265,9 +265,17 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### System tables
 
-- Adds `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` to check which databases have database-level read-only mode enabled. The table lists only databases visible to the current user. The `OPTIONS` column contains `READ ONLY=1` if the database is read-only, or an empty string if the database is writable. For more information, see [SCHEMATA_EXTENSIONS](https://docs.pingcap.com/tidb/v8.5/information-schema-schemata-extensions). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files -->
+* Add `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
 
-- Adds `mysql.tidb_masking_policy` to store the definitions and column bindings of masking policies, including masking expressions, operation restrictions, and policy status. The records reference table and column IDs, which can change during restore. Directly copying rows from this table does not preserve the bindings. For more information, see [Masking policy system table](https://docs.pingcap.com/tidb/v8.5/mysql-schema#masking-policy-system-table). <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files -->
+    Adds `INFORMATION_SCHEMA.SCHEMATA_EXTENSIONS` to check which databases have database-level read-only mode enabled. The table lists only databases visible to the current user. The `OPTIONS` column contains `READ ONLY=1` if the database is read-only, or an empty string if the database is writable.
+
+    For more information, see [SCHEMATA_EXTENSIONS](https://docs.pingcap.com/tidb/v8.5/information-schema-schemata-extensions).
+
+* Add `mysql.tidb_masking_policy` [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
+
+    Adds `mysql.tidb_masking_policy` to store the definitions and column bindings of masking policies, including masking expressions, operation restrictions, and policy status. The records reference table and column IDs, which can change during restore. Directly copying rows from this table does not preserve the bindings.
+
+    For more information, see [Masking policy system table](https://docs.pingcap.com/tidb/v8.5/mysql-schema#masking-policy-system-table).
 
 ### Other changes
 
