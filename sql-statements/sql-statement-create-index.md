@@ -128,13 +128,13 @@ You can specify the split parameters yourself or let TiDB derive split boundarie
 
 ### Custom Region pre-splitting
 
-<span class="version-mark">Supported in CLOUD.202510.1 and later for TiDB Cloud Premium, and in CLOUD.202603.1 and later for TiDB Cloud Essential</span>
+<span class="version-mark">New in v8.5.9 and v9.0.0 for TiDB Self-Managed and TiDB Cloud Dedicated</span>
 
 For custom Region pre-splitting with `PRE_SPLIT_REGIONS`, see [Custom Region pre-splitting](/sql-statements/sql-statement-add-index.md#custom-region-pre-splitting).
 
 ## Automatic Region pre-splitting
 
-<span class="version-mark">New in v8.5.9 and v9.0.0 for TiDB Self-Managed and TiDB Cloud Dedicated, and in CLOUD.202609.1 for TiDB Cloud Essential and Premium</span>
+<span class="version-mark">New in v8.5.9 and v9.0.0 for TiDB Self-Managed and TiDB Cloud Dedicated</span>
 
 When adding an index with `ALTER TABLE ... ADD INDEX`, `ALTER TABLE ... ADD PRIMARY KEY`, or [`CREATE INDEX`](/sql-statements/sql-statement-create-index.md), you can specify the `PRE_SPLIT_REGIONS [=] AUTO` option to let TiDB derive Region split boundaries from existing column statistics. The equals sign (`=`) is optional.
 
