@@ -12,19 +12,25 @@ This statement changes an existing user inside the TiDB privilege system. In the
 
 ```ebnf+diagram
 AlterUserStmt ::=
-    'ALTER' 'USER' IfExists (UserSpecList RequireClauseOpt ConnectionOptions PasswordOption LockOption AttributeOption | 'USER' '(' ')' 'IDENTIFIED' 'BY' AuthString) ResourceGroupNameOption
+    'ALTER' 'USER' IfExists (UserSpecList RequireClauseOpt ConnectionOptions PasswordOption LockOption AttributeOption ResourceGroupNameOption | 'USER' '(' ')' ( 'IDENTIFIED' 'BY' AuthString RetainCurrentPassword? | 'DISCARD' 'OLD' 'PASSWORD' ))
 
 UserSpecList ::=
     UserSpec ( ',' UserSpec )*
 
 UserSpec ::=
-    Username AuthOption
+    Username ( AuthOption | AuthOptionWithPassword RetainCurrentPassword | 'DISCARD' 'OLD' 'PASSWORD' )
 
 Username ::=
     StringName ('@' StringName | singleAtIdentifier)? | 'CURRENT_USER' OptionalBraces
 
 AuthOption ::=
     ( 'IDENTIFIED' ( 'BY' ( AuthString | 'PASSWORD' HashString ) | 'WITH' StringName ( 'BY' AuthString | 'AS' HashString )? ) )?
+
+AuthOptionWithPassword ::=
+    'IDENTIFIED' ( 'BY' AuthString | 'WITH' StringName 'BY' AuthString )
+
+RetainCurrentPassword ::=
+    'RETAIN' 'CURRENT' 'PASSWORD'
 
 ConnectionOptions ::=
     ( 'WITH' 'MAX_USER_CONNECTIONS' N )?
@@ -41,6 +47,22 @@ RequireClauseOpt ::= ('REQUIRE' ('NONE' | 'SSL' | 'X509' | RequireListElement ('
 
 RequireListElement ::= 'ISSUER' Issuer | 'SUBJECT' Subject | 'CIPHER' Cipher | 'SAN' SAN | 'TOKEN_ISSUER' TokenIssuer
 ```
+
+### Dual passwords
+
+Dual passwords let applications switch to a new password while the old password remains valid. Use `RETAIN CURRENT PASSWORD` when setting a new password to keep the current password as a secondary password. After all applications have switched to the new password, use `DISCARD OLD PASSWORD` to remove the secondary password. If a secondary password already exists, `RETAIN CURRENT PASSWORD` replaces it with the current primary password.
+
+To use `RETAIN CURRENT PASSWORD`:
+
+- Specify the new password in cleartext using `IDENTIFIED BY` or `IDENTIFIED WITH ... BY`. Both the current primary password and the new password must be non-empty.
+- The account must use `mysql_native_password`, `caching_sha2_password`, or `tidb_sm3_password`. You cannot change the authentication plugin in the same statement.
+
+Changing an account's authentication plugin removes its secondary password. Before changing the plugin, make sure applications no longer rely on the secondary password for new connections.
+
+The privileges required to retain or discard a secondary password depend on whose account you modify:
+
+- For your own account, you need at least one of these privileges: `APPLICATION_PASSWORD_ADMIN`, `CREATE USER`, or `UPDATE` on `mysql.user`.
+- For another account, you need `CREATE USER` or `UPDATE` on `mysql.user`. `APPLICATION_PASSWORD_ADMIN` alone is insufficient.
 
 ## Examples
 
@@ -73,6 +95,26 @@ mysql> SHOW CREATE USER 'newuser';
 +----------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 1 row in set (0.00 sec)
 ```
+
+Retain the current password for `newuser` as a secondary password while setting a new password:
+
+```sql
+ALTER USER 'newuser' IDENTIFIED BY 'newnewpassword-2' RETAIN CURRENT PASSWORD;
+```
+
+Both `newnewpassword` and `newnewpassword-2` can now be used to connect as `newuser`. [`SHOW CREATE USER`](/sql-statements/sql-statement-show-create-user.md) displays only the primary password hash; it does not show the secondary password.
+
+After all applications have switched to `newnewpassword-2`, remove the secondary password:
+
+```sql
+ALTER USER 'newuser' DISCARD OLD PASSWORD;
+```
+
+```
+Query OK, 0 rows affected (0.02 sec)
+```
+
+The old password, `newnewpassword`, can no longer be used for new connections.
 
 Lock the user `newuser`:
 
@@ -222,4 +264,5 @@ SELECT USER, JSON_EXTRACT(User_attributes, "$.resource_group") FROM mysql.user W
 
 * [CREATE USER](/sql-statements/sql-statement-create-user.md)
 * [DROP USER](/sql-statements/sql-statement-drop-user.md)
+* [SET PASSWORD](/sql-statements/sql-statement-set-password.md)
 * [SHOW CREATE USER](/sql-statements/sql-statement-show-create-user.md)
