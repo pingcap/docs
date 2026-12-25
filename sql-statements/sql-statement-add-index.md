@@ -140,7 +140,7 @@ For custom pre-splitting, TiDB calculates split points from the specified Region
 
 When adding an index with `ALTER TABLE ... ADD INDEX`, `ALTER TABLE ... ADD PRIMARY KEY`, or [`CREATE INDEX`](/sql-statements/sql-statement-create-index.md), you can specify the `PRE_SPLIT_REGIONS [=] AUTO` option to let TiDB derive Region split boundaries from existing column statistics. The equals sign (`=`) is optional.
 
-### Prerequisites
+#### Prerequisites
 
 Because automatic pre-splitting relies on existing column statistics to derive split boundaries, make sure the table meets the following requirements before using `PRE_SPLIT_REGIONS AUTO`:
 
@@ -150,7 +150,7 @@ Because automatic pre-splitting relies on existing column statistics to derive s
 
 If the leading index column does not have usable statistics, run [`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md) with `ALL COLUMNS` before adding the index. For more information about how TiDB selects columns for statistics collection and how persisting this selection affects subsequent analysis, see [Requirements and limitations](#requirements-and-limitations).
 
-### Usage examples
+#### Usage examples
 
 To automatically pre-split Regions for index `idx_a` on table `t` based on existing column statistics, execute the following statements:
 
