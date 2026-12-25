@@ -476,6 +476,8 @@ When a Kafka consumer receives an Open Protocol message, it checks the `ohk` fie
 
 For Canal-JSON messages, use `_tidb.commitTs` as `tidb_snapshot`. For Open Protocol messages, use `ts` in the message key as `tidb_snapshot`. To read inserted data or post-update data, query at that transaction timestamp. To read deleted data or pre-update data, query at the timestamp minus 1 (`commitTs - 1` or `ts - 1`).
 
+For these TSO values, make sure that your consumer parses them losslessly and performs the subtraction with exact integer arithmetic. In some languages, these values can exceed the safe integer range of standard JSON number types.
+
 > **Warning:**
 >
 > When the Kafka consumer processes data and queries TiDB, the data might have been deleted by GC. You need to [modify the GC Lifetime of the TiDB cluster](/system-variables.md#tidb_gc_life_time-new-in-v50) to a larger value to avoid this situation.
