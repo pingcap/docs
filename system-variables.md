@@ -1832,6 +1832,22 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - When Global Sort is disabled, only one TiDB node writes to TiKV at a time. In this case, the maximum write bandwidth per TiKV node is `100MiB`.
 - When Global Sort is enabled, all 4 TiDB nodes can write to TiKV simultaneously. In this case, the maximum write bandwidth per TiKV node is `4 * 100MiB = 400MiB`.
 
+### tidb_ddl_reorg_task_concurrency_limit <span class="version-mark">New in v9.0.0</span>
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Integer
+- Default value: `0`
+- Range: `[0, 128]`
+- This variable is available only on TiDB clusters that use the Classic architecture. It raises the cluster-wide limit on concurrent DDL reorganization jobs, including local and distributed index builds. Use [`tidb_ddl_reorg_worker_cnt`](#tidb_ddl_reorg_worker_cnt) to set concurrency within an index build.
+- The default limit ranges from 1 to 10, depending on the CPU resources available to the DDL owner. Only values above the default raise the limit. Set this variable to `0` to restore the default limit.
+- Lowering the limit does not interrupt running jobs. TiDB might retain some resources after you lower the limit.
+
+> **Warning:**
+>
+> Raise this limit only during an offline maintenance window after stopping all application traffic. Too many concurrent local index builds can exhaust the DDL owner's session pool and stall DDL jobs.
+
 ### tidb_ddl_reorg_worker_cnt
 
 > **Note:**
@@ -1973,6 +1989,22 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - This variable controls the execution mode of DML statements.
     - `"standard"` indicates the standard DML execution mode, where TiDB transactions are cached in memory before being committed. This mode is suitable for high-concurrency transaction scenarios with potential conflicts and is the default recommended execution mode.
     - `"bulk"` indicates the pipelined DML execution mode, which is suitable for scenarios where a large amount of data is written, causing excessive memory usage in TiDB. For more information, see [Pipelined DML](/pipelined-dml.md).
+
+### tidb_dxf_task_concurrency_limit <span class="version-mark">New in v9.0.0</span>
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Integer
+- Default value: `0`
+- Range: `[0, 1000]`
+- This variable is available only on TiDB clusters that use the Classic architecture. It raises the cluster-wide limit on concurrent [Distributed eXecution Framework (DXF)](/tidb-distributed-execution-framework.md) tasks. Tasks such as `ADD INDEX` and `IMPORT INTO` share this limit.
+- DXF uses the larger of the configured value and the default limit of 16. Set this variable to `0` to restore the default limit. Lowering the limit does not interrupt running tasks.
+- This variable does not enable DXF or change the DDL reorganization job limit controlled by [`tidb_ddl_reorg_task_concurrency_limit`](#tidb_ddl_reorg_task_concurrency_limit-new-in-v900).
+
+> **Warning:**
+>
+> Raise this limit only during an offline maintenance window after stopping all application traffic. Raising the limit can also start other queued tasks, such as data imports, and increase cluster load.
 
 ### tidb_enable_1pc <span class="version-mark">New in v5.0</span>
 
