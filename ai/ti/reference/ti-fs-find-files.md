@@ -19,7 +19,6 @@ ti fs find-files
   [--file-system-id <string>]
   [--fs-token <string>]
   [--help]
-  [--layer-id <string>]
   [--limit <int32>]
   [--max-size-bytes <int64>]
   [--min-size-bytes <int64>]
@@ -37,7 +36,6 @@ ti fs find-files
 - `--file-system-id <string>`: Select the file system. You can also set `TI_FS_FILE_SYSTEM_ID`.
 - `--fs-token <string>`: Set the file system token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--help`: Display help information.
-- `--layer-id <string>`: Search files and directories within a specific file system layer.
 - `--limit <int32>`: Maximum number of results; 0 uses the service default.
 - `--max-size-bytes <int64>`: Maximum file size in bytes.
 - `--min-size-bytes <int64>`: Minimum file size in bytes.
