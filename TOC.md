@@ -133,6 +133,7 @@
     - Use BR
       - [Use Overview](/br/br-use-overview.md)
       - [Snapshot Backup and Restore Guide](/br/br-snapshot-guide.md)
+      - [Snapshot Backup Repository Layout](/br/br-snapshot-repository-layout.md)
       - [Log Backup and PITR Guide](/br/br-pitr-guide.md)
       - [Compact Log Backup](/br/br-compact-log-backup.md)
       - [Use Cases](/br/backup-and-restore-use-cases.md)
