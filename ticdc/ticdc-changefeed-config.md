@@ -36,6 +36,18 @@ Info: {"upstream_id":7178706266519722477,"namespace":"default","id":"simple-repl
 
 This section introduces the configuration of a replication task.
 
+### `performance-mode` <span class="version-mark">New in v8.5.9</span> {#performance-mode}
+
+- Specifies the performance mode of the changefeed. This option is supported only in the TiCDC new architecture.
+- Default value: `"throughput"`
+- Available values: `"throughput"` and `"low-latency"`.
+    - `"throughput"`: uses the default replication mode.
+    - `"low-latency"`: enables the experimental low-latency mode. For usage limits, expected benefits, and configuration examples, see [TiCDC Low-Latency Mode](/ticdc/ticdc-low-latency.md).
+
+> **Warning:**
+>
+> This feature is experimental and is not recommended for use in the production environment. This feature might be changed or removed without prior notice. If you find a bug, report it by submitting an [issue](https://github.com/pingcap/ticdc/issues) on GitHub.
+
 ### `memory-quota`
 
 - Specifies the memory quota (in bytes) that can be used in the capture server by the sink manager. If the value is exceeded, the overused part will be recycled by the go runtime.
@@ -146,6 +158,13 @@ For more information, see [Event filter rules](/ticdc/ticdc-filter.md#event-filt
 
 - `ignore-update-new-value-expr = "gender = 'male'"` ignores `UPDATE` DMLs whose new value contains `gender = 'male'`
 
+##### `ignore-update-only-columns` <span class="version-mark">New in v8.5.9</span>
+
+- This configuration item is an array of column names and applies only to Kafka downstreams.
+- `ignore-update-only-columns = ["version", "updated_at"]` filters out an `UPDATE` DML event when the event changes only the `version` column, the `updated_at` column, or both. If the event also changes a column that is not in the list, TiCDC sends the event to the downstream.
+- If the changed columns include a primary key or unique key column, TiCDC does not filter out the event, regardless of whether the column is in the list.
+- For non-Kafka downstreams, TiCDC accepts this configuration but does not filter events based on it.
+
 ### scheduler
 
 #### `enable-table-across-nodes`
@@ -160,6 +179,7 @@ For more information, see [Event filter rules](/ticdc/ticdc-filter.md#event-filt
 
   You only need to configure one of the two modes. If both `region-threshold` and `write-key-threshold` are configured, TiCDC prioritizes the traffic allocation mode, namely `write-key-threshold`.
 
+- For MySQL changefeeds, this feature cannot be used together with a non-empty [`sink.mysql-config.txn-order-tables`](#txn-order-tables-new-in-v859).
 - The value is `false` by default. Set it to `true` to enable this feature.
 - Default value: `false`
 
@@ -224,8 +244,11 @@ For more information, see [Event filter rules](/ticdc/ticdc-filter.md#event-filt
 #### `encoder-concurrency`
 
 - Specifies the number of encoder threads used when encoding data.
-- This configuration item only takes effect if the downstream is MQ.
-- Default value: `32`
+- For message queue downstreams: both the new and old architectures support configuring the number of encoder threads, with a default value of `32`.
+- For storage service downstreams ([TiCDC Classic Architecture](/ticdc/ticdc-classic-architecture.md)): `8` encoder threads are always used, and this parameter does not control them.
+- For storage service downstreams ([TiCDC New Architecture](/ticdc/ticdc-architecture.md)): Starting from v8.5.9, you can configure the number of encoder threads. Before v8.5.9, the number of encoder threads is fixed at `8`. Starting from v8.5.9, the number of threads is determined by the configured parameter value, which defaults to `32`.
+
+After the new TiCDC architecture supports this parameter, for existing storage service tasks where this configuration value is missing or is `0`, `8` encoder threads are still used.
 
 #### `enable-kafka-sink-v2`
 
@@ -357,6 +380,24 @@ The following configuration parameters control the sending behavior of bootstrap
 - Controls whether to output the value before the row data changes. The default value is true. When it is disabled, the `UPDATE` event does not output the "before" field.
 - Default value: `true`
 
+##### `include-start-ts` <span class="version-mark">New in v8.5.9</span>
+
+- Controls whether Debezium JSON DML messages include `source.start_ts` (the original PD TSO of the source transaction).
+- Default value: `false`
+- Requires the [new TiCDC architecture](/ticdc/ticdc-architecture.md). This parameter takes effect only for MQ sinks with `protocol = "debezium"`. Enabling it with another protocol, including `debezium-avro`, is rejected.
+- You can also set the equivalent URI parameter `debezium-include-start-ts`. An explicit URI value takes precedence over this configuration item, including `debezium-include-start-ts=false` overriding `[sink.debezium] include-start-ts = true`.
+- For the message format and consumer precision requirements, see [TiCDC Debezium Protocol](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso).
+
+#### sink.simple
+
+##### `include-start-ts` <span class="version-mark">New in v8.5.9</span>
+
+- Controls whether Simple JSON DML messages include the top-level `startTs` field (the original PD TSO of the source transaction).
+- Default value: `false`
+- Requires the [new TiCDC architecture](/ticdc/ticdc-architecture.md). This parameter takes effect only for MQ sinks with `protocol = "simple"` and JSON encoding. Enabling it with another protocol or with `encoding-format = "avro"` is rejected.
+- An explicit URI parameter `simple-include-start-ts` takes precedence, including `simple-include-start-ts=false` overriding `[sink.simple] include-start-ts = true`.
+- For configuration examples and integer precision requirements, see [TiCDC Simple Protocol](/ticdc/ticdc-simple-protocol.md#include-the-transaction-start-tso).
+
 ### consistent
 
 Specifies the replication consistency configurations for a changefeed when using the redo log. For more information, see [Eventually consistent replication in disaster scenarios](/ticdc/ticdc-sink-to-mysql.md#eventually-consistent-replication-in-disaster-scenarios).
@@ -425,6 +466,17 @@ Note: The consistency-related configuration items only take effect when the down
 - Specifies the log level of the changefeed when the checksum validation for single-row data fails.
 - Default value: `"warn"` 
 - Value options: `"warn"`, `"error"`
+
+### sink.mysql-config
+
+The following parameters take effect only when the downstream is a MySQL-compatible database. Both the TiCDC new architecture and classic architecture support them.
+
+#### `txn-order-tables` <span class="version-mark">New in v8.5.9</span>
+
+- Specifies the tables that need to be replicated according to the commit order of upstream transactions. The value is an array of strings. The matching rules use the [table filter syntax](/table-filter.md#syntax), and whether matching is case-sensitive is controlled by [`case-sensitive`](#case-sensitive).
+- Default value: `[]`, indicating that this feature is disabled.
+- For matched tables, TiCDC preserves the integrity of single-table transactions, neither splitting a single transaction nor merging multiple transactions, and commits them to the downstream in the commit order of upstream transactions. Unmatched tables keep their original replication behavior.
+- For usage limitations and configuration examples, see [Preserve the commit order of transactions for specified tables](/ticdc/ticdc-sink-to-mysql.md#keep-the-transaction-commit-order-for-specified-tables).
 
 ### sink.kafka-config
 

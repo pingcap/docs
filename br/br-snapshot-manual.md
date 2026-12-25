@@ -19,6 +19,7 @@ This document describes the commands of TiDB snapshot backup and restore accordi
     - [Restore a database](#restore-a-database)
     - [Restore a table](#restore-a-table)
     - [Restore multiple tables with table filter](#restore-multiple-tables-with-table-filter)
+    - [Restore to a different database or table name](#restore-to-a-different-database-or-table-name)
     - [Restore execution plan bindings from the `mysql` schema](#restore-execution-plan-bindings-from-the-mysql-schema)
 - [Restore encrypted snapshots](#restore-encrypted-snapshots)
 
@@ -233,7 +234,8 @@ In the preceding command, `--db` specifies the name of the database to be restor
 
 > **Note:**
 >
-> When you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
+> - By default, when you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
+> - Starting from TiDB v8.5.9, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For more information, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
 
 ### Restore a table
 
@@ -266,6 +268,66 @@ tiup br restore full \
     --storage "s3://${backup_collection_addr}/snapshot-${date}?access-key=${access-key}&secret-access-key=${secret-access-key}" \
     --log-file restorefull.log
 ```
+
+### Restore to a different database or table name
+
+> **Warning:**
+>
+> This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+
+Starting from TiDB v8.5.9, you can use `--rename` to restore snapshot backup data to a database or table with a different name from that at backup time. This feature applies to the following scenarios:
+
+- Restore backup data to the same cluster while avoiding name conflicts with existing databases or tables.
+- When doing data comparison or regression verification, restore a production backup to another database name in the test cluster.
+
+`--rename` supports two types of rules: database-level and table-level:
+
+- `source_database_name:target_database_name`: restores the entire source database to the target database.
+- `source_database_name.source_table_name:target_database_name.target_table_name`: restores a single source table to the target database, or to another table in the same database.
+
+The source and target in a rule must both be database names or both be table names. Otherwise, BR reports an error. If a database or table name contains special characters such as `-`, you can wrap the identifier in MySQL backticks.
+
+You can specify multiple `--rename` options in a single restore command, and you can also specify multiple database-level and table-level rules. When the same source object matches both a database-level rule and a table-level rule, the table-level rule takes precedence.
+
+Database and table name matching in `--rename` is case-insensitive. Therefore, `--rename 'a:b'` and `--rename 'A:c'` are considered duplicate source database rules. BR validates rename rules before the restore starts, and directly reports an error in the following cases:
+
+- Two database-level rules specify the same source database, or two table-level rules specify the same source table.
+- Two database-level rules specify the same target database, or two table-level rules specify the same target table.
+- Multiple source objects are mapped to the same target object.
+- The source object and target object are the same, for example, `--rename 'test:test'`.
+- A rename rule does not match any database or table to be restored, for example, the source table is not in the backup, or has been excluded by `--filter`.
+
+If multiple restore tasks need to write to the same target database, BR treats concurrently running tasks as conflicts. Wait until the previous restore task is complete before starting the next one.
+
+Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore. `--rename` only changes target database and table names, and does not filter data. If you need to restore only some databases or tables, use it together with `--filter`.
+
+The following example restores only the `rename_source` database. The database-level rule restores tables in this database to the `restored_schema` database, while the table-level rule takes precedence and restores `rename_source.orders` as `archive.orders_backup`:
+
+```shell
+tiup br restore full \
+    --pd "${PD_IP}:2379" \
+    --with-sys-table=false \
+    --filter 'rename_source.*' \
+    --rename 'rename_source:restored_schema' \
+    --rename 'rename_source.orders:archive.orders_backup' \
+    --storage "s3://${backup_collection_addr}/snapshot-${date}?access-key=${access-key}&secret-access-key=${secret-access-key}" \
+    --log-file restorefull.log
+```
+
+After the restore is complete, `rename_source.orders` is restored as `archive.orders_backup` instead of `restored_schema.orders`. This command does not create the original `rename_source` database or `rename_source.orders` table.
+
+The limitations of `--rename` are as follows:
+
+- It does not support `br restore raw`, `br restore txn`, or restores based on EBS snapshots.
+- It does not support incremental snapshot restore. For more information, see [Incremental Backup and Restore](/br/br-incremental-guide.md#limitations).
+- Objects to be restored cannot include views. BR does not rewrite view definitions or foreign key references. If the database or table referenced by a foreign key of a table to be restored is renamed, the restore reports an error. This limitation does not apply when only the foreign key child table is renamed and its referenced object remains unchanged.
+- It cannot be used together with `--no-schema`.
+- It cannot rename objects in system databases, BR temporary system databases, or checkpoint databases, nor can these databases be used as rename targets.
+
+> **Note:**
+>
+> - You can reuse an existing target database, but the target table must not already exist before the first restore starts. Even if the existing target table is empty, the restore fails because of a table conflict.
+> - Even if all tables in a database newly created through `--rename` are mapped to other databases, the newly created database is still retained.
 
 ### Restore execution plan bindings from the `mysql` schema
 

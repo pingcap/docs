@@ -30,7 +30,7 @@ You can use the APIs to perform the following maintenance operations on the TiCD
 - [Evict an owner node](#evict-an-owner-node)
 - [Dynamically adjust the log level of the TiCDC server](#dynamically-adjust-the-log-level-of-the-ticdc-server)
 
-The request body and returned values of all APIs are in JSON format. A successful request returns a `200 OK` message. The following sections describe the specific usage of the APIs.
+All APIs accept JSON request bodies and return JSON responses by default. When you [query a specific replication task](#query-a-specific-replication-task), you can also use the `Accept` header to request a TOML response. A successful request returns `200 OK`.
 
 In the following examples, the listening IP address of the TiCDC server is `127.0.0.1` and the port is `8300`. You can specify the IP address and port bound to TiCDC via `--addr=ip:port` when starting the TiCDC server.
 
@@ -169,6 +169,9 @@ This interface is used to submit a replication task to TiCDC. If the request is 
           ],
           "ignore_update_new_value_expr": "string",
           "ignore_update_old_value_expr": "string",
+          "ignore_update_only_columns": [
+            "string"
+          ],
           "matcher": [
             "string"
           ]
@@ -292,6 +295,7 @@ The `filter.event_filters` parameters are described as follows. For more informa
 | `ignore_sql`                   | `STRING ARRAY` type. For example, `["^drop", "add column"]` means to filter out DDL statements that start with `DROP` or contain `ADD COLUMN`. (Optional)  |
 | `ignore_update_new_value_expr` | `STRING ARRAY` type. For example, `"gender = 'male'"` means to filter out the UPDATE DML statements with the new value `gender = 'male'`. (Optional)          |
 | `ignore_update_old_value_expr` | `STRING ARRAY` type. For example, `"age < 18"` means to filter out the UPDATE DML statements with the old value `age < 18`. (Optional)                  |
+| `ignore_update_only_columns`   | `STRING ARRAY` type. Introduced in v8.5.9 and applicable only to Kafka downstreams. If all columns whose values are changed in an UPDATE event are included in this array, TiCDC filters out the event. For example, `["version", "updated_at"]`. (Optional) |
 | `matcher`                      | `STRING ARRAY` type. It works as an allowlist. For example, `["test.worker"]` means that the filter rule applies only to the `worker` table in the `test` database. (Optional)          |
 
 The `mounter` parameter is described as follows:
@@ -308,15 +312,25 @@ The `sink` parameters are described as follows:
 | `csv`                   | The CSV configuration. (Optional)                                                                                                                                                                              |
 | `date_separator`        | `STRING` type. Indicates the date separator type of the file directory. Value options are `none`, `year`, `month`, and `day`. `none` is the default value and means that the date is not separated. (Optional) |
 | `dispatchers`           | A configuration array for event dispatching. (Optional)                                                                                                                                                       |
-| `encoder_concurrency`   | `INT` type. The number of encoder threads in the MQ sink. The default value is `16`. (Optional)                                                                                                                |
+| `encoder_concurrency`   | `INT` type. The number of encoder threads. For the behavior of different downstreams, see the following description. (Optional)                                                                                                                |
 | `protocol`              | `STRING` type. For MQ sinks, you can specify the protocol format of the message. The following protocols are currently supported: `canal-json`, `open-protocol`, `avro`, `debezium`, and `simple`.               |
 | `schema_registry`       | `STRING` type. The schema registry address. (Optional)                                                                                                                                                         |
 | `terminator`            | `STRING` type. The terminator is used to separate two data change events. The default value is null, which means `"\r\n"` is used as the terminator. (Optional)                                                |
 | `transaction_atomicity` | `STRING` type. The atomicity level of the transaction. (Optional)                                                                                                                                              |
 | `only_output_updated_columns` | `BOOLEAN` type. For MQ sinks using the `canal-json` or `open-protocol` protocol, you can specify whether only output the modified columns. The default value is `false`. (Optional) |
+| `mysql_config`                | The MySQL Sink configuration. (Optional) |
 | `cloud_storage_config` | The storage sink configuration. (Optional) |
 | `open`                        | The Open Protocol configuration. (Optional)                                                                             |
 | `debezium`                    | The Debezium Protocol configuration. (Optional)                                                                             |
+| `simple` | The Simple protocol configuration. (Optional) |
+
+The behavior of `sink.encoder_concurrency` varies by downstream type and TiCDC architecture:
+
+- Message queue downstreams: Both the new and old architectures support configuring the number of encoder threads. The default value is `32`.
+- Storage service downstreams (old TiCDC architecture): `8` encoder threads are always used, and this parameter does not take effect.
+- Storage service downstreams (new TiCDC architecture): Starting from v8.5.9, you can configure the number of encoder threads. Before v8.5.9, the number of encoder threads is fixed at `8`. Starting from v8.5.9, the number of threads is determined by the configured parameter value, which defaults to `32`.
+
+After the new TiCDC architecture supports this parameter, for existing storage service replication tasks where this configuration is missing or set to `0`, `8` encoder threads are still used. For more information, see [`encoder-concurrency`](/ticdc/ticdc-changefeed-config.md#encoder-concurrency).
 
 `sink.column_selectors` is an array. The parameters are described as follows:
 
@@ -350,6 +364,12 @@ The `sink.csv` parameters are described as follows:
 | `partition` | `STRING` type. The target partition for dispatching events.    |
 | `topic`     | `STRING` type. The target topic for dispatching events.        |
 
+`sink.mysql_config` parameters are described as follows:
+
+| Parameter name | Description |
+|:---|:---|
+| `txn_order_tables` | `STRING ARRAY` type. Supported starting from v8.5.9. Specifies the tables for which the upstream transaction commit order needs to be preserved. The default value is `[]`. This parameter takes effect only when the downstream is a MySQL-compatible database. For more information, see [`txn-order-tables`](/ticdc/ticdc-changefeed-config.md#txn-order-tables-new-in-v859). (Optional) |
+
 `sink.cloud_storage_config` parameters are described as follows:
 
 | Parameter name | Description |
@@ -373,6 +393,13 @@ The `sink.csv` parameters are described as follows:
 | Parameter name     | Description                                                                                                                                                                   |
 |:-------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `output_old_value` | `BOOLEAN` type. It controls whether to output the value before the row data changes. The default value is true. When it is disabled, the UPDATE event does not output the "before" field. |
+| `include_start_ts` | `BOOLEAN` type. Defaults to `false`. Requires the new TiCDC architecture and an MQ sink with `protocol=debezium`. When enabled, Debezium JSON DML messages include `source.start_ts`. An explicit `debezium-include-start-ts` URI value takes precedence, including `false` overriding `true`. Enabling it with another protocol, including `debezium-avro`, is rejected. |
+
+`sink.simple` parameters are described as follows:
+
+| Parameter name | Description |
+|:---------------|:------------|
+| `include_start_ts` | `BOOLEAN` type. Defaults to `false`. Requires the new TiCDC architecture and an MQ sink with `protocol=simple` and JSON encoding. When enabled, DML messages include the top-level integer `startTs`. An explicit `simple-include-start-ts` URI value takes precedence, including `false` overriding `true`. Enabling it with another protocol or `encoding-format=avro` is rejected. |
 
 ### Example
 
@@ -415,6 +442,9 @@ If the request is successful, `200 OK` is returned. If the request fails, an err
           ],
           "ignore_update_new_value_expr": "string",
           "ignore_update_old_value_expr": "string",
+          "ignore_update_only_columns": [
+            "string"
+          ],
           "matcher": [
             "string"
           ]
@@ -600,6 +630,9 @@ To modify the changefeed configuration, follow the steps of `pause the replicati
           ],
           "ignore_update_new_value_expr": "string",
           "ignore_update_old_value_expr": "string",
+          "ignore_update_only_columns": [
+            "string"
+          ],
           "matcher": [
             "string"
           ]
@@ -668,7 +701,7 @@ Currently, only the following configurations can be modified via the API.
 | `sink_uri` | `STRING` type. The downstream address of the replication task. (Optional) |
 | `replica_config` | The configuration parameters of sink. It must be complete. (Optional) |
 
-The meanings of the above parameters are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details.
+The meanings of the above parameters are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details. When updating `replica_config.sink.mysql_config.txn_order_tables`, explicitly passing an empty array `[]` disables the transaction order guarantee feature, and passing a non-empty array replaces the existing rules. In the new TiCDC architecture, omitting this field preserves the existing rules. In the old TiCDC architecture, if the request contains `replica_config`, you need to explicitly preserve the existing rules; otherwise, this feature will be disabled.
 
 ### Example
 
@@ -754,7 +787,15 @@ This API is a synchronous interface. If the request is successful, the detailed 
 | :-------------- | :----------------------------------- |
 | `changefeed_id` | The ID of the replication task (changefeed) to be queried. |
 
-### Example
+#### Request header
+
+| Header name | Description |
+| :---------- | :---------- |
+| `Accept` | The response format. Starting from v8.5.9, the [TiCDC new architecture](/ticdc/ticdc-architecture.md) supports TOML responses for this API. To get a TOML response, set this header to `application/toml`. If you omit this header or set it to `application/json`, TiCDC returns JSON. (Optional) |
+
+### Examples
+
+#### Return JSON
 
 The following request queries the detailed information of the replication task with the ID `test1`.
 
@@ -763,6 +804,18 @@ curl -X GET http://127.0.0.1:8300/api/v2/changefeeds/test1
 ```
 
 The meanings of the JSON response body are the same as those in the [Create a replication task](#create-a-replication-task) section. See that section for details.
+
+#### Return TOML
+
+To return the detailed information in TOML, set the `Accept` request header to `application/toml`:
+
+```shell
+curl -X GET -H "Accept: application/toml" http://127.0.0.1:8300/api/v2/changefeeds/test1
+```
+
+If the request succeeds, TiCDC returns the changefeed details in TOML with the response header `Content-Type: application/toml; charset=utf-8`. Most field names use kebab-case, such as `sink-uri`. If the changefeed encounters a runtime error, the `[error]` table uses the field names `Time`, `Addr`, `Code`, and `Message`.
+
+The `[config]` table and its subtables contain the changefeed configuration. TiCDC returns some duration fields as human-readable strings, such as `sync-point-interval = "10m0s"`. It returns `checkpoint-time` as a quoted string, such as `"2026-06-30 10:20:30.000"`, and `create-time` as an unquoted TOML date-time value.
 
 ## Query whether a specific replication task is completed
 

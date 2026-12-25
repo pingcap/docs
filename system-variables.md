@@ -1674,6 +1674,8 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 
 > **Note:**
 >
+> * To disable index acceleration and use the `txn` backfill mode, set both `tidb_ddl_enable_fast_reorg` and [`tidb_enable_dist_task`](#tidb_enable_dist_task-new-in-v710) to `OFF` before adding an index to a user table. If you set only `tidb_ddl_enable_fast_reorg` to `OFF` while `tidb_enable_dist_task` remains `ON` (the default), TiDB returns an error when you run `ALTER TABLE ... ADD INDEX` or `CREATE INDEX` on a user table.
+>
 > * Index acceleration requires a [`temp-dir`](/tidb-configuration-file.md#temp-dir-new-in-v630) that is writable and has enough free space. If the `temp-dir` is unusable, TiDB falls back to non-accelerated index building. It is recommended to put the `temp-dir` on a SSD disk.
 >
 > * Before you upgrade TiDB to v6.5.0 or later, it is recommended that you check whether the [`temp-dir`](/tidb-configuration-file.md#temp-dir-new-in-v630) path of TiDB is correctly mounted to an SSD disk. Make sure that the operating system user that runs TiDB has the read and write permissions for this directory. Otherwise, The DDL operations might experience unpredictable issues. This path is a TiDB configuration item, which takes effect after TiDB is restarted. Therefore, setting this configuration item before upgrading can avoid another restart.
@@ -1963,6 +1965,16 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 > - The default value of `ON` only applies to new clusters. if your cluster was upgraded from an earlier version of TiDB, the value `OFF` will be used instead.
 > - Enabling this parameter only means that one-phase commit becomes an optional mode of transaction commit. In fact, the most suitable mode of transaction commit is determined by TiDB.
 
+### `tidb_enable_adaptive_limit_scan` <span class="version-mark">New in v8.5.9</span>
+
+- Scope: SESSION | GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `ON`
+- This variable controls whether to enable adaptive admission control for certain ordered `LIMIT` queries. It dynamically adjusts the scan workload based on the number of rows that the query still needs to process, to reduce unnecessary resource consumption.
+- For newly created clusters of v8.5.9 or later, the default value of this variable is `ON`. For clusters upgraded from earlier versions to v8.5.9 or later, the default value of this variable is `OFF` after the upgrade.
+
 ### tidb_enable_analyze_snapshot <span class="version-mark">New in v6.2.0</span>
 
 - Scope: SESSION | GLOBAL
@@ -2138,6 +2150,16 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Type: Boolean
 - Default value: `ON`. Before v8.3.0, the default value is `OFF`.
 - This variable controls whether to enable TiDB to collect `PREDICATE COLUMNS`. After enabling the collection, if you disable it, the information of previously collected `PREDICATE COLUMNS` is cleared. For details, see [Collect statistics on some columns](/statistics.md#collect-statistics-on-some-columns).
+
+### tidb_enable_connection_event_log <span class="version-mark">New in v8.5.9</span>
+
+- Scope: GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
+- Type: Boolean
+- Default value: `OFF`
+- This variable controls whether to write successful client login events and logout events triggered by the `COM_QUIT` command to the TiDB log.
+- If your workload frequently creates and closes connections, enabling this variable can significantly increase the number of log entries.
 
 ### tidb_enable_enhanced_security
 
@@ -5682,6 +5704,7 @@ SHOW WARNINGS;
 - Type: Boolean
 - Default value: `OFF`
 - `tidb_restricted_read_only` and [`tidb_super_read_only`](#tidb_super_read_only-new-in-v531) behave similarly. In most cases, you should use [`tidb_super_read_only`](#tidb_super_read_only-new-in-v531) only.
+- To restrict writes to an individual database, see [Database-Level Read-Only Mode](/database-read-only.md). Setting a database to writable does not override cluster-wide read-only restrictions.
 - Users with the `SUPER` or `SYSTEM_VARIABLES_ADMIN` privilege can modify this variable. However, if the [Security Enhanced Mode](#tidb_enable_enhanced_security) is enabled, the additional `RESTRICTED_VARIABLES_ADMIN` privilege is required to read or modify this variable.
 - `tidb_restricted_read_only` affects [`tidb_super_read_only`](#tidb_super_read_only-new-in-v531) in the following cases:
     - Setting `tidb_restricted_read_only` to `ON` will update [`tidb_super_read_only`](#tidb_super_read_only-new-in-v531) to `ON`.
@@ -6422,6 +6445,7 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - Type: Boolean
 - Default value: `OFF`
 - `tidb_super_read_only` aims to be implemented as a replacement of the MySQL variable `super_read_only`. However, because TiDB is a distributed database, `tidb_super_read_only` does not make the database read-only immediately after execution, but eventually.
+- To restrict writes to an individual database, see [Database-Level Read-Only Mode](/database-read-only.md). Setting a database to writable does not override cluster-wide read-only restrictions.
 - Users with the `SUPER` or `SYSTEM_VARIABLES_ADMIN` privilege can modify this variable.
 - This variable controls the read-only status of the entire cluster. When the variable is `ON`, all TiDB servers in the entire cluster are in the read-only mode. In this case, TiDB only executes the statements that do not modify data, such as `SELECT`, `USE`, and `SHOW`. For other statements such as `INSERT` and `UPDATE`, TiDB rejects executing those statements in the read-only mode.
 - Enabling the read-only mode using this variable only ensures that the entire cluster finally enters the read-only status. If you have changed the value of this variable in a TiDB cluster but the change has not yet propagated to other TiDB servers, the un-updated TiDB servers are still **not** in the read-only mode.
@@ -6845,6 +6869,7 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - Range: `[1, 2147483647]`
 - Unit: Seconds
 - This variable is used to set the timeout for executing the `SPLIT REGION` statement. If a statement is not executed completely within the specified time value, a timeout error is returned.
+- For [`PRE_SPLIT_REGIONS AUTO`](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting), all `AUTO` indexes in a DDL job share a time budget of 330 seconds by default. This budget consists of the value of this variable in the DDL worker's internal session (300 seconds by default) plus a fixed 30-second allowance for loading statistics. Changing this variable in the session that submits `ADD INDEX` or `CREATE INDEX` does not affect the budget. Loading statistics, splitting Regions, and scattering them all consume this budget.
 
 ### tidb_window_concurrency <span class="version-mark">New in v4.0</span>
 

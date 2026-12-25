@@ -10,6 +10,7 @@ This statement modifies an existing table to conform to a new table structure. T
 - [`ADD`](/sql-statements/sql-statement-add-index.md), [`DROP`](/sql-statements/sql-statement-drop-index.md), or [`RENAME`](/sql-statements/sql-statement-rename-index.md) indexes
 - [`ADD`](/sql-statements/sql-statement-add-column.md), [`DROP`](/sql-statements/sql-statement-drop-column.md), [`MODIFY`](/sql-statements/sql-statement-modify-column.md) or [`CHANGE`](/sql-statements/sql-statement-change-column.md) columns
 - [`COMPACT`](/sql-statements/sql-statement-alter-table-compact.md) table data
+- [Add, modify, enable, disable, or drop masking policies](/sql-statements/sql-statement-alter-table-masking-policy.md)
 
 ## Synopsis
 
@@ -56,6 +57,7 @@ AlterTableSpec ::=
     )
 |   'AFFINITY' EqOpt stringLit
 |   PlacementPolicyOption
+|   MaskingPolicyAlterSpec
 
 PlacementPolicyOption ::=
     "PLACEMENT" "POLICY" EqOpt PolicyName
@@ -187,6 +189,8 @@ The following major restrictions apply to `ALTER TABLE` in TiDB:
 - Spatial data types are not supported.
 
 - `ALTER TABLE t CACHE | NOCACHE` is a TiDB extension to MySQL syntax. For details, see [Cached Tables](/cached-tables.md).
+
+- The [`ALTER TABLE` masking policy clauses](/sql-statements/sql-statement-alter-table-masking-policy.md) are TiDB extensions to MySQL syntax.
 
 For further restrictions, see [MySQL Compatibility](/mysql-compatibility.md#ddl-operations).
 

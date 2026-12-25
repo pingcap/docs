@@ -2279,7 +2279,7 @@ Configuration items related to [encryption at rest](/encryption-at-rest.md) (TDE
 
 ## import
 
-Configuration items related to TiDB Lightning import and BR restore.
+Configuration items used to control how TiKV handles TiDB Lightning imports, BR restores, and DDL data ingestion.
 
 ### `num-threads`
 
@@ -2301,6 +2301,13 @@ Configuration items related to TiDB Lightning import and BR restore.
 > **Note:**
 >
 > In versions earlier than v6.5.0, point-in-time recovery (PITR) only supports restoring data by downloading backup files to a local directory.
+
+### `use-direct-io-for-ingest` <span class="version-mark">New in v8.5.9</span>
+
++ Controls whether TiKV uses direct I/O during DDL data ingestion. When it is enabled, TiKV bypasses the operating system page cache when writing SST files and verifying their integrity. This setting does not affect other import or restore operations. For example, during accelerated index creation on a large table, reading and writing large amounts of SST data can evict frequently accessed data from the operating system page cache. Subsequent queries might need to read this data again from disk, increasing query latency. Enabling direct I/O helps reduce this impact.
++ Before enabling this configuration item, make sure that the file system where the TiKV data directory resides supports direct I/O (`O_DIRECT` on Linux), or TiKV will fail to write SST files during DDL data ingestion.
++ After modifying this configuration item, you need to restart TiKV for the change to take effect.
++ Default value: `false`
 
 ## gc
 
@@ -2369,9 +2376,16 @@ Configures the behavior of TiKV automatic compaction.
 + Minimum value: `0`
 + Maximum value: `100`
 
+### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9</span>
+
++ When this threshold is greater than `0` and the estimated reclaimable space in a Region reaches it, TiKV marks the Region as a candidate for automatic compaction even if both the count and the percentage of redundant MVCC rows or RocksDB tombstones are below their respective thresholds.
++ During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-and-v854) is `false`.
++ If you set this threshold to `"0"`, TiKV no longer uses it to select candidates or force compaction of the bottommost level. Other criteria for automatic compaction still apply, and TiKV still uses the estimated reclaimable space to prioritize candidate Regions.
++ Default value: `"384MiB"`, which is 1.5 times the default value of `coprocessor.region-split-size`. Modifying `coprocessor.region-split-size` does not automatically adjust this threshold.
+
 ### `bottommost-level-force` <span class="version-mark">New in v7.5.7 and v8.5.4</span>
 
-+ Controls whether to force compaction on the bottommost files in RocksDB.
++ Controls whether to force compaction on the bottommost files in RocksDB. Even when this configuration item is `false`, TiKV still forces compaction of the bottommost level during automatic compaction if `redundant-bytes-threshold` is greater than `0` and the estimated reclaimable space in the Region reaches that threshold.
 + Default value: `false`
 
 ### `mvcc-read-aware-enabled` <span class="version-mark">New in v8.5.6</span>
@@ -2723,6 +2737,13 @@ Configuration items related to resource metering.
 >
 > - Logical I/O refers to the logical amount of data processed by requests at the TiKV storage layer, such as data scanned or processed during reads and data written by write requests.
 > - Physical I/O refers to the actual disk read/write traffic on the underlying storage device, which is affected by block cache, compaction, flush, and other factors.
+
+### `enable-detailed-io-collection` <span class="version-mark">New in v8.5.9</span> {#enable-detailed-io-collection}
+
++ Controls whether to enable detailed TiKV I/O dimensions for [Top SQL](/dashboard/top-sql.md). This configuration item takes effect only when `enable-network-io-collection` is also enabled.
++ When enabled, TiKV additionally records the number of RocksDB block reads. It selects the Top N records independently based on logical read bytes, logical write bytes, and the number of RocksDB block reads, and reports these metrics to Top SQL.
++ Top SQL displays the number of RocksDB block reads recorded in foreground TiKV request contexts as `Read IOPS`. This metric is not the actual IOPS of the underlying storage device.
++ Default value: `false`
 
 ## resource-control
 

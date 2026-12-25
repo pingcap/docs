@@ -276,13 +276,16 @@ Dynamic privileges include:
 * `ROLE_ADMIN`
 * `CONNECTION_ADMIN`
 * `PLACEMENT_ADMIN` allows privilege owners to create, modify, and remove placement policies.
+* `CREATE MASKING POLICY` allows privilege owners to create [masking policies](/column-masking-policy.md).
+* `ALTER MASKING POLICY` allows privilege owners to modify, enable, and disable masking policies.
+* `DROP MASKING POLICY` allows privilege owners to remove masking policies.
 * `DASHBOARD_CLIENT` allows privilege owners to log in to TiDB Dashboard.
 * `RESTRICTED_TABLES_ADMIN` allows privilege owners to view system tables when SEM is enabled.
 * `RESTRICTED_STATUS_ADMIN` allows privilege owners to view all status variables in [`SHOW [GLOBAL|SESSION] STATUS`](/sql-statements/sql-statement-show-status.md) when SEM is enabled.
 * `RESTRICTED_VARIABLES_ADMIN` allows privilege owners to view all system variables when SEM is enabled.
 * `RESTRICTED_USER_ADMIN` prohibits privilege owners to have their access revoked by SUPER users when SEM is enabled.
 * `RESTRICTED_CONNECTION_ADMIN` allows privilege owners to kill connections of `RESTRICTED_USER_ADMIN` users. This privilege affects `KILL` and `KILL TIDB` statements.
-* `RESTRICTED_REPLICA_WRITER_ADMIN` allows privilege owners to perform write or update operations without being affected when the read-only mode is enabled in the TiDB cluster. For details, see [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
+* `RESTRICTED_REPLICA_WRITER_ADMIN` allows privilege owners to perform write or update operations when cluster-wide or [database-level read-only mode](/database-read-only.md) is enabled. To bypass database-level read-only restrictions, users must be explicitly granted this privilege, either directly or through an active role. The `SUPER` privilege alone does not bypass these restrictions. Users still need the privileges required for each operation. For more information about cluster-wide read-only mode, see [`tidb_restricted_read_only`](/system-variables.md#tidb_restricted_read_only-new-in-v520).
 * `AUDIT_ADMIN` allows managing database audit logs when [Security Enhanced Mode (SEM)](https://docs.pingcap.com/tidb/stable/glossary/#security-enhanced-mode-sem) is disabled, including modifying system variables related to audit logs, manually rotating audit logs, creating or deleting audit log filters, and creating, deleting, enabling, or disabling audit log filtering rules. This privilege is available only in products that provide the database audit logging feature, including TiDB Self-Managed Enterprise Edition, {{{ .dedicated }}}, {{{ .premium }}}, and {{{ .essential }}}. The [database audit logging feature of {{{ .essential }}}](https://docs.pingcap.com/tidbcloud/essential-database-audit-logging/?plan=essential) is currently in Private Preview and requires application for access. {{{ .starter }}} does not support database audit logging.
 * `RESTRICTED_AUDIT_ADMIN` allows managing database audit logs when SEM is enabled. The scope of operations controlled and applicable products are the same as those of `AUDIT_ADMIN`.
 
