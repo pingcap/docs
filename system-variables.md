@@ -1693,6 +1693,8 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 
 > **Note:**
 >
+> * To disable index acceleration and use the `txn` backfill mode, set both `tidb_ddl_enable_fast_reorg` and [`tidb_enable_dist_task`](#tidb_enable_dist_task-new-in-v710) to `OFF` before adding an index to a user table. If you set only `tidb_ddl_enable_fast_reorg` to `OFF` while `tidb_enable_dist_task` remains `ON` (the default), TiDB returns an error when you run `ALTER TABLE ... ADD INDEX` or `CREATE INDEX` on a user table.
+>
 > * Index acceleration requires a [`temp-dir`](/tidb-configuration-file.md#temp-dir-new-in-v630) that is writable and has enough free space. If the `temp-dir` is unusable, TiDB falls back to non-accelerated index building. It is recommended to put the `temp-dir` on a SSD disk.
 >
 > * Before you upgrade TiDB to v6.5.0 or later, it is recommended that you check whether the [`temp-dir`](/tidb-configuration-file.md#temp-dir-new-in-v630) path of TiDB is correctly mounted to an SSD disk. Make sure that the operating system user that runs TiDB has the read and write permissions for this directory. Otherwise, The DDL operations might experience unpredictable issues. This path is a TiDB configuration item, which takes effect after TiDB is restarted. Therefore, setting this configuration item before upgrading can avoid another restart.
@@ -6986,6 +6988,7 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - Range: `[1, 2147483647]`
 - Unit: Seconds
 - This variable is used to set the timeout for executing the `SPLIT REGION` statement. If a statement is not executed completely within the specified time value, a timeout error is returned.
+- For [`PRE_SPLIT_REGIONS AUTO`](/sql-statements/sql-statement-add-index.md#automatic-region-pre-splitting), all `AUTO` indexes in a DDL job share a time budget of 330 seconds by default. This budget consists of the value of this variable in the DDL worker's internal session (300 seconds by default) plus a fixed 30-second allowance for loading statistics. Changing this variable in the session that submits `ADD INDEX` or `CREATE INDEX` does not affect the budget. Loading statistics, splitting Regions, and scattering them all consume this budget.
 
 ### tidb_window_concurrency <span class="version-mark">New in v4.0</span>
 
