@@ -148,11 +148,11 @@ Because automatic pre-splitting relies on existing column statistics to derive s
 - The table's statistics health score is at least 80. You can use [`SHOW STATS_HEALTHY`](/sql-statements/sql-statement-show-stats-healthy.md) to check the score.
 - The leading index column has usable [Version 2 statistics](/statistics.md#versions-of-statistics).
 
-If the leading index column does not have usable statistics, run [`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md) with `ALL COLUMNS` before adding the index. For more information about column selection and persistence effects, see [Requirements and limitations](#requirements-and-limitations).
+If the leading index column does not have usable statistics, run [`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md) with `ALL COLUMNS` before adding the index. For more information about how TiDB selects columns for statistics collection and how persisting this selection affects subsequent analysis, see [Requirements and limitations](#requirements-and-limitations).
 
 ### Usage examples
 
-To pre-split the Regions of the index `idx_a` on table `t` automatically based on the existing column statistics, execute the following statement:
+To automatically pre-split Regions for index `idx_a` on table `t` based on existing column statistics, execute the following statements:
 
 ```sql
 -- Check the statistics health score.
@@ -189,7 +189,7 @@ Automatic pre-splitting uses only the leading column of a composite index. It do
 
 #### Split behavior
 
-TiDB combines NULL counts, Top-N value counts, and histogram bucket counts from the leading column statistics into an ordered distribution. It selects split boundaries at fixed 2% cumulative intervals, producing at most 49 distribution-derived boundaries per index. Repeated values contribute at most one boundary, so the actual number can be smaller. This does not guarantee a fixed number of Regions.
+TiDB combines NULL counts, Top-N value counts, and histogram bucket counts from the leading column statistics into an ordered distribution. It selects split boundaries at fixed 2% cumulative intervals, producing at most 49 distribution-derived boundaries per index. Each distinct value produces at most one split boundary, regardless of how often it occurs, so the actual number of split boundaries can be smaller. This does not guarantee a fixed number of Regions.
 
 Each index that specifies `AUTO` is split and scattered separately, even when multiple indexes share the same leading column. With fast reorganization, after garbage collection removes the temporary index data, empty Regions can remain until PD's [`split-merge-interval`](/pd-configuration-file.md#split-merge-interval) has elapsed (one hour by default). Actual merging also depends on PD's normal Region merge conditions.
 
