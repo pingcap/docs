@@ -67,13 +67,17 @@ The service currently records the following event types. Use the exact value wit
 | `EventUpdateFilesystemEmbeddingConfig` | Updates embedding configuration. |
 | `EventUpdateFilesystemObjectNamespace` | Updates the object-storage namespace binding. |
 | `EventDeleteFilesystemObjectNamespace` | Clears the object-storage namespace binding. |
+| `EventCreateBackup` | Creates a backup of the file system. |
+| `EventDeleteBackup` | Deletes a backup. |
+| `EventRestoreBackup` | Restores a backup. The `started` event is recorded on the source file system and the terminal event is recorded by the worker that runs the restore. |
+| `EventUpdateBackupSetting` | Updates the backup setting. |
 | `EventGenerateFilesystemToken` | Generates a file system token. |
 | `EventRevokeFilesystemToken` | Revokes a file system token. |
 | `EventActivateFilesystemToken` | Enables a file system token (`ti fs enable-file-system-token`). |
 | `EventDeactivateFilesystemToken` | Disables a file system token (`ti fs disable-file-system-token`). |
 | `EventUpdateMigrationFilesystemState` | Updates file system migration state. |
 
-New event types can be added. To see which types your file system has recorded, omit `--type` and inspect `events[].type` across all pages. Events recorded under old type names appear with the summary `Filesystem changed.` and cannot be filtered by type.
+New event types can be added. To see which types your file system has recorded, omit `--type` and inspect `events[].type` across all pages. Events recorded under old type names appear with the summary `File system changed.` and cannot be filtered by type.
 
 ## Examples
 
