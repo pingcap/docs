@@ -1802,6 +1802,13 @@ Referenced in:
 - [TiDB 7.0.0 Release Notes](/releases/release-7.0.0.md)
 - [TiDB 6.3.0 Release Notes](/releases/release-6.3.0.md)
 
+### tidb_enable_on_duplicate_expression_reuse
+
+Referenced in:
+
+- [INSERT](/sql-statements/sql-statement-insert.md#reuse-common-subexpressions)
+- [System Variables](/system-variables.md#tidb_enable_on_duplicate_expression_reuse)
+
 ### tidb_enable_ordered_result_mode
 
 Referenced in:
