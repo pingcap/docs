@@ -175,7 +175,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Introduce `AUTO` as a non-reserved keyword [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
 
-    Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `AUTO` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;`` or ``SET ROLE `auto`;``.
+    Starting from v8.5.9, TiDB introduces `AUTO` as a non-reserved keyword to support automatic Region pre-splitting with `PRE_SPLIT_REGIONS AUTO`. When using `AUTO` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;`` or ``SET ROLE `auto`;``.
 
     For more information, see [Keywords](https://docs.pingcap.com/tidb/v8.5/keywords).
 
@@ -191,9 +191,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### MySQL compatibility
 
-* Index-level `PRE_SPLIT_REGIONS` is a TiDB extension to MySQL syntax [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
+* Introduce the index-level `PRE_SPLIT_REGIONS` option [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
 
-    The index-level `PRE_SPLIT_REGIONS` option, including `AUTO`, is a TiDB extension and is not compatible with MySQL. The index-level option differs from the table-level `PRE_SPLIT_REGIONS` option in `CREATE TABLE`.
+    TiDB introduces the index-level `PRE_SPLIT_REGIONS` option, including `AUTO`, to split the index key range into multiple Regions before index backfill and help reduce write hotspots. This option is a TiDB extension to MySQL syntax. The index-level option differs from the table-level `PRE_SPLIT_REGIONS` option in `CREATE TABLE`.
 
     For more information, see [Region pre-splitting](https://docs.pingcap.com/tidb/v8.5/sql-statement-add-index#region-pre-splitting).
 
@@ -205,9 +205,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Database-level read-only mode](https://docs.pingcap.com/tidb/v8.5/database-read-only#compatibility-and-limitations).
 
-* Masking policy statements are TiDB extensions to MySQL syntax [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
+* Introduce masking policy statements [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 -->
 
-    `CREATE MASKING POLICY`, the `ALTER TABLE` masking policy clauses, and `SHOW MASKING POLICIES` are TiDB extensions to MySQL syntax.
+    TiDB introduces `CREATE MASKING POLICY`, the `ALTER TABLE` masking policy clauses, and `SHOW MASKING POLICIES` to control how sensitive column values appear in query results. These statements and clauses are TiDB extensions to MySQL syntax.
 
     `SHOW CREATE TABLE` includes a SQL comment on each column with a masking policy. The comment shows the policy name and status. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies. Use policy DDL to recreate them separately.
 
@@ -276,36 +276,6 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
     Adds `mysql.tidb_masking_policy` to store the definitions and column bindings of masking policies, including masking expressions, operation restrictions, and policy status. The records reference table and column IDs, which can change during restore. Directly copying rows from this table does not preserve the bindings.
 
     For more information, see [Masking policy system table](https://docs.pingcap.com/tidb/v8.5/mysql-schema#masking-policy-system-table).
-
-### Other changes
-
-* All TiDB nodes must support database-level read-only mode [#62122](https://github.com/pingcap/tidb/issues/62122) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24958/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73575 -->
-
-    All TiDB nodes must support database-level read-only mode before you enable it or restore read-only database metadata.
-
-    During a snapshot restore, a newly created database inherits the backed-up read-only setting, while an existing database keeps its current setting. PITR also preserves an existing target database read-only setting.
-
-    If you replay the `CREATE DATABASE` statements exported by Dumpling or returned by `SHOW CREATE DATABASE`, the `/* READ ONLY = 1 */` comment does not enable read-only mode. You must enable read-only mode separately using `ALTER DATABASE ... READ ONLY = 1` if required.
-
-    For more information, see [Tool compatibility](https://docs.pingcap.com/tidb/v8.5/database-read-only#tool-compatibility).
-
-* BR does not restore masking policies [#65744](https://github.com/pingcap/tidb/issues/65744) @[expxiaoli](https://github.com/expxiaoli) @[bb7133](https://github.com/bb7133) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24940/files --> <!-- pr: https://github.com/pingcap/tidb/pull/72854 --> <!-- pr: https://github.com/pingcap/tidb/pull/73705 -->
-
-    BR does not restore masking policies, even if you specify `--with-sys-table`. Incremental restore does not replay `CREATE`, `ALTER`, or `DROP` masking-policy DDL. PITR does not rebuild source-cluster masking policies on the target cluster.
-
-    Before each backup, save a timestamped copy of policy definitions outside the source cluster.
-
-    After restore, recreate the policies on the target tables and configure the accounts and roles referenced by the expressions. Verify query results and restricted operations using both exempt and non-exempt accounts. Restore access for sessions subject to masking only after the GC safe point has advanced past the timestamp of the last policy recreation.
-
-    For TiCDC deployments, configure and verify policies, accounts, and roles on the downstream cluster separately. SQL-based export and validation tools can receive masked values when they run as a non-exempt account.
-
-    For more information, see [Backup, restore, and replication](https://docs.pingcap.com/tidb/v8.5/column-masking-policy#backup-restore-and-replication).
-
-* Remove `txn-order-tables` when replaying redo logs from earlier versions [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) <!-- tw:lilin90; doc-pr: https://github.com/pingcap/docs/pull/24901/files --> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
-
-    Before replaying redo logs generated by earlier versions, remove `sink.mysql-config.txn-order-tables` from the replay configuration file. If the logs do not record upstream database and table information, you also need to remove the table routing rules. During replay, the commit order of different transactions within the same table might differ from the upstream.
-
-    For more information, see [Eventually consistent replication in disaster scenarios](https://docs.pingcap.com/tidb/v8.5/ticdc-sink-to-mysql#eventually-consistent-replication-in-disaster-scenarios).
 
 ## Improvements
 
