@@ -61,7 +61,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 * Introduce a repository layout for BR snapshot backups (experimental) [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
-    Add repository layout (`--storage-layout=repo`) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
+    Set `--storage-layout=repo` to create, restore, and manage multiple snapshot backups under a single storage path. You can use `br repo snapshot` to list backups, inspect their metadata, and delete individual backups. Reusing storage prefixes across backups helps reduce the risk of throttling and timeouts when writing large volumes of data to object storage such as Amazon S3.
+
+    You can use a completed full snapshot in the repository as the baseline for point-in-time recovery (PITR). Log backups continue to use a separate storage path. The default layout remains `legacy`.
 
     For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/br-snapshot-repository-layout).
 
