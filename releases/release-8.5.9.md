@@ -59,7 +59,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/br-snapshot-manual).
 
-* Introduce a repository layout for BR snapshot backups [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
+* Introduce a repository layout for BR snapshot backups (Experimental) [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
     Add repository layout (`--storage-layout=repo`) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
 
