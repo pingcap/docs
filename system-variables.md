@@ -4027,7 +4027,8 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 - Type: Integer
 - Default value: `0`
 - Range: `[0, 18446744073709551615]`
-- Limits the number of keys read by a single [`SELECT` statement](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query). `0` disables the limit. If the count exceeds the limit, TiDB stops the statement and returns error `8274 (HY000): tidb_max_keys_read limit exceeded`. The limit does not apply to `INSERT`, `UPDATE`, or `DELETE` statements.
+- Limits the number of keys that a single [`SELECT` statement](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query) reads through coprocessor requests. `0` disables the limit. If the count exceeds the limit, TiDB stops the statement and returns error `8274 (HY000): tidb_max_keys_read limit exceeded`. The limit does not apply to `INSERT`, `UPDATE`, or `DELETE` statements.
+- Keys read by the `Point_Get` and `Batch_Point_Get` operators do not count toward the limit.
 - All coprocessor requests for a statement share the same limit. For example, with `IndexLookUp`, both index keys and table keys count toward the limit. Because requests can run in parallel, the actual number of keys read can exceed the configured value.
 - When this variable is greater than `0`, TiDB disables `IndexLookUp` pushdown. If you specify the `INDEX_LOOKUP_PUSHDOWN` hint, TiDB ignores it and issues a warning.
 - To check the cumulative number of keys examined in the current session, see the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) status variable.

@@ -230,7 +230,9 @@ In this example, you can find the query result in `/tmp/tmp_file3` as follows:
 
 ## Limit the number of keys read by a query
 
-Use [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) to limit how many keys a query scans. The `LIMIT` clause only restricts the number of rows returned. For example, `COUNT(*)` returns a single row but might scan the entire table.
+Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) system variable to limit how many keys a query scans. The `LIMIT` clause only restricts the number of rows returned. For example, `COUNT(*)` returns a single row but might scan the entire table.
+
+The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to check the execution plan. Keys read by the [`Point_Get` and `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get) operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) session status variable.
 
 Run `SET SESSION tidb_max_keys_read = 100000;` to set a limit of 100000 keys per `SELECT` statement in the current session. You can override this limit for a single statement with the `SET_VAR` hint.
 
@@ -248,7 +250,7 @@ The query needs to scan three keys, so TiDB returns the following error.
 ERROR 8274 (HY000): tidb_max_keys_read limit exceeded
 ```
 
-To measure the keys examined by one query, reset [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined), run the query, and check the counter in the same session. The following example disables the limit for this query only. Both the query result and the counter value are `3`.
+To measure the keys examined by one query, reset `tidb_keys_examined`, run the query, and check the counter in the same session. The following example disables the limit for this query only. Both the query result and the counter value are `3`.
 
 ```sql
 FLUSH STATUS;
