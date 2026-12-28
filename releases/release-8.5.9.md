@@ -5,7 +5,7 @@ summary: Learn about the features, compatibility changes, improvements, and bug 
 
 # TiDB 8.5.9 Release Notes
 
-Release date: xx xx, 202x
+Release date: December 29, 2026
 
 TiDB version: 8.5.9
 
