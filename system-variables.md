@@ -2425,25 +2425,29 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 ### tidb_enable_historical_stats
 
+> **Warning:**
+>
+> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable to `ON` returns a warning.
+
 - Scope: GLOBAL
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Boolean
 - Default value: `OFF`. Before v8.2.0, the default value is `ON`.
-- This variable controls whether to enable historical statistics. The default value is `OFF`, which means that historical statistics are disabled by default.
+- Before v9.0.0, this variable controls whether to enable historical statistics. The default value is `OFF`, which means that historical statistics are disabled by default.
 
 ### tidb_enable_historical_stats_for_capture
 
 > **Warning:**
 >
-> The feature controlled by this variable is not fully functional in the current TiDB version. Do not change the default value.
+> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable to `ON` returns a warning.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Boolean
 - Default value: `OFF`
-- This variable controls whether the information captured by `PLAN REPLAYER CAPTURE` includes historical statistics by default. The default value `OFF` means that historical statistics are not included by default.
+- Before v9.0.0, this variable controls whether the information captured by `PLAN REPLAYER CAPTURE` includes historical statistics by default. The default value `OFF` means that historical statistics are not included by default.
 
 ### tidb_enable_index_merge <span class="version-mark">New in v4.0</span>
 
@@ -3575,12 +3579,16 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_historical_stats_duration <span class="version-mark">New in v6.6.0</span>
 
+> **Warning:**
+>
+> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable returns a warning.
+
 - Scope: GLOBAL
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Duration
 - Default value: `168h`, which means 7 days
-- This variable controls the duration that the historical statistics are retained in the storage.
+- Before v9.0.0, this variable controls the duration that the historical statistics are retained in the storage.
 
 ### tidb_idle_transaction_timeout <span class="version-mark">New in v7.6.0</span>
 

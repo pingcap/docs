@@ -17,7 +17,7 @@ The features of `PLAN REPLAYER` are as follows:
 You can use `PLAN REPLAYER` to save the on-site information of a TiDB cluster. The export interface is as follows:
 
 ```sql
-PLAN REPLAYER DUMP [WITH STATS AS OF TIMESTAMP expression] EXPLAIN [ANALYZE] sql-statement;
+PLAN REPLAYER DUMP EXPLAIN [ANALYZE] sql-statement;
 ```
 
 Based on `sql-statement`, TiDB sorts out and exports the following on-site information:
@@ -31,9 +31,7 @@ Based on `sql-statement`, TiDB sorts out and exports the following on-site infor
 - The result of `EXPLAIN [ANALYZE] sql-statement`
 - Some internal procedures of query optimization
 
-If historical statistics are [enabled](/system-variables.md#tidb_enable_historical_stats), you can specify a time in the `PLAN REPLAYER` statement to get the historical statistics for the corresponding time. You can directly specify a time and date or specify a timestamp. TiDB looks for the historical statistics before the specified time and exports the latest one among them.
-
-If there are no historical statistics before the specified time, TiDB exports the latest statistics, which is consistent with the behavior when no time is specified. In addition, TiDB prints the error messages in the `errors.txt` file within the exported `ZIP` file.
+The historical statistics feature is deprecated starting from v8.5.9. Starting from v9.0.0, this feature is removed. Executing the `PLAN REPLAYER DUMP` statement with the `WITH STATS AS OF TIMESTAMP` clause returns an error. Use the statement without this clause to export the current statistics.
 
 > **Note:**
 >
@@ -50,8 +48,6 @@ insert into t values(1,1), (2, 2), (3, 3);
 analyze table t;
 
 plan replayer dump explain select * from t;
-plan replayer dump with stats as of timestamp '2023-07-17 12:00:00' explain select * from t;
-plan replayer dump with stats as of timestamp '442012134592479233' explain select * from t;
 ```
 
 `PLAN REPLAYER DUMP` packages the table information above into a `ZIP` file and returns the file identifier as the execution result.
@@ -126,6 +122,10 @@ http://${tidb-server-ip}:${tidb-server-status-port}/plan_replayer/dump/${file_to
 ```shell
 curl http://127.0.0.1:10080/plan_replayer/dump/replayer_JOGvpu4t7dssySqJfTtS4A==_1635750890568691080.zip > plan_replayer.zip
 ```
+
+> **Note:**
+>
+> Starting from v9.0.0, the download interface returns the `PLAN REPLAYER` file as is and no longer supplements historical statistics. If an earlier version generated a `capture_replayer_*` file when [tidb_enable_historical_stats_for_capture](/system-variables.md#tidb_enable_historical_stats_for_capture) was `ON`, this file might not contain statistics.
 
 ## Use `PLAN REPLAYER` to import cluster information
 
