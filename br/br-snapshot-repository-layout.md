@@ -1,6 +1,6 @@
 ---
 title: Snapshot Backup Repository Layout
-summary: Learn how to use the BR snapshot backup repository layout to manage multiple snapshot backups under a single storage path, including creating, listing, viewing metadata, restoring, using with PITR, breakpoint resume, and deleting backups.
+summary: Learn how to use the BR snapshot backup repository layout to manage multiple snapshot backups under a single storage path, including creating, listing, viewing metadata, restoring, using with PITR, resuming from checkpoints, and deleting backups.
 ---
 
 # Snapshot Backup Repository Layout
@@ -57,8 +57,8 @@ In the repository path, `<backup-id-hex>` is a 16-digit uppercase hexadecimal en
 
 The snapshot backup repository is suitable for the following scenarios:
 
-- **Periodic snapshot backups to large-scale object storage**: If the cluster has a large amount of data and you regularly execute in full volume or database/table snapshot backups to supported object storage (such as Amazon S3), you can reuse storage prefixes to reduce the risk of throttling or time out caused by writing to new prefixes each time.
-- **Centralized management of multiple historical snapshots**: If you want to keep multiple snapshot backups under a fixed storage path and directly view the backup list, inspect table-level or file-level metadata, and clean up individual expired or failed backups as needed through the command line.
+- **Periodic snapshot backups to large-scale object storage**: If your cluster has a large amount of data and you regularly run full, database-level, or table-level snapshot backups to supported object storage such as Amazon S3, you can reuse storage prefixes to reduce the risk of throttling or timeouts from writing to new prefixes for each backup.
+- **Centralized management of multiple historical snapshots**: Store multiple snapshot backups under one path and use the command line to list backups, inspect table-level or file-level metadata, and remove individual expired or failed backups as needed.
 
 ## Prerequisites
 
@@ -66,8 +66,8 @@ Before using the repository layout, make sure the following conditions are met:
 
 | Condition | Description |
 | :-- | :-- |
-| Install a compatible version of BR | Use a BR tool that supports `--storage-layout=repo` and the `br repo` subcommands (v8.5.9 or later; before the official release, you can get the development version through `tiup install br:nightly`). For installation methods, see [Deploy and use BR](/br/br-use-overview.md#部署和使用-br). |
-| Supported external storage | The repository layout currently supports Amazon S3 (and S3-compatible storage), Google Cloud Storage (GCS), and local/shared file system (`local://` or `file://`). For details, see [Usage limitations](#使用限制) and [URI formats of external storage services](/external-storage-uri.md). |
+| Install a compatible version of BR | Use a BR tool that supports `--storage-layout=repo` and the `br repo` subcommands (v8.5.9 or later; before the official release, you can get the development version through `tiup install br:nightly`). For installation methods, see [Deploy and use BR](/br/br-use-overview.md#deploy-and-use-br). |
+| Supported external storage | The repository layout currently supports Amazon S3 (and S3-compatible storage), Google Cloud Storage (GCS), and a local or shared file system (`local://` or `file://`). For details, see [Usage limitations](#usage-limitations) and [URI formats of external storage services](/external-storage-uri.md). |
 | Install `jq` (optional) | If you need to filter the JSON output of `br repo snapshot get --view tables` on the command line, it is recommended to install `jq` in advance. |
 
 ## Usage
@@ -81,7 +81,7 @@ export AWS_SECRET_ACCESS_KEY="${SECRET_ACCESS_KEY}"
 
 > **Note:**
 >
-> - If you use IAM Role grant, you do not need to set the preceding environment variables. Instead, set `--send-credentials-to-tikv=false` when executing the command.
+> - If you use an IAM role for authorization, you do not need to set the preceding environment variables. Instead, set `--send-credentials-to-tikv=false` when executing the command.
 > - If you use other storage backends or authentication methods, refer to [Backup Storages](/br/backup-and-restore-storages.md) to adjust the storage URI and authentication parameters.
 
 ### Create a snapshot backup
@@ -135,7 +135,7 @@ The output fields are described as follows:
 | Status | Description | Recommended next action |
 | :-- | :-- | :-- |
 | `DONE` | The backup is complete and the final `backupmeta` has been persisted. | It can be used for restore or as the full backup baseline for PITR. |
-| `PENDING` | BR has recorded the backup task, but the final `backupmeta` has not yet been written. The task might still be running or might have been interrupted. | For interrupted tasks that still retain a usable breakpoint, you can retry with the same configuration. After confirming that the task has stopped and no resume is needed, you can use `br repo snapshot delete` to clean it up. |
+| `PENDING` | BR has recorded the backup task, but the final `backupmeta` has not yet been written. The task might still be running or might have been interrupted. | For interrupted tasks that still have a usable checkpoint, you can retry with the same configuration. After confirming that the task has stopped and no resume is needed, you can use `br repo snapshot delete` to clean it up. |
 | `PARTIAL_REMOVED` | The previous deletion of this backup was interrupted, and some metadata or data files still remain. | Execute `br repo snapshot delete` again to complete the cleanup. |
 
 ### View backup metadata
@@ -265,9 +265,9 @@ tiup br restore point \
 
 For the complete workflow of starting log backup, checking its status, and performing PITR, see [TiDB Log Backup and PITR Guide](/br/br-pitr-guide.md).
 
-### Breakpoint backup and resume
+### Checkpoint backup and resume
 
-The repository layout enables [Checkpoint Backup](/br/br-checkpoint-backup.md) by default (`--use-checkpoint=true`). Breakpoint data is stored under the metadata directory of the corresponding backup (`_meta/snapshot/<backup-id-hex>/checkpoints/backup/`), and unfinished tasks are indexed through `_meta/pending/<config-hash>/`.
+The repository layout enables [Checkpoint Backup](/br/br-checkpoint-backup.md) by default (`--use-checkpoint=true`). Checkpoint data is stored under the metadata directory of the corresponding backup (`_meta/snapshot/<backup-id-hex>/checkpoints/backup/`), and unfinished tasks are indexed through `_meta/pending/<config-hash>/`.
 
 If a repository backup fails to complete because of a network failure or manual interruption (for example, pressing `Ctrl+C`), that backup is shown as `PENDING` in `br repo snapshot list`. When you run the backup command again with the same configuration, BR determines how to handle it based on the operating environment and parameters:
 
@@ -287,7 +287,7 @@ If a repository backup fails to complete because of a network failure or manual 
     Enter `y` (or press Enter directly) to reuse the original `backup-id` and original snapshot time to continue the backup. After completion, the status changes to `DONE`. Enter `n` to abort the current command and leave the unfinished backup unchanged.
 
 - **Non-interactive environment or skip confirmation (`-y` / `--yes`)**: If BR runs without an interactive terminal, such as in an automation script or Kubernetes controller, or if you explicitly pass `--yes` (short form `-y`), BR skips the interactive prompt and automatically resumes the uniquely matched unfinished backup.
-- **Skip the breakpoint and start a brand-new backup (`--use-checkpoint=false`)**: If you do not want to resume and instead want to assign a new `backup-id` and immediately start a new backup, pass `--use-checkpoint=false`. The original unfinished backup remains in the repository and can be cleaned up later with `br repo snapshot delete`.
+- **Skip the checkpoint and start a brand-new backup (`--use-checkpoint=false`)**: If you do not want to resume and instead want to assign a new `backup-id` and immediately start a new backup, pass `--use-checkpoint=false`. The original unfinished backup remains in the repository and can be cleaned up later with `br repo snapshot delete`.
 
 > **Note:**
 >
@@ -338,8 +338,8 @@ The following table summarizes the core command-line parameters related to repos
 | :-- | :-- | :-- | :-- | :-- |
 | `--storage-layout` | `backup full/db/table`, `restore full/db/table/point`, `abort restore full/db/table/point`, `operator checksum-as` | `legacy` | No | Specifies the storage layout for snapshot backup. Valid values are `legacy` or `repo`. When using repository layout, this parameter must be set to `repo`. |
 | `--backup-id` | `restore full/db/table/point`, `abort restore full/db/table/point`, `operator checksum-as`, `repo snapshot get/delete` | None | Required when reading from or managing a repository | Specifies the decimal `backup-id` of the target snapshot backup in the repository. In restore and checksum commands, this parameter is allowed and required only when `--storage-layout=repo`. |
-| `-y`, `--yes` | `backup full/db/table`, `repo snapshot delete` | `false` | No | In repository backup, skips the interactive confirmation for breakpoint resume and resumes directly; in `repo snapshot delete`, skips the deletion confirmation and deletes directly. |
-| `--use-checkpoint` | `backup full/db/table` | `true` | No | Controls the behavior when a repository backup encounters a matching unfinished task: `true` means resuming from the breakpoint; `false` means assigning a new `backup-id` to start a brand-new backup (and this new backup does not generate a breakpoint). |
+| `-y`, `--yes` | `backup full/db/table`, `repo snapshot delete` | `false` | No | In repository backup, skips the interactive confirmation and resumes from the checkpoint directly; in `repo snapshot delete`, skips the deletion confirmation and deletes directly. |
+| `--use-checkpoint` | `backup full/db/table` | `true` | No | Controls the behavior when a repository backup encounters a matching unfinished task: `true` means resuming from the checkpoint; `false` means assigning a new `backup-id` to start a brand-new backup (and this new backup does not create a checkpoint). |
 | `--view` | `repo snapshot get` | `basic` | No | Specifies the metadata view type in the output. Valid values are `basic`, `tables`, or `files`. |
 
 ## Usage limitations
