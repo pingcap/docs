@@ -109,7 +109,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 ### Data migration
 
-* Changefeed Debezium protocol supports start_ts in output messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6039 -->
+* Changefeed Debezium protocol supports `start_ts` in output messages [#5904](https://github.com/pingcap/ticdc/issues/5904) @[ekexium](https://github.com/ekexium) **tw@lilin90** **fd@ginkgoch** <!--2483--> <!-- doc pr: https://github.com/pingcap/docs/pull/23614 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6039 -->
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can include `source.start_ts` alongside `source.commit_ts` in Debezium JSON DML messages to correlate change events with application records. Set `debezium-include-start-ts=true` in the sink URI or set `include-start-ts = true` under `[sink.debezium]` in the changefeed configuration file. This option is disabled by default.
 
@@ -145,11 +145,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can set `ignore-update-only-columns` for Kafka changefeeds to skip an entire `UPDATE` event when only the listed non-key columns change. This rule keeps events that change a primary key column, a unique key column, or any unlisted column.
 
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config/#ignore-update-only-columns-new-in-v859).
+
 * Support opt-in single-table transaction ordering for TiCDC MySQL sinks [#12971](https://github.com/pingcap/tiflow/issues/12971) [#12936](https://github.com/pingcap/tiflow/issues/12936) [#6827](https://github.com/pingcap/ticdc/issues/6827) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2507--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22149 --> <!-- pr: https://github.com/pingcap/tiflow/pull/12990 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6929 -->
 
     For MySQL-compatible sinks, set `sink.mysql-config.txn-order-tables` to preserve transaction boundaries and upstream commit order within each matched table. The list is empty by default. TiCDC rejects rules that match a replicated partitioned table. Recovery and replay semantics remain unchanged.
 
-    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config#txn-order-tables-new-in-v859).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config/#txn-order-tables-new-in-v859).
 
 ## Compatibility changes
 
