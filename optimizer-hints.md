@@ -788,9 +788,9 @@ In addition to this hint, setting the `tidb_opt_insubq_to_join_and_agg` system v
 
 ### USE_CASCADES(boolean_value)
 
-Starting from v8.5.9, TiDB has removed the legacy Cascades planner. SQL statements containing `USE_CASCADES(TRUE)` or `USE_CASCADES(FALSE)` can still be executed, but TiDB ignores this hint. You also cannot enable the Cascades planner using the system variable [tidb_enable_cascades_planner](/system-variables.md#tidb_enable_cascades_planner).
+Starting from v8.5.9, TiDB no longer includes the legacy Cascades planner. SQL statements containing `USE_CASCADES(TRUE)` or `USE_CASCADES(FALSE)` can still be executed, but TiDB ignores this hint. You also cannot enable the Cascades planner using the [`tidb_enable_cascades_planner`](/system-variables.md#tidb_enable_cascades_planner) system variable.
 
-Before v8.5.9, `USE_CASCADES(TRUE)` and `USE_CASCADES(FALSE)` were used to enable and disable the legacy Cascades planner in the current statement, respectively.
+In versions earlier than v8.5.9, `USE_CASCADES(TRUE)` enables the legacy Cascades planner for the current statement and `USE_CASCADES(FALSE)` disables it.
 
 ### MAX_EXECUTION_TIME(N)
 

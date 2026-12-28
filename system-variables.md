@@ -2061,14 +2061,14 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 > **Warning:**
 >
-> Starting from v8.5.9, TiDB has removed the old Cascades planner and deprecated this variable. Executing `SET tidb_enable_cascades_planner = ON` still succeeds, but TiDB returns a deprecation warning. The session and global values of this variable are always `OFF`. If your application sets this variable when establishing a connection, it is recommended to remove the corresponding `SET` statement.
+> Starting from v8.5.9, TiDB no longer includes the legacy Cascades planner, and this variable is deprecated. Executing `SET tidb_enable_cascades_planner = ON` still succeeds, but TiDB returns a deprecation warning. The session and global values of this variable are always `OFF`. If your application sets this variable when it opens a connection, you should remove the corresponding `SET` statement.
 
 - Scope: SESSION | GLOBAL
 - Persists to cluster: Yes
-- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No starting from v8.5.9; Yes before that
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No in v8.5.9 and later versions (Yes in earlier versions)
 - Type: Boolean
 - Default value: `OFF`
-- Before v8.5.9, this variable was used to control whether to enable the old Cascades planner. This feature is experimental and is not recommended for use in production environments.
+- In versions earlier than v8.5.9, this variable controls whether the legacy Cascades planner is enabled. This feature is experimental and is not recommended for use in production environments.
 
 ### tidb_enable_check_constraint <span class="version-mark">New in v7.2.0</span>
 

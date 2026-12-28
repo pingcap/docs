@@ -129,7 +129,7 @@ You can try out TiDB features on [TiDB Playground](https://play.tidbcloud.com/?u
 | [TiFlash replica selection strategy](/system-variables.md#tiflash_replica_read-new-in-v730) | Y | Y | Y | N | N | N | N |
 | [Index Merge](/explain-index-merge.md) | Y | Y | Y | Y | Y | Y | Y |
 | [Placement Rules in SQL](/placement-rules-in-sql.md) | Y | Y | Y | Y | Y | Y | E |
-| [tidb_enable_cascades_planner](/system-variables.md#tidb_enable_cascades_planner) | Legacy version removed[^7] | E | E | E | E | E | E |
+| [Cascades Planner](/system-variables.md#tidb_enable_cascades_planner) | Legacy version removed[^7] | E | E | E | E | E | E |
 | [Runtime Filter](/runtime-filter.md) | Y | Y | Y | N | N | N | N |
 
 </StickyHeaderTable>
@@ -327,4 +327,4 @@ You can try out TiDB features on [TiDB Playground](https://play.tidbcloud.com/?u
 
 [^6]: Starting from v7.5.0, [TiDB Binlog](https://docs-archive.pingcap.com/tidb/v8.3/tidb-binlog-overview/) replication is deprecated. Starting from v8.3.0, TiDB Binlog is fully deprecated. Starting from v8.4.0, TiDB Binlog is removed. For incremental data replication, use [TiCDC](/ticdc/ticdc-overview.md) instead. For point-in-time recovery (PITR), use [PITR](/br/br-pitr-guide.md). Before you upgrade your TiDB cluster to v8.4.0 or later versions, be sure to switch to TiCDC and PITR.
 
-[^7]: From v8.5.0 to v8.5.8, the legacy Cascades planner was an experimental feature. Starting from v8.5.9, TiDB has removed this feature.
+[^7]: In v8.5.0 through v8.5.8, the legacy Cascades planner is an experimental feature. Starting from v8.5.9, TiDB no longer includes this feature.
