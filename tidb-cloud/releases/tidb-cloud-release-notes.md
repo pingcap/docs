@@ -132,6 +132,18 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         For TiDB Cloud Essential instances running TiDB v8.5.3 or earlier, use the [v1beta1 API](https://docs.pingcap.com/tidbcloud/api/v1beta1/serverless/) instead.
 
+## October 30, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support partitioning Fuse tables with `PARTITION BY` to improve query pruning in [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/).
+
+        You can partition a table by time, by a column with a small set of values, or by a hash of a high-cardinality column using the `BUCKET()` function. TiDB Cloud Lake stores data from different partitions separately and skips the partitions that cannot match a query predicate.
+
+        For more information, see [Partitioning Fuse Tables](https://docs.pingcap.com/tidbcloudlake/partition-by/) and [BUCKET](https://docs.pingcap.com/tidbcloudlake/bucket/).
+
 ## October 27, 2026
 
 **General changes**
@@ -274,6 +286,18 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
       For more information, see [Create a TiDB Cloud Premium instance](https://docs.pingcap.com/tidbcloud/create-tidb-instance-premium/?plan=premium).
 
+## September 30, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support replicating data from TiDB to [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) with the new TiDB data source and TiDB integration task (Preview).
+
+        TiDB Cloud Lake reads full exports and change events from an object storage bucket. You can run a one-time snapshot load, continuous change data capture (CDC), or a snapshot load followed by continuous CDC.
+
+        For more information, see [TiDB Data Source](https://docs.pingcap.com/tidbcloudlake/tidb-data-source/) and [TiDB Integration Task](https://docs.pingcap.com/tidbcloudlake/integrate-with-tidb/).
+
 ## September 29, 2026
 
 **General changes**
@@ -320,7 +344,33 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
   For more information, see [Get Started with TiDB Cloud CLI](/ai/ti/ti-quick-start.md) and [TiDB Cloud CLI (`ti`) Overview](/ai/ti/ti-overview.md).
 
+## September 10, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support materialized views in [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/).
+
+        A materialized view physically stores the result of a query on a single base table, including filters and common aggregations. Queries return consistent results even when the source table has changes that have not been refreshed yet.
+
+        For more information, see [Materialized View](https://docs.pingcap.com/tidbcloudlake/materialized-view/).
+
 ## September 8, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support private connections to [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) through Alibaba Cloud PrivateLink.
+
+        For more information, see [Connect to TiDB Cloud Lake with Alibaba Cloud PrivateLink](https://docs.pingcap.com/tidbcloudlake/connect-with-alibaba-cloud-privatelink/).
+
+    - Support data lineage in TiDB Cloud Lake.
+
+        Data lineage records how data moves between tables, views, and stages at both the object level and the column level. You can use it to understand dependencies, assess the impact of a change, and trace a derived column back to its source. You can explore lineage on the **Lineage** tab of a table for supported warehouses, or query it using the `GET_LINEAGE` function.
+
+        For more information, see [Data Lineage](https://docs.pingcap.com/tidbcloudlake/data-lineage/).
 
 **Console changes**
 
