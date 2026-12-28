@@ -199,6 +199,12 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     After changing the persisted default store limits, downgrades of PD or the Scheduling Service to versions without this feature are unsupported.
 
+* Remove the legacy Cascades planner and ignore the `USE_CASCADES` hint [#66613](https://github.com/pingcap/tidb/issues/66613) @[AilinKid](https://github.com/AilinKid) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24970/files --> <!-- pr: https://github.com/pingcap/tidb/pull/71361 -->
+
+    In v8.5.0 through v8.5.8, the legacy Cascades planner is an experimental feature. TiDB v8.5.9 removes this feature. SQL statements containing `USE_CASCADES(TRUE)` or `USE_CASCADES(FALSE)` can still be executed, but TiDB ignores this hint.
+
+    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/optimizer-hints#use_cascadesboolean_value).
+
 ### MySQL compatibility
 
 * Introduce the index-level `PRE_SPLIT_REGIONS` option [#69399](https://github.com/pingcap/tidb/issues/69399) @[expxiaoli](https://github.com/expxiaoli) <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> <!-- pr: https://github.com/pingcap/tidb/pull/73106 -->
@@ -227,6 +233,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
 | Variable name | Change type | Description |
 |--------|------------------------------|------|
+| [`tidb_enable_cascades_planner`](https://docs.pingcap.com/tidb/v8.5/system-variables#tidb_enable_cascades_planner) | Deprecated | Deprecated starting from v8.5.9. Executing `SET tidb_enable_cascades_planner = ON` still succeeds, but TiDB returns a deprecation warning, and the session and global values of this variable are always `OFF`. You also cannot enable the legacy Cascades planner using the `SET_VAR` hint. <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24970/files --> |
 | [`tidb_redact_log`](https://docs.pingcap.com/tidb/v8.5/system-variables#tidb_redact_log) | Modified | Changes the default value from `OFF` to `ON` for new clusters. This variable controls whether to hide user information in SQL statements recorded in the TiDB log and slow log. For existing clusters that upgrade from earlier versions, the persisted value stays unchanged. For example, if `tidb_redact_log` is set to `OFF` before the upgrade, it remains `OFF` afterward. <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24669/files --> |
 | [`tidb_wait_split_region_timeout`](https://docs.pingcap.com/tidb/v8.5/system-variables#tidb_wait_split_region_timeout) | Modified | Starting from v8.5.9, TiDB also uses this variable to calculate the time budget for `PRE_SPLIT_REGIONS AUTO`. All `AUTO` indexes in a DDL job share a time budget of 330 seconds by default, consisting of the value of this variable in the DDL worker internal session (300 seconds by default) plus a fixed 30-second allowance for loading statistics. Changing this variable in the session that submits `ADD INDEX` or `CREATE INDEX` does not affect the budget. <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24591/files --> |
 | [`tidb_enable_adaptive_limit_scan`](https://docs.pingcap.com/tidb/v8.5/system-variables#tidb_enable_adaptive_limit_scan-new-in-v859) | Newly added | Controls whether to enable adaptive admission control for certain ordered `LIMIT` queries. It dynamically adjusts the scan workload based on the number of rows that the query still needs to process, to reduce unnecessary resource consumption. The default value is `ON` for newly created clusters. An upgrade preserves the existing value or sets it to `OFF` if no value exists. <!-- tw:qiancai; doc-pr: https://github.com/pingcap/docs/pull/24897/files --> |
