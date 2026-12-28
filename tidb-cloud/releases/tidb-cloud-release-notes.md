@@ -292,9 +292,9 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
 - **TiDB Cloud Lake**
 
-    - Introduce TiDB integration tasks (Preview) for loading full and incremental data from TiDB into [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/).
+    - [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) now supports TiDB integration tasks (Preview), which replicate full data and incremental changes from TiDB to TiDB Cloud Lake.
 
-        After TiDB data is exported to an object storage bucket, an integration task loads it from the bucket into TiDB Cloud Lake. You can run a one-time snapshot load, continuously apply change data capture (CDC) events, or combine both. To reuse the bucket and credential settings across tasks, create a TiDB data source.
+        A TiDB integration task first loads a full snapshot of the source data from object storage, and then can continuously replicate row changes so that the data in TiDB Cloud Lake stays up to date. You can also choose to load only the snapshot or only the incremental changes.
 
         For more information, see [TiDB Data Source](https://docs.pingcap.com/tidbcloudlake/tidb-data-source/) and [TiDB Integration Task](https://docs.pingcap.com/tidbcloudlake/integrate-with-tidb/).
 
