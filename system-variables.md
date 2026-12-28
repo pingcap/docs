@@ -2061,7 +2061,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 > **Warning:**
 >
-> Starting from v8.5.9, TiDB no longer includes the legacy Cascades planner, and this variable is deprecated. Executing `SET tidb_enable_cascades_planner = ON` still succeeds, but TiDB returns a deprecation warning. The session and global values of this variable are always `OFF`. If your application sets this variable when it opens a connection, you should remove the corresponding `SET` statement.
+> TiDB v8.5.9 removes the legacy Cascades planner and deprecates this variable. Executing `SET tidb_enable_cascades_planner = ON` still succeeds, but TiDB returns a deprecation warning. The session and global values of this variable are always `OFF`. If your application sets this variable when it opens a connection, you should remove the corresponding `SET` statement.
 
 - Scope: SESSION | GLOBAL
 - Persists to cluster: Yes
