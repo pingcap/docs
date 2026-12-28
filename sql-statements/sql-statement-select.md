@@ -234,7 +234,7 @@ Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v8
 
 The number of keys scanned can differ from the number of table rows scanned. For example, with `IndexLookUp`, both the keys read during the index scan and the keys read to retrieve the corresponding rows count toward the limit.
 
-The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to identify the operators in the query plan. If the plan includes [`Point_Get` or `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get), keys read by these operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) session status variable.
+The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to identify the operators in the query plan. If the plan uses [`Point_Get` or `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get), keys read by these point lookup operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) session status variable.
 
 Run `SET SESSION tidb_max_keys_read = 100000;` to set a limit of 100000 keys per `SELECT` statement in the current session. You can override this limit for a single statement with the `SET_VAR` hint.
 
@@ -246,7 +246,7 @@ INSERT INTO key_read_demo VALUES (1), (2), (3);
 SELECT /*+ SET_VAR(tidb_max_keys_read=2) */ COUNT(*) FROM key_read_demo;
 ```
 
-The query needs to scan three keys, so TiDB returns the following error.
+TiDB returns the following error because the query needs to scan three keys but the limit is two.
 
 ```
 ERROR 8274 (HY000): tidb_max_keys_read limit exceeded
@@ -254,7 +254,7 @@ ERROR 8274 (HY000): tidb_max_keys_read limit exceeded
 
 To measure the number of keys examined by one query, run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md) to reset `tidb_keys_examined`, run the query, and check the counter in the same session. `FLUSH STATUS` requires the `RELOAD` privilege. If you lack this privilege, read the counter immediately before and after the query in the same session and subtract the first value from the second.
 
-The following example disables the limit for this query only. Both the query result and the counter value are `3`.
+In the following example, the limit is disabled for this query only, and both the query result and the counter value are `3`.
 
 ```sql
 FLUSH STATUS;

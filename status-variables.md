@@ -138,6 +138,6 @@ Additionally, the [FLUSH STATUS](/sql-statements/sql-statement-flush-status.md) 
 - Scope: SESSION
 - Type: Integer
 - The cumulative number of keys examined by coprocessor requests in the current session. TiDB tracks this count even when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) is `0`.
-- The counter includes keys read by `UPDATE` and `DELETE` through coprocessor requests, even though the limit applies only to `SELECT` statements.
+- `tidb_max_keys_read` limits only `SELECT` statements. The `tidb_keys_examined` counter also includes keys that `UPDATE` and `DELETE` statements read through coprocessor requests, even though these statements are exempt from the limit.
 - The counter excludes keys read by the `Point_Get` and `Batch_Point_Get` operators.
 - Run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';` to view the count. To reset the count to zero for the current session, run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md). This operation requires the `RELOAD` privilege.

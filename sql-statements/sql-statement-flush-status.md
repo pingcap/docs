@@ -6,7 +6,7 @@ aliases: ['/docs/dev/sql-statements/sql-statement-flush-status/','/docs/dev/refe
 
 # FLUSH STATUS
 
-Starting from v8.5.9 and v9.0.0, `FLUSH STATUS` resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) setting unchanged. Executing `FLUSH STATUS` requires the `RELOAD` privilege.
+Starting from v8.5.9 and v9.0.0, the `FLUSH STATUS` statement resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) setting unchanged. Executing `FLUSH STATUS` requires the `RELOAD` privilege.
 
 ## Synopsis
 
@@ -28,7 +28,7 @@ FlushOption ::=
 
 ## Examples
 
-In the same session, create a table with three rows, reset the counter, and scan the table. Then check the counter.
+In the same session, create a table with three rows. Reset the counter to zero, then scan the entire table and check the counter.
 
 ```sql
 CREATE TABLE flush_status_demo (id INT PRIMARY KEY);
