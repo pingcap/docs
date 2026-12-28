@@ -53,7 +53,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     You can now use BR to restore a database or table under a different name. For example, you can restore a historical copy of a table alongside the original table to compare data or recover accidentally deleted records without affecting the original table.
 
-    Use the `--rename` option to specify database or table name mappings, such as `--rename 'source_db:target_db'` or `--rename 'source_db.orders:target_db.orders_backup'`. Before the first restore, make sure that the target tables do not exist. You must also specify `--with-sys-table=false`, because `--rename` does not support restoring system tables.
+    Use the `--rename` option to specify database or table name mappings, such as `--rename 'source_db:target_db'` or `--rename 'source_db.orders:target_db.orders_backup'`. `--rename` only changes target database and table names and does not filter data. To restore only some databases or tables, also specify `--filter`, for example, `--filter 'source_db.orders'`. Before the first restore, make sure that none of the target tables to be restored exist. You must also specify `--with-sys-table=false`, because `--rename` does not support restoring system tables.
 
     This feature supports snapshot restore and point-in-time recovery (PITR), including log-only restore. It does not support incremental snapshot restore. BR also avoids restore conflicts and checkpoint mismatches during routed restores.
 
@@ -139,9 +139,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can use the `debezium-avro` protocol for Kafka sinks. It combines Debezium envelope fields (`before`, `after`, `source`, `op`, and `ts_ms`) with the Confluent Avro wire format and Schema Registry integration so existing Debezium Avro consumers can read TiCDC events directly.
 
-    For more information, see [Documentation](link).
+    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-debezium-avro-protocol).
 
-* Support filtering Kafka UPDATE events based on changed columns [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
+* Support filtering Kafka `UPDATE` events based on changed columns [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can set `ignore-update-only-columns` for Kafka changefeeds to skip an entire `UPDATE` event when only the listed non-key columns change. This rule keeps events that change a primary key column, a unique key column, or any unlisted column.
 
@@ -149,7 +149,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For MySQL-compatible sinks, set `sink.mysql-config.txn-order-tables` to preserve transaction boundaries and upstream commit order within each matched table. The list is empty by default. TiCDC rejects rules that match a replicated partitioned table. Recovery and replay semantics remain unchanged.
 
-    For more information, see [Documentation](link).
+    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config#txn-order-tables-new-in-v859).
 
 ## Compatibility changes
 
