@@ -234,8 +234,11 @@ This section describes how to configure Grafana.
 
     - Specify a **Name** for the data source.
     - For **Type**, select **Prometheus**.
-    - For **URL**, specify the Prometheus address.
+    - For **URL**, enter `http://127.0.0.1:9090`.
+    - For **Access**, select **Server** so that the Grafana server connects to Prometheus locally on Node1.
     - Specify other fields as needed.
+
+    If the reverse proxy uses a subpath (for example, `--web.external-url=https://example.org/prometheus`), Prometheus uses that path as its `--web.route-prefix` by default. In this case, enter `http://127.0.0.1:9090/prometheus` for **URL**. If the reverse proxy strips the prefix before forwarding requests and Prometheus explicitly sets `--web.route-prefix=/`, use `http://127.0.0.1:9090` for **URL**.
 
 5. Click **Add** to save the new data source.
 
