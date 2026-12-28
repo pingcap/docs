@@ -6,7 +6,7 @@ aliases: ['/docs/dev/sql-statements/sql-statement-flush-status/','/docs/dev/refe
 
 # FLUSH STATUS
 
-`FLUSH STATUS` resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) setting unchanged.
+Starting from v8.5.9 and v9.0.0, `FLUSH STATUS` resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) setting unchanged. Executing `FLUSH STATUS` requires the `RELOAD` privilege.
 
 ## Synopsis
 
@@ -28,48 +28,54 @@ FlushOption ::=
 
 ## Examples
 
+In the same session, create a table with three rows, reset the counter, and scan the table. Then check the counter.
+
 ```sql
-mysql> show status;
-+--------------------+--------------------------------------+
-| Variable_name      | Value                                |
-+--------------------+--------------------------------------+
-| Ssl_cipher_list    |                                      |
-| server_id          | 93e2e07d-6bb4-4a1b-90b7-e035fae154fe |
-| ddl_schema_version | 141                                  |
-| Ssl_verify_mode    | 0                                    |
-| Ssl_version        |                                      |
-| Ssl_cipher         |                                      |
-+--------------------+--------------------------------------+
-6 rows in set (0.01 sec)
+CREATE TABLE flush_status_demo (id INT PRIMARY KEY);
+INSERT INTO flush_status_demo VALUES (1), (2), (3);
+FLUSH STATUS;
+SELECT COUNT(*) FROM flush_status_demo;
+```
 
-mysql> show global status;
-+--------------------+--------------------------------------+
-| Variable_name      | Value                                |
-+--------------------+--------------------------------------+
-| Ssl_cipher         |                                      |
-| Ssl_cipher_list    |                                      |
-| Ssl_verify_mode    | 0                                    |
-| Ssl_version        |                                      |
-| server_id          | 93e2e07d-6bb4-4a1b-90b7-e035fae154fe |
-| ddl_schema_version | 141                                  |
-+--------------------+--------------------------------------+
-6 rows in set (0.00 sec)
+```
++----------+
+| COUNT(*) |
++----------+
+|        3 |
++----------+
+```
 
-mysql> flush status;
-Query OK, 0 rows affected (0.00 sec)
+```sql
+SHOW SESSION STATUS LIKE 'tidb_keys_examined';
+```
 
-mysql> show status;
-+--------------------+--------------------------------------+
-| Variable_name      | Value                                |
-+--------------------+--------------------------------------+
-| Ssl_cipher         |                                      |
-| Ssl_cipher_list    |                                      |
-| Ssl_verify_mode    | 0                                    |
-| Ssl_version        |                                      |
-| ddl_schema_version | 141                                  |
-| server_id          | 93e2e07d-6bb4-4a1b-90b7-e035fae154fe |
-+--------------------+--------------------------------------+
-6 rows in set (0.00 sec)
+```
++--------------------+-------+
+| Variable_name      | Value |
++--------------------+-------+
+| tidb_keys_examined | 3     |
++--------------------+-------+
+```
+
+Run `FLUSH STATUS` again to reset the counter for the current session from `3` to `0`.
+
+```sql
+FLUSH STATUS;
+SHOW SESSION STATUS LIKE 'tidb_keys_examined';
+```
+
+```
++--------------------+-------+
+| Variable_name      | Value |
++--------------------+-------+
+| tidb_keys_examined | 0     |
++--------------------+-------+
+```
+
+Drop the example table.
+
+```sql
+DROP TABLE flush_status_demo;
 ```
 
 ## MySQL compatibility

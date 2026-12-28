@@ -3663,6 +3663,7 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
     - `hint-only` (default): TiDB pushes the `IndexLookUp` operator down to TiKV only when the [`INDEX_LOOKUP_PUSHDOWN`](/optimizer-hints.md#index_lookup_pushdownt1_name-idx1_name--idx2_name--new-in-v855-and-v900) hint is explicitly specified in the SQL statement.
     - `affinity-force`: TiDB automatically enables pushdown only for tables that are configured with the `AFFINITY` option.
     - `force`: TiDB enables `IndexLookUp` pushdown for all tables.
+- When [`tidb_max_keys_read`](#tidb_max_keys_read-new-in-v859-and-v900) is greater than `0`, TiDB disables `IndexLookUp` pushdown even if this policy is set to `force` or `affinity-force`.
 
 ### tidb_index_merge_intersection_concurrency <span class="version-mark">New in v6.5.0</span>
 
@@ -4019,7 +4020,7 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 >
 > For example, if the cluster has 10 TiDB nodes, and 4 of them are configured with `tidb_service_scope = group1`, then even if you set `tidb_max_dist_task_nodes = 5`, only 4 nodes participate in task execution.
 
-### tidb_max_keys_read
+### tidb_max_keys_read <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
 - Scope: SESSION | GLOBAL
 - Persists to cluster: Yes
@@ -4030,8 +4031,9 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 - Limits the number of keys that a single [`SELECT` statement](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query) reads through coprocessor requests. `0` disables the limit. If the count exceeds the limit, TiDB stops the statement and returns error `8274 (HY000): tidb_max_keys_read limit exceeded`. The limit does not apply to `INSERT`, `UPDATE`, or `DELETE` statements.
 - Keys read by the `Point_Get` and `Batch_Point_Get` operators do not count toward the limit.
 - All coprocessor requests for a statement share the same limit. For example, with `IndexLookUp`, both index keys and table keys count toward the limit. Because requests can run in parallel, the actual number of keys read can exceed the configured value.
+- Keys in results served from the [coprocessor cache](/coprocessor-cache.md) still count toward the limit. If a query stops after reaching its `LIMIT`, TiDB excludes keys in prefetched coprocessor responses that the query never uses. The same rules apply to `tidb_keys_examined`.
 - When this variable is greater than `0`, TiDB disables `IndexLookUp` pushdown. If you specify the `INDEX_LOOKUP_PUSHDOWN` hint, TiDB ignores it and issues a warning.
-- To check the cumulative number of keys examined in the current session, see the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) status variable.
+- To check the cumulative number of keys examined in the current session, see the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) status variable.
 
 ### tidb_max_paging_size <span class="version-mark">New in v6.3.0</span>
 

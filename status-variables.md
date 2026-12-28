@@ -133,10 +133,11 @@ Additionally, the [FLUSH STATUS](/sql-statements/sql-statement-flush-status.md) 
 - Type: String
 - The timestamp of the [GC](/garbage-collection-overview.md) safe point.
 
-### tidb_keys_examined
+### tidb_keys_examined <span class="version-mark">New in v8.5.9 and v9.0.0</span>
 
 - Scope: SESSION
 - Type: Integer
-- The cumulative number of keys examined by coprocessor requests in the current session, including those for `SELECT`, `UPDATE`, and `DELETE` statements. TiDB tracks this count even when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) is `0`.
+- The cumulative number of keys examined by coprocessor requests in the current session. TiDB tracks this count even when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) is `0`.
+- The counter includes keys read by `UPDATE` and `DELETE` through coprocessor requests, even though the limit applies only to `SELECT` statements.
 - The counter excludes keys read by the `Point_Get` and `Batch_Point_Get` operators.
-- Run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';` to view the count. Run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md) to reset the count to zero for the current session.
+- Run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';` to view the count. To reset the count to zero for the current session, run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md). This operation requires the `RELOAD` privilege.

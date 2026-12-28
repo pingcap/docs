@@ -2683,11 +2683,12 @@ Referenced in:
 
 Referenced in:
 
+- [Error Codes and Troubleshooting](/error-codes.md)
 - [FLUSH STATUS](/sql-statements/sql-statement-flush-status.md)
 - [Optimizer Hints](/optimizer-hints.md)
 - [SELECT](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query)
-- [Server Status Variables](/status-variables.md#tidb_keys_examined)
-- [System Variables](/system-variables.md#tidb_max_keys_read)
+- [Server Status Variables](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900)
+- [System Variables](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900)
 
 ### tidb_max_paging_size
 

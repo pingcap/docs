@@ -230,9 +230,11 @@ In this example, you can find the query result in `/tmp/tmp_file3` as follows:
 
 ## Limit the number of keys read by a query
 
-Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read) system variable to limit how many keys a query scans. The `LIMIT` clause only restricts the number of rows returned. For example, `COUNT(*)` returns a single row but might scan the entire table.
+Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) system variable to limit the number of keys a single `SELECT` statement scans. The `LIMIT` clause only restricts the number of rows returned. For example, `SELECT COUNT(*) FROM t` returns a single row but might scan the entire table.
 
-The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to check the execution plan. Keys read by the [`Point_Get` and `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get) operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined) session status variable.
+The number of keys scanned can differ from the number of table rows scanned. For example, with `IndexLookUp`, both the keys read during the index scan and the keys read to retrieve the corresponding rows count toward the limit.
+
+The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to identify the operators in the query plan. If the plan includes [`Point_Get` or `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get), keys read by these operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) session status variable.
 
 Run `SET SESSION tidb_max_keys_read = 100000;` to set a limit of 100000 keys per `SELECT` statement in the current session. You can override this limit for a single statement with the `SET_VAR` hint.
 
@@ -250,7 +252,9 @@ The query needs to scan three keys, so TiDB returns the following error.
 ERROR 8274 (HY000): tidb_max_keys_read limit exceeded
 ```
 
-To measure the keys examined by one query, reset `tidb_keys_examined`, run the query, and check the counter in the same session. The following example disables the limit for this query only. Both the query result and the counter value are `3`.
+To measure the number of keys examined by one query, run [`FLUSH STATUS`](/sql-statements/sql-statement-flush-status.md) to reset `tidb_keys_examined`, run the query, and check the counter in the same session. `FLUSH STATUS` requires the `RELOAD` privilege. If you lack this privilege, read the counter immediately before and after the query in the same session and subtract the first value from the second.
+
+The following example disables the limit for this query only. Both the query result and the counter value are `3`.
 
 ```sql
 FLUSH STATUS;
