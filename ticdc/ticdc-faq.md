@@ -522,16 +522,19 @@ In safe mode, TiCDC splits the `UPDATE` operation into `DELETE + REPLACE INTO` f
 
 ## Why do TiCDC replication tasks to Kafka often fail with `broken pipe` errors?
 
-TiCDC uses the Sarama client to replicate data to Kafka. To avoid out-of-order data, TiCDC disables the automatic retry mechanism of Sarama (by setting the retry count to 0). As a result, if the connection between TiCDC and Kafka is closed by Kafka after being idle for some time, subsequent writes from TiCDC will trigger a `write: broken pipe` error, causing the replication task to fail.
+Starting from v8.5.7, TiCDC retries transient Kafka producer send failures by default. The `max-retry` Kafka sink URI parameter defaults to `5`, which helps tolerate stale connections and temporary `write: broken pipe` errors caused by broker-closed idle connections.
 
-Although the changefeed might fail due to this error, TiCDC automatically restarts the affected changefeed, so the replication task can continue running normally. Note that during the restart process, the replication latency (lag) of the changefeed might temporarily increase by a small amount, typically within 30 seconds, before automatically returning to normal.
+In earlier versions, TiCDC disables Sarama producer retries to avoid out-of-order data. As a result, if the connection between TiCDC and Kafka is closed by Kafka after being idle for some time, subsequent writes from TiCDC can trigger a `write: broken pipe` error and cause the changefeed to fail.
+
+If the transient failure persists after the retries are exhausted, TiCDC automatically restarts the affected changefeed, so the replication task can continue running normally. Note that during the restart process, the replication latency (lag) of the changefeed might temporarily increase by a small amount, typically within 30 seconds, before automatically returning to normal.
 
 If your application is highly sensitive to changefeed latency, it is recommended to do the following:
 
 1. Increase the Kafka connection idle timeout in the Kafka broker configuration file. For example:
 
     ```properties
-    connections.max.idle.ms=86400000  # Set to 1 day
+    # Set to 1 day.
+    connections.max.idle.ms=86400000
     ```
 
     It is recommended to adjust the value of `connections.max.idle.ms` according to your actual replication workload. For example, if a TiCDC changefeed always replicates data within several minutes, you can set `connections.max.idle.ms` to several minutes instead of a very large value.
