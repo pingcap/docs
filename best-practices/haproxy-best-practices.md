@@ -201,7 +201,7 @@ listen tidb-cluster                        # Database load balancing.
 > - Use a firewall or security group to restrict port `8080` to trusted management networks. Do not expose the HAProxy Stats page directly to the internet. Because `stats auth` uses HTTP Basic Authentication, access the page only through Transport Layer Security (TLS) or another protected management channel; otherwise, another party on the network might intercept the user name and password.
 > - This example keeps the Stats page read-only. Do not grant every authenticated account permission to enable or disable backend servers.
 
-If backend administration through the Stats page is required, remove the `stats auth` directive from the example and use a `userlist` and ACLs to separate read-only accounts from administrator accounts. For example:
+If backend administration through the Stats page is required, remove both the `stats auth` and `stats realm HAProxy` directives from the example. Use a `userlist` and ACLs to separate read-only accounts from administrator accounts. For example:
 
 ```haproxy
 userlist stats-users
@@ -214,7 +214,7 @@ listen admin_stats
    # ...other Stats page settings...
    acl AUTH http_auth(stats-users)
    acl AUTH_ADMIN http_auth_group(stats-users) admins
-   stats http-request auth unless AUTH
+   stats http-request auth realm HAProxy unless AUTH
    stats admin if AUTH_ADMIN
 ```
 
