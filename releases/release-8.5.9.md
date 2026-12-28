@@ -25,9 +25,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     Starting from v8.5.9, `AUTO` is a non-reserved keyword. When using `auto` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;``.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/sql-statement-add-index#automatic-region-pre-splitting).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/sql-statement-add-index#automatic-region-pre-splitting).
 
-* Add an opt-in changefeed-level low-latency performance mode (Experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- doc pr: https://github.com/pingcap/docs/pull/24846, https://github.com/pingcap/docs-cn/pull/22166 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
+* Add an opt-in changefeed-level low-latency performance mode (experimental) [#5705](https://github.com/pingcap/ticdc/issues/5705) @[asddongmen](https://github.com/asddongmen) **tw@lilin90** **fd@ginkgoch** <!--2490--> <!-- doc pr: https://github.com/pingcap/docs/pull/24846, https://github.com/pingcap/docs-cn/pull/22166 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6393 -->
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can enable experimental low-latency mode by setting `performance-mode = "low-latency"` in the changefeed configuration. This mode can reduce checkpoint lag at the cost of higher CPU usage. The actual improvement depends on the workload. The default mode remains `"throughput"`.
 
@@ -45,7 +45,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     All TiDB nodes must support this feature before you enable it. Users explicitly granted `RESTRICTED_REPLICA_WRITER_ADMIN` can bypass the restrictions. Physical imports through TiDB Lightning and physical `IMPORT INTO` operations that have already started can still modify data and require separate control.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/database-read-only).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/database-read-only).
 
 ### DB operations
 
@@ -57,9 +57,9 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     This feature supports snapshot restore and point-in-time recovery (PITR), including log-only restore. It does not support incremental snapshot restore. BR also avoids restore conflicts and checkpoint mismatches during routed restores.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/br-snapshot-manual).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/br-snapshot-manual).
 
-* Introduce a repository layout for BR snapshot backups (Experimental) [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
+* Introduce a repository layout for BR snapshot backups (experimental) [#67964](https://github.com/pingcap/tidb/issues/67964) @[YuJuncen](https://github.com/YuJuncen) **tw@lilin90** **fd@ginkgoch** <!--2491--> <!-- doc pr: https://github.com/pingcap/docs-cn/pull/22154 --> <!-- pr: https://github.com/pingcap/tidb/pull/72543 -->
 
     Add repository layout (`--storage-layout=repo`) for BR and Log-Backup, restructuring S3 paths to use store-id-prefixed directories that enable S3 auto-partitioning and resolve 503 Slow Down rate-limiting in large clusters.
 
@@ -71,7 +71,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     To request a TOML response, set the `Accept` header to `application/toml` when calling `GET /api/v2/changefeeds/{changefeed_id}`. The `[config]` table and its subtables contain the changefeed configuration. TiCDC returns JSON by default.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-open-api-v2#return-toml).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-open-api-v2#return-toml).
 
 ### Observability
 
@@ -93,7 +93,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     To use these dimensions, enable both TiKV network I/O collection and detailed TiKV I/O dimensions on all TiKV nodes. Enabling detailed I/O dimensions increases the volume of monitoring data and storage overhead.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/top-sql#optional-enable-detailed-tikv-io-dimensions).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/top-sql#optional-enable-detailed-tikv-io-dimensions).
 
 ### Security
 
@@ -105,7 +105,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     You can use SQL to create and manage masking policies. TiDB also provides four built-in masking functions, `MASK_FULL()`, `MASK_PARTIAL()`, `MASK_NULL()`, and `MASK_DATE()`, to mask entire values, preserve selected characters, return `NULL`, or mask date components, respectively. Policy management privileges do not automatically exempt users from masking; the policy expression determines whether a user sees original values.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/masking-policy).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/masking-policy).
 
 ### Data migration
 
@@ -123,7 +123,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     To import the exported files, use TiDB Lightning v8.5.9 or later. Earlier versions do not correctly recognize the default compressed Parquet file names.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/dumpling-overview#export-to-parquet-files).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/dumpling-overview#export-to-parquet-files).
 
 * Support replicating large row changes to Kafka without increasing the batching threshold [#1405](https://github.com/pingcap/ticdc/issues/1405) [#6513](https://github.com/pingcap/ticdc/issues/6513) @[3AceShowHand](https://github.com/3AceShowHand) **tw@qiancai** **fd@ginkgoch** <!--2484-->  <!-- doc pr: https://github.com/pingcap/docs-cn/pull/21832, https://github.com/pingcap/docs/pull/23352 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6400 -->
 
@@ -133,13 +133,13 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     Make sure that the Kafka account used by the changefeed can read the topic and broker message size configurations. Otherwise, TiCDC falls back to `max-message-bytes` as its local message size limit.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-sink-to-kafka#kafka-message-size-limit).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-sink-to-kafka#kafka-message-size-limit).
 
 * Introduce the Debezium Avro protocol for the TiCDC Kafka sink [#5476](https://github.com/pingcap/ticdc/issues/5476) @[wk989898](https://github.com/wk989898) **tw@lilin90** **fd@ginkgoch** <!--2480--> <!-- doc pr: https://github.com/pingcap/docs/pull/23270, https://github.com/pingcap/docs-cn/pull/22169 --> <!-- pr: https://github.com/pingcap/ticdc/pull/5809 -->
 
     With the [new TiCDC architecture](https://docs.pingcap.com/tidb/v8.5/ticdc-architecture), you can use the `debezium-avro` protocol for Kafka sinks. It combines Debezium envelope fields (`before`, `after`, `source`, `op`, and `ts_ms`) with the Confluent Avro wire format and Schema Registry integration so existing Debezium Avro consumers can read TiCDC events directly.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-debezium-avro-protocol).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-debezium-avro-protocol).
 
 * Support filtering Kafka `UPDATE` events based on changed columns [#5269](https://github.com/pingcap/ticdc/issues/5269) @[lidezhu](https://github.com/lidezhu) **tw@lilin90** **fd@ginkgoch** <!--2486--> <!-- doc pr: https://github.com/pingcap/docs/pull/23523 --> <!-- pr: https://github.com/pingcap/ticdc/pull/6943 -->
 
@@ -149,7 +149,7 @@ Quick access: [Quick start](https://docs.pingcap.com/tidb/v8.5/quick-start-with-
 
     For MySQL-compatible sinks, set `sink.mysql-config.txn-order-tables` to preserve transaction boundaries and upstream commit order within each matched table. The list is empty by default. TiCDC rejects rules that match a replicated partitioned table. Recovery and replay semantics remain unchanged.
 
-    For more information, see [Documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config#txn-order-tables-new-in-v859).
+    For more information, see [documentation](https://docs.pingcap.com/tidb/v8.5/ticdc-changefeed-config#txn-order-tables-new-in-v859).
 
 ## Compatibility changes
 
