@@ -4310,12 +4310,16 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 ### tidb_enable_async_merge_global_stats <span class="version-mark">New in v7.5.0</span>
 
+> **Warning:**
+>
+> Starting from v9.0.0, when generating global statistics for a partitioned table, TiDB always merges the statistics of each partition asynchronously. This variable is retained only for compatibility with old configurations. When this variable is set to `OFF`, TiDB returns a warning, and asynchronous merging still takes effect.
+
 - Scope: SESSION | GLOBAL
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Boolean
-- Default value: `ON`. When you upgrade TiDB from a version earlier than v7.5.0 to v7.5.0 or a later version, the default value is `OFF`.
-- This variable is used for TiDB to merge global statistics asynchronously to avoid OOM issues.
+- Default value: `ON`. Starting from v9.0.0, the read value of this variable is always `ON`, including cases where it was persisted as `OFF` before the upgrade.
+- Before v9.0.0, this variable is used to control whether TiDB merges the statistics of each partition asynchronously to reduce the risk of out of memory (OOM).
 
 ### tidb_metric_query_range_duration <span class="version-mark">New in v4.0</span>
 
