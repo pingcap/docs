@@ -2361,6 +2361,10 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 ### tidb_enable_historical_stats
 
+> **Warning:**
+>
+> Starting from v8.5.9, this variable is deprecated. Setting this variable returns a deprecation warning. The historical statistics feature is still retained, but will be removed in a future version.
+
 - Scope: GLOBAL
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
@@ -2371,6 +2375,8 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 ### tidb_enable_historical_stats_for_capture
 
 > **Warning:**
+>
+> Starting from v8.5.9, this variable is deprecated. Setting this variable returns a deprecation warning. The historical statistics feature is still retained, but will be removed in a future version.
 >
 > The feature controlled by this variable is not fully functional in the current TiDB version. Do not change the default value.
 
@@ -2670,6 +2676,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Type: Boolean
 - Default value: `OFF`
 - This variable controls whether to enable the `PLAN REPLAYER CONTINUOUS CAPTURE` feature. The default value `OFF` means to disable the feature.
+- Before setting this variable to `ON`, set [tidb_enable_historical_stats](#tidb_enable_historical_stats) to `ON`, otherwise TiDB reports an error.
 
 </CustomContent>
 
@@ -2681,6 +2688,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Type: Boolean
 - Default value: `OFF`
 - This variable controls whether to enable the [`PLAN REPLAYER CONTINUOUS CAPTURE` feature](/sql-plan-replayer.md#use-plan-replayer-continuous-capture). The default value `OFF` means to disable the feature.
+- Before setting this variable to `ON`, set [tidb_enable_historical_stats](#tidb_enable_historical_stats) to `ON`, otherwise TiDB reports an error.
 
 </CustomContent>
 
@@ -3505,6 +3513,10 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 - A value of `-1` means that the value of `tidb_executor_concurrency` will be used instead.
 
 ### tidb_historical_stats_duration <span class="version-mark">New in v6.6.0</span>
+
+> **Warning:**
+>
+> Starting from v8.5.9, this variable is deprecated. Setting this variable returns a deprecation warning. The historical statistics feature is still retained, but will be removed in a future version.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
