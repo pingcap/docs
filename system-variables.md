@@ -5023,6 +5023,19 @@ EXPLAIN FORMAT='brief' SELECT COUNT(1) FROM t WHERE a = 1 AND b IS NOT NULL;
 - The final decision to push down a `Projection` operator also depends on the optimizer's comprehensive evaluation of query cost.
 - For TiDB clusters that are upgraded from a version earlier than v8.3.0 to v8.3.0 or later, the default value of this variable is `OFF`.
 
+### `tidb_opt_range_max_count` <span class="version-mark">New in v8.5.9</span>
+
+- Scope: SESSION | GLOBAL
+- Persists to cluster: Yes
+- Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): Yes
+- Type: Integer
+- Default value: `1000`
+- Range: `[0, 9223372036854775807]`
+- This variable sets the threshold for the number of scan ranges when the optimizer selects indexes. Combining multiple `IN` conditions might generate a large number of scan ranges and increase lookup overhead.
+- During the [Skyline-pruning](/choose-index.md#skyline-pruning) phase, if the number of scan ranges for an index exceeds this threshold, the optimizer no longer prefers that index solely because it matches more equality or `IN` conditions. Setting this variable to `0` disables this threshold.
+- This variable does not limit the number of scan ranges. To limit memory usage when constructing scan ranges, set [`tidb_opt_range_max_size`](#tidb_opt_range_max_size-new-in-v640).
+- During an upgrade, TiDB preserves the existing value of this variable. If the variable is unset, TiDB uses the default value of `1000`. For queries with more than `1000` scan ranges, the optimizer might choose a different index after the upgrade.
+
 ### tidb_opt_range_max_size <span class="version-mark">New in v6.4.0</span>
 
 - Scope: SESSION | GLOBAL
