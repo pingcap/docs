@@ -336,7 +336,7 @@ Starting from v6.5.0, TiCDC supports saving data changes to storage services in 
 - When it is enabled, the `"is-update"` column will be added before the column with data changes. This added column is used to identify whether the data change of the current row comes from the `UPDATE` event or the original `INSERT` or `DELETE` event. If the data change of the current row comes from the `UPDATE` event, the value of the `"is-update"` column is `true`. Otherwise, it is `false`.
 - Default value: `false`
 
-Starting from v8.0.0, TiCDC supports the Simple message encoding protocol. The following are the configuration parameters for the Simple protocol. For more information about the protocol, see [TiCDC Simple Protocol](/ticdc/ticdc-simple-protocol.md).
+Starting from v8.0.0, TiCDC supports the Simple message encoding protocol. For more information about the protocol, see [TiCDC Simple Protocol](/ticdc/ticdc-simple-protocol.md).
 
 The following configuration parameters control the sending behavior of bootstrap messages.
 
@@ -359,6 +359,14 @@ The following configuration parameters control the sending behavior of bootstrap
 - Default value: `true`, which means that bootstrap messages are sent to all partitions of the corresponding table topic
 
 #### sink.kafka-config.codec-config
+
+The following configuration items are used for the Kafka message encoder.
+
+##### `avro-include-before-value` <span class="version-mark">New in v8.5.9</span>
+
+- Controls whether to output the value before the row data changes in Avro messages. This parameter applies only to the [TiCDC New Architecture](/ticdc/ticdc-architecture.md) and takes effect only when the output protocol is `avro`.
+- When enabled, the `_ticdc_before` field is added to the Value. Update and Delete events output the old value through this field, while this field is `null` in Insert events. Delete events also include Value and are identified by `_tidb_op=d`. For details, see [Output old values](/ticdc/ticdc-avro-protocol.md#output-old-values).
+- Default value: `false`
 
 ##### `encoding-format`
 
