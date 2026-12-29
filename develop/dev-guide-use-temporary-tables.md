@@ -42,7 +42,7 @@ For the convenience of subsequent queries, you need to cache the result of this 
 
 ## Create a temporary table
 
-To cache intermediate results, the temporary tables feature is introduced in TiDB v5.3.0. TiDB automatically drops a local temporary table after a session ends, which frees you from worrying about the management trouble caused by increasing intermediate results.
+To cache intermediate results, the temporary tables feature is introduced in TiDB v5.3.0. TiDB automatically drops a local temporary table after a session ends, so you do not need to manually clean up the table definition. The memory used by a local temporary table, however, is released only after the session ends. Deleting rows, truncating the table, or dropping the table within the session does not immediately release the allocated memory.
 
 ### Types of temporary tables
 
