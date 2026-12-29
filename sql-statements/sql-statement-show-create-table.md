@@ -5,7 +5,7 @@ summary: An overview of the usage of SHOW CREATE TABLE for the TiDB database.
 
 # SHOW CREATE TABLE
 
-This statement shows the exact statement to recreate an existing table using SQL.
+This statement shows the `CREATE TABLE` statement for an existing table.
 
 ## Synopsis
 
@@ -29,9 +29,15 @@ Create Table: CREATE TABLE `t1` (
 1 row in set (0.00 sec)
 ```
 
+## Masking policy annotations
+
+Starting from TiDB v8.5.9, `SHOW CREATE TABLE` includes a SQL comment on each column with a [masking policy](/column-masking-policy.md). The comment shows the policy name and status, such as ``/* MASKING POLICY `mask_phone` ENABLED */``. Replaying the returned `CREATE TABLE` statement recreates the table without its masking policies.
+
+Use [`SHOW MASKING POLICIES`](/sql-statements/sql-statement-show-masking-policies.md) to inspect the full policy definitions and [`CREATE MASKING POLICY`](/sql-statements/sql-statement-create-masking-policy.md) to recreate them.
+
 ## MySQL compatibility
 
-The `SHOW CREATE TABLE` statement in TiDB is fully compatible with MySQL. If you find any compatibility differences, [report a bug](https://docs.pingcap.com/tidb/stable/support).
+`SHOW CREATE TABLE` uses MySQL-compatible syntax. TiDB adds masking policy annotations to the output for columns that have policies.
 
 ## See also
 
