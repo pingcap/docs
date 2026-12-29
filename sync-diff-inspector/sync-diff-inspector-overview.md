@@ -95,7 +95,7 @@ Below is the description of a complete configuration file:
 # The number of goroutines created to check data. The number of connections between sync-diff-inspector and upstream/downstream databases is slightly greater than this value.
 check-thread-count = 4
 
-# Log redaction is enabled by default in v8.5.9 and later v8.5 releases, and in v9.0.0 and later.
+# Log redaction is enabled by default in v8.5.9 and later v8.5 releases.
 # Set this to false to disable redaction. An explicit --redact-info-log=false flag overrides this setting.
 # Earlier versions do not recognize this key. Keep it commented out unless you use a supported version.
 # redact-info-log = true
@@ -196,9 +196,9 @@ chunk-size = 0
 collation = ""
 ```
 
-## Log redaction <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+## Log redaction <span class="version-mark">New in v8.5.9</span>
 
-Starting from v8.5.9 and v9.0.0, sync-diff-inspector enables log redaction by default. Set the top-level configuration item `redact-info-log` to `false`, or pass `--redact-info-log=false`, to disable it. An explicit command-line value overrides the configuration file.
+Starting from v8.5.9, sync-diff-inspector enables log redaction by default. Set the top-level configuration item `redact-info-log` to `false`, or pass `--redact-info-log=false`, to disable it. An explicit command-line value overrides the configuration file.
 
 When log redaction is enabled, sync-diff-inspector replaces sensitive log fields with `?`. This includes SQL statements and their arguments, row values, chunk and histogram bounds, configuration dumps, column metadata, and comparison errors. SQL text can contain literals from a configured `range`, and column definitions can contain default values, generated expressions, and enum or set literals. Queries sent to the database, checkpoints, and generated fix SQL keep the original values. Console and report errors still include connection addresses and file paths. Other annotations and data-bearing messages are replaced with `details redacted`.
 
