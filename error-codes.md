@@ -529,6 +529,12 @@ TiDB is compatible with the error codes in MySQL, and in most cases returns the 
 
     This DDL cannot be executed under a specific BDR role. Make sure that the cluster is in [bidirectional replication](/ticdc/ticdc-bidirectional-replication.md). If the cluster is not in bidirectional replication, you can use `ADMIN UNSET BDR ROLE;` to make DDL normal.
 
+* Error Number: 8274
+
+    TiDB returns `ERROR 8274 (HY000): tidb_max_keys_read limit exceeded` when a `SELECT` statement exceeds the key read limit set by [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859).
+
+    Use [`EXPLAIN`](/explain-indexes.md) to check the scan ranges and which indexes the query uses. If the query needs to scan more keys, you can [raise the limit for this statement](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query) with the `SET_VAR` hint.
+
 * Error Number: 9001
 
     The complete error message: `ERROR 9001 (HY000): PD server timeout`
