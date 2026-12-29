@@ -42,7 +42,7 @@ If you prefer manual setup, add the following configuration to your `.cursor/mcp
 {
   "mcpServers": {
     "TiDB": {
-      "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+      "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",

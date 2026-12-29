@@ -59,7 +59,7 @@ To configure Cursor as an MCP client for TiDB, you can use one of the following 
     {
       "mcpServers": {
         "TiDB": {
-          "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+          "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -85,7 +85,7 @@ To configure Claude Code as an MCP client for TiDB, you can use one of the follo
       --env TIDB_USERNAME='<YOUR_TIDB_USERNAME>' \
       --env TIDB_PASSWORD='<YOUR_TIDB_PASSWORD>' \
       --env TIDB_DATABASE='<YOUR_TIDB_DATABASE>' \
-      -- uvx --from 'pytidb[mcp]' 'tidb-mcp-server'
+      -- uvx --from 'pytidb[mcp]==0.0.15' 'tidb-mcp-server'
     ```
 
 - **Method 2**: add the following configuration to your project-level `.mcp.json` file. For more information, see the [Claude Code documentation](https://code.claude.com/docs/en/mcp#project-scope).
@@ -96,7 +96,7 @@ To configure Claude Code as an MCP client for TiDB, you can use one of the follo
         "TiDB": {
           "type": "stdio",
           "command": "uvx",
-          "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+          "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -118,11 +118,11 @@ To configure VS Code as an MCP client for TiDB, you can use one of the following
 
     ```json
     {
-      "mcpServers": {
+      "servers": {
         "TiDB": {
           "type": "stdio",
           "command": "uvx",
-          "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+          "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -144,7 +144,7 @@ To add the TiDB MCP plugin to Windsurf, update your `mcp_config.json` file as fo
   "mcpServers": {
     "TiDB": {
       "command": "uvx",
-      "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+      "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",
