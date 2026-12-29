@@ -2372,7 +2372,7 @@ Configures the behavior of TiKV automatic compaction.
 ### `bottommost-level-force` <span class="version-mark">New in v7.5.7 and v8.5.4</span>
 
 + Controls whether to force compaction on the bottommost files in RocksDB.
-+ Default value: `true`
++ Default value: `false`
 
 ### `mvcc-read-aware-enabled` <span class="version-mark">New in v8.5.6</span>
 

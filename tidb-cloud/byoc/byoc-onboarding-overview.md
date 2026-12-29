@@ -9,8 +9,6 @@ TiDB Cloud BYOC (Bring Your Own Cloud) is an enterprise solution that lets you r
 
 The TiDB Cloud BYOC deployment process is a collaborative effort between your organization and the TiDB Cloud team. The process includes secure infrastructure preparation, automated provisioning, and comprehensive validation. To start BYOC onboarding, [contact Sales](https://www.pingcap.com/contact-us/).
 
-<!--TO confirm: might need to state that currently only AWS is supported and the word AWS is not used in title for future content scale.-->
-
 ## Deployment phases
 
 | Phase | Responsibility | Description |

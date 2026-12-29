@@ -7,6 +7,12 @@ summary: Learn about the comprehensive security framework of TiDB Cloud, includi
 
 TiDB Cloud provides a comprehensive and flexible security framework, covering all stages of the data lifecycle. The platform offers full protection across identity and access management, network security and isolation, data access control, database access control, and audit logging.
 
+<CustomContent plan="byoc">
+
+For TiDB Cloud BYOC, security is a shared responsibility between PingCAP and customers. For more information about how responsibilities are shared across infrastructure management, access control, data protection, and operations, see [Shared Responsibilities](/tidb-cloud/byoc/byoc-shared-responsibilities.md).
+
+</CustomContent>
+
 ## Identity and access management
 
 TiDB Cloud supports multiple authentication methods, including [email and password login](/tidb-cloud/tidb-cloud-password-authentication.md), [standard SSO](/tidb-cloud/tidb-cloud-sso-authentication.md), and [organization-level SSO](/tidb-cloud/tidb-cloud-org-sso-authentication.md).
@@ -23,11 +29,17 @@ You can encrypt all communications using TLS to ensure the confidentiality and i
 
 <CustomContent plan="starter,essential,dedicated">
 
+TiDB Cloud Dedicated supports using AWS KMS, Azure Key Vault, and Google Cloud KMS to provide CMEK.
+
 For {{{ .dedicated }}} clusters with Customer-Managed Encryption Keys (CMEK) enabled, TiDB Cloud provides encryption for both data at rest and backups.
 
 Combined with robust key management mechanisms, you can control the lifecycle and usage of encryption keys, further enhancing data security and compliance.
 
-For more information, see [Encryption at Rest Using Customer-Managed Encryption Keys on AWS](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md) and [Encryption at Rest Using Customer-Managed Encryption Keys on Azure](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md).
+For more information, see the following documentation:
+
+- [Encryption at Rest Using Customer-Managed Encryption Keys on AWS](/tidb-cloud/tidb-cloud-encrypt-cmek-aws.md)
+- [Encryption at Rest Using Customer-Managed Encryption Keys on Azure](/tidb-cloud/tidb-cloud-encrypt-cmek-azure.md)
+- [Encryption at Rest Using Customer-Managed Encryption Keys on Google Cloud](/tidb-cloud/tidb-cloud-encrypt-cmek-gcp.md)
 
 </CustomContent>
 

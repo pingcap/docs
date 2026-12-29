@@ -71,7 +71,7 @@ This document lists the feature support status for different TiDB Cloud plans, i
     <td style="text-align:center; font-size: 14px;">❌</td>
   </tr>
   <tr>
-    <td rowspan="7" style="background-color: white;">Resource management</td>
+    <td rowspan="8" style="background-color: white;">Resource management</td>
     <td>Pay as you use</td>
     <td style="text-align:center;">✅</td>
     <td style="text-align:center;">✅</td>
@@ -126,6 +126,14 @@ This document lists the feature support status for different TiDB Cloud plans, i
     <td style="text-align:center;">✅</td>
     <td style="text-align:center;">✅</td>
     <td style="text-align:center;">✅</td>
+  </tr>
+  <tr>
+    <td>Tiered storage</td>
+    <td style="text-align:center; font-size: 14px;">❌</td>
+    <td style="text-align:center;">❌</td>
+    <td style="text-align:center;">🔒</td>
+    <td style="text-align:center;">🔒</td>
+    <td style="text-align:center;">❌</td>
   </tr>
   <tr>
     <td rowspan="2" style="background-color: white;">Specialized features</td>
@@ -272,7 +280,7 @@ This document lists the feature support status for different TiDB Cloud plans, i
     <td style="text-align:center; font-size: 14px;">❌</td>
     <td style="text-align:center;">✅ <br/><span style="font-size: 14px; white-space: nowrap;">(Public preview)</span></td>
     <td style="text-align:center;">✅ <br/><span style="font-size: 14px; white-space: nowrap;">(Public preview)</span></td>
-    <td style="text-align:center;">🔒</td>
+    <td style="text-align:center;">✅</td>
     <td style="text-align:center;">✅</td>
   </tr>
   <tr>
@@ -380,7 +388,7 @@ This document lists the feature support status for different TiDB Cloud plans, i
     <td style="text-align:center; font-size: 14px;">❌</td>
     <td style="text-align:center;">✅</td>
     <td style="text-align:center;">✅<br/><span style="font-size: 14px; white-space: nowrap;">(CMEK supported)</span></td>
-    <td style="text-align:center;">🚧</td>
+    <td style="text-align:center;">✅<br/><span style="font-size: 14px; white-space: nowrap;">(CMEK supported)</span></td>
     <td style="text-align:center;">✅<br/><span style="font-size: 14px; white-space: nowrap;">(CMEK supported)</span></td>
   </tr>
   <tr>

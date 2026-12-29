@@ -97,7 +97,7 @@ mysql-instances:
 
 > **Warning:**
 >
-> This feature is experimental. It is not recommended that you use it in the production environment. It might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tiflow/issues) on GitHub.
+> This feature is experimental. Common foreign key replication scenarios have been verified, but test coverage is limited. Before production use, validate your migration scenario. The behavior and limitations of this feature might change in later releases. The experimental label describes validation maturity, not support response times or bug-fix commitments. For more information about supported scenarios and limitations, see [DM Compatibility Catalog](/dm/dm-compatibility-catalog.md#foreign-key-cascade-operations). If you find a bug, you can report an [issue](https://github.com/pingcap/tiflow/issues) on GitHub.
 
 When you enable safe mode and set `foreign_key_checks=1` in the downstream task session, the default `DELETE` + `REPLACE` rewrite for `UPDATE` statements can trigger unintended `ON DELETE CASCADE` effects on child rows. Starting from v8.5.6, DM introduces the following improvements to address this issue.
 
