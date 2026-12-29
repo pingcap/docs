@@ -38,6 +38,8 @@ CREATE TABLE `select` (BEGIN int, END int);
 Query OK, 0 rows affected (0.09 sec)
 ```
 
+Starting from v8.5.9 and v9.0.0, `AUTO` is a non-reserved keyword. When using `AUTO` as a role name, enclose it in backticks, for example, ``CREATE ROLE `auto`;`` or ``SET ROLE `auto`;``.
+
 In the special case, the reserved keywords do not need backticks if they are used with the `.` delimiter:
 
 ```sql
@@ -70,6 +72,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - AFFINITY
 - AGAINST
 - AGO
+- ALERT
 - ALGORITHM
 - ALL (R)
 - ALTER (R)
@@ -82,8 +85,10 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - AS (R)
 - ASC (R)
 - ASCII
+- ASYNC
 - ATTRIBUTE
 - ATTRIBUTES
+- AUTO
 - AUTO_ID_CACHE
 - AUTO_INCREMENT
 - AUTO_RANDOM
@@ -161,6 +166,8 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - COMMIT
 - COMMITTED
 - COMPACT
+- COMPARE
+- COMPLETE
 - COMPRESSED
 - COMPRESSION
 - COMPRESSION_LEVEL
@@ -216,6 +223,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - DELAY_KEY_WRITE
 - DELAYED (R)
 - DELETE (R)
+- DELTA
 - DENSE_RANK (R-Window)
 - DEPENDENCY
 - DEPTH
@@ -281,6 +289,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 
 - FAILED_LOGIN_ATTEMPTS
 - FALSE (R)
+- FAST
 - FAULTS
 - FETCH (R)
 - FIELDS
@@ -338,6 +347,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - IGNORE (R)
 - IGNORE_STATS
 - ILIKE (R)
+- IMMEDIATE
 - IMPORT
 - IMPORTS
 - IN (R)
@@ -425,6 +435,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - MASKING
 - MASTER
 - MATCH (R)
+- MATERIALIZED
 - MAXVALUE (R)
 - MAX_CONNECTIONS_PER_HOUR
 - MAX_IDXNUM
@@ -497,6 +508,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - ONLINE
 - ONLY
 - OPEN
+- OPERATE
 - OPTIMISTIC
 - OPTIMIZE (R)
 - OPTION (R)
@@ -507,6 +519,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - OUT (R)
 - OUTER (R)
 - OUTFILE (R)
+- OUTPUT
 - OVER (R-Window)
 
 <a id="P" class="letter" href="#P">P</a>
@@ -529,6 +542,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - PER_DB
 - PER_TABLE
 - PESSIMISTIC
+- PLACE
 - PLUGINS
 - POINT
 - POLICY
@@ -596,7 +610,9 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - RESTORE
 - RESTORES
 - RESTRICT (R)
+- RESULT
 - RESUME
+- RETURN
 - RETURNING
 - REUSE
 - REVERSE
@@ -743,6 +759,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - TRAILING (R)
 - TRANSACTION
 - TRANSACTIONAL
+- TRANSITIONS
 - TRIGGER (R)
 - TRIGGERS
 - TRUE (R)
@@ -788,6 +805,7 @@ The following list shows the keywords in TiDB. Reserved keywords are marked with
 - VARYING (R)
 - VECTOR
 - VIEW
+- VIEWS
 - VIRTUAL (R)
 - VISIBLE
 

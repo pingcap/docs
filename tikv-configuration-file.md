@@ -1149,7 +1149,8 @@ Configuration items related to Raftstore.
 ### `inspect-interval`
 
 + At a certain interval, TiKV inspects the latency of the Raftstore component. This parameter specifies the interval of the inspection. If the latency exceeds this value, this inspection is marked as timeout.
-+ Judges whether the TiKV node is slow based on the ratio of timeout inspection.
++ TiKV calculates `SlowScore` based on the ratio of timeout inspections to total inspections, and then determines whether the TiKV node is slow. `raftstore.inspect-interval` affects both the inspection frequency and the timeout threshold: TiKV performs an inspection approximately once every `raftstore.inspect-interval`. Only when the CPU usage of the node does not reach the busy threshold `raftstore.inspect-cpu-util-thd`, and the disk I/O latency of the inspection reaches or exceeds this value, does TiKV count the inspection as a timeout.
++ Before v7.5.1, the default value is `500ms`. Starting from v7.5.1, the default value is changed to `100ms`. If you upgrade from a version whose default value is still `500ms` to v7.5.1 or later without explicitly configuring this parameter, TiKV uses the new default value. In this case, the inspection frequency increases from about two times per second to about ten times per second, and inspection latencies longer than `100ms` but shorter than `500ms` are also counted as timeouts. As a result, nodes with poor disk performance or heavy Raftstore queuing are more likely to see their `SlowScore` increase. For more information, see [Troubleshoot TiKV node](/best-practices/pd-scheduling-best-practices.md#troubleshoot-tikv-node).
 + Default value: `"100ms"`
 + Minimum value: `"1ms"`
 
@@ -2244,7 +2245,10 @@ Configuration items related to security.
 + If the configuration item is set to `false` or `"off"`, log redaction is disabled.
 + If the configuration item is set to `true` or `"on"`, all user data in the log is replaced by `?`.
 + If the configuration item is set to `"marker"`, all user data in the log is wrapped in `‹ ›`. If user data contains `‹` or `›`, `‹` is escaped as `‹‹`, and `›` is escaped as `››`. Based on the marked logs, you can decide whether to desensitize the marked information when the logs are displayed.
-+ Default value: `false`
++ Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
++ If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false` or `"off"`.
++ This configuration item can be changed online. The new value takes effect after the online configuration change is applied. In the v8.5 release series, online changes are supported starting from v8.5.9. In v8.5.8 and earlier v8.5 releases, restart TiKV for the change to take effect.
++ Online changes can persist this configuration item as the strings `"true"` or `"false"`, which TiKV v8.5.8 and earlier v8.5 releases reject at startup. Before downgrading to these versions, convert these strings in the configuration file to the corresponding unquoted TOML booleans (`true` or `false`) or strings (`"on"` or `"off"`).
 + For details on how to use it, see [Log redaction in TiKV side](/log-redaction.md#log-redaction-in-tikv-side).
 
 ## security.encryption
@@ -2279,7 +2283,7 @@ Configuration items related to [encryption at rest](/encryption-at-rest.md) (TDE
 
 ## import
 
-Configuration items related to TiDB Lightning import and BR restore.
+Configuration items used to control how TiKV handles TiDB Lightning imports, BR restores, and DDL data ingestion.
 
 ### `num-threads`
 
@@ -2301,6 +2305,13 @@ Configuration items related to TiDB Lightning import and BR restore.
 > **Note:**
 >
 > In versions earlier than v6.5.0, point-in-time recovery (PITR) only supports restoring data by downloading backup files to a local directory.
+
+### `use-direct-io-for-ingest` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+
++ Controls whether TiKV uses direct I/O during DDL data ingestion. When it is enabled, TiKV bypasses the operating system page cache when writing SST files and verifying their integrity. This setting does not affect other import or restore operations. For example, during accelerated index creation on a large table, reading and writing large amounts of SST data can evict frequently accessed data from the operating system page cache. Subsequent queries might need to read this data again from disk, increasing query latency. Enabling direct I/O helps reduce this impact.
++ Before enabling this configuration item, make sure that the file system where the TiKV data directory resides supports direct I/O (`O_DIRECT` on Linux), or TiKV will fail to write SST files during DDL data ingestion.
++ After modifying this configuration item, you need to restart TiKV for the change to take effect.
++ Default value: `false`
 
 ## gc
 
@@ -2369,10 +2380,17 @@ Configures the behavior of TiKV automatic compaction.
 + Minimum value: `0`
 + Maximum value: `100`
 
+### `redundant-bytes-threshold` <span class="version-mark">New in v8.5.9 and v9.0.0</span>
+
++ When this threshold is greater than `0` and the estimated reclaimable space in a Region reaches it, TiKV marks the Region as a candidate for automatic compaction even if both the count and the percentage of redundant MVCC rows or RocksDB tombstones are below their respective thresholds.
++ During automatic compaction of these Regions, TiKV forces compaction of files in the bottommost level of RocksDB even if [`bottommost-level-force`](#bottommost-level-force-new-in-v757-v854-and-v900) is `false`.
++ If you set this threshold to `"0"`, TiKV no longer uses it to select candidates or force compaction of the bottommost level. Other criteria for automatic compaction still apply, and TiKV still uses the estimated reclaimable space to prioritize candidate Regions.
++ Default value: `"384MiB"`, which is 1.5 times the default value of `coprocessor.region-split-size`. Modifying `coprocessor.region-split-size` does not automatically adjust this threshold.
+
 ### `bottommost-level-force` <span class="version-mark">New in v7.5.7, v8.5.4, and v9.0.0</span>
 
-+ Controls whether to force compaction on the bottommost files in RocksDB.
-+ Default value: `true`
++ Controls whether to force compaction on the bottommost files in RocksDB. Even when this configuration item is `false`, TiKV still forces compaction of the bottommost level during automatic compaction if `redundant-bytes-threshold` is greater than `0` and the estimated reclaimable space in the Region reaches that threshold.
++ Default value: `false`
 
 ### `mvcc-read-aware-enabled` <span class="version-mark">New in v8.5.6 and v9.0.0</span>
 
@@ -2723,6 +2741,13 @@ Configuration items related to resource metering.
 >
 > - Logical I/O refers to the logical amount of data processed by requests at the TiKV storage layer, such as data scanned or processed during reads and data written by write requests.
 > - Physical I/O refers to the actual disk read/write traffic on the underlying storage device, which is affected by block cache, compaction, flush, and other factors.
+
+### `enable-detailed-io-collection` <span class="version-mark">New in v8.5.9 and v9.0.0</span> {#enable-detailed-io-collection}
+
++ Controls whether to enable detailed TiKV I/O dimensions for [Top SQL](/dashboard/top-sql.md). This configuration item takes effect only when `enable-network-io-collection` is also enabled.
++ When enabled, TiKV additionally records the number of RocksDB block reads. It selects the Top N records independently based on logical read bytes, logical write bytes, and the number of RocksDB block reads, and reports these metrics to Top SQL.
++ Top SQL displays the number of RocksDB block reads recorded in foreground TiKV request contexts as `Read IOPS`. This metric is not the actual IOPS of the underlying storage device.
++ Default value: `false`
 
 ## resource-control
 

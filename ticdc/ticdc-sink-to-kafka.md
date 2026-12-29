@@ -83,6 +83,8 @@ The following are descriptions of sink URI parameters and values that can be con
 | `compression` | The compression algorithm used when sending messages (value options are `none`, `lz4`, `gzip`, `snappy`, and `zstd`; `none` by default). Note that the Snappy compressed file must be in the [official Snappy format](https://github.com/google/snappy). Other variants of Snappy compression are not supported.|
 | `auto-create-topic` | Determines whether TiCDC creates the topic automatically when the `topic-name` passed in does not exist in the Kafka cluster (optional, `true` by default). |
 | `enable-tidb-extension` | Optional. `false` by default. When the output protocol is `canal-json`, if the value is `true`, TiCDC sends [WATERMARK events](/ticdc/ticdc-canal-json.md#watermark-event) and adds the [TiDB extension field](/ticdc/ticdc-canal-json.md#tidb-extension-field) to Kafka messages. From v6.1.0, this parameter is also applicable to the `avro` protocol. If the value is `true`, TiCDC adds [three TiDB extension fields](/ticdc/ticdc-avro-protocol.md#tidb-extension-fields) to the Kafka message. |
+| `debezium-include-start-ts` | Optional. `false` by default. Requires the new TiCDC architecture and `protocol=debezium`. When enabled, adds `source.start_ts` (the source transaction TSO) to Debezium JSON DML messages. An explicit URI value overrides `[sink.debezium] include-start-ts`, including `false` overriding `true`. Enabling it with another protocol, including `debezium-avro`, is rejected. See [TiCDC Debezium Protocol](/ticdc/ticdc-debezium.md#include-the-transaction-start-tso). |
+| `simple-include-start-ts` | Optional. `false` by default. Requires the new TiCDC architecture, `protocol=simple`, and JSON encoding. When enabled, adds the top-level integer `startTs` (the source transaction TSO) to DML messages. An explicit URI value overrides `[sink.simple] include-start-ts`, including `false` overriding `true`. Enabling it with another protocol or `encoding-format=avro` is rejected. See [TiCDC Simple Protocol](/ticdc/ticdc-simple-protocol.md#include-the-transaction-start-tso). |
 | `max-batch-size` | New in v4.0.9. If the message protocol supports outputting multiple data changes to one Kafka message, this parameter specifies the maximum number of data changes in one Kafka message. It currently takes effect only when Kafka's `protocol` is `open-protocol` (optional, `16` by default). |
 | `enable-tls` | Whether to use TLS to connect to the downstream Kafka instance (optional, `false` by default). |
 | `ca` | The path of the CA certificate file needed to connect to the downstream Kafka instance (optional).  |
@@ -103,8 +105,8 @@ The following are descriptions of sink URI parameters and values that can be con
 | `dial-timeout` | The timeout in establishing a connection with the downstream Kafka. The default value is `10s`. |
 | `read-timeout` | The timeout in getting a response returned by the downstream Kafka. The default value is `10s`. |
 | `write-timeout` | The timeout in sending a request to the downstream Kafka. The default value is `10s`. |
-| `avro-decimal-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the DECIMAL field. The value can be `string` or `precise`, indicating either mapping the DECIMAL field to a string or a precise floating number.  |
-| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the BIGINT UNSIGNED field. The value can be `string` or `long`, indicating either mapping the BIGINT UNSIGNED field to a 64-bit signed number or a string.  |
+| `avro-decimal-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the DECIMAL field. `string` maps the DECIMAL field to a string; `precise` maps it to a precise floating number.  |
+| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the BIGINT UNSIGNED field. `string` maps the BIGINT UNSIGNED field to a string; `long` maps it to a 64-bit signed number.  |
 
 ### Best practices
 
@@ -356,7 +358,7 @@ column-selectors = [
 
 ## Scale out the load of a single large table to multiple TiCDC nodes
 
-This feature splits the data replication range of a single large table into multiple ranges, according to the data volume and the number of modified rows per minute, and it makes the data volume and the number of modified rows replicated in each range approximately the same. This feature distributes these ranges to multiple TiCDC nodes for replication, so that multiple TiCDC nodes can replicate a large single table at the same time. This feature can solve the following two problems:
+This feature splits the data replication range of a single large table into multiple ranges and distributes them to multiple TiCDC nodes for parallel replication. When this feature is enabled, TiCDC can split the replication range based on the number of Regions in the table. When `write-key-threshold` is greater than `0`, TiCDC can also split the replication range based on write traffic. In the TiCDC classic architecture, `write-key-threshold` uses the upstream PD Region `written_keys` statistics. In the TiCDC new architecture, `write-key-threshold` uses sink DML event bytes per second. This feature can solve the following two problems:
 
 - A single TiCDC node cannot replicate a large single table in time.
 - The resources (such as CPU and memory) consumed by TiCDC nodes are not evenly distributed.
@@ -374,14 +376,16 @@ enable-table-across-nodes = true
 # When you enable this feature, it only takes effect for tables with the number of regions greater than the `region-threshold` value. For the TiCDC new architecture, the default value is `10000`; for the TiCDC classic architecture, the default value is `100000`.
 
 region-threshold = 10000
-# When you enable this feature, it takes effect for tables with the number of rows modified per minute greater than the `write-key-threshold` value.
+# When you enable this feature, it takes effect for tables whose write traffic exceeds the `write-key-threshold` value.
 # Note:
-# * The default value of `write-key-threshold` is 0, which means that the feature does not split the table replication range according to the number of rows modified in a table by default.
-# * You can configure this parameter according to your cluster workload. For example, if it is configured as 30000, it means that the feature will split the replication range of a table when the number of modified rows per minute in the table exceeds 30000.
+# * The default value of `write-key-threshold` is 0, which disables traffic-based table splitting by default.
+# * In the TiCDC classic architecture, `write-key-threshold` uses the upstream PD Region `written_keys` statistics.
+# * In the TiCDC new architecture, `write-key-threshold` is measured in sink DML event bytes per second. If you set a positive value smaller than 10485760 (10 MiB), TiCDC automatically adjusts it to 10485760, so do not reuse classic-architecture values directly.
+# * In the TiCDC new architecture, 10485760 (10 MiB) is the smallest positive value that takes effect without adjustment.
 # * When `region-threshold` and `write-key-threshold` are configured at the same time:
-#   TiCDC will check whether the number of modified rows is greater than `write-key-threshold` first.
+#   TiCDC will check whether the write traffic is greater than `write-key-threshold` first.
 #   If not, next check whether the number of Regions is greater than `region-threshold`.
-write-key-threshold = 30000
+write-key-threshold = 10485760
 ```
 
 You can query the number of Regions a table contains by the following SQL statement:
@@ -435,7 +439,7 @@ The sample configuration is as follows:
 # large-message-handle-option is introduced in v7.3.0.
 # Defaults to "none". When the message size exceeds the limit, the changefeed fails.
 # When set to "handle-key-only", if the message size exceeds the limit, only the handle key is sent in the data field. If the message size still exceeds the limit, the changefeed fails.
-large-message-handle-option = "claim-check"
+large-message-handle-option = "handle-key-only"
 ```
 
 ### Consume messages with handle keys only
@@ -474,7 +478,13 @@ The message format with handle keys only is as follows:
 }
 ```
 
-When a Kafka consumer receives a message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+When a Kafka consumer receives a Canal-JSON message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+
+When a Kafka consumer receives an Open Protocol message, it checks the `ohk` field in the message key. If this field is `true`, the message only contains the handle key of the complete data. Use the same method described above to get the complete data.
+
+For Canal-JSON messages, use `_tidb.commitTs` as `tidb_snapshot`. For Open Protocol messages, use `ts` in the message key as `tidb_snapshot`. To read inserted data or post-update data, query at that transaction timestamp. To read deleted data or pre-update data, query at the timestamp minus 1 (`commitTs - 1` or `ts - 1`).
+
+For these TSO values, make sure that your consumer parses them losslessly and performs the subtraction with exact integer arithmetic. In some languages, these values can exceed the safe integer range of standard JSON number types.
 
 > **Warning:**
 >
@@ -564,6 +574,7 @@ When `claim-check-raw-value` is set to `true`, the changefeed sends the `value` 
 An example configuration is as follows:
 
 ```toml
+[sink]
 protocol = "simple"
 
 [sink.kafka-config.large-message-handle]

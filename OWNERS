@@ -2,7 +2,19 @@
 # The members of 'sig-community-*' are synced from memberships defined in repository: https://github.com/pingcap/community.
 filters:
   .*:
-    approvers:
-      - sig-community-approvers
     reviewers:
       - sig-community-reviewers
+  # Prow combines matching approvers. Keep these filters disjoint from the
+  # restricted root files. Automation directories disable parent inheritance.
+  # Include root Markdown files other than AGENTS.md (Go regex has no lookahead).
+  '(^([^A/][^/]*|A([^G/][^/]*|G([^E/][^/]*|E([^N/][^/]*|N([^T/][^/]*|T([^S/][^/]*|S[^/]+)?)?)?)?)?)\.md$|/)':
+    approvers:
+      - sig-community-approvers
+  '^(LICENSE|\.gitignore|(tooltip-terms|variables)\.json)$':
+    approvers:
+      - sig-community-approvers
+  '^(AGENTS\.md|OWNERS(_ALIASES)?|package(-lock)?\.json|doc-review-prompt\.txt|latest_translation_commit\.json|\.(coderabbit\.yaml|lycheeignore|markdownlint\.yaml|vale\.ini))$':
+    approvers:
+      - lilin90
+      - qiancai
+      - shhdgit

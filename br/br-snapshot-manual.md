@@ -19,6 +19,7 @@ This document describes the commands of TiDB snapshot backup and restore accordi
     - [Restore a database](#restore-a-database)
     - [Restore a table](#restore-a-table)
     - [Restore multiple tables with table filter](#restore-multiple-tables-with-table-filter)
+    - [Restore to a different database or table name](#restore-to-a-different-database-or-table-name)
     - [Restore execution plan bindings from the `mysql` schema](#restore-execution-plan-bindings-from-the-mysql-schema)
 - [Restore encrypted snapshots](#restore-encrypted-snapshots)
 - [Checksum](#checksum)
@@ -110,7 +111,7 @@ tiup br backup full \
 
 Starting from TiDB v7.5.0, the `br` command-line tool introduces the `--ignore-stats` parameter. When you set this parameter to `false`, the `br` command-line tool supports backing up statistics of columns, indexes, and tables. In this case, you do not need to manually run the statistics collection task for the TiDB database restored from the backup, or wait for the completion of the automatic collection task. This feature simplifies the database maintenance work and improves the query performance.
 
-If you do not set this parameter to `false`, the `br` command-line tool uses the default setting `--ignore-stats=true`, which means statistics are not backed up during data backup.
+The `--ignore-stats` parameter defaults to `true`, which means BR does not export statistics as JSON by default. This parameter does not control the backup of statistics table data in a full backup. When the conditions described below are met, BR can restore these tables physically.
 
 The following is an example of backing up cluster snapshot data and backing up table statistics with `--ignore-stats=false`:
 
@@ -131,7 +132,7 @@ tiup br restore full \
 >
 > Starting from v8.5.5 and v9.0.0, when the `--load-stats` parameter is set to `false`, BR no longer writes statistics for the restored tables to the `mysql.stats_meta` table. After the restore is complete, you can manually execute the [`ANALYZE TABLE`](/sql-statements/sql-statement-analyze-table.md) SQL statement to update the relevant statistics.
 
-When the backup and restore feature backs up data, it stores statistics in JSON format within the `backupmeta` file. When restoring data, it loads statistics in JSON format into the cluster. For more information, see [LOAD STATS](/sql-statements/sql-statement-load-stats.md).
+For logical import, set `--ignore-stats=false` during backup so that BR includes statistics in JSON format in the backup. During restore, BR imports the statistics in JSON format into the cluster. For more information, see [LOAD STATS](/sql-statements/sql-statement-load-stats.md).
 
 Starting from v8.5.5 and v9.0.0, BR introduces the `--fast-load-sys-tables` parameter, which is enabled by default. When restoring data to a new cluster using the `br` command-line tool, and the IDs of tables and partitions between the upstream and downstream clusters can be reused (otherwise, BR will automatically fall back to logically load statistics), enabling `--fast-load-sys-tables` lets BR to first restore the statistics-related system tables to the temporary system database `__TiDB_BR_Temporary_mysql`, and then atomically swap these tables with the corresponding tables in the `mysql` database using the `RENAME TABLE` statement.
 
@@ -182,7 +183,7 @@ tiup br restore full \
 
 In the preceding command:
 
-- `--with-sys-table`: BR restores **data in some system tables**, including account permission data and SQL bindings, and statistics (see [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics)). However, it does not restore statistics tables (`mysql.stat_*`) and system variable tables (`mysql.tidb` and `mysql.global_variables`). For more information, see [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
+- `--with-sys-table`: BR restores **data in some system tables**, including account permission data and SQL bindings, but excludes system variable tables (`mysql.tidb` and `mysql.global_variables`). The `--load-stats` option defaults to `true` and controls whether to restore statistics from the backup, independently of `--with-sys-table`. Logical import requires setting `--ignore-stats=false` during backup. For more information, see [Back up statistics](#back-up-statistics) and [Restore tables in the `mysql` schema](/br/br-snapshot-guide.md#restore-tables-in-the-mysql-schema).
 - `--ratelimit`: The maximum speed **per TiKV** performing restore tasks. The unit is in MiB/s.
 - `--log-file`: The target file where the `br` log is written.
 
@@ -233,7 +234,8 @@ In the preceding command, `--db` specifies the name of the database to be restor
 
 > **Note:**
 >
-> When you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
+> - By default, when you restore the backup data, the database name specified by `--db` must be the same as the one specified by `-- db` in the backup command. Otherwise, the restore fails. This is because the metafile of the backup data (`backupmeta` file) records the database name, and you can only restore data to the database with the same name. The recommended method is to restore the backup data to the database with the same name in another cluster.
+> - Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore data to a database with a different name, for example, `--rename 'test:test_restore'`. This feature is experimental. For more information, see [Restore to a different database or table name](#restore-to-a-different-database-or-table-name).
 
 ### Restore a table
 
@@ -266,6 +268,66 @@ tiup br restore full \
     --storage "s3://${backup_collection_addr}/snapshot-${date}?access-key=${access-key}&secret-access-key=${secret-access-key}" \
     --log-file restorefull.log
 ```
+
+### Restore to a different database or table name
+
+> **Warning:**
+>
+> This feature is experimental. It is not recommended that you use it in the production environment. This feature might be changed or removed without prior notice. If you find a bug, you can report an [issue](https://github.com/pingcap/tidb/issues) on GitHub.
+
+Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to restore snapshot backup data to a database or table with a different name from that at backup time. This feature applies to the following scenarios:
+
+- Restore backup data to the same cluster while avoiding name conflicts with existing databases or tables.
+- When doing data comparison or regression verification, restore a production backup to another database name in the test cluster.
+
+`--rename` supports two types of rules: database-level and table-level:
+
+- `source_database_name:target_database_name`: restores the entire source database to the target database.
+- `source_database_name.source_table_name:target_database_name.target_table_name`: restores a single source table to the target database, or to another table in the same database.
+
+The source and target in a rule must both be database names or both be table names. Otherwise, BR reports an error. If a database or table name contains special characters such as `-`, you can wrap the identifier in MySQL backticks.
+
+You can specify multiple `--rename` options in a single restore command, and you can also specify multiple database-level and table-level rules. When the same source object matches both a database-level rule and a table-level rule, the table-level rule takes precedence.
+
+Database and table name matching in `--rename` is case-insensitive. Therefore, `--rename 'a:b'` and `--rename 'A:c'` are considered duplicate source database rules. BR validates rename rules before the restore starts, and directly reports an error in the following cases:
+
+- Two database-level rules specify the same source database, or two table-level rules specify the same source table.
+- Two database-level rules specify the same target database, or two table-level rules specify the same target table.
+- Multiple source objects are mapped to the same target object.
+- The source object and target object are the same, for example, `--rename 'test:test'`.
+- A rename rule does not match any database or table to be restored, for example, the source table is not in the backup, or has been excluded by `--filter`.
+
+If multiple restore tasks need to write to the same target database, BR treats concurrently running tasks as conflicts. Wait until the previous restore task is complete before starting the next one.
+
+Because `--rename` does not support restoring system tables at the same time, while system table restore is enabled by default, you must set `--with-sys-table=false` to skip system table restore. `--rename` only changes target database and table names, and does not filter data. If you need to restore only some databases or tables, use it together with `--filter`.
+
+The following example restores only the `rename_source` database. The database-level rule restores tables in this database to the `restored_schema` database, while the table-level rule takes precedence and restores `rename_source.orders` as `archive.orders_backup`:
+
+```shell
+tiup br restore full \
+    --pd "${PD_IP}:2379" \
+    --with-sys-table=false \
+    --filter 'rename_source.*' \
+    --rename 'rename_source:restored_schema' \
+    --rename 'rename_source.orders:archive.orders_backup' \
+    --storage "s3://${backup_collection_addr}/snapshot-${date}?access-key=${access-key}&secret-access-key=${secret-access-key}" \
+    --log-file restorefull.log
+```
+
+After the restore is complete, `rename_source.orders` is restored as `archive.orders_backup` instead of `restored_schema.orders`. This command does not create the original `rename_source` database or `rename_source.orders` table.
+
+The limitations of `--rename` are as follows:
+
+- It does not support `br restore raw`, `br restore txn`, or restores based on EBS snapshots.
+- It does not support incremental snapshot restore. For more information, see [Incremental Backup and Restore](/br/br-incremental-guide.md#limitations).
+- Objects to be restored cannot include views. BR does not rewrite view definitions or foreign key references. If the database or table referenced by a foreign key of a table to be restored is renamed, the restore reports an error. This limitation does not apply when only the foreign key child table is renamed and its referenced object remains unchanged.
+- It cannot be used together with `--no-schema`.
+- It cannot rename objects in system databases, BR temporary system databases, or checkpoint databases, nor can these databases be used as rename targets.
+
+> **Note:**
+>
+> - You can reuse an existing target database, but the target table must not already exist before the first restore starts. Even if the existing target table is empty, the restore fails because of a table conflict.
+> - Even if all tables in a database newly created through `--rename` are mapped to other databases, the newly created database is still retained.
 
 ### Restore execution plan bindings from the `mysql` schema
 

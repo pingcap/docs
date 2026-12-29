@@ -26,6 +26,8 @@ jobs:
       COSCLI_VERSION: 1.0.8
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       #- name: Configure awscli
       #  run: |
       #    pip3 install --upgrade setuptools
@@ -71,25 +73,8 @@ jobs:
           export COSCLI_CONFIG
           trap 'rm -f "$COSCLI_CONFIG"' EXIT
 
-          python3 <<'PY'
-          import json
-          import os
-
-          config = {
-              "cos": {
-                  "base": {
-                      "disableencryption": "true",
-                      "mode": "SecretKey",
-                      "protocol": "https",
-                      "secretid": os.environ["TENCENTCLOUD_SECRET_ID"],
-                      "secretkey": os.environ["TENCENTCLOUD_SECRET_KEY"],
-                  }
-              }
-          }
-          with open(os.environ["COSCLI_CONFIG"], "w", encoding="utf-8") as config_file:
-              json.dump(config, config_file)
-          os.chmod(os.environ["COSCLI_CONFIG"], 0o600)
-          PY
+          # Keep checkout paths and PYTHON* settings out of Python imports.
+          python3 -I "$GITHUB_WORKSPACE/scripts/write-media-cos-config.py"
 
           "$COSCLI_PATH" sync "$MEDIA_UPLOAD_DIR/" "cos://${TENCENTCLOUD_BUCKET_ID}/media/images/docs" \
             --config-path "$COSCLI_CONFIG" \
@@ -104,6 +89,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python environment
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6

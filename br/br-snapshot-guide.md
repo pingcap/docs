@@ -146,6 +146,32 @@ tiup br restore full \
 --storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
 ```
 
+**Restore to different database or table names (experimental feature)**
+
+Starting from TiDB v8.5.9 and v9.0.0, you can use `--rename` to modify the target database or table names during restore. Because `--rename` does not support restoring system tables at the same time, and system table restore is enabled by default, you must also set `--with-sys-table=false` to skip system table restore.
+
+```shell
+tiup br restore full \
+--pd "${PD_IP}:2379" \
+--with-sys-table=false \
+--filter 'test.*' \
+--rename 'test:test_restore' \
+--storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
+```
+
+You can also restore only one table and rename it. For example, restore `test.usertable` as `test.usertable_restore`:
+
+```shell
+tiup br restore full \
+--pd "${PD_IP}:2379" \
+--with-sys-table=false \
+--filter 'test.usertable' \
+--rename 'test.usertable:test.usertable_restore' \
+--storage "s3://backup-101/snapshot-202209081330?access-key=${access-key}&secret-access-key=${secret-access-key}"
+```
+
+You can specify multiple `--rename` rules, and table-level rules take precedence over database-level rules. This feature is currently an experimental feature and is not recommended for use in the production environment. For more information, including precautions, see [Restore to different database or table names](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name).
+
 ### Restore tables in the `mysql` schema
 
 When you perform a snapshot backup, BR backs up system tables as tables with the `__TiDB_BR_Temporary_` prefix added to the database name. For example, BR backs up the `mysql.user` table as `__TiDB_BR_Temporary_mysql.user`. During the snapshot restore, BR first restores these tables with the `__TiDB_BR_Temporary_` prefix to avoid conflicts with existing system table data in the target cluster. While restoring system tables, BR writes the data from the tables with the `__TiDB_BR_Temporary_` prefix into the corresponding system tables using the `REPLACE INTO` statement.
@@ -155,7 +181,7 @@ When you perform a snapshot backup, BR backs up system tables as tables with the
 - Starting from v7.6.0, BR enables `--with-sys-table` by default, which means that BR restores **data in some system tables** by default.
 - Starting from v8.5.5 and v9.0.0, BR lets you specify `--fast-load-sys-tables` to restore system tables physically. This approach uses the `RENAME TABLE` DDL statement to atomically swap the system tables in the `__TiDB_BR_Temporary_mysql` database with the system tables in the `mysql` database. Unlike the logical restoration of system tables using the `REPLACE INTO` SQL statement, physical restoration completely overwrites the existing data in the system tables.
 
-**BR can restore data in the following system tables:**
+**System tables that `--with-sys-table` can restore:**
 
 ```
 +----------------------------------+
@@ -171,9 +197,8 @@ When you perform a snapshot backup, BR backs up system tables as tables with the
 +----------------------------------+
 ```
 
-**BR does not restore the following system tables:**
+**System tables that `--with-sys-table` does not restore:**
 
-- Statistics tables (`mysql.stat_*`). But statistics can be restored. See [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
 - System variable tables (`mysql.tidb` and `mysql.global_variables`)
 - Other system tables
 
@@ -232,6 +257,12 @@ When you restore data related to system privilege, note that before restoring da
 - The target cluster has the same system tables as the backup data.
 - The **number of columns** in the system privilege table of the target cluster is the same as that in the backup data. The column order is not important.
 - The columns in the system privilege table of the target cluster are compatible with that in the backup data. If the data type of the column is a type with a length (such as integer and string), the length in the target cluster must be >= the length in the backup data. If the data type of the column is an `ENUM` type, the number of `ENUM` values in the target cluster must be a superset of that in the backup data.
+
+**Restore statistics**
+
+Statistics are data that the query optimizer uses to estimate row counts and choose execution plans. They are stored in statistics tables, such as `mysql.stats_histograms` and `mysql.stats_buckets`. The `--load-stats` option defaults to `true` and controls whether to restore statistics, independently of the system tables restored by `--with-sys-table`.
+
+To restore statistics through logical import, set `--ignore-stats=false` during backup to export statistics as JSON and include them in the backup. When the conditions for physical restore are met, BR can also use `--fast-load-sys-tables` to restore the relevant statistics tables from the backup. Physical restore does not require setting `--ignore-stats=false` during backup. For more information about the conditions and restore methods, see [Back up statistics](/br/br-snapshot-manual.md#back-up-statistics).
 
 ## Performance and impact
 

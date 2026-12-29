@@ -24,7 +24,6 @@
 ## Operations
 
 - [Use HAProxy for Load Balancing](/best-practices/haproxy-best-practices.md)
-- [Use Read-Only Storage Nodes](/best-practices/readonly-nodes.md)
 - [Monitor TiDB Using Grafana](/best-practices/grafana-monitor-best-practices.md)
 
 ## Performance Tuning

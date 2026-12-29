@@ -126,12 +126,6 @@ Watch a compilation of short videos describing TiDB and various use cases.
 
 </DocHomeCard>
 
-<DocHomeCard href="https://ossinsight.io/" label="OSS Insight" icon="global-tidb-ossinsight">
-
-A powerful insight tool that provides in-depth analysis of any GitHub repository, powered by TiDB Cloud.
-
-</DocHomeCard>
-
 <DocHomeCard href="https://play.tidbcloud.com/?utm_source=docs&utm_medium=home_more_resources" label="Playground" icon="global-tidb-playground">
 
 Experience the capabilities of TiDB without registration.

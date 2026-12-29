@@ -419,13 +419,23 @@ tiup br backup full --pd <pd-address> --storage "s3://<bucket>/<prefix>" --s3.ss
 
 To use a custom AWS KMS CMK that you created and owned, pass `--s3.sse-kms-key-id` in addition. In this case, both the BR process and all the TiKV nodes in the cluster would need access to the KMS CMK (for example, via AWS IAM), and the KMS CMK needs to be in the same AWS region as the S3 bucket used to store the backup. It is advised to grant access to the KMS CMK to BR process and TiKV nodes via AWS IAM. Refer to AWS documentation for usage of [IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html). For example:
 
-```
+```shell
 tiup br backup full --pd <pd-address> --storage "s3://<bucket>/<prefix>" --s3.sse aws:kms --s3.sse-kms-key-id 0987dcba-09fe-87dc-65ba-ab0987654321
 ```
 
-When restoring the backup, both `--s3.sse` and `--s3.sse-kms-key-id` should NOT be used. S3 will figure out encryption settings by itself. The BR process and TiKV nodes in the cluster to restore the backup to would also need access to the KMS CMK, or the restore will fail. Example:
+Starting from v8.5.9, if your AWS KMS key policy requires a custom encryption context on SSE-KMS requests, you can specify it using `--s3.sse-kms-context` (or the `sse-kms-context` parameter in the `--storage` S3 URI; see [URI formats of external storage services](/external-storage-uri.md#amazon-s3-uri-format)). The value must be a UTF-8 JSON object with unique keys and string values (BR automatically Base64-encodes it), and it must be used together with `--s3.sse aws:kms` or `--s3.sse aws:kms:dsse`. To use this parameter, both BR and all TiKV nodes in the cluster must be v8.5.9 or later. For example:
 
+```shell
+tiup br backup full --pd <pd-address> \
+    --storage "s3://<bucket>/<prefix>" \
+    --s3.sse aws:kms \
+    --s3.sse-kms-key-id 0987dcba-09fe-87dc-65ba-ab0987654321 \
+    --s3.sse-kms-context '{"tenant":"team-a","env":"prod"}'
 ```
+
+When restoring a backup, S3 automatically decrypts the objects being read. Both the BR process and all TiKV nodes in the target cluster must have permission to access the KMS CMK. For a read-only snapshot restore, you do not need to specify the preceding encryption parameters. However, for operations that write to S3 (such as PITR restore, `br log truncate`, or snapshot restore using S3 for checkpoint storage), you still need to specify the same `--s3.sse`, `--s3.sse-kms-key-id`, and `--s3.sse-kms-context` parameters if required by your KMS policy. For example:
+
+```shell
 tiup br restore full --pd <pd-address> --storage "s3://<bucket>/<prefix>"
 ```
 

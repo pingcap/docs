@@ -44,6 +44,8 @@ The DXF can only schedule up to 16 tasks (including [`ADD INDEX`](/sql-statement
 
 ## Prerequisites
 
+When using DXF, use the same number of CPU cores and the same amount of memory on all TiDB nodes in the cluster, regardless of their [`tidb_service_scope`](/system-variables.md#tidb_service_scope-new-in-v740) settings. This is because the DXF scheduler assumes that these nodes have the same resource capacity.
+
 Before using the DXF to execute [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) tasks, you need to enable the [Fast Online DDL](/system-variables.md#tidb_ddl_enable_fast_reorg-new-in-v630) mode.
 
 <CustomContent platform="tidb">

@@ -215,7 +215,9 @@ Configuration items related to security
 
 + Controls whether to enable log redaction in the PD log
 + Optional value: `false`, `true`, `"marker"`
-+ Default value: `false`
++ Default value: `true`. Before v8.5.9 and v9.0.0, the default value is `false`.
++ If this item is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this item to `false`.
++ This configuration item cannot be changed online. Restart PD after changing it.
 + For details on how to use it, see [Log redaction in PD side](/log-redaction.md#log-redaction-in-pd-side).
 
 ## `log`
@@ -496,6 +498,8 @@ Configuration items related to labels, which only support the `reject-leader` ty
 > **Note:**
 >
 > Starting from v5.2, the configuration items related to labels are deprecated. It is recommended to use [Placement Rules](/configure-placement-rules.md#scenario-2-place-five-replicas-in-three-data-centers-in-the-proportion-of-221-and-the-leader-should-not-be-in-the-third-data-center) to configure the replica policy.
+>
+> In PD microservice mode, the `scheduling` microservice does not support `label-property`. Use [Placement Rules](/configure-placement-rules.md) or `evict-leader-scheduler` instead.
 
 ### `key` (deprecated)
 
