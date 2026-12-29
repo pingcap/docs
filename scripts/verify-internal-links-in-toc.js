@@ -17,6 +17,7 @@ const EXCLUDED_TOC_FILES = new Set(["TOC-pingkai.md"]);
 const CLOUD_TOC_FILES = [
   "TOC-tidb-cloud.md",
   "TOC-tidb-cloud-premium.md",
+  "TOC-tidb-cloud-premium-reserved.md",
   "TOC-tidb-cloud-starter.md",
   "TOC-tidb-cloud-starter-postgresql.md",
   "TOC-tidb-cloud-essential.md",
