@@ -3223,10 +3223,10 @@ Referenced in:
 
 ### tidb_opt_range_max_count
 
-Documents that reference this variable:
+Referenced in:
 
 - [Index Selection](/choose-index.md)
-- [System Variables](/system-variables.md#tidb_opt_range_max_count-从-v859-和-v900-版本开始引入)
+- [System Variables](/system-variables.md#tidb_opt_range_max_count-new-in-v859-and-v900)
 
 ### tidb_opt_range_max_size
 
