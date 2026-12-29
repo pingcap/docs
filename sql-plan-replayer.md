@@ -125,7 +125,7 @@ curl http://127.0.0.1:10080/plan_replayer/dump/replayer_JOGvpu4t7dssySqJfTtS4A==
 
 > **Note:**
 >
-> Starting from v9.0.0, the download interface returns the `PLAN REPLAYER` file as is and no longer adds historical statistics to it. If an earlier version generated a `capture_replayer_*` file when [`tidb_enable_historical_stats_for_capture`](/system-variables.md#tidb_enable_historical_stats_for_capture) was `ON`, this file might not contain statistics.
+> Before v9.0.0, if you set [`tidb_enable_historical_stats_for_capture`](/system-variables.md#tidb_enable_historical_stats_for_capture) to `ON`, TiDB might add historical statistics to a `capture_replayer_*` file only when you download it. Starting from v9.0.0, the download interface returns the file as is and no longer adds historical statistics to it. As a result, if you upgrade to v9.0.0 or later and then download a `capture_replayer_*` file generated before the upgrade, the file might not contain statistics.
 
 ## Use `PLAN REPLAYER` to import cluster information
 
