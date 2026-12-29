@@ -229,11 +229,11 @@ In this example, you can find the query result in `/tmp/tmp_file3` as follows:
 
 ## Limit the number of keys read by a query
 
-Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) system variable to limit the number of keys a single `SELECT` statement scans. The `LIMIT` clause only restricts the number of rows returned. For example, `SELECT COUNT(*) FROM t` returns a single row but might scan the entire table.
+Use the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859) system variable to limit the number of keys a single `SELECT` statement scans. The `LIMIT` clause only restricts the number of rows returned. For example, `SELECT COUNT(*) FROM t` returns a single row but might scan the entire table.
 
 The number of keys scanned can differ from the number of table rows scanned. For example, with `IndexLookUp`, both the keys read during the index scan and the keys read to retrieve the corresponding rows count toward the limit.
 
-The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to identify the operators in the query plan. If the plan uses [`Point_Get` or `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get), keys read by these point lookup operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) session status variable.
+The limit applies only to keys read through coprocessor requests. Use `EXPLAIN` to identify the operators in the query plan. If the plan uses [`Point_Get` or `Batch_Point_Get`](/explain-indexes.md#point_get-and-batch_point_get), keys read by these point lookup operators do not count toward the limit or increase the value of the [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859) session status variable.
 
 Run `SET SESSION tidb_max_keys_read = 100000;` to set a limit of 100000 keys per `SELECT` statement in the current session. You can override this limit for a single statement with the `SET_VAR` hint.
 

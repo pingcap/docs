@@ -505,7 +505,7 @@ When you use the `INDEX_LOOKUP_PUSHDOWN` hint, the outermost Build operator on t
 
 The `INDEX_LOOKUP_PUSHDOWN` hint currently has the following limitations:
 
-- Pushdown is disabled when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) is greater than `0`.
+- Pushdown is disabled when [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859) is greater than `0`.
 - Cached tables and temporary tables are not supported.
 - Queries using [global indexes](/global-indexes.md) are not supported.
 - Queries using [multi-valued indexes](/choose-index.md#use-multi-valued-indexes) are not supported.

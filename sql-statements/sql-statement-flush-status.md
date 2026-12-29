@@ -5,7 +5,7 @@ summary: An overview of the usage of FLUSH STATUS for the TiDB database.
 
 # FLUSH STATUS
 
-Starting from v8.5.9 and v9.0.0, the `FLUSH STATUS` statement resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859-and-v900) setting unchanged. Executing `FLUSH STATUS` requires the `RELOAD` privilege.
+Starting from v8.5.9, the `FLUSH STATUS` statement resets [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859) to `0` for the current session. It leaves the [`tidb_max_keys_read`](/system-variables.md#tidb_max_keys_read-new-in-v859) setting unchanged. Executing `FLUSH STATUS` requires the `RELOAD` privilege.
 
 ## Synopsis
 

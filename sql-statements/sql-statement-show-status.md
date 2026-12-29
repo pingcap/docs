@@ -25,7 +25,7 @@ ShowLikeOrWhere ::=
 
 ## Examples
 
-The following example shows the status variables for the current session. To view only [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859-and-v900), run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';`. `SHOW GLOBAL STATUS` omits this session status variable.
+The following example shows the status variables for the current session. To view only [`tidb_keys_examined`](/status-variables.md#tidb_keys_examined-new-in-v859), run `SHOW SESSION STATUS LIKE 'tidb_keys_examined';`. `SHOW GLOBAL STATUS` omits this session status variable.
 
 ```sql
 mysql> SHOW SESSION STATUS;
