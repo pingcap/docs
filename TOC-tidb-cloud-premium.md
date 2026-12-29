@@ -494,8 +494,8 @@
   - [Notifications](/tidb-cloud/notifications.md)
   - Benchmarks
     - TiDB-X-CLOUD.202603.1
-      - [TPC-C Performance Test Report](/tidb-cloud/premium-v26.3.99-performance-benchmarking-with-tpcc.md)
-      - [Sysbench Performance Test Report](/tidb-cloud/premium-v26.3.99-performance-benchmarking-with-sysbench.md)
+      - [TPC-C Performance Test Report](/tidb-cloud/premium-v2603.1-performance-benchmarking-with-tpcc.md)
+      - [Sysbench Performance Test Report](/tidb-cloud/premium-v2603.1-performance-benchmarking-with-sysbench.md)
 - Support Plan
   - [Connected Care Overview](/tidb-cloud/connected-care-overview.md)
   - [Connected Care Details](/tidb-cloud/connected-care-detail.md)

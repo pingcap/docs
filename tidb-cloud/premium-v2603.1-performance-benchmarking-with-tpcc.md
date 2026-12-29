@@ -111,4 +111,4 @@ For the 400-thread test, the cluster was scaled out to four TiDB nodes because t
 | 200 | 132,529.40 |
 | 400 (4 TiDB nodes) | 215,619.60 |
 
-![TPC-C performance](/media/tidb-cloud/premium-v26.3.99-tpcc.png)
+![TPC-C performance](/media/tidb-cloud/premium-v2603.1-tpcc.png)

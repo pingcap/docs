@@ -125,7 +125,7 @@ Performance of the `oltp_point_select` workload is shown below:
 | 200 | 94,831.10 | 2.86 |
 | 400 | 163,234.09 | 3.82 |
 
-![Sysbench point select performance](/media/tidb-cloud/premium-v26.3.99-oltp-point-select.png)
+![Sysbench point select performance](/media/tidb-cloud/premium-v2603.1-oltp-point-select.png)
 
 ### Read write performance
 
@@ -139,7 +139,7 @@ For the 400-thread test, the cluster was scaled out to four TiDB nodes because t
 | 200 | 4,199.72 | 61.08 |
 | 400 (4 TiDB nodes) | 7,034.61 | 71.83 |
 
-![Sysbench read write performance](/media/tidb-cloud/premium-v26.3.99-oltp-read-write.png)
+![Sysbench read write performance](/media/tidb-cloud/premium-v2603.1-oltp-read-write.png)
 
 ### Update non-index performance
 
@@ -151,7 +151,7 @@ Performance of the `oltp_update_non_index` workload is shown below:
 | 200 | 33,005.59 | 7.30 |
 | 400 | 58,493.68 | 8.28 |
 
-![Sysbench update non-index performance](/media/tidb-cloud/premium-v26.3.99-oltp-update-non-index.png)
+![Sysbench update non-index performance](/media/tidb-cloud/premium-v2603.1-oltp-update-non-index.png)
 
 ### Update index performance
 
@@ -163,7 +163,7 @@ Performance of the `oltp_update_index` workload is shown below:
 | 200 | 25,857.42 | 9.06 |
 | 400 | 38,553.56 | 13.70 |
 
-![Sysbench update index performance](/media/tidb-cloud/premium-v26.3.99-oltp-update-index.png)
+![Sysbench update index performance](/media/tidb-cloud/premium-v2603.1-oltp-update-index.png)
 
 ### Insert performance
 
@@ -175,4 +175,4 @@ Performance of the `oltp_insert` workload is shown below:
 | 200 | 33,172.40 | 7.04 |
 | 400 | 59,566.90 | 7.98 |
 
-![Sysbench insert performance](/media/tidb-cloud/premium-v26.3.99-oltp-insert.png)
+![Sysbench insert performance](/media/tidb-cloud/premium-v2603.1-oltp-insert.png)
