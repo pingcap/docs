@@ -1440,7 +1440,7 @@ Referenced in:
 
 Referenced in:
 
-- [SHOW [GLOBAL|SESSION] VARIABLES](/sql-statements/sql-statement-show-variables.md)
+- [Optimizer Hints](/optimizer-hints.md#use_cascadesboolean_value)
 - [System Variables](/system-variables.md#tidb_enable_cascades_planner)
 - [TiDB Features](/basic-features.md)
 - [TiDB 3.0 Beta Release Notes](/releases/release-3.0-beta.md)

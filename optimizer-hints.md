@@ -786,6 +786,12 @@ select /*+ USE_TOJA(TRUE) */ t1.a, t1.b from t1 where t1.a in (select t2.a from 
 
 In addition to this hint, setting the `tidb_opt_insubq_to_join_and_agg` system variable also controls whether to enable this feature.
 
+### USE_CASCADES(boolean_value)
+
+TiDB v8.5.9 removes the legacy Cascades planner. SQL statements containing `USE_CASCADES(TRUE)` or `USE_CASCADES(FALSE)` can still be executed, but TiDB ignores this hint. You also cannot enable the Cascades planner using the [`tidb_enable_cascades_planner`](/system-variables.md#tidb_enable_cascades_planner) system variable.
+
+In versions earlier than v8.5.9, `USE_CASCADES(TRUE)` enables the legacy Cascades planner for the current statement and `USE_CASCADES(FALSE)` disables it.
+
 ### MAX_EXECUTION_TIME(N)
 
 The `MAX_EXECUTION_TIME(N)` hint places a limit `N` (a timeout value in milliseconds) on how long a statement is permitted to execute before the server terminates it. In the following hint, `MAX_EXECUTION_TIME(1000)` means that the timeout is 1000 milliseconds (that is, 1 second):
@@ -892,7 +898,7 @@ The `NTH_PLAN(N)` hint reminds the optimizer to select the `N`th physical plan f
 
 If the specified `N` is beyond the search range of the physical optimization, TiDB will return a warning and select the optimal physical plan based on the strategy that ignores this hint.
 
-This hint does not take effect when the cascades planner is enabled.
+Before v8.5.9, this hint does not take effect when the Cascades planner is enabled.
 
 In the following example, the optimizer is forced to select the third physical plan found during the physical optimization:
 

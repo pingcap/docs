@@ -829,7 +829,7 @@ Because the baseline evolution automatically creates a new binding, when the que
     | :-------- | :------------- |
     | `memory_quota` | The maximum memory that can be used for a query. |
     | `use_toja` | Whether the optimizer transforms sub-queries to Join. |
-    | `use_cascades` | Whether to use the cascades optimizer. |
+    | `use_cascades` | Starting from v8.5.9, TiDB ignores this hint. In earlier versions, this hint specifies whether to use the legacy Cascades optimizer. |
     | `no_index_merge` | Whether the optimizer uses Index Merge as an option for reading tables. |
     | `read_consistent_replica` | Whether to forcibly enable Follower Read when reading tables. |
     | `max_execution_time` | The longest duration for a query. |
