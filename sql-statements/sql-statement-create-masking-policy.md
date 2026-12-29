@@ -25,9 +25,9 @@ Operation ::= 'INSERT_INTO_SELECT' | 'UPDATE_SELECT' | 'DELETE_SELECT' | 'CTAS'
 ## Options and behavior
 
 - The policy name must be unique within the table and cannot contain `*` or `/`, even when quoted. Each column can have at most one policy, including a disabled policy.
-- Use `ON table_name (column_name)` to specify the target table and column. The table must be a persistent base table. The target column cannot be a generated column and must have a supported data type. For details, see [prerequisites](/masking-policy.md#prerequisites-and-privileges) and [supported types](/masking-policy.md#query-behavior-and-limitations).
+- Use `ON table_name (column_name)` to specify the target table and column. The table must be a persistent base table. The target column cannot be a generated column and must have a supported data type. For details, see [prerequisites](/column-masking-policy.md#prerequisites-and-privileges) and [supported types](/column-masking-policy.md#query-behavior-and-limitations).
 - Use `AS expression` to define the result. The expression can use the target column, constants, and functions, including [masking functions](/functions-and-operators/masking-functions.md). References to other columns cause an error.
-- Use `RESTRICT ON` to specify the [operations to restrict](/masking-policy.md#restrict-operations-that-read-protected-columns). The default is `NONE`.
+- Use `RESTRICT ON` to specify the [operations to restrict](/column-masking-policy.md#restrict-operations-that-read-protected-columns). The default is `NONE`.
 - Use `ENABLE` or `DISABLE` to set the policy state. If you omit this option, TiDB enables the policy.
 - `OR REPLACE` creates a policy or replaces an existing policy with the same name on the same column. The new definition uses the option values you specify. Any options you omit use their default values. To change one setting and keep the others, use [`ALTER TABLE ... MASKING POLICY`](/sql-statements/sql-statement-alter-table-masking-policy.md).
 - With `IF NOT EXISTS`, if a policy with the same name already exists on the same column, TiDB keeps it and returns a warning. If the initial check finds the same name on another column in the table or a different name on the target column, TiDB returns an error. If another session concurrently creates a policy with the same name on another column, TiDB can return a warning without creating the requested policy. After concurrent policy creation, use [`SHOW MASKING POLICIES`](/sql-statements/sql-statement-show-masking-policies.md) to verify the binding.
@@ -59,6 +59,6 @@ SHOW MASKING POLICIES FOR masking_create_demo;
 
 ## See also
 
-- [Masking Policies](/masking-policy.md)
+- [Masking Policies](/column-masking-policy.md)
 - [ALTER TABLE ... MASKING POLICY](/sql-statements/sql-statement-alter-table-masking-policy.md)
 - [SHOW MASKING POLICIES](/sql-statements/sql-statement-show-masking-policies.md)

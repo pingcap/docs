@@ -1,6 +1,7 @@
 ---
 title: Masking Policies
 summary: Learn how to use column masking policies in TiDB to control how sensitive data appears in query results, manage masking rules, and restrict data copying.
+aliases: ['/tidb/dev/masking-policy/']
 ---
 
 # Masking Policies <span class="version-mark">New in v8.5.9 and v9.0.0</span>
