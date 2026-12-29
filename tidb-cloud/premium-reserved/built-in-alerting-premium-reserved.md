@@ -88,7 +88,7 @@ For TiDB and TiProxy, the CPU and memory alerts are triggered only when the inst
 
 | Condition | Recommended Action |
 | :--- | :--- |
-| TiDB CPU utilization exceeds 80% for 10 minutes, and no more TiDB nodes can be added automatically | Increase **Maximum nodes** in **Update Capacity**, turn on Auto Scaling, or add nodes manually. If CPU utilization is high while QPS is stable, check for slow queries or a hot spot. |
+| TiDB CPU utilization exceeds 80% for 10 minutes, and no more TiDB nodes can be added automatically | Increase **Maximum nodes** in **Update Capacity**, turn on Auto Scaling, or add nodes manually. If CPU utilization is high while QPS is stable, check for slow queries or a hotspot. |
 | TiDB memory utilization exceeds 70% for 10 minutes, and no more TiDB nodes can be added automatically | Check for slow queries or long-running transactions that hold memory. To scale up the node spec, turn off Auto Scaling, change the spec, then turn Auto Scaling back on. |
 | TiProxy CPU utilization exceeds 80% for 10 minutes, and no more TiProxy nodes can be added automatically | Increase **Maximum nodes** in **Update Capacity**, turn on Auto Scaling, or add nodes manually. Check whether the connection count or TLS handshakes increased unexpectedly. |
 | TiProxy memory utilization exceeds 70% for 10 minutes, and no more TiProxy nodes can be added automatically | Check the connection count of each TiProxy node. To scale up the node spec, turn off Auto Scaling, change the spec, then turn Auto Scaling back on. |
@@ -97,12 +97,12 @@ For TiDB and TiProxy, the CPU and memory alerts are triggered only when the inst
 | TiFlash CPU utilization exceeds 80% for 10 minutes | Add TiFlash nodes or scale up the node spec. Check which analytical queries consume the most TiFlash CPU. |
 | TiFlash memory utilization exceeds 70% for 10 minutes | Add TiFlash nodes or scale up the node spec. Check whether a large number of data scans are running. |
 | Logical storage utilization exceeds 70% of the capacity supported by the current TiKV topology for 10 minutes | Add TiKV nodes to raise the supported capacity, or clean up data that is no longer needed. Physical disks are expanded automatically and do not change the bill, so expanding a disk does not raise this limit. |
-| Max CPU utilization across TiDB nodes exceeds 80% for 10 minutes | Check for a hot spot or unbalanced traffic across TiDB nodes. If the load is expected, add TiDB nodes or scale up the node spec. |
-| Max memory utilization across TiDB nodes exceeds 70% for 10 minutes | Check for a hot spot or long-running queries holding memory on a single TiDB node. If the usage is expected, scale up the TiDB node spec. |
-| Max CPU utilization across TiProxy nodes exceeds 80% for 10 minutes | Check for uneven connection distribution or a hot spot across TiProxy nodes. If the load is expected, add TiProxy nodes or scale up the node spec. |
+| Max CPU utilization across TiDB nodes exceeds 80% for 10 minutes | Check for a hotspot or unbalanced traffic across TiDB nodes. If the load is expected, add TiDB nodes or scale up the node spec. |
+| Max memory utilization across TiDB nodes exceeds 70% for 10 minutes | Check for a hotspot or long-running queries holding memory on a single TiDB node. If the usage is expected, scale up the TiDB node spec. |
+| Max CPU utilization across TiProxy nodes exceeds 80% for 10 minutes | Check for uneven connection distribution or a hotspot across TiProxy nodes. If the load is expected, add TiProxy nodes or scale up the node spec. |
 | Max memory utilization across TiProxy nodes exceeds 70% for 10 minutes | Check whether connections are concentrated on a single TiProxy node. If the usage is expected, scale up the TiProxy node spec. |
 | Max CPU utilization across TiKV nodes exceeds 80% for 10 minutes | Check for hot regions or unbalanced load across TiKV nodes. If the load is expected, add TiKV nodes or scale up the node spec. |
-| Max memory utilization across TiKV nodes exceeds 70% for 10 minutes | Check for a hot spot or large scans on a single TiKV node. If the usage is expected, add TiKV nodes or scale up the TiKV node spec. |
+| Max memory utilization across TiKV nodes exceeds 70% for 10 minutes | Check for a hotspot or large scans on a single TiKV node. If the usage is expected, add TiKV nodes or scale up the TiKV node spec. |
 | Max CPU utilization across TiFlash nodes exceeds 80% for 10 minutes | Check whether analytical queries are concentrated on a single TiFlash node. If the load is expected, add TiFlash nodes or scale up the node spec. |
 | Max memory utilization across TiFlash nodes exceeds 70% for 10 minutes | Check whether large scans are concentrated on a single TiFlash node. If the usage is expected, add TiFlash nodes or scale up the node spec. |
 

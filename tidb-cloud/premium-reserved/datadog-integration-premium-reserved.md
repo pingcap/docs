@@ -29,10 +29,13 @@ TiDB Cloud supports integration with Datadog. You can configure TiDB Cloud to se
 
 Currently, the TiDB Cloud dashboard for TiDB Cloud Premium Reserved is not yet available in the Datadog integration marketplace. You need to manually download and import the dashboard JSON file into Datadog.
 
-1. Download the Datadog dashboard JSON file for TiDB Cloud Premium Reserved:
+1. Download the Datadog dashboard JSON file for TiDB Cloud Premium Reserved.
 
-    <!-- TODO: replace this placeholder with the final TiDB Cloud Premium Reserved Datadog dashboard JSON link. -->
-    <https://github.com/pingcap/docs/blob/master/tidb-cloud/monitor-datadog-integration-tidb-cloud-dynamic-tracker-premium-reserved.json>
+    <!-- TODO: add the TiDB Cloud Premium Reserved Datadog dashboard JSON link. -->
+
+    > **Note:**
+    >
+    > The TiDB Cloud Premium Reserved Datadog dashboard JSON is not yet available. It will be added here before the integration is released.
 
 2. Log in to [Datadog](https://app.datadoghq.com), and then go to **Dashboards** > **Dashboard List**.
 

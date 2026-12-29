@@ -30,10 +30,13 @@ TiDB Cloud supports integration with New Relic. You can configure TiDB Cloud to 
 
 Currently, the TiDB Cloud dashboard for TiDB Cloud Premium Reserved is not yet available in the New Relic marketplace. Before it is published, you need to manually download and import the dashboard JSON file into New Relic.
 
-1. Download the New Relic dashboard JSON file for TiDB Cloud Premium Reserved:
+1. Download the New Relic dashboard JSON file for TiDB Cloud Premium Reserved.
 
-    <!-- TODO: replace this placeholder with the final TiDB Cloud Premium Reserved New Relic dashboard JSON link. -->
-    <https://github.com/pingcap/docs/blob/master/tidb-cloud/monitor-new-relic-integration-tidb-cloud-dynamic-tracker-premium-reserved.json>
+    <!-- TODO: add the TiDB Cloud Premium Reserved New Relic dashboard JSON link. -->
+
+    > **Note:**
+    >
+    > The TiDB Cloud Premium Reserved New Relic dashboard JSON is not yet available. It will be added here before the integration is released.
 
 2. In the JSON file, add your [New Relic account ID](https://docs.newrelic.com/docs/accounts/accounts-billing/account-structure/account-id/) to all `"accountIds": []` fields.
 
