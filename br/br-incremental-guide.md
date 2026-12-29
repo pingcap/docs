@@ -22,6 +22,7 @@ Starting from v8.3.0, the `--allow-pitr-from-incremental` configuration paramete
 - When you keep the default value `true`, the DDLs that need to be replayed are strictly checked before the incremental restore begins. This mode does not yet support `ADD INDEX`, `MODIFY COLUMN`, or `REORG PARTITION`. If you  want to use incremental backups together with log backups, make sure that none of the preceding DDLs exist during the incremental backup process. Otherwise, these three DDLs cannot be replayed correctly.
 
 - If you want to use incremental restores without log backups during the whole recovery process, you can set `--allow-pitr-from-incremental` to `false` to skip the checks in the incremental recovery phase.
+- Restoring incremental backups does not support `--rename`. If you need to restore backup data to databases or tables with different names, use full snapshot restore or PITR based on a full snapshot. In both methods, `--rename` is an experimental feature and is not recommended for use in production environments.
 
 ## Back up incremental data
 

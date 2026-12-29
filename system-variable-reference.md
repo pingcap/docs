@@ -1440,7 +1440,7 @@ Referenced in:
 
 Referenced in:
 
-- [SHOW [GLOBAL|SESSION] VARIABLES](/sql-statements/sql-statement-show-variables.md)
+- [Optimizer Hints](/optimizer-hints.md#use_cascadesboolean_value)
 - [System Variables](/system-variables.md#tidb_enable_cascades_planner)
 - [TiDB Features](/basic-features.md)
 - [TiDB 3.0 Beta Release Notes](/releases/release-3.0-beta.md)
@@ -2668,6 +2668,17 @@ Referenced in:
 - [TiDB 3.0.5 Release Notes](/releases/release-3.0.5.md)
 - [TiDB 2.1.18 Release Notes](/releases/release-2.1.18.md)
 
+### tidb_max_keys_read
+
+Referenced in:
+
+- [Error Codes and Troubleshooting](/error-codes.md)
+- [FLUSH STATUS](/sql-statements/sql-statement-flush-status.md)
+- [Optimizer Hints](/optimizer-hints.md)
+- [SELECT](/sql-statements/sql-statement-select.md#limit-the-number-of-keys-read-by-a-query)
+- [Server Status Variables](/status-variables.md#tidb_keys_examined-new-in-v859)
+- [System Variables](/system-variables.md#tidb_max_keys_read-new-in-v859)
+
 ### tidb_max_paging_size
 
 Referenced in:
@@ -3215,6 +3226,13 @@ Referenced in:
 
 - [System Variables](/system-variables.md#tidb_opt_projection_push_down-new-in-v610)
 - [TiDB 8.3.0 Release Notes](/releases/release-8.3.0.md)
+
+### tidb_opt_range_max_count
+
+Referenced in:
+
+- [Index Selection](/choose-index.md)
+- [System Variables](/system-variables.md#tidb_opt_range_max_count-new-in-v859)
 
 ### tidb_opt_range_max_size
 
@@ -3954,6 +3972,14 @@ Referenced in:
 - [TiDB Configuration File](/tidb-configuration-file.md)
 - [TiDB 6.6.0 Release Notes](/releases/release-6.6.0.md)
 
+### tidb_stmt_summary_group_by_user
+
+Referenced in:
+
+- [SHOW [GLOBAL|SESSION] VARIABLES](/sql-statements/sql-statement-show-variables.md)
+- [Statement Summary Tables](/statement-summary-tables.md)
+- [System Variables](/system-variables.md#tidb_stmt_summary_group_by_user)
+
 ### tidb_stmt_summary_history_size
 
 Referenced in:
@@ -3997,6 +4023,14 @@ Referenced in:
 - [TiDB 5.1.1 Release Notes](/releases/release-5.1.1.md)
 - [TiDB 5.0.4 Release Notes](/releases/release-5.0.4.md)
 - [TiDB 4.0.14 Release Notes](/releases/release-4.0.14.md)
+
+### tidb_stmt_summary_persist_evicted
+
+Referenced in:
+
+- [SHOW [GLOBAL|SESSION] VARIABLES](/sql-statements/sql-statement-show-variables.md)
+- [Statement Summary Tables](/statement-summary-tables.md)
+- [System Variables](/system-variables.md#tidb_stmt_summary_persist_evicted)
 
 ### tidb_stmt_summary_refresh_interval
 
