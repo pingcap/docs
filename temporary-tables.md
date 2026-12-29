@@ -282,6 +282,10 @@ No matter which storage engine is declared as `ENGINE` when you define a table, 
 
 To avoid memory overflow, you can limit the size of each temporary table using the [`tidb_tmp_table_max_size`](/system-variables.md#tidb_tmp_table_max_size-new-in-v530) system variable. Once a temporary table is larger than the `tidb_tmp_table_max_size` threshold value, TiDB reports an error. The default value of `tidb_tmp_table_max_size` is `64MB`.
 
+> **Note:**
+>
+> For local temporary tables, the memory allocated to store table data is released only after the session ends. `DELETE`, `TRUNCATE`, `DROP TABLE`, or `DROP TEMPORARY TABLE` in the current session removes the data or table definition, but does not immediately release the allocated memory. If you use local temporary tables to cache large intermediate results, close the session promptly after use or split the workload into shorter-lived sessions.
+
 For example, set the maximum size of a temporary table to `256MB`:
 
 {{< copyable "sql" >}}
