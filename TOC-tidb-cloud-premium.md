@@ -40,6 +40,7 @@
   - [Export Data from {{{ .premium }}}](/tidb-cloud/premium/premium-export.md)
   - Use TiFlash for HTAP
     - [TiFlash Overview](/tiflash/tiflash-overview.md)
+    - [Manage TiFlash Capacity](/tidb-cloud/premium/manage-tiflash-capacity.md)
     - [Create TiFlash Replicas](/tiflash/create-tiflash-replicas.md)
     - [Read Data from TiFlash](/tiflash/use-tidb-to-read-tiflash.md)
     - [Use MPP Mode](/tiflash/use-tiflash-mpp-mode.md)

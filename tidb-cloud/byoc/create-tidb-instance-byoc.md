@@ -49,18 +49,56 @@ If you have the required permissions, you can create a {{{ .byoc }}} instance as
 
     Only resource pools that match the selected cloud provider and region and are in the **Active** status are displayed. If no suitable resource pool is available and you are an `Organization Owner`, click **Create Resource Pool** to create one. After the resource pool becomes active, it is automatically selected for the new instance.
 
-    Make sure to select a resource pool with sufficient vCPU capacity. Otherwise, the following issues can occur.
+    Check that the resource pool has enough available vCPU capacity for your instance.
 
-    - If the selected resource pool has a Pool vCPU Limit and its current provisioned vCPU is greater than or equal to the limit, TiDB Cloud displays a warning, and you cannot create the {{{ .byoc }}} instance in that resource pool. To continue, go to the **Resource Pool** details page of the pool to increase or turn off the Pool vCPU Limit, or select another resource pool.
-   - Even if the current provisioned vCPUs are below the Pool vCPU Limit, creating a new instance might cause the total provisioned vCPUs to exceed the limit. This might restrict resource scaling and affect the performance of all instances in the resource pool. If necessary, increase or turn off the Pool vCPU Limit, or select another resource pool.
+7. In the **Nodes Configuration** area, configure the TiDB and TiProxy nodes.
 
-7. In the **Capacity** area, set the maximum number of Request Capacity Units (RCUs) for your instance. RCUs represent the compute resources provisioned for your workload. TiDB Cloud automatically scales your instance within this range based on demand.
+    | Component | Setting | Description |
+    |---|---|---|
+    | TiDB | **vCPU, RAM** | The compute and memory resources allocated to each TiDB node. |
+    | TiDB | **Min nodes** | The minimum number of TiDB nodes. The instance initially provisions this number of nodes. |
+    | TiDB | **Max nodes** | The maximum number of TiDB nodes that the instance can scale out to. This value must be greater than or equal to **Min nodes**. |
+    | TiProxy | **vCPU, RAM** | The compute and memory resources allocated to each TiProxy node. |
+    | TiProxy | **Nodes** | The number of TiProxy nodes. The default is two nodes. |
+
+    TiDB automatically adjusts its node count within the configured minimum and maximum based on workload demand, subject to the **Pool vCPU Limit**. You can manually change the TiDB node size. TiProxy uses a fixed node count that you can update manually.
+
+    The initial vCPU requirement is calculated as follows.
+
+    **Initial instance vCPUs = TiDB vCPUs per node × Min nodes + TiProxy vCPUs per node × Nodes**
+
+    You can create the instance only if its initial vCPU requirement fits within the **Pool vCPU Limit**.
 
 8. For {{{ .byoc }}} instances, the high availability mode is inherited from the selected resource pool. If the resource pool uses regional high availability, the instance uses regional high availability. If the resource pool uses zonal high availability, the instance uses zonal high availability. You cannot configure the high availability mode when you create a BYOC instance. For more information, see [TiDB Cloud BYOC architecture](/tidb-cloud/architecture-concepts.md#tidb-cloud-byoc).
 
-9. Click **Create**.
+9. Review the node configuration in **Summary**, and then click **Create**.
 
     The instance creation process begins. Provisioning time can vary depending on the region, capacity, and cloud provider you select.
+
+## View the node configuration
+
+1. In the [TiDB Cloud console](https://tidbcloud.com/), go to **My TiDB** and click the name of your BYOC instance.
+2. On the **Overview** page, review the **Capacity** section.
+
+The section displays the following configuration:
+
+- **TiDB** — vCPU and RAM per node, minimum node count, and maximum node count.
+- **TiProxy** — vCPU and RAM per node and the configured node count.
+
+## Update the node configuration
+
+You can change the TiDB node size, minimum and maximum node counts, and the TiProxy node size and node count.
+
+1. On the instance's **Overview** page, click **Update** in the **Capacity** section.
+2. On the **Update Capacity** page, update the settings under **Nodes Configuration**:
+    - For **TiDB**, select **vCPU, RAM** and configure **Min nodes** and **Max nodes**. **Max nodes** must be greater than or equal to **Min nodes**.
+    - For **TiProxy**, select **vCPU, RAM** and configure **Nodes**.
+3. Review the configuration in **Summary**, and then click **Update Capacity**.
+4. When the instance returns to **Active**, verify the configuration in the **Capacity** section.
+
+Increasing the TiDB node size or minimum node count can require additional vCPUs. Increasing **Max nodes** allows further autoscaling as workload demand grows.
+
+You can update the node configuration only if the resulting vCPU usage stays within the **Pool vCPU Limit**.
 
 ## What's next
 

@@ -439,7 +439,7 @@ The sample configuration is as follows:
 # large-message-handle-option is introduced in v7.3.0.
 # Defaults to "none". When the message size exceeds the limit, the changefeed fails.
 # When set to "handle-key-only", if the message size exceeds the limit, only the handle key is sent in the data field. If the message size still exceeds the limit, the changefeed fails.
-large-message-handle-option = "claim-check"
+large-message-handle-option = "handle-key-only"
 ```
 
 ### Consume messages with handle keys only
@@ -478,7 +478,13 @@ The message format with handle keys only is as follows:
 }
 ```
 
-When a Kafka consumer receives a message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+When a Kafka consumer receives a Canal-JSON message, it first checks the `onlyHandleKey` field. If this field exists and is `true`, it means that the message only contains the handle key of the complete data. In this case, to get the complete data, you need to query the upstream TiDB and use [`tidb_snapshot` to read historical data](/read-historical-data.md).
+
+When a Kafka consumer receives an Open Protocol message, it checks the `ohk` field in the message key. If this field is `true`, the message only contains the handle key of the complete data. Use the same method described above to get the complete data.
+
+For Canal-JSON messages, use `_tidb.commitTs` as `tidb_snapshot`. For Open Protocol messages, use `ts` in the message key as `tidb_snapshot`. To read inserted data or post-update data, query at that transaction timestamp. To read deleted data or pre-update data, query at the timestamp minus 1 (`commitTs - 1` or `ts - 1`).
+
+For these TSO values, make sure that your consumer parses them losslessly and performs the subtraction with exact integer arithmetic. In some languages, these values can exceed the safe integer range of standard JSON number types.
 
 > **Warning:**
 >
@@ -568,6 +574,7 @@ When `claim-check-raw-value` is set to `true`, the changefeed sends the `value` 
 An example configuration is as follows:
 
 ```toml
+[sink]
 protocol = "simple"
 
 [sink.kafka-config.large-message-handle]

@@ -50,6 +50,18 @@ The resource pool details page includes the following information:
 - **Pool Capacity**: shows TiKV and TiFlash capacity information.
 - **AWS Resource Tags**: shows AWS tags applied to supported resources in this resource pool.
 
+### View the resource pool topology
+
+On the **Resource Pool Details** page, expand **View Breakdown** in the **Pool vCPU Usage** section to see how vCPUs are provisioned across the resource pool.
+
+- **Instance Resources** shows the running TiDB and TiProxy nodes for each instance, including the vCPUs per node and the node count.
+- **Shared Infrastructure** shows how vCPUs are provisioned across shared resources in the pool, with categories such as **Core Database Components**, **Worker Nodes**, and **Management Nodes**.
+- **Other Nodes** shows the total vCPUs provisioned for temporary and on-demand nodes used for operations such as backup restore, change data capture (CDC), and data migration.
+
+For example, an instance with three TiDB nodes at 4 vCPUs each and two TiProxy nodes at 2 vCPUs each contributes 16 vCPUs to **Current vCPU Provision**.
+
+**Free Additional Infrastructure** shows the vCPUs provisioned for observability and admin nodes. The **Pool vCPU Usage** section shows these vCPUs separately under **Additional vCPU Provision (Free)**. PingCAP does not charge a BYOC service fee for these vCPUs. They are excluded from **Current vCPU Provision** and do not count toward the **Pool vCPU Limit**.
+
 ## View metrics
 
 The **Metrics** area on the resource pool details page provides the following charts:
