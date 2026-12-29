@@ -85,9 +85,6 @@ Starting from v8.5.9 and v9.0.0, both the [`security.redact_info_log`](/tiflash/
 >
 > Starting from TiCDC v8.5.6, log redaction is supported only in the [TiCDC new architecture](/ticdc/ticdc-architecture.md).
 
-<<<<<<< HEAD
-To enable log redaction in TiCDC, set [`security.redact-info-log`](/ticdc/ticdc-server-config.md#redact-info-log-new-in-v856) to `true` in the TiCDC server configuration file. This parameter defaults to `false`, which means that log redaction is disabled. When you set it to `true`, TiCDC replaces sensitive values in logs with `?`. Alternatively, set it to `"marker"` to enclose sensitive values in `‹` and `›` while preserving their original values.
-=======
 Starting from v8.5.9 and v9.0.0, [`security.redact-info-log`](/ticdc/ticdc-server-config.md#redact-info-log-new-in-v856) defaults to `true` when it is not set. TiCDC then replaces sensitive values in logs with `?`. Set it to `false` to disable log redaction, or set it to `"marker"` to enclose sensitive values in `‹` and `›` while preserving their original values. Before v8.5.9 and v9.0.0, the default value is `false`.
 
 ## Log redaction in TiDB Lightning
@@ -103,4 +100,3 @@ Starting from v8.5.9 and v9.0.0, [`redact-info-log`](/dm/dm-worker-configuration
 ## Log redaction in sync-diff-inspector
 
 Starting from v8.5.9 and v9.0.0, the top-level configuration item `redact-info-log` and the `--redact-info-log` flag default to `true`. sync-diff-inspector then replaces sensitive log fields with `?`, including SQL statements and their arguments, row values, chunk and histogram bounds, configuration dumps, column metadata, and comparison errors. Queries sent to the database, checkpoints, and generated fix SQL keep the original values. Console and report errors still include connection addresses and file paths. Other annotations and data-bearing messages are replaced with `details redacted`. Set `redact-info-log` to `false`, or pass `--redact-info-log=false`, to disable log redaction. An explicit command-line value overrides the configuration file. If the configuration file has a syntax error, pass `--redact-info-log=false` on the command line to show the parsing error details. For more information, see [sync-diff-inspector User Guide](/sync-diff-inspector/sync-diff-inspector-overview.md#log-redaction-new-in-v859-and-v900).
->>>>>>> 11a092e7ca (docs: enable log redaction by default from v8.5.9 (#24669))
