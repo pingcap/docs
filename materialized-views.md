@@ -29,6 +29,8 @@ TiDB materialized views are backed by stored data derived from a query. This pag
 
 ### Create a materialized view
 
+A `FAST` materialized view can read from a single non-partitioned table or a single parent materialized view in the same database. To create a nested materialized view, wait for the parent view to finish its initial build. Then use `CREATE MATERIALIZED VIEW LOG` to create a log on the parent. Include all columns that the child references in `SELECT`, `WHERE`, and `GROUP BY`. A chain can contain up to 16 materialized views, excluding the base table.
+
 Use `IF NOT EXISTS` to skip creation if the specified name is already in use.
 
 For the syntax of this statement, see [`CREATE MATERIALIZED VIEW`](/sql-statements/sql-statement-create-materialized-view.md).
@@ -52,6 +54,8 @@ When you submit `CREATE MATERIALIZED VIEW`, TiDB records the current values of t
 
 ### Configure background maintenance
 
+TiDB uses the local server clock to determine when a refresh or log purge is due. Keep the clocks on all TiDB servers synchronized, for example by using NTP. Clock skew can cause a task to start earlier or later than expected.
+
 TiDB schedules automatic materialized view refresh and materialized view log purge tasks in the background. Use the following global system variables to control their concurrency on each TiDB server:
 
 - [`tidb_mview_task_max`](/system-variables.md#tidb_mview_task_max): Sets the total concurrency limit for refresh and purge tasks. The default value `0` uses the Go runtime's `GOMAXPROCS` value, with a minimum of `2`. Setting this variable to `1` also uses an effective limit of `2`.
@@ -74,6 +78,8 @@ When either enabled threshold is reached, TiDB temporarily stops starting backgr
 ### Refresh a materialized view
 
 Use [`REFRESH MATERIALIZED VIEW`](/sql-statements/sql-statement-refresh-materialized-view.md) to refresh a materialized view manually. You can use `FAST` refresh to apply changes from materialized view logs, or `COMPLETE` refresh to recompute the complete result of the materialized view query.
+
+To propagate base table changes through nested materialized views, refresh the parent first and wait for it to succeed before refreshing the child. Refreshing a child reads the committed rows of its parent without triggering a parent refresh. Automatic schedules do not guarantee this order.
 
 `COMPLETE` refresh requires one of the following methods. Although `DELTA APPLY` only changes rows that differ, it is a complete refresh method because TiDB recomputes the full materialized view query before applying the differences.
 
@@ -199,6 +205,7 @@ Row-lock timeouts and deadlocks retain their existing error codes. For more info
 
 ## Limitations
 
+- For `FLOAT` and `DOUBLE` inputs, `FAST` refresh can produce `SUM` and `AVG` results that differ significantly from a fresh query. For example, the sum of `1e30` and `1e7` rounds to `1e30`. If you delete `1e30` after a refresh, the next `FAST` refresh can return `0` for both aggregates even though `1e7` remains. Later incremental refreshes can carry this error forward. For exact sums, use `DECIMAL` with sufficient precision and scale. To clear accumulated errors, run a full refresh such as `REFRESH MATERIALIZED VIEW mv COMPLETE DELTA APPLY`. Floating-point results remain approximate.
 - You cannot drop, rename, or make invisible the automatically created index on a materialized view's grouping columns, including when this index is a primary key. Refresh operations require this index. You can manage additional user-created non-unique indexes. For details, see [Index restrictions](/sql-statements/sql-statement-create-materialized-view.md#index-restrictions).
 - <!-- TODO: list unsupported DDL, DML, replication, or optimizer cases from the spec. -->
 - <!-- TODO: add size, freshness, or compatibility limits if they exist. -->

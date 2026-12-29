@@ -5,7 +5,7 @@ summary: Learn how to use CREATE MATERIALIZED VIEW LOG to define a materialized 
 
 # CREATE MATERIALIZED VIEW LOG
 
-The `CREATE MATERIALIZED VIEW LOG` statement defines a materialized view log on a base table. You can specify table options, purge scheduling, and an accumulation alert threshold.
+The `CREATE MATERIALIZED VIEW LOG` statement creates a log on a base table or a parent materialized view. You can specify table options, purge scheduling, and an accumulation alert threshold.
 
 ## Synopsis
 
@@ -40,6 +40,8 @@ MLogAccumulationAlertClauseOpt ::=
     ( 'ALERT' 'ROWS' SignedNum )?
 ```
 
+To set a recurring schedule, specify `NEXT` with or without `START WITH`. Specifying `START WITH` alone returns syntax error `1064`. TiDB recognizes the `PURGE IMMEDIATE` syntax but rejects it with error `8200`.
+
 `START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
 
 TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
@@ -57,11 +59,10 @@ Place `IF NOT EXISTS` after `LOG` and before `ON`. If a materialized view log al
 
 ## Examples
 
-Create a materialized view log with immediate purging and an accumulation alert:
+Create a materialized view log with an accumulation alert.
 
 ```sql
 CREATE MATERIALIZED VIEW LOG ON t (a, b)
-    PURGE IMMEDIATE
     ALERT ROWS 10;
 ```
 

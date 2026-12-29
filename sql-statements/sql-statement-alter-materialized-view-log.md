@@ -32,6 +32,8 @@ MLogStartWithOpt ::=
     ( 'START' 'WITH' Expression )?
 ```
 
+The `PURGE` clause replaces the entire purge schedule. To change only the start time, repeat the existing `NEXT` expression after `START WITH`. Specifying `START WITH` alone returns syntax error `1064` and leaves the schedule unchanged. To disable automatic purge, specify `PURGE` alone. TiDB recognizes the `PURGE IMMEDIATE` syntax but rejects it with error `8200`.
+
 `START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
 
 TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.

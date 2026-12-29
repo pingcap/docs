@@ -31,6 +31,10 @@ MViewStartWithOrNext ::=
 |   'NEXT' Expression
 ```
 
+The maximum length of `COMMENT` is 2048 bytes. If a comment exceeds this limit, TiDB returns error `1628` in strict SQL mode. In non-strict SQL mode, TiDB truncates the comment to 2048 bytes and issues warning `1628`.
+
+The `REFRESH` clause replaces the entire refresh schedule. To change only the start time, repeat the existing `NEXT` expression after `START WITH`. Specifying `START WITH` alone returns syntax error `1064` and leaves the schedule unchanged. To disable automatic refresh, specify `REFRESH` alone.
+
 `START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
 
 TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
@@ -62,7 +66,7 @@ Change multiple properties in one statement:
 ALTER MATERIALIZED VIEW mv
     COMMENT = 'updated comment',
     REFRESH NEXT DATE_ADD(NOW(), INTERVAL 1 HOUR),
-    ATTRIBUTES = 'updated attributes';
+    ATTRIBUTES = 'mview_alert_refresh_failed=yes';
 ```
 
 ## See also

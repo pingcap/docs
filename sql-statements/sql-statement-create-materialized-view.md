@@ -46,6 +46,10 @@ MViewAttributesOpt ::=
     ( 'ATTRIBUTES' EqOpt stringLit )?
 ```
 
+The maximum length of `COMMENT` is 2048 bytes. If a comment exceeds this limit, TiDB returns error `1628` in strict SQL mode. In non-strict SQL mode, TiDB truncates the comment to 2048 bytes and issues warning `1628`.
+
+To set a recurring schedule, specify `NEXT` with or without `START WITH`. Specifying `START WITH` alone returns syntax error `1064`.
+
 `START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
 
 TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
@@ -74,10 +78,13 @@ You can add non-unique indexes to the materialized view and rename, drop, or cha
 
 ## Examples
 
-Create a materialized view with a query:
+Create a table and its log, then create a materialized view that counts rows in each group.
 
 ```sql
-CREATE MATERIALIZED VIEW mv (a) AS SELECT 1;
+CREATE TABLE t (a INT, b INT);
+CREATE MATERIALIZED VIEW LOG ON t (a, b);
+CREATE MATERIALIZED VIEW mv (a, cnt)
+    AS SELECT a, COUNT(*) FROM t GROUP BY a;
 ```
 
 Create a materialized view only if the name is not already in use. In this example, `t` has a materialized view log that includes column `a`:
@@ -93,13 +100,13 @@ If `mv` already exists, `SHOW WARNINGS` reports a note with code `1050`.
 Create a materialized view with table options, refresh scheduling, and attributes:
 
 ```sql
-CREATE MATERIALIZED VIEW mv (a)
+CREATE MATERIALIZED VIEW mv_hourly (a, cnt)
     COMMENT = 'example'
     SHARD_ROW_ID_BITS = 2
     PRE_SPLIT_REGIONS = 3
     REFRESH FAST NEXT DATE_ADD(NOW(), INTERVAL 1 HOUR)
-    ATTRIBUTES = 'example'
-    AS SELECT 1;
+    ATTRIBUTES = 'mview_alert_refresh_failed=yes'
+    AS SELECT a, COUNT(*) FROM t GROUP BY a;
 ```
 
 ## See also
