@@ -21,6 +21,8 @@ To use the default endpoint of a storage provider, omit `endpoint` or leave it e
 
 When you use the S3 client to access Google Cloud Storage (GCS) or Alibaba Cloud Object Storage Service (OSS), TiDB always allows `storage.googleapis.com`, `oss-<region>.aliyuncs.com`, and `<region>.oss.aliyuncs.com`, including hosts prefixed with a bucket name.
 
+These exceptions apply only to the S3 client. With the native OSS SDK (`oss://` or `s3://...?provider=oss-sdk`), an explicit OSS endpoint must be included in `tidb_cloud_storage_allowed_endpoints`. To use the native OSS SDK with the default policy, omit `endpoint`.
+
 The following examples show how TiDB checks endpoints when `tidb_cloud_storage_allowed_endpoints` is empty.
 
 | Storage URI | Result |
