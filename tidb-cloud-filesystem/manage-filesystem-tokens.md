@@ -184,7 +184,9 @@ To rotate a token, use the CLI, because the TiDB Cloud console does not provide 
 
 > **Warning:**
 >
-> Revoking an owner token also revokes the scoped tokens it issued, including disabled scoped tokens. Older scoped tokens with no recorded issuing owner are also revoked when any owner token in the file system is revoked.
+> Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
+>
+> Scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials are not revoked with an owner token. Delete them separately.
 >
 > To preserve access, [generate a new owner token](#generate-an-owner-token) and use it to issue replacement scoped tokens. Update applications and verify access before revoking the old owner token. For affected mounts, stop writers, close files, unmount successfully, and remount with the new tokens first.
 

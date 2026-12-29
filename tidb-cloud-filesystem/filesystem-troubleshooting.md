@@ -58,7 +58,11 @@ Token names are not unique, so use the immutable `token_id` from this output for
 
 After you enable, disable, delete, or refresh a token, allow about 10 seconds for authentication caches to converge.
 
-Revoking an owner token also revokes its scoped tokens, including disabled ones. Older scoped tokens without a recorded issuing owner are also revoked when any owner token in the file system is revoked. Revoked scoped tokens cannot be re-enabled; generate replacements from an active owner token if needed.
+Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
+
+Scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials are not revoked with an owner token. Delete them separately.
+
+Revoked scoped tokens cannot be re-enabled. If needed, use an active owner token to generate replacements.
 
 If refresh reports `fs.token_refresh_ambiguous`, the response was lost and the outcome is unknown. The old token might still work, if the rotation never committed, or it might already be invalid, and the replacement token cannot be recovered. Do not retry the refresh with the old token. Use TiDB Cloud credentials to generate an independent owner token instead.
 

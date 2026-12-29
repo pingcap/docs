@@ -84,7 +84,9 @@ Scoped permissions are enforced by the file system service, including when the f
 
 A scoped token can have a lifetime of up to seven days and grant permissions for up to 100 distinct path prefixes. Each prefix can allow one or more operations. For example, `read,list` access to `/inputs` counts as one entry, and `read,list,write` access to `/reports` counts as a second entry. Refreshing a scoped token preserves these permissions and can extend its lifetime by up to seven days per refresh.
 
-Revoking an owner token also permanently revokes the scoped tokens it issued, including disabled scoped tokens. For older scoped tokens whose issuing owner was not recorded, revoking any owner token in the same file system also revokes those tokens.
+Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
+
+Scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials are not revoked with an owner token. Delete them separately.
 
 Use scoped tokens when giving file system access to users, applications, agents, or other machines that do not need full access to the file system.
 
