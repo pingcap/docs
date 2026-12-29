@@ -5,7 +5,7 @@ summary: Learn the temporary tables feature in TiDB, and learn how to use tempor
 
 # Temporary Tables
 
-The temporary tables feature is introduced in TiDB v5.3.0. This feature solves the issue of temporarily storing the intermediate results of an application, which frees you from frequently creating and dropping tables. You can store the intermediate calculation data in temporary tables. When the intermediate data is no longer needed, TiDB automatically cleans up and recycles the temporary tables. This avoids user applications being too complicated, reduces table management overhead, and improves performance.
+Starting from v5.3.0, TiDB introduces temporary tables. You can use temporary tables to store intermediate results without having to create and drop tables repeatedly. TiDB automatically drops local temporary tables when the session ends and clears the data in global temporary tables when the transaction ends, leaving their definitions intact.
 
 This document introduces the user scenarios and the types of temporary tables, provides usage examples and instruction on how to limit the memory usage of temporary tables, and explains compatibility restrictions with other TiDB features.
 
@@ -13,7 +13,7 @@ This document introduces the user scenarios and the types of temporary tables, p
 
 You can use TiDB temporary tables in the following scenarios:
 
-- Cache the intermediate temporary data of an application. After the calculation is completed, the data is dumped to the ordinary table, and the temporary table is automatically released.
+- Cache intermediate results and transfer them to a regular table when the computation finishes.
 - Perform multiple DML operations on the same data in a short period of time. For example, in an e-commerce shopping cart application, add, modify, and delete products, complete the payment, and remove the shopping cart information.
 - Quickly import intermediate temporary data in batches to improve the performance of importing temporary data.
 - Update data in batches. Import data into temporary tables in the database in batches, and export the data to files after finishing modify the data.
@@ -32,10 +32,10 @@ The semantics of the local temporary table in TiDB is consistent with that of th
 - The table definition of a local temporary table is not persistent. A local temporary table is visible only to the session in which the table is created, and other sessions cannot access the table.
 - You can create local temporary tables with the same name in different sessions, and each session reads only from and writes only to the local temporary table created in the session.
 - The data of a local temporary table is visible to all transactions in the session.
-- After a session ends, the local temporary table created in the session is automatically dropped.
+- When a session ends, TiDB automatically drops all local temporary tables created in that session. Even if you drop a table earlier, TiDB can reclaim the [memory used to store its data](#limit-the-memory-usage-of-temporary-tables) only after the session ends.
 - A local temporary table can have the same name as an ordinary table. In this case, in the DDL and DML statements, the ordinary table is hidden until the local temporary table is dropped.
 
-To create a local temporary table, you can use the `CREATE TEMPORARY TABLE` statement. To drop a local temporary table, you can use the `DROP TABLE` or `DROP TEMPORARY TABLE` statement.
+You can create a local temporary table with the `CREATE TEMPORARY TABLE` SQL statement and drop it with the `DROP TABLE` or `DROP TEMPORARY TABLE` SQL statement.
 
 Different from MySQL, the local temporary tables in TiDB are all external tables, and no internal temporary tables will be created automatically when SQL statements are executed.
 
@@ -175,7 +175,7 @@ The global temporary table is an extension of TiDB. The characteristics are as f
 - The data of a global temporary table is visible only in the current transaction. When the transaction ends, the data is automatically cleared.
 - A global temporary table cannot have the same name as an ordinary table.
 
-To create a global temporary table, you can use the `CREATE GLOBAL TEMPORARY TABLE` statement ended with `ON COMMIT DELETE ROWS`. To drop a global temporary table, you can use the `DROP TABLE` or `DROP GLOBAL TEMPORARY TABLE` statement.
+To create a global temporary table, use the `CREATE GLOBAL TEMPORARY TABLE` SQL statement and include `ON COMMIT DELETE ROWS` at the end of the statement. To drop a global temporary table, you can use the `DROP TABLE` or `DROP GLOBAL TEMPORARY TABLE` statement.
 
 ### Usage examples of global temporary tables
 
@@ -280,7 +280,13 @@ Empty set (0.00 sec)
 
 No matter which storage engine is declared as `ENGINE` when you define a table, the data of local temporary tables and global temporary tables is only stored in the memory of TiDB instances. This data is not persisted.
 
-To avoid memory overflow, you can limit the size of each temporary table using the [`tidb_tmp_table_max_size`](/system-variables.md#tidb_tmp_table_max_size-new-in-v530) system variable. Once a temporary table is larger than the `tidb_tmp_table_max_size` threshold value, TiDB reports an error. The default value of `tidb_tmp_table_max_size` is `64MB`.
+> **Note:**
+>
+> TiDB can reclaim the memory used to store data in local temporary tables only after the session ends. Executing the `DELETE`, `TRUNCATE TABLE`, `DROP TABLE`, or `DROP TEMPORARY TABLE` SQL statement in the same session does not release this memory.
+>
+> If you repeatedly use local temporary tables to cache large intermediate results in the same session, memory usage can continue to grow. It is recommended that you close the database connection promptly when the task finishes or split the workload across several shorter sessions. If you use a connection pool, returning a connection to the pool does not necessarily end the TiDB session.
+
+You can use the [`tidb_tmp_table_max_size`](/system-variables.md#tidb_tmp_table_max_size-new-in-v530) system variable to limit the size of each temporary table (default: `64MB`). TiDB returns an error if a temporary table exceeds this limit. This variable does not limit the total memory that local temporary tables consume over the course of a session.
 
 For example, set the maximum size of a temporary table to `256MB`:
 
