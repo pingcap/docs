@@ -168,11 +168,12 @@ TiDB stores materialized view maintenance metadata in the `mysql` schema. The fo
 
 - `mysql.tidb_mview_refresh_info`: Stores the current refresh scheduling information for each materialized view. This table is used internally by the automatic refresh scheduler.
 - `mysql.tidb_mlog_purge_info`: Stores the current purge scheduling information for each materialized view log. This table is used internally by the automatic purge scheduler.
+- `mysql.tidb_mvservice_schedule_sync_state` tracks whether TiDB has applied changes to materialized view refresh schedules and log purge schedules. TiDB uses this table to retry pending updates.
 - [`mysql.tidb_mview_refresh_alert`](/mysql-schema/mysql-schema-tidb-mview-refresh-alert.md): Stores the current refresh alert level for each materialized view.
 - [`mysql.tidb_mview_refresh_hist`](/mysql-schema/mysql-schema-tidb-mview-refresh-hist.md): Stores materialized view refresh history for user queries.
 - [`mysql.tidb_mlog_purge_hist`](/mysql-schema/mysql-schema-tidb-mlog-purge-hist.md): Stores materialized view log purge history for user queries.
 
-The `_info` tables are internal maintenance metadata tables. Do not modify TiDB system tables directly.
+The `_info` tables and `tidb_mvservice_schedule_sync_state` store internal scheduling metadata. Do not modify TiDB system tables directly.
 
 ### Configure history retention
 

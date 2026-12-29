@@ -31,11 +31,15 @@ MViewStartWithOrNext ::=
 |   'NEXT' Expression
 ```
 
-The `START WITH` and `NEXT` expressions must return `DATETIME` or `TIMESTAMP` values.
+`START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
+
+TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
 
 > **Important:**
 >
 > TiDB evaluates `START WITH` and `NEXT` expressions in UTC. TiDB also interprets their resulting values in UTC when calculating the schedule time, regardless of the current session `time_zone` setting.
+
+If TiDB saves the new refresh schedule but cannot update the next refresh time due to a lock conflict or another error, `ALTER MATERIALIZED VIEW` succeeds with a warning. Run `SHOW WARNINGS` immediately after the statement to view the warning. TiDB retries the update in the background. If the retry is delayed, TiDB might skip the first refresh scheduled by `START WITH`.
 
 ## Examples
 

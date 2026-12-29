@@ -46,7 +46,9 @@ MViewAttributesOpt ::=
     ( 'ATTRIBUTES' EqOpt stringLit )?
 ```
 
-The `START WITH` and `NEXT` expressions must return `DATETIME` or `TIMESTAMP` values.
+`START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
+
+TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
 
 > **Important:**
 >
