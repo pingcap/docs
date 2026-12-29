@@ -145,11 +145,8 @@ The following system variables are used to control the statement summary:
 
 - `tidb_stmt_summary_max_sql_length`: Specifies the longest display length of `DIGEST_TEXT` and `QUERY_SAMPLE_TEXT`. The default value is `4096`.
 - `tidb_stmt_summary_internal_query`: Determines whether to count the TiDB SQL statements. `1` means to count, and `0` means not to count. The default value is `0`.
-<<<<<<< HEAD
-=======
 - `tidb_stmt_summary_group_by_user`: Determines whether to aggregate statement summaries by execution user. `1` means to aggregate by user, and `0` means not to aggregate by user. The default value is `0` for TiDB Self-Managed and TiDB Cloud Dedicated, and `1` for TiDB Cloud Essential and Premium. After you enable this variable, TiDB aggregates the same SQL digest executed by different users into separate rows, which might increase the number of statement summary records and memory usage. Modifying this variable clears the current in-memory statement summary data.
 - `tidb_stmt_summary_persist_evicted`: Determines whether to asynchronously write statement summary records evicted by LRU to the statement summary log after you enable [statements summary persistence](#persist-statements-summary). `1` means to write, and `0` means not to write. The default value is `0`. When the asynchronous buffer queue is full, TiDB might drop newly evicted records. After you enable this variable, the log contains JSON records marked with `"evicted": true`, and the log volume increases as LRU evictions become more frequent.
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 
 An example of the statement summary configuration is shown as follows:
 
@@ -270,13 +267,10 @@ After statements summary persistence is enabled, the memory keeps only the curre
 
 </CustomContent>
 
-<<<<<<< HEAD
-=======
 > **Note:**
 >
 > For TiDB Self-Managed, starting from v8.5.9, you can enable [`tidb_stmt_summary_persist_evicted`](/system-variables.md#tidb_stmt_summary_persist_evicted) to asynchronously write records evicted by LRU to the statement summary log. When the asynchronous buffer queue is full, TiDB might drop newly evicted records. TiDB marks these JSON records with `"evicted": true` so that downstream log consumers can identify them. TiDB does not return these records as query results from `statements_summary_history` or `cluster_statements_summary_history`. <CustomContent platform="tidb-cloud" plan="essential,premium">For TiDB Cloud Essential and Premium, `tidb_stmt_summary_persist_evicted` is read-only.</CustomContent>
 
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 ## Troubleshooting examples
 
 This section provides two examples to show how to use the statement summary feature to troubleshoot SQL performance issues.

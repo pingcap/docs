@@ -1843,8 +1843,6 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - This variable is renamed from the variable [`tidb_ddl_version`](https://docs-archive.pingcap.com/tidb/v7.6/system-variables#tidb_ddl_version-new-in-v760) that is introduced in v7.6.0. Starting from v8.0.0, `tidb_ddl_version` no longer takes effect.
 - Starting from TiDB v8.5.0, the accelerated table creation feature is enabled by default for newly created clusters, with `tidb_enable_fast_create_table` set to `ON`. For clusters upgraded from v8.4.0 or earlier versions, the default value of `tidb_enable_fast_create_table` remains unchanged.
 
-<<<<<<< HEAD
-=======
 ### tidb_opt_selectivity_factor <span class="version-mark">New in v9.0.0</span>
 
 - Scope: SESSION | GLOBAL
@@ -1855,7 +1853,6 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 - Default value: `0.8`
 - This variable specifies the default selectivity for the TiDB optimizer. In some cases where the optimizer cannot deduce the selectivity of a predicate from statistics, the optimizer uses this default selectivity value instead. It is **NOT** recommended that you modify this value.
 
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 ### tidb_default_string_match_selectivity <span class="version-mark">New in v6.2.0</span>
 
 - Scope: SESSION | GLOBAL
@@ -6267,13 +6264,7 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 
 </CustomContent>
 
-<<<<<<< HEAD
-<CustomContent platform="tidb-cloud">
-
-### tidb_stmt_summary_group_by_user <span class="version-mark">New in CLOUD.202603.1</span> {#tidb_stmt_summary_group_by_user}
-=======
 ### tidb_stmt_summary_group_by_user <span class="version-mark">New in v8.5.9 and CLOUD.202603.1</span> {#tidb_stmt_summary_group_by_user}
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 
 > **Note:**
 >
@@ -6284,13 +6275,8 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 - Persists to cluster: Yes
 - Applies to hint [SET_VAR](/optimizer-hints.md#set_varvar_namevar_value): No
 - Type: Boolean
-<<<<<<< HEAD
-- Default value: `ON` for TiDB Cloud Essential and TiDB Cloud Premium
-- This variable controls whether to include the user who executes SQL statements as an aggregation dimension in [statement summary tables](/statement-summary-tables.md). When this variable is set to `OFF`, TiDB aggregates the same SQL digest executed by different users into the same row, and the `SAMPLE_USER` field displays one sampled user. When this variable is set to `ON`, TiDB aggregates the same SQL digest executed by different users into separate rows, and the `SAMPLE_USER` field of each row indicates the user who executed the statement.
-=======
 - Default value: `OFF` for TiDB Self-Managed and TiDB Cloud Dedicated; `ON` for TiDB Cloud Essential and TiDB Cloud Premium
 - This variable controls whether to include the user who executes SQL statements as an aggregation dimension in [statement summary tables](/statement-summary-tables.md). When this variable is set to `OFF`, TiDB aggregates executions by different users into the same row only if all aggregation dimensions match, including the SQL digest, plan digest, and resource group. The `SAMPLE_USER` field displays one sampled user. When this variable is set to `ON`, TiDB aggregates the same SQL digest executed by different users into separate rows, and the `SAMPLE_USER` field of each row indicates the user who executed the statement.
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 - Modifying this variable clears the current in-memory statement summary data because data before and after the modification is aggregated using different dimensions. This does not affect historical data persisted to disk.
 - After you enable this variable, the number of statement summary records might increase with the number of different execution users for the same SQL digest, which increases memory usage.
 
@@ -6371,13 +6357,7 @@ For details, see [Identify Slow Queries](/identify-slow-queries.md).
 
 </CustomContent>
 
-<<<<<<< HEAD
-<CustomContent platform="tidb-cloud">
-
-### tidb_stmt_summary_persist_evicted <span class="version-mark">New in CLOUD.202603.1</span> {#tidb_stmt_summary_persist_evicted}
-=======
 ### tidb_stmt_summary_persist_evicted <span class="version-mark">New in v8.5.9 and CLOUD.202603.1</span> {#tidb_stmt_summary_persist_evicted}
->>>>>>> 5d0d2cfa04 (docs: add statement summary session variables (#24842))
 
 > **Note:**
 >
