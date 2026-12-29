@@ -132,7 +132,7 @@ Example routing results:
 - `crm.orders` is routed to `archive.crm_orders`.
 - `finance.orders` is routed to `archive.finance_orders`.
 
-With this filter, all tables replicated from `crm`, including `crm_orders`, remain in `archive` even if you drop `crm` upstream. If you no longer need these tables, drop them manually in the downstream database.
+With this filter, all tables replicated from `crm`, including `crm_orders`, remain in `archive` even if you drop `crm` upstream. If you no longer need these tables, wait until all pending changes to them have been applied downstream before dropping them manually. If you use the MySQL sink, run `cdc cli changefeed query` and verify that `checkpoint_time` is later than the completion time of `DROP DATABASE crm` upstream.
 
 > **Warning:**
 >
