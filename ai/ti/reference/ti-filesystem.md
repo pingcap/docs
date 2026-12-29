@@ -34,7 +34,7 @@ When an owner token authorizes token management, it can list tokens, create scop
 
 Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
 
-Scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials are not revoked with an owner token. Delete them separately.
+Revoking an owner token does not affect scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials. To revoke these scoped tokens, delete them separately.
 
 ## AI provider configuration commands
 

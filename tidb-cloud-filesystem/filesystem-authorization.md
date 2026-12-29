@@ -86,7 +86,7 @@ A scoped token can have a lifetime of up to seven days and grant permissions for
 
 Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
 
-Scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials are not revoked with an owner token. Delete them separately.
+Revoking an owner token does not affect scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials. To revoke these scoped tokens, delete them separately.
 
 Use scoped tokens when giving file system access to users, applications, agents, or other machines that do not need full access to the file system.
 
