@@ -15,7 +15,7 @@ The basic format of the URI is as follows:
 
 ## Endpoint restrictions for data imports
 
-Starting from TiDB v8.5.9 and v9.0.0, TiDB checks each `endpoint` parameter in remote source URIs for [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and [`LOAD DATA`](/sql-statements/sql-statement-load-data.md). The same check applies to the URI you specify in `WITH CLOUD_STORAGE_URI` for Global Sort. These checks apply whether or not Security Enhanced Mode (SEM) is enabled.
+Starting from TiDB v8.5.9 and v9.0.0, TiDB checks each `endpoint` parameter in remote source URIs for [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and [`LOAD DATA`](/sql-statements/sql-statement-load-data.md). The same check applies to the URI you specify in `WITH CLOUD_STORAGE_URI` for Global Sort. These checks apply whether or not [Security Enhanced Mode (SEM)](/system-variables.md#tidb_enable_enhanced_security) is enabled.
 
 To use the default endpoint of a storage provider, omit `endpoint` or leave it empty. If you specify an endpoint, use an HTTP or HTTPS URL without embedded credentials. The host must be allowed by [`tidb_cloud_storage_allowed_endpoints`](/system-variables.md#tidb_cloud_storage_allowed_endpoints) or match one of the built-in exceptions below.
 
