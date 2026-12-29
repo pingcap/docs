@@ -85,7 +85,7 @@ Skyline-pruning is a heuristic filtering rule for indexes, which can reduce the 
 
 For these preceding dimensions, if the index `idx_a` performs no worse than the index `idx_b` in all four dimensions and performs better than `idx_b` in one dimension, then `idx_a` is preferred. When executing the `EXPLAIN FORMAT = 'verbose' ...` statement, if skyline-pruning excludes some indexes, TiDB outputs a NOTE-level warning listing the remaining indexes after the skyline-pruning exclusion.
 
-Starting from v8.5.9 and v9.0.0, if the number of scan ranges for an index exceeds [`tidb_opt_range_max_count`](/system-variables.md#tidb_opt_range_max_count-new-in-v859-and-v900) (default: `1000`), skyline-pruning no longer favors that index solely because it matches more equality or `IN` conditions. The optimizer still considers other factors, such as whether it needs to retrieve rows from the table.
+Starting from v8.5.9 and v9.0.0, if the number of scan ranges for an index exceeds [`tidb_opt_range_max_count`](/system-variables.md#tidb_opt_range_max_count-new-in-v859-and-v900) (default: `1000`), skyline-pruning no longer prefers that index solely because it matches more equality or `IN` conditions. The optimizer still considers other factors, such as whether it needs to retrieve rows from the table.
 
 In the following example, the indexes `idx_b` and `idx_e` are both inferior to `idx_b_c`, so they are excluded by skyline-pruning. The returned result of `SHOW WARNING` displays the remaining indexes after skyline-pruning.
 
