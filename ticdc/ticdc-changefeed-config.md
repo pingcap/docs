@@ -365,7 +365,7 @@ The following configuration items are used for the Kafka message encoder.
 ##### `avro-include-before-value` <span class="version-mark">New in v8.5.9</span>
 
 - Controls whether to output the value before the row data changes in Avro messages. This parameter applies only to the [TiCDC New Architecture](/ticdc/ticdc-architecture.md) and takes effect only when the output protocol is `avro`.
-- When enabled, the `_ticdc_before` field is added to the Value. Update and Delete events output the old value through this field, while this field is `null` in Insert events. Delete events also include Value and are identified by `_tidb_op=d`. For details, see [Output old values](/ticdc/ticdc-avro-protocol.md#输出旧值).
+- When enabled, the `_ticdc_before` field is added to the Value. Update and Delete events output the old value through this field, while this field is `null` in Insert events. Delete events also include Value and are identified by `_tidb_op=d`. For details, see [Output old values](/ticdc/ticdc-avro-protocol.md#output-old-values).
 - Default value: `false`
 
 ##### `encoding-format`
