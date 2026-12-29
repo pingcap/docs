@@ -530,7 +530,7 @@ The interface to export statistics is as follows:
 
 > **Note:**
 >
-> Starting from v9.0.0, the historical statistics feature has been removed. TiDB no longer supports exporting statistics at a specified time through the `/stats/dump/{db}/{table}/{snapshot}` interface. Use the preceding `/stats/dump/{db}/{table}` interface to export the current statistics.
+> Starting from v9.0.0, the historical statistics feature is removed, and TiDB no longer supports exporting statistics for a specified point in time through the `/stats/dump/{db}/{table}/{snapshot}` API. Use the preceding `/stats/dump/{db}/{table}` API to export the current statistics.
 
 ### Import statistics
 

@@ -31,7 +31,7 @@ Based on `sql-statement`, TiDB sorts out and exports the following on-site infor
 - The result of `EXPLAIN [ANALYZE] sql-statement`
 - Some internal procedures of query optimization
 
-The historical statistics feature is deprecated starting from v8.5.9. Starting from v9.0.0, this feature is removed. Executing the `PLAN REPLAYER DUMP` statement with the `WITH STATS AS OF TIMESTAMP` clause returns an error. Use the statement without this clause to export the current statistics.
+Starting from v8.5.9, the historical statistics feature is deprecated. Starting from v9.0.0, this feature is removed, and TiDB returns an error if you execute the `PLAN REPLAYER DUMP` SQL statement with the `WITH STATS AS OF TIMESTAMP` clause. Use the statement without this clause to export the current statistics.
 
 > **Note:**
 >
@@ -125,7 +125,7 @@ curl http://127.0.0.1:10080/plan_replayer/dump/replayer_JOGvpu4t7dssySqJfTtS4A==
 
 > **Note:**
 >
-> Starting from v9.0.0, the download interface returns the `PLAN REPLAYER` file as is and no longer supplements historical statistics. If an earlier version generated a `capture_replayer_*` file when [tidb_enable_historical_stats_for_capture](/system-variables.md#tidb_enable_historical_stats_for_capture) was `ON`, this file might not contain statistics.
+> Starting from v9.0.0, the download interface returns the `PLAN REPLAYER` file as is and no longer adds historical statistics to it. If an earlier version generated a `capture_replayer_*` file when [`tidb_enable_historical_stats_for_capture`](/system-variables.md#tidb_enable_historical_stats_for_capture) was `ON`, this file might not contain statistics.
 
 ## Use `PLAN REPLAYER` to import cluster information
 

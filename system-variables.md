@@ -2427,7 +2427,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 > **Warning:**
 >
-> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable to `ON` returns a warning.
+> Starting from v8.5.9, this variable is deprecated. Starting from v9.0.0, the historical statistics feature is removed. This variable is retained only for compatibility with existing configurations and has no effect. Setting this variable to `ON` returns a warning.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
@@ -2440,7 +2440,7 @@ Assume that you have a cluster with 4 TiDB nodes and multiple TiKV nodes. In thi
 
 > **Warning:**
 >
-> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable to `ON` returns a warning.
+> Starting from v8.5.9, this variable is deprecated. Starting from v9.0.0, the historical statistics feature is removed. This variable is retained only for compatibility with existing configurations and has no effect. Setting this variable to `ON` returns a warning.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes
@@ -3581,7 +3581,7 @@ For a system upgraded to v5.0 from an earlier version, if you have not modified 
 
 > **Warning:**
 >
-> This variable has been deprecated since v8.5.9. Starting from v9.0.0, the historical statistics feature has been removed. This variable is retained only for compatibility with old configurations and no longer takes effect. Setting this variable returns a warning.
+> Starting from v8.5.9, this variable is deprecated. Starting from v9.0.0, the historical statistics feature is removed. This variable is retained only for compatibility with existing configurations and has no effect. Setting this variable returns a warning.
 
 - Scope: GLOBAL
 - Persists to cluster: Yes

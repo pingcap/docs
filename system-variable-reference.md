@@ -1650,8 +1650,8 @@ Referenced in:
 
 Referenced in:
 
-- [Use PLAN REPLAYER to Save and Restore the On-Site Information of a Cluster](/sql-plan-replayer.md)
 - [System Variables](/system-variables.md#tidb_enable_historical_stats_for_capture)
+- [Use PLAN REPLAYER to Save and Restore the On-Site Information of a Cluster](/sql-plan-replayer.md)
 - [TiDB 6.6.0 Release Notes](/releases/release-6.6.0.md)
 
 ### tidb_enable_index_merge
