@@ -3221,7 +3221,7 @@ Referenced in:
 Referenced in:
 
 - [Index Selection](/choose-index.md)
-- [System Variables](/system-variables.md#tidb_opt_range_max_count-new-in-v859-and-v900)
+- [System Variables](/system-variables.md#tidb_opt_range_max_count-new-in-v859)
 
 ### tidb_opt_range_max_size
 
