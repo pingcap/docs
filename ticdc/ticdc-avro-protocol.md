@@ -78,19 +78,52 @@ The data format of Value is the same as that of Key, by default. However, `field
 
 > **Note:**
 >
-> The Avro protocol encodes DML events as follows: 
+> By default, the Avro protocol encodes DML events as follows: 
 > 
 > - For Delete events, Avro only encodes the Key part. The Value part is empty. 
 > - For Insert events, Avro encodes all column data to the Value part. 
 > - For Update events, Avro encodes only all column data that is updated to the Value part.
 >
-> The Avro protocol does not encode the old values for Update and Delete events. Additionally, to be compatible with most Confluent sink connectors that rely on `null` records to identify deletions (`delete.on.null`), Delete events do not include extension information, such as `_tidb_commit_ts`, even when `enable-tidb-extension` is enabled. If you need these features, consider using other protocols such as Canal-JSON or Debezium.
+> By default, the Avro protocol does not output the old values of Update and Delete events in Value. Delete events do not include TiDB extension field information, such as `_tidb_commit_ts`, even when `enable-tidb-extension` is enabled. To output old values, you can enable the [`avro-include-before-value`](#output-old-values) option.
+
+### Output old values
+
+This feature is introduced starting from v8.5.9 and is only applicable to the [TiCDC New Architecture](/ticdc/ticdc-architecture.md).
+
+`avro-include-before-value` is used to control whether to output the values before row data changes in Avro messages. The default value is `false`. You can enable this feature by setting `avro-include-before-value=true` in `sink-uri`:
+
+```shell
+cdc cli changefeed create --server=http://127.0.0.1:8300 --changefeed-id="kafka-avro-before" --sink-uri="kafka://127.0.0.1:9092/topic-name?protocol=avro&avro-include-before-value=true" --schema-registry=http://127.0.0.1:8081 --config changefeed_config.toml
+```
+
+You can also set this option in the changefeed configuration file:
+
+```toml
+[sink.kafka-config.codec-config]
+avro-include-before-value = true
+```
+
+After it is enabled, the encoding method of Key remains unchanged, and the `_ticdc_before` field is added to Value. The encoding of different types of DML events is as follows:
+
+| Event type | Top-level column fields in Value | `_ticdc_before` | `_tidb_op` |
+| :------- | :--------------- | :-------------- | :--------- |
+| Insert | Row data after insertion | `null` | `c` |
+| Update | Row data after update | Row data before update | `u` |
+| Delete | Row data before deletion | Row data before deletion | `d` |
+
+The Avro type of `_ticdc_before` is a union type of `null` and a nested `record`, with the default value `null`. The column definitions in the nested `record` are the same as those in the top level of Value.
+
+After `avro-include-before-value` is enabled, Value also contains the `_tidb_op` field to distinguish Insert, Update, and Delete events, even if `enable-tidb-extension=false`. If `enable-tidb-extension` is also enabled, Delete events also contain TiDB extension fields such as `_tidb_commit_ts` and `_tidb_commit_physical_time`.
+
+> **Note:**
+>
+> After `avro-include-before-value` is enabled, the Value of Delete events is no longer `null`. If downstream Confluent sink connectors rely on empty Value to identify deletions (`delete.on.null`), confirm before enabling that the downstream can handle Delete events based on `_tidb_op`.
 
 ## TiDB extension fields
 
 By default, Avro only collects data of changed rows in DML events and does not collect the type of data changes or TiDB-specific CommitTS (the unique identifiers of transactions). To address this issue, TiCDC introduces the following three TiDB extension fields to the Avro protocol message. When `enable-tidb-extension` is set to `true` (`false` by default) in `sink-uri`, TiCDC adds these three fields to the Avro messages during message generation.
 
-- `_tidb_op`: The DML type. "c" indicates insert and "u" indicates updates.
+- `_tidb_op`: The DML type. `c` indicates insert, `u` indicates update, and `d` indicates delete. Delete events include this field only when `avro-include-before-value` is enabled.
 - `_tidb_commit_ts`: The unique identifier of a transaction.
 - `_tidb_commit_physical_time`: The physical timestamp in a transaction identifier.
 
@@ -301,10 +334,12 @@ The consumer program can acquire the latest schema via [Schema Registry API](htt
 
 ### Distinguish event types
 
-The consumer program can distinguish DML event types by the following rules:
+When `avro-include-before-value` is not enabled, the consumer program can distinguish DML event types by the following rules:
 
 * If there is only the Key part, it is a Delete event.
 * If there are both Key and Value parts, it is either an Insert or an Update event. If the [TiDB extension fields](#tidb-extension-fields) are enabled, you can use the `_tidb_op` field to identify if it is an Insert or Update event. If the TiDB extension fields are not enabled, you cannot distinguish them.
+
+After `avro-include-before-value` is enabled, all three types of DML events contain Value. The consumer should determine the event type based on `_tidb_op`: `c` indicates Insert, `u` indicates Update, and `d` indicates Delete. You can no longer identify Delete events only based on whether Value is empty.
 
 ## Topic distribution
 
