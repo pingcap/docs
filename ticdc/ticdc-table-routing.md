@@ -130,6 +130,10 @@ Example routing results:
 >
 > This configuration applies only to database merging, not table merging. Table routing does not support merging tables with the same name from multiple upstream databases into the same downstream table.
 
+> **Warning:**
+>
+> If an upstream database-level DDL such as `DROP DATABASE crm` is replicated under this configuration, TiCDC rewrites it to `DROP DATABASE archive`. This drops the shared downstream database and the routed tables from `sales`, `crm`, and `finance`. When you route multiple upstream databases to the same target database, avoid automatically replicating database-level DDL, especially `DROP DATABASE`.
+
 ### Use table routing together with Kafka sink topic and partition dispatchers
 
 You can configure both table routing fields and existing dispatch fields in the same dispatcher rule:
@@ -186,7 +190,7 @@ RENAME TABLE `archive`.`temp_table_routed` TO `archive`.`renamed_table_routed`;
 
 If a DDL statement contains table references and the referenced tables match table routing rules, TiCDC also rewrites the referenced table names. For example, TiCDC can rewrite table references in `CREATE VIEW` statements and foreign key references in `ALTER TABLE` statements.
 
-For database-level DDL such as `CREATE DATABASE`, `DROP DATABASE`, and `ALTER DATABASE ... CHARACTER SET/COLLATE`, if the database name matches table routing rules, TiCDC rewrites the database name. **If the same upstream database matches multiple table routing rules and these rules map to different target database names, TiCDC cannot determine a unique target database for that database-level DDL, and the changefeed returns a table routing error.**
+For database-level DDL such as `CREATE DATABASE`, `DROP DATABASE`, and `ALTER DATABASE ... CHARACTER SET/COLLATE`, if the database name matches table routing rules, TiCDC rewrites the database name. **If the same upstream database matches multiple table routing rules and these rules map to different target database names, TiCDC cannot determine a unique target database for that database-level DDL, and the changefeed returns a table routing error.** If multiple upstream databases are routed to the same target database, a rewritten `DROP DATABASE` drops that shared target database and all routed tables in it.
 
 When creating or updating a changefeed, TiCDC checks for target table conflicts based on the tables currently in the replication scope. At runtime, TiCDC updates the conflict detection state when replicating DDL such as `CREATE TABLE`, `RENAME TABLE`, `DROP TABLE`, and `DROP DATABASE`. For a database-level DDL statement, TiCDC evaluates whether it can determine a unique target database when replicating it.
 
