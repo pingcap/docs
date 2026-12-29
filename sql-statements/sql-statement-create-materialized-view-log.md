@@ -44,7 +44,9 @@ To set a recurring schedule, specify `NEXT` with or without `START WITH`. Specif
 
 `START WITH` and `NEXT` expressions must have a result type of `DATE`, `DATETIME`, or `TIMESTAMP`. They cannot reference user-defined variables, system variables, or session-dependent functions such as `DATABASE()` and `SCHEMA()`. TiDB also rejects `SLEEP()` and `BENCHMARK()`.
 
-TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression fails to evaluate, TiDB rejects the statement.
+TiDB evaluates each specified expression before submitting the DDL job. It evaluates `NEXT` even if `START WITH` specifies a future time or evaluates to `NULL`. If either expression raises an error, TiDB rejects the statement.
+
+TiDB accepts a `NULL` result. If `NEXT` returns `NULL` when TiDB calculates the next purge time, TiDB stops scheduling automatic purges and writes an `ERROR` entry to the server log. For more information, see [Troubleshooting](/materialized-views.md#automatic-refresh-or-log-purge-stops).
 
 The clauses in `CREATE MATERIALIZED VIEW LOG` must appear in the following order:
 

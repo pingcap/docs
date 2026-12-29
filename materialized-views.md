@@ -203,6 +203,14 @@ For example, when an upstream materialized view runs `COMPLETE OUT OF PLACE`, Ti
 
 Row-lock timeouts and deadlocks retain their existing error codes. For more information, see [Error Codes and Troubleshooting](/error-codes.md).
 
+### Automatic refresh or log purge stops
+
+If `NEXT` evaluates to `NULL` when TiDB calculates the next run time, TiDB stops scheduling automatic refreshes or log purges for that object. The schedule definition still contains the `NEXT` expression. To diagnose this condition, search the TiDB server log for an `ERROR` entry containing `evaluated to NULL`. `SHOW WARNINGS` does not report that scheduling has stopped.
+
+For example, with `NEXT CAST(NULL AS DATETIME)` and no `START WITH`, TiDB accepts the statement and schedules no automatic runs. If `START WITH` sets the first run time, that run can still succeed. TiDB schedules no further runs if `NEXT` then evaluates to `NULL`.
+
+To resume automatic refreshes or log purges, use `ALTER MATERIALIZED VIEW` or `ALTER MATERIALIZED VIEW LOG` to specify a new `NEXT` expression that returns a future time, such as `DATE_ADD(NOW(), INTERVAL 1 HOUR)`.
+
 ## Limitations
 
 - For `FLOAT` and `DOUBLE` inputs, `FAST` refresh can produce `SUM` and `AVG` results that differ significantly from a fresh query. For example, the sum of `1e30` and `1e7` rounds to `1e30`. If you delete `1e30` after a refresh, the next `FAST` refresh can return `0` for both aggregates even though `1e7` remains. Later incremental refreshes can carry this error forward. For exact sums, use `DECIMAL` with sufficient precision and scale. To clear accumulated errors, run a full refresh such as `REFRESH MATERIALIZED VIEW mv COMPLETE DELTA APPLY`. Floating-point results remain approximate.
