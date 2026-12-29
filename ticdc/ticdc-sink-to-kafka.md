@@ -103,8 +103,14 @@ The following are descriptions of sink URI parameters and values that can be con
 | `dial-timeout` | The timeout in establishing a connection with the downstream Kafka. The default value is `10s`. |
 | `read-timeout` | The timeout in getting a response returned by the downstream Kafka. The default value is `10s`. |
 | `write-timeout` | The timeout in sending a request to the downstream Kafka. The default value is `10s`. |
+<<<<<<< HEAD
 | `avro-decimal-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the DECIMAL field. The value can be `string` or `precise`, indicating either mapping the DECIMAL field to a string or a precise floating number.  |
 | `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` protocol. Determines how Avro handles the BIGINT UNSIGNED field. The value can be `string` or `long`, indicating either mapping the BIGINT UNSIGNED field to a 64-bit signed number or a string.  |
+=======
+| `avro-decimal-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the DECIMAL field. `string` maps the DECIMAL field to a string; `precise` maps it to a precise floating number.  |
+| `avro-bigint-unsigned-handling-mode` | Only effective with the `avro` and `debezium-avro` protocols. Determines how Avro handles the BIGINT UNSIGNED field. `string` maps the BIGINT UNSIGNED field to a string; `long` maps it to a 64-bit signed number.  |
+| `avro-include-before-value` | Introduced in v8.5.9. Applies only to the [TiCDC New Architecture](/ticdc/ticdc-architecture.md), and is effective only when the output protocol is `avro`. The default value is `false`. When enabled, a new `_ticdc_before` field is added to Value to output the values before row data changes; Delete events also include Value and are identified by `_tidb_op=d`. Even if `enable-tidb-extension` is not enabled, messages still include the `_tidb_op` field. For details, see [Output old values](/ticdc/ticdc-avro-protocol.md#output-old-values). |
+>>>>>>> cce0494aea (cdc: add avro-include-before-value support (#24987))
 
 ### Best practices
 
