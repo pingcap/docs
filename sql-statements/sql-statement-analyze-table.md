@@ -46,7 +46,7 @@ PartitionNameList ::=
     Identifier ( ',' Identifier )*
 ```
 
-Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, and `SAMPLERATE`. This resets the corresponding persisted configuration, so that the current and subsequent `ANALYZE` operations use the system default again. For more information, see [Reset persisted configurations](/statistics.md#reset-persisted-configurations).
+Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, and `SAMPLERATE`. When `ANALYZE` configuration persistence is enabled, this also resets the saved value of the specified option. Otherwise, `DEFAULT` applies only to the current operation. For more information, see [Reset persisted configurations](/statistics.md#reset-persisted-configurations).
 
 ## Examples
 
