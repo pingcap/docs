@@ -109,9 +109,15 @@ Example routing results:
 
 To route multiple databases to the same target database, it is recommended to include `{schema}` in `target-table` to ensure unique target table names.
 
+The following example protects `archive` from accidental deletion by using an [event filter](/ticdc/ticdc-filter.md#event-filter-rules) to exclude `DROP DATABASE` events from `sales`, `crm`, and `finance`.
+
 ```toml
 [filter]
 rules = ["sales.*", "crm.*", "finance.*"]
+
+[[filter.event-filters]]
+matcher = ["sales.*", "crm.*", "finance.*"]
+ignore-event = ["drop database"]
 
 [sink]
 [[sink.dispatchers]]
@@ -126,23 +132,15 @@ Example routing results:
 - `crm.orders` is routed to `archive.crm_orders`.
 - `finance.orders` is routed to `archive.finance_orders`.
 
-> **Note:**
->
-> This configuration applies only to database merging, not table merging. Table routing does not support merging tables with the same name from multiple upstream databases into the same downstream table.
+With this filter, all tables replicated from `crm`, including `crm_orders`, remain in `archive` even if you drop `crm` upstream. If you no longer need these tables, drop them manually in the downstream database.
 
 > **Warning:**
 >
-> With this configuration, TiCDC rewrites `DROP DATABASE crm` as `DROP DATABASE archive`. If the MySQL sink executes the rewritten statement successfully, **the entire `archive` database and all its tables are dropped**, including `sales_orders` and `finance_orders`. With a Kafka or Pulsar sink, whether `archive` is dropped depends on how the consumer handles the rewritten DDL event.
+> Without this event filter, TiCDC rewrites `DROP DATABASE crm` as `DROP DATABASE archive`. If the MySQL sink successfully executes the rewritten statement, **it drops the entire `archive` database and all its tables**, including `sales_orders` and `finance_orders`. The same happens if a Kafka or Pulsar sink sends the DDL event and the consumer executes the rewritten statement.
 
-To prevent TiCDC from replicating `DROP DATABASE` events from any of the three upstream databases, add the following [event filter](/ticdc/ticdc-filter.md#event-filter-rules) to the configuration above.
-
-```toml
-[[filter.event-filters]]
-matcher = ["sales.*", "crm.*", "finance.*"]
-ignore-event = ["drop database"]
-```
-
-With this filter in place, dropping `crm` upstream leaves `archive.crm_orders` intact downstream. If you no longer need the table, drop it manually.
+> **Note:**
+>
+> This configuration applies only to database merging, not table merging. Table routing does not support merging tables with the same name from multiple upstream databases into the same downstream table.
 
 ### Use table routing together with Kafka sink topic and partition dispatchers
 
@@ -202,7 +200,7 @@ If a DDL statement contains table references and the referenced tables match tab
 
 For database-level DDL such as `CREATE DATABASE`, `DROP DATABASE`, and `ALTER DATABASE ... CHARACTER SET/COLLATE`, if the database name matches table routing rules, TiCDC rewrites the database name. **If the same upstream database matches multiple table routing rules and these rules map to different target database names, TiCDC cannot determine a unique target database for that database-level DDL, and the changefeed returns a table routing error.**
 
-When multiple upstream databases share a target database, replicating `DROP DATABASE` for any one of them can drop the entire target database. The MySQL sink executes the rewritten statement, while Kafka and Pulsar sinks send the rewritten DDL event to consumers. To prevent accidental deletion, see [Route multiple databases to the same target database](#route-multiple-databases-to-the-same-target-database).
+When multiple upstream databases share a target database, replicating `DROP DATABASE` for any one of them can drop the entire target database. The MySQL sink executes the rewritten statement. For Kafka and Pulsar sinks, the protocol and its configuration determine whether the sink sends DDL events. If a consumer receives the event and executes the rewritten statement, the entire target database is dropped. To prevent accidental deletion, see [Route multiple databases to the same target database](#route-multiple-databases-to-the-same-target-database).
 
 When creating or updating a changefeed, TiCDC checks for target table conflicts based on the tables currently in the replication scope. At runtime, TiCDC updates the conflict detection state when replicating DDL such as `CREATE TABLE`, `RENAME TABLE`, `DROP TABLE`, and `DROP DATABASE`. For a database-level DDL statement, TiCDC evaluates whether it can determine a unique target database when replicating it.
 
