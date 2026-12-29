@@ -1527,7 +1527,7 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 - With an empty string, you can use provider defaults and the [built-in exceptions for S3 access to GCS and OSS](/external-storage-uri.md#endpoint-restrictions-for-data-imports). To allow additional hosts, specify a comma-separated list of hostnames, IP addresses, or wildcard domains. Omit the scheme, port, and path.
     - TiDB matches hostnames case-insensitively and ignores the port. For example, `db-tc` allows `http://db-tc:9000` but does not match `db-tc.default.svc.cluster.local`.
     - `*.example.com` matches subdomains at any depth and excludes `example.com` itself. The suffix after `*.` must contain at least one dot.
-    - `*` alone or anywhere in the list allows all valid hosts, including private IP addresses. TiDB still validates every list entry and endpoint URL.
+    - `*` alone or anywhere in the list allows all valid hosts, including private IP addresses. TiDB still validates every list entry and endpoint URL. Even with `*`, TiDB rejects hostnames that end in a dot. For example, use `storage.example.com` instead of `storage.example.com.` in the endpoint URL.
 - When [Security Enhanced Mode (SEM)](#tidb_enable_enhanced_security) is enabled, you need the `RESTRICTED_VARIABLES_ADMIN` privilege to view or change this variable.
 
 The following example allows a Kubernetes Service named `db-tc`, a storage host, and all subdomains of `internal.example`.
