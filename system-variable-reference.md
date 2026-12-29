@@ -3221,6 +3221,13 @@ Referenced in:
 - [System Variables](/system-variables.md#tidb_opt_projection_push_down-new-in-v610)
 - [TiDB 8.3.0 Release Notes](/releases/release-8.3.0.md)
 
+### tidb_opt_range_max_count
+
+Documents that reference this variable:
+
+- [Index Selection](/choose-index.md)
+- [System Variables](/system-variables.md#tidb_opt_range_max_count-从-v859-和-v900-版本开始引入)
+
 ### tidb_opt_range_max_size
 
 Referenced in:
