@@ -235,7 +235,7 @@ To deploy TiCDC nodes in the new architecture using TiUP, take the following ste
         newarch: true
     ```
 
-    If any `cdc_servers` entry sets `newarch: false` under `config`, change the value to `true` or remove the `newarch` setting so the node inherits the global value.
+    If `newarch` is set to `false` under `config` for any node in `cdc_servers`, set it to `true` or remove the `newarch` setting for that node so that it inherits the global configuration.
 
 6. Run [`tiup cluster reload`](/tiup/tiup-component-cluster-reload.md) to apply the configuration and restart the TiCDC nodes:
 
