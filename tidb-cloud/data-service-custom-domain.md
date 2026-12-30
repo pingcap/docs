@@ -5,6 +5,15 @@ summary: Learn how to use a custom domain to access your Data App in TiDB Cloud 
 
 # Custom Domain in Data Service
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 TiDB Cloud Data Service provides a default domain `<region>.data.tidbcloud.com` to access each Data App's endpoints. For enhanced personalization and flexibility, you can configure a custom domain for your Data App instead of using the default domain.
 
 This document describes how to manage custom domains in your Data App.

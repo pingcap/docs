@@ -5,6 +5,15 @@ summary: Learn how to run your Data App in Postman.
 
 # Run Data App in Postman
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 [Postman](https://www.postman.com/) is an API platform that simplifies the API lifecycle and enhances collaboration for faster and better API development.
 
 In TiDB Cloud [Data Service](https://tidbcloud.com/project/data-service), you can easily import your Data App to Postman and leverage Postman's extensive tools to enhance your API development experience.

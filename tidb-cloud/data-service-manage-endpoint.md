@@ -5,6 +5,15 @@ summary: Learn how to create, develop, test, deploy, and delete an endpoint in a
 
 # Manage an Endpoint
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 An endpoint in Data Service (PREVIEW) is a web API that you can customize to execute SQL statements. You can specify parameters for the SQL statements, such as the value used in the `WHERE` clause. When a client calls an endpoint and provides values for the parameters in a request URL, the endpoint executes the SQL statement with the provided parameters and returns the results as part of the HTTP response.
 
 This document describes how to manage your endpoints in a Data App in the TiDB Cloud console.

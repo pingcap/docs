@@ -21,3 +21,7 @@ Currently, you can use the following v1beta1 APIs to manage the resources in TiD
     - [Data Service](https://docs.pingcap.com/tidbcloud/api/v1beta1/dataservice): manage resources in the Data Service for TiDB Cloud clusters.
     - [IAM](https://docs.pingcap.com/tidbcloud/api/v1beta1/iam): manage API keys for TiDB Cloud clusters.
     - [MSP (Deprecated)](https://docs.pingcap.com/tidbcloud/api/v1beta1/msp)
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](https://docs.pingcap.com/tidbcloud/data-service-overview/).

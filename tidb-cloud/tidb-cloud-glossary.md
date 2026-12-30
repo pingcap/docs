@@ -45,6 +45,10 @@ For more information, see [Manage a Data App](/tidb-cloud/data-service-manage-da
 
 Data Service (PREVIEW) enables you to access TiDB Cloud data via an HTTPS request using a custom API [endpoint](#endpoint). This feature uses a serverless architecture to handle computing resources and elastic scaling, so you can focus on the query logic in endpoints without worrying about infrastructure or maintenance costs.
 
+> **Note:**
+>
+> Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027.
+
 For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
 
 ### Direct Customer

@@ -29,13 +29,9 @@ The TiDB Cloud roadmap brings you what's coming in the near future, so you can s
 </thead>
 <tbody>
   <tr>
-    <td rowspan="2">Developer experience</td>
+    <td>Developer experience</td>
     <td>✅ Load sample datasets manually.</td>
     <td>Support loading sample datasets into a cluster. You can use this data to quickly get started with testing the features of TiDB Cloud.</td>
-  </tr>
-  <tr>
-    <td>✅ Support Data Service.</td>
-    <td>With Data Service (PREVIEW), you can read or write TiDB Cloud data via an HTTPS request using a custom API endpoint.</td>
   </tr>
   <tr>
     <td>Cloud provider marketplace</td>

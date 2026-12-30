@@ -5,6 +5,15 @@ summary: Learn how to create, edit, and delete an API key for a Data App.
 
 # API Keys in Data Service
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 The TiDB Cloud Data API supports both [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication) and [Digest Authentication](https://en.wikipedia.org/wiki/Digest_access_authentication).
 
 - [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication) uses non-encrypted base64 encoding to transmit your public key and private key. HTTPS ensures the transmission security. For more information, see [RFC 7617 - The 'Basic' HTTP Authentication Scheme](https://datatracker.ietf.org/doc/html/rfc7617).

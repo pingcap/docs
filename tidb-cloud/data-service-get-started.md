@@ -5,6 +5,15 @@ summary: Learn how to use TiDB Cloud Data Service to access your data with HTTPS
 
 # Get Started with Data Service
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 Data Service (PREVIEW) enables you to access TiDB Cloud data via an HTTPS request using a custom API endpoint and allows you to seamlessly integrate with any application or service that is compatible with HTTPS.
 
 This document introduces how to quickly get started with TiDB Cloud Data Service (PREVIEW) by creating a Data App, developing, testing, deploying, and calling an endpoint. A Data App is a collection of endpoints that you can use to access data for a specific application.
@@ -19,7 +28,11 @@ Before creating a Data App, make sure that you have created a [{{{ .starter }}}]
 
 ## Get started with a sample Data App
 
-Creating a sample Data App is the best way to get started with Data Service. If your project does not have any Data App yet, you can follow the on-screen instructions on the **Data Service** page to create a sample Data App and use this App to explore Data Service features.
+> **Note:**
+>
+> Starting from January 5, 2027, creating sample Data Apps is no longer supported. The following steps are provided for reference only.
+
+The following steps describe how to create a sample Data App and use it to explore Data Service features.
 
 1. In the [TiDB Cloud console](https://tidbcloud.com), click the **Project view** tab on the [**My TiDB**](https://tidbcloud.com/tidbs) page, click **...** for your project, and then click **Data Service**.
 
@@ -39,9 +52,13 @@ Creating a sample Data App is the best way to get started with Data Service. If 
 
 ## Get started with your own Data App
 
-To get started with Data Service, you can also create your own Data App, and then develop, test, deploy, and call endpoints according to the following steps.
+If you already have a Data App, skip to [Step 2. Develop an endpoint](#step-2-develop-an-endpoint).
 
 ### Step 1. Create a Data App
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. The following steps are provided for reference only.
 
  To create a Data App, perform the following steps:
 

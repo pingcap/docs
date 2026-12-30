@@ -31,6 +31,10 @@ The AI features in TiDB Cloud enable you to fully leverage advanced technologies
 
 Data Service enables you to access TiDB Cloud data via an HTTPS request using a custom API endpoint. [Learn more about Data Service](/tidb-cloud/data-service-concepts.md).
 
+> **Note:**
+>
+> Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
+
 ## Scalability
 
 TiDB Cloud Dedicated lets you adjust its compute and storage resources separately to match your data volume or workload changes. [Learn more about scalability](/tidb-cloud/scalability-concepts.md).
