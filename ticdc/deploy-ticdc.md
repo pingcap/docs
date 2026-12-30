@@ -127,7 +127,7 @@ This section describes how to use the [`tiup cluster edit-config`](/tiup/tiup-co
         gc-ttl: 172800
     ```
 
-    In the preceding command, `gc-ttl` is set to 48 hours.
+    In the preceding command, `gc-ttl` is set to 48 hours. If `gc-ttl` is also configured in individual `cdc_servers` entries, update or remove those instance-level values as well, because they override `server_configs.cdc`.
 
 3. Run the `tiup cluster reload <cluster-name> -R cdc` command to reload the configuration.
 
