@@ -12,6 +12,8 @@ This document describes the `ANALYZE` feature embedded in the following two type
 
 When this feature is enabled, TiDB automatically runs an `ANALYZE` (statistics collection) operation before the new or reorganized index becomes visible to users. This prevents inaccurate optimizer estimates and potential plan changes caused by temporarily unavailable statistics after index creation or reorganization.
 
+Starting from v9.0.0, when you execute these two types of DDL statements, TiDB waits until the embedded `ANALYZE` finishes, with no time limit, and uses the value of [`tidb_distsql_scan_concurrency`](/system-variables.md#tidb_distsql_scan_concurrency) as the scan concurrency of `ANALYZE`.
+
 ## Usage scenarios
 
 In scenarios where DDL operations alternately add or modify indexes, existing stable queries might suffer from estimation bias because the new index lacks statistics, causing the optimizer to choose suboptimal plans. For more information, see [Issue #57948](https://github.com/pingcap/tidb/issues/57948).
