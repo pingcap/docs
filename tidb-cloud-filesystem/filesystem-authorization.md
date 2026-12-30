@@ -88,6 +88,8 @@ Revoking an owner token also revokes the scoped tokens it issued, including disa
 
 Revoking an owner token does not affect scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials. To revoke these scoped tokens, delete them separately.
 
+Disabling an owner token does not disable or revoke the scoped tokens it issued. To suspend or permanently revoke their access, disable or revoke them separately.
+
 Use scoped tokens when giving file system access to users, applications, agents, or other machines that do not need full access to the file system.
 
 For instructions on creating and delegating scoped tokens, see [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md#generate-and-delegate-a-scoped-token).
