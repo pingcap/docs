@@ -50,6 +50,18 @@ summary: TiDB Cloud BYOC のリソースプールを表示および管理する�
 - **Pool Capacity**: TiKV と TiFlash のキャパシティ情報を表示します。
 - **AWS Resource Tags**: このリソースプール内のサポート対象リソースに適用されている AWS タグを表示します。
 
+### リソースプールのトポロジーを表示する {#view-the-resource-pool-topology}
+
+**Resource Pool Details** ページの **Pool vCPU Usage** セクションで **View Breakdown** を展開すると、リソースプール全体で vCPU がどのようにプロビジョニングされているかを確認できます。
+
+- **Instance Resources** には、各インスタンスで実行中の TiDB ノードと TiProxy ノード、およびノードごとの vCPU 数とノード数が表示されます。
+- **Shared Infrastructure** には、プール内の共有リソース全体で vCPU がどのようにプロビジョニングされているかが表示され、**Core Database Components**、**Worker Nodes**、**Management Nodes** などのカテゴリが含まれます。
+- **Other Nodes** には、バックアップのリストア、change data capture (CDC)、データ移行などの操作に使用される一時ノードおよびオンデマンドノード向けにプロビジョニングされた vCPU の合計が表示されます。
+
+たとえば、各 4 vCPU の TiDB ノードが 3 つ、各 2 vCPU の TiProxy ノードが 2 つあるインスタンスは、**Current vCPU Provision** に 16 vCPU を加算します。
+
+**Free Additional Infrastructure** には、可観測性ノードと管理ノード向けにプロビジョニングされた vCPU が表示されます。**Pool vCPU Usage** セクションでは、これらの vCPU は **Additional vCPU Provision (Free)** の下に分けて表示されます。PingCAP はこれらの vCPU に対して BYOC サービス料金を請求しません。これらは **Current vCPU Provision** から除外され、**Pool vCPU Limit** にもカウントされません。
+
 ## メトリクスを表示する {#view-metrics}
 
 リソースプール詳細ページの **Metrics** 領域には、次のグラフが表示されます。

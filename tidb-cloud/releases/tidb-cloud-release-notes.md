@@ -8,6 +8,20 @@ aliases: ['/ja/tidbcloud/supported-tidb-versions','/ja/tidbcloud/release-notes',
 
 このページには、2026年の[TiDB Cloud](https://www.pingcap.com/tidb-cloud/)のリリースノートが掲載されています。
 
+## 2026年12月29日 {#december-29-2026}
+
+**一般的な変更**
+
+- **TiDB Cloud Premium**
+
+    - TiDB Cloud Premium で、必要に応じて TiFlash を有効化し、分析ワークロード向けにそのコンピューティング容量を選択できるようになりました。
+
+        - **TiFlash の有効化と設定**: 新しい TiDB Cloud Premium インスタンスでは、TiFlash はデフォルトで無効になっています。TiDB Cloud Premium インスタンスの作成時または更新時に、**TiFlash (Columnar) Storage** を有効にし、そのコンピューティング容量を capacity units (CU) で指定できます。すべての TiFlash レプリカを削除した後は、コンソールで TiFlash を無効にすることもできます。
+        - **設定した容量に対する課金**: TiFlash に固定のコンピューティング容量 (CU) を設定すると、設定した容量とその有効時間に基づいて、capacity unit hours (CU-hours) で課金されます。これにより、TiFlash のコンピューティングコストをより予測しやすくなります。Elastic (RCU billing) を使用している既存の対象インスタンスは、引き続きそれを使用できます。固定のコンピューティング容量に切り替えると、Elastic (RCU billing) に戻すことはできません。行ストアの RCU 課金とカラム型ストレージの料金は変更されません。
+        - **今後のデータレプリケーション料金**: 今後のアップデートで、初回レプリカ作成時およびその後のデータ変更を含む、TiFlash へのデータレプリケーションの**課金対象**ボリュームに基づく個別料金が導入されます。これらの料金は、適用される免除条件に従い、CU ベースおよび RCU ベースの TiFlash 設定の両方に適用されます。料金と適用開始日は、課金開始前に発表されます。
+
+      詳細は、[Manage TiFlash Capacity in TiDB Cloud Premium](https://docs.pingcap.com/tidbcloud/manage-tiflash-capacity/?plan=premium) を参照してください。
+
 ## 2026年12月15日 {#december-15-2026}
 
 **一般的な変更**

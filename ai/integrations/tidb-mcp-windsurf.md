@@ -44,7 +44,7 @@ TiDB Cloudコンソールを使用して接続の詳細を取得し、Windsurf�
   "mcpServers": {
     "TiDB": {
       "command": "uvx",
-      "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+      "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",

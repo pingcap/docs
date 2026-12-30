@@ -200,7 +200,7 @@ TiUPを使用して新しいアーキテクチャにTiCDCノードをデプロ�
 
 1. TiDB クラスターにまだ TiCDC ノードがない場合は、 [TiCDCクラスターをスケールアウトする](/scale-tidb-using-tiup.md#scale-out-a-ticdc-cluster)を参照してクラスターに新しい TiCDC ノードを追加します。それ以外の場合は、この手順をスキップしてください。
 
-2. TiDBクラスターのバージョンがv8.5.4より前の場合は、新しいアーキテクチャのTiCDCバイナリパッケージを手動でダウンロードし、ダウンロードしたファイルをTiDBクラスターにパッチ適用する必要があります。それ以外の場合は、この手順をスキップしてください。
+2. TiCDC のバージョンが v8.5.4 より前の場合は、新しいアーキテクチャをサポートする TiCDC バイナリパッケージをダウンロードします。それ以外の場合は、この手順と手順 4 をスキップしてください。
 
     ダウンロードリンクは次の形式に従います: `https://tiup-mirrors.pingcap.com/cdc-${version}-${os}-${arch}.tar.gz` 。ここで、 `${version}`は TiCDC バージョン (利用可能なバージョンについては[新しいアーキテクチャの TiCDC リリース](https://github.com/pingcap/ticdc/releases)を参照)、 `${os}`はオペレーティングシステムです。 `${arch}`は、コンポーネントが実行されるプラットフォーム ( `amd64`または`arm64` ) です。
 
@@ -217,7 +217,7 @@ TiUPを使用して新しいアーキテクチャにTiCDCノードをデプロ�
     cdc cli changefeed pause --server=http://<ticdc-host>:8300 --changefeed-id <changefeed-name>
     ```
 
-4. [`tiup cluster patch`](/tiup/tiup-component-cluster-patch.md)コマンドを使用して、ダウンロードした TiCDC バイナリファイルを TiDB クラスターにパッチ適用します。
+4. 手順 2 でパッケージをダウンロードした場合は、[`tiup cluster patch`](/tiup/tiup-component-cluster-patch.md)コマンドを使用して、すべての TiCDC ノード上の TiCDC バイナリを置き換えます。
 
     ```shell
     tiup cluster patch <cluster-name> ./cdc-v{{{ .ticdc-version }}}-linux-amd64.tar.gz -R cdc --overwrite
@@ -235,7 +235,15 @@ TiUPを使用して新しいアーキテクチャにTiCDCノードをデプロ�
         newarch: true
     ```
 
-6. すべてのレプリケーションタスクを再開するには、 [レプリケーションタスクを再開する](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task)を参照してください。
+    `cdc_servers` 内のいずれかのノードで `config` の下に `newarch` が `false` に設定されている場合は、それを `true` に設定するか、そのノードの `newarch` 設定を削除してグローバル設定を継承するようにします。
+
+6. [`tiup cluster reload`](/tiup/tiup-component-cluster-reload.md) を実行して設定を適用し、TiCDC ノードを再起動します。
+
+    ```shell
+    tiup cluster reload <cluster-name> -R cdc
+    ```
+
+7. ロードが成功したら、手順 3 で一時停止した各 changefeed に対して次のコマンドを 1 回ずつ実行し、[レプリケーションを再開](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task)します。
 
     ```shell
     # The default server port of TiCDC is 8300.

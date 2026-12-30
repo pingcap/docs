@@ -119,6 +119,8 @@ TiDB Cloudは、 TiDB Cloud StarterまたはEssentialインスタンスのスナ
 
 TiDB Cloudは、新しいTiDB Cloud StarterまたはEssentialインスタンスへのデータ復元をサポートしています。
 
+AWS でホストされ、TiDB バージョン `CLOUD.202603.x` 以降を実行している {{{ .essential }}} インスタンスでは、バックアップスナップショットを新しい {{{ .premium }}} インスタンスに復元することもできます。詳細については、[異なるプランタイプから Premium にバックアップを復元する](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type) を参照してください。
+
 ### 復元タイムアウト {#restore-timeout}
 
 復元プロセスは通常数分以内に完了します。復元に3時間以上かかる場合は、自動的にキャンセルされ、新しいTiDB Cloud StarterまたはEssentialインスタンスは削除されますが、元のインスタンスは変更されません。

@@ -271,7 +271,7 @@ DETAILS   | the cluster has 2 different tidb versions, execute the sql to see mo
 | TiKV | rocksdb-write-duration    | tikv_engine_write_duration          | 100ミリ秒未満  | TiKV RocksDB の書き込みレイテンシー。                                                                                        |
 | TiKV | rocksdb-get-duration | tikv_engine_max_get_duration        | 50ミリ秒未満   | TiKV RocksDB の読み取りレイテンシー。                                                                                        |
 | TiKV | rocksdb-seek-duration     | tikv_engine_max_seek_duration       | 50ミリ秒未満   | TiKV RocksDB が`seek`を実行するレイテンシー。                                                                                  |
-| TiKV | scheduler-pending-cmd-coun | tikv_scheduler_pending_commands     | 1000未満    | TiKV で停止したコマンドの数。                                                                                                |
+| TiKV | scheduler-pending-cmd-count | tikv_scheduler_pending_commands     | 1000未満    | TiKV で停止したコマンドの数。                                                                                                |
 | TiKV | index-block-cache-hit     | tikv_block_index_cache_hit          | > 0.95   | TiKV のインデックスブロックキャッシュのヒット率。                                                                                      |
 | TiKV | filter-block-cache-hit    | tikv_block_filter_cache_hit         | > 0.95   | TiKV のフィルターブロックキャッシュのヒット率。                                                                                       |
 | TiKV | data-block-cache-hit      | tikv_block_data_cache_hit           | > 0.80   | TiKV のデータブロックキャッシュのヒット率。                                                                                         |

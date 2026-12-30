@@ -80,7 +80,7 @@ STDIOモードを使用してMCPクライアントにTiDB MCPサーバーを設�
     {
       "mcpServers": {
         "TiDB": {
-          "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+          "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
           "env": {
             "TIDB_HOST": "localhost",
             "TIDB_PORT": "4000",
@@ -122,7 +122,7 @@ MCPクライアントでSSEモードを使用してTiDB MCPサーバーを設定
 5. 同じシェルセッションで、`--transport sse`オプションを指定して TiDB MCP サーバーを起動します。
 
     ```bash
-    uvx --from "pytidb[mcp]" tidb-mcp-server --transport sse
+    uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport sse
     ```
 
 6. `TiDB` MCPサーバー構成を、AIアプリケーション設定ファイルの`mcpServers`セクションに追加します。
