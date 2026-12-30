@@ -1,7 +1,6 @@
 ---
 title: TiDB Data Migration Overview
 summary: Learn about the Data Migration tool, the architecture, the key components, and features.
-aliases: ['/tidb/stable/dm-key-features']
 ---
 
 <!-- markdownlint-disable MD007 -->
