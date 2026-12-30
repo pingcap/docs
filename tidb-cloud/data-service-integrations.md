@@ -9,8 +9,8 @@ summary: Learn how to integrate a TiDB Cloud Data App with third-party tools, su
 >
 > TiDB Cloud is retiring Data Service in two stages:
 >
-> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
-> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
 >
 > To avoid service interruptions, migrate your workloads before March 31, 2027.
 

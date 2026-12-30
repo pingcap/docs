@@ -23,7 +23,7 @@ For both of the preceding methods, TiDB Cloud provides the following options for
 
 > **Note:**
 >
-> Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
 
 ## Prerequisites
 

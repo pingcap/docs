@@ -9,8 +9,8 @@ summary: This document describes the configuration files of Data App in TiDB Clo
 >
 > TiDB Cloud is retiring Data Service in two stages:
 >
-> - **January 5, 2027:** Creating new data services is no longer supported. Existing data services remain available during the transition period.
-> - **March 31, 2027:** Data Service will be discontinued. All existing data services and their associated API endpoints will no longer be accessible.
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
 >
 > To avoid service interruptions, migrate your workloads before March 31, 2027.
 

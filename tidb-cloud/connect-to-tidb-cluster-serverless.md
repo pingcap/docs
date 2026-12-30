@@ -26,7 +26,7 @@ After your {{{ .starter }}} or {{{ .essential }}} instance is created on TiDB Cl
 
   > **Note:**
   >
-  > Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027.
+  > Starting from January 5, 2027, creating new Data Apps is no longer supported. Data Service will be discontinued on March 31, 2027.
 
 - [Serverless Driver (PREVIEW)](/develop/serverless-driver.md)
 

@@ -33,7 +33,7 @@ Data Service enables you to access TiDB Cloud data via an HTTPS request using a 
 
 > **Note:**
 >
-> Starting from January 5, 2027, creating new data services is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
 
 ## Scalability
 
