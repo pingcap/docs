@@ -295,7 +295,7 @@ Configuration items related to scheduling
 
 ### `max-affinity-merge-region-size` <span class="version-mark">New in v8.5.5 and v9.0.0</span>
 
-+ Controls the threshold for automatically merging small adjacent Regions that belong to the same [affinity](/table-affinity.md) group, and derives the automatic Region split-suppression threshold using `(max-affinity-merge-region-size + 10) * 4` MiB. When a Region belongs to an affinity group and its size is smaller than this threshold, PD attempts to merge this Region with other small adjacent Regions in the same affinity group to reduce the number of Regions and maintain the affinity effect.
++ Controls the threshold for automatically merging small adjacent Regions that belong to the same [affinity](/table-affinity.md) group, and derives the automatic Region split-suppression threshold using `(max-affinity-merge-region-size + 10) * 4` MiB. When a Region belongs to an affinity group and its size is smaller than this merge threshold (`max-affinity-merge-region-size`), PD attempts to merge this Region with other small adjacent Regions in the same affinity group to reduce the number of Regions and maintain the affinity effect.
 + Setting it to `0` disables both the automatic merging of small adjacent Regions within an affinity group and automatic split suppression.
 + Default value: `256` in the classic TiDB architecture; `1024` in the TiDB X (NextGen) architecture
 + Unit: MiB
