@@ -1,11 +1,11 @@
 ---
-title: ti fs list-layer-chain
-summary: List the ancestry chain for a file system layer.
+title: ti fs merge-layer
+summary: Merge a file system layer.
 ---
 
-# ti fs list-layer-chain
+# ti fs merge-layer
 
-Lists the parent-child layer chain from the root layer to a selected child layer, including each layer's sequence boundary.
+Applies the layer to the base file system. The command returns the layer ID, status, and number of applied paths. A conflict returns an error.
 
 > **Note:**
 >
@@ -14,8 +14,9 @@ Lists the parent-child layer chain from the root layer to a selected child layer
 ## Syntax
 
 ```text
-ti fs list-layer-chain
-  --layer-ref <string>
+ti fs merge-layer
+  (--layer-id <string> | --layer-ref <string>)
+  [--dry-run]
   [--file-system-id <string>]
   [--fs-token <string>]
   [--help]
@@ -24,7 +25,9 @@ ti fs list-layer-chain
 
 ## Options
 
-- `--layer-ref <string>`: Layer ID, unique name, or [tag reference](/ai/ti/reference/ti-filesystem.md#layer-references). \[required]
+- `--layer-id <string>`: Layer ID.
+- `--dry-run`: Validate the request without applying changes.
+- `--layer-ref <string>`: Layer ID, unique name, or tag reference. Specify exactly one of `--layer-id` and `--layer-ref`.
 - `--file-system-id <string>`: Select the file system. You can also set `TI_FS_FILE_SYSTEM_ID`.
 - `--fs-token <string>`: Set the file system token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--help`: Display help information.
@@ -34,14 +37,13 @@ For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli
 
 ## Examples
 
-- Inspect a child timeline:
+- Merge a layer:
 
     ```bash
-    # Render the root-to-tip ancestry as stable text columns.
-    ti fs list-layer-chain --file-system-id <file-system-id> --layer-ref experiment-a --output text
+    # Apply the selected layer's changes to its base file system view.
+    ti fs merge-layer --file-system-id <file-system-id> --layer-id "<layer-id>"
     ```
 
 ## Related documentation
 
 - [TiDB Cloud Filesystem CLI Command Reference](/ai/ti/reference/ti-filesystem.md)
-- [`ti fs fork-layer`](/ai/ti/reference/ti-fs-fork-layer.md)
