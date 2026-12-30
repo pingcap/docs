@@ -67,7 +67,7 @@ To set up the TiDB MCP Server in your MCP client using STDIO mode, take the foll
       {
         "mcpServers": {
           "TiDB": {
-            "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+            "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
             "env": {
               "TIDB_HOST": "localhost",
               "TIDB_PORT": "4000",
@@ -107,7 +107,7 @@ To set up the TiDB MCP Server in your MCP client using SSE mode, take the follow
 5. Start the TiDB MCP Server with the `--transport sse` option:
 
     ```bash
-    uvx --from "pytidb[mcp]" tidb-mcp-server --transport sse
+    uvx --from "pytidb[mcp]==0.0.15" tidb-mcp-server --transport sse
     ```
 
 6. Add the `TiDB` MCP server configuration to the `mcpServers` section of your AI application's configuration file.

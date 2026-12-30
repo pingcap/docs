@@ -28,7 +28,7 @@ Follow the steps below to set up the TiDB MCP Server in Claude Desktop:
     {
       "mcpServers": {
         "TiDB": {
-          "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+          "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
           "env": {
             "TIDB_HOST": "localhost",
             "TIDB_PORT": "4000",
