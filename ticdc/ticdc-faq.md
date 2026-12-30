@@ -9,7 +9,7 @@ This document introduces the common questions that you might encounter when usin
 
 > **Note:**
 >
-> In this document, the server address specified in `cdc cli` commands is `--server=http://127.0.0.1:8300`. When you use the command, replace the address with your actual PD address.
+> In this document, the server address specified in `cdc cli` commands is `--server=http://127.0.0.1:8300`. When you use the command, replace the address with your actual TiCDC server address.
 
 ## How do I choose `start-ts` when creating a task in TiCDC?
 
