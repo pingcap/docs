@@ -1183,6 +1183,7 @@ MPP is a distributed computing framework provided by the TiFlash engine, which a
 - This variable controls the following aspects of `ANALYZE` concurrency:
     - The concurrency of scanning TiKV Regions.
     - The concurrency of scanning Regions for special indexes, such as indexes on generated virtual columns.
+- Starting from v9.0.0, for [`ANALYZE` embedded in DDL statements](/ddl_embedded_analyze.md), the value that the session variable [`tidb_distsql_scan_concurrency`](/system-variables.md#tidb_distsql_scan_concurrency) has when you submit the DDL statement controls the scan concurrency.
 
 ### tidb_analyze_partition_concurrency
 
