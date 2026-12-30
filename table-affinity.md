@@ -114,10 +114,10 @@ The `=` sign in the statement is optional, and policy values are case-insensitiv
 
 **Examples**
 
-Set the affinity balance policy of a non-partitioned table `t1` to `'fixed'`:
+Set the affinity balance policy of a non-partitioned table `t2` to `'fixed'`:
 
 ```sql
-ALTER TABLE t1 AFFINITY_POLICY = 'fixed';
+ALTER TABLE t2 AFFINITY_POLICY = 'fixed';
 ```
 
 Set the affinity balance policy of partition `p0` in partitioned table `tp1` to `'fixed'`:
@@ -166,8 +166,10 @@ You can view table or partition affinity information in the following ways:
     - **[`FLASHBACK CLUSTER`](/sql-statements/sql-statement-flashback-cluster.md)**: in the classic TiDB architecture, `FLASHBACK CLUSTER` does not roll back PD runtime `Balance_policy` changes (for example, flashing back to a point before `'fixed'` was configured does not automatically revert the policy to `'auto'`). After flashback completes, check `Balance_policy` for each table or partition using `SHOW AFFINITY` and re-adjust it with `ALTER TABLE ... AFFINITY_POLICY` as needed. In the TiDB X (NextGen) architecture, `FLASHBACK CLUSTER` is not supported and returns MySQL error `1235`.
     - **Backup and restore (BR, PITR, and snapshot backup)**:
         - TiDB Cloud NextGen (TiDB X) snapshot backup and restore automatically preserve PD affinity groups, balance policies, and key-range rules.
-        - Classic [BR](/br/backup-and-restore-overview.md) and [PITR](/br/br-pitr-guide.md) restore table `AFFINITY` schema definitions, while PD runtime affinity groups are automatically recreated within 5 to 10 minutes by the TiDB DDL Owner background reconciler using the default `'auto'` policy. To retain `'fixed'` policies across backup or migration, record all `'fixed'` settings with `SHOW AFFINITY` beforehand; after restore completes, re-apply `ALTER TABLE ... AFFINITY_POLICY = 'fixed'` on the target tables or partitions and verify with `SHOW AFFINITY`.
-    - **Data replication and migration ([DM](/dm/dm-overview.md) and [TiCDC](/ticdc/ticdc-overview.md))**: DM and TiCDC do not automatically replicate `AFFINITY` table options or runtime `AFFINITY_POLICY` settings to downstream clusters. Configure `AFFINITY` and `AFFINITY_POLICY` explicitly on downstream tables when needed, and verify the configuration using `SHOW AFFINITY`.
+        - Classic [BR](/br/backup-and-restore-overview.md) and [PITR](/br/br-pitr-guide.md) restore table `AFFINITY` schema definitions, while PD runtime affinity groups are automatically recreated within 5 to 10 minutes by the TiDB DDL Owner background reconciler using the default `'auto'` policy. To retain `'fixed'` policies across backup or migration, record all `'fixed'` settings with `SHOW AFFINITY` beforehand. After restore completes, first run `SHOW AFFINITY` to confirm that the affinity groups for the target tables or partitions have been recreated, then re-apply `ALTER TABLE ... AFFINITY_POLICY = 'fixed'` on the target tables or partitions and verify with `SHOW AFFINITY`.
+    - **Data replication and migration ([DM](/dm/dm-overview.md) and [TiCDC](/ticdc/ticdc-overview.md))**:
+        - **TiCDC**: For tables eligible for replication, `CREATE TABLE` is included in the [TiCDC DDL replication allowlist](/ticdc/ticdc-ddl.md). When both the TiCDC parser and the downstream TiDB cluster support `AFFINITY` (v8.5.5 or v9.0.0 and later), the `AFFINITY` table option in `CREATE TABLE` is replicated with the DDL statement, and newly created downstream groups use the default `'auto'` policy. `ALTER TABLE ... AFFINITY` and `ALTER TABLE ... AFFINITY_POLICY` (v9.0.0 and later) are not in the TiCDC DDL allowlist, so TiCDC does not automatically replicate those `ALTER TABLE` changes downstream.
+        - **DM**: DM primarily migrates data from upstream MySQL or MariaDB instances (which do not natively support `AFFINITY` or `AFFINITY_POLICY`). If upstream DDL statements contain TiDB-specific `AFFINITY` or `AFFINITY_POLICY` syntax, DM forwards them downstream only when both DM's built-in parser and the downstream TiDB version (`AFFINITY` requires v8.5.5 or v9.0.0 and later; `AFFINITY_POLICY` requires v9.0.0 and later) support the syntax. After migration or during replication, check downstream tables using `SHOW AFFINITY` and configure `AFFINITY` and `AFFINITY_POLICY` explicitly on downstream tables as needed.
     - When upgrading a cluster to use the `AFFINITY_POLICY` feature, upgrade PD first and then upgrade TiDB.
 
 ## Related statements and configurations
