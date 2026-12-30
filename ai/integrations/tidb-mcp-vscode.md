@@ -36,11 +36,11 @@ If you prefer manual setup, add the following configuration to your `.vscode/mcp
 
 ```json
 {
-  "mcpServers": {
+  "servers": {
     "TiDB": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+      "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",
