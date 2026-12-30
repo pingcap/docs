@@ -5,7 +5,9 @@ summary: Search file content in a file system.
 
 # ti fs search-file-content
 
-Searches remote file content, optionally in a layer. The command alias is `ti fs grep`.
+Searches file content in the base file system. The command alias is `ti fs grep`.
+
+To search within a layer, [mount the layer](/tidb-cloud-filesystem/manage-filesystem-layers.md#mount-a-writable-layer) and use local tools.
 
 > **Note:**
 >

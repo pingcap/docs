@@ -5,7 +5,9 @@ summary: Merge a file system layer.
 
 # ti fs merge-layer
 
-Applies the layer to the base file system. The command returns the layer ID, status, and number of applied paths. A conflict returns an error.
+Merges all changes from the selected layer into the base file system, even when the layer is a child layer. If a conflict occurs, the command returns an error.
+
+On success, the JSON output includes `layer_id`, `status`, and `applied_paths` (the number of paths updated). If your script parses the path count from `commit-layer`, use `applied_paths` instead of `applied` starting with v0.2.12.
 
 > **Note:**
 >

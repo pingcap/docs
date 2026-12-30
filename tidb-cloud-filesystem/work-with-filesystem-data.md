@@ -170,6 +170,6 @@ In `ti` v0.2.6 and v0.2.7, `create-directory` can print a `created ...` line bef
 ## What's next
 
 - [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) to work with file system data through a local directory and existing local tools.
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md) to make and review isolated changes before applying them to the base file system.
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md) to make and review isolated changes before applying them to the base file system.
 - [Share a File System Across Machines](/tidb-cloud-filesystem/filesystem-sharing.md) to give another machine or environment access to the file system.
 - [TiDB Cloud Filesystem CLI Command Reference](/ai/ti/reference/ti-filesystem.md) for complete command syntax and options.

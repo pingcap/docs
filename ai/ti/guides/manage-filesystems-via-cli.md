@@ -37,7 +37,7 @@ After creating a file system, refer to the following guides for file system task
 | Generate, import, scope, inspect, disable, refresh, or revoke access tokens | [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md) |
 | Share files in a file system with another user, machine, CI job, or agent | [Share a File System](/tidb-cloud-filesystem/filesystem-sharing.md) |
 | Access files in a file system through local file paths | [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) |
-| Isolate changes with layers and checkpoints | [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md) |
+| Isolate changes with layers | [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md) |
 | Work with Git repositories on a mounted file system | [Manage Git Workspaces](/tidb-cloud-filesystem/manage-git-workspaces.md) |
 | Record and verify ordered workflow events | [Use Journals in a File System](/tidb-cloud-filesystem/use-filesystem-journals.md) |
 | Store, delegate, inject, audit, and revoke secrets | [Manage Vault Secrets for a File System](/tidb-cloud-filesystem/manage-filesystem-vault-secrets.md) |

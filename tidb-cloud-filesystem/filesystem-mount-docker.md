@@ -208,6 +208,6 @@ Stopping or removing the container does not delete the remote file system or its
 
 ## What's next
 
-- [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) for read-only mounts, mounting layers or checkpoints, and other common mount options.
+- [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) for read-only mounts, mounting layers, and other common mount options.
 - [Share a File System Across Machines](/tidb-cloud-filesystem/filesystem-sharing.md) to give another user or environment access to the same file system.
 - [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md) to restrict access to specific paths and operations.

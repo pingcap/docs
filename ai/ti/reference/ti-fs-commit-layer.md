@@ -1,6 +1,6 @@
 ---
 title: ti fs commit-layer
-summary: Commit a file system layer.
+summary: Merge a layer into the base file system using the commit-layer alias.
 ---
 
 # ti fs commit-layer

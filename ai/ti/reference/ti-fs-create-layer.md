@@ -36,8 +36,8 @@ ti fs create-layer
 - `--fs-token <string>`: Set the file system token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--help`: Display help information.
 - `--layer-name <string>`: The name of the layer.
-- `--tag <string>`: Tags for the layer, `key=value`; repeatable.
-- `--ttl <string>`: Layer lifetime in whole seconds or a duration such as `5m`.
+- `--tag <string>`: Set a layer tag in `key=value` format. To set multiple tags, repeat this option with a different key each time.
+- `--ttl <string>`: Set the layer lifetime in seconds (for example, `300`) or as a duration (for example, `5m`). An integer must be zero or greater. A duration must be positive and equal a whole number of seconds.
 - `--version`: Display version information.
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).

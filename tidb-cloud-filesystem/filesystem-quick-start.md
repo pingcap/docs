@@ -249,4 +249,4 @@ The file system and its token remain available for reuse. To remove the entire f
 - [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md) to create, inspect, and manage tokens for file system access.
 - [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) to access its files through a local directory.
 - [Share a File System](/tidb-cloud-filesystem/filesystem-sharing.md) to make the same files available to another machine, user, application, or agent.
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md) to isolate, review, and apply file changes.
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md) to isolate, review, and apply file changes.

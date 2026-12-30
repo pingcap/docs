@@ -1,67 +1,42 @@
 ---
-title: TiDB Cloud Filesystem Layers and Checkpoints
-summary: TiDB Cloud Filesystem layers isolate changes from the base file system, while forks and checkpoints preserve layer history until changes are committed.
+title: TiDB Cloud Filesystem Layers
+summary: Learn how to isolate file changes in a layer, fork a layer to try alternatives, and merge or discard changes.
 ---
 
-# TiDB Cloud Filesystem Layers and Checkpoints
+# TiDB Cloud Filesystem Layers
 
-A file system layer records changes over a path in the base file system while keeping those changes separate from the shared base data. Changes in a layer become part of the base file system only when the layer is committed.
-
-Layers can also be checkpointed or forked, which lets you preserve a point in a layer's history or continue work in an independent child layer.
+A file system layer lets you edit files in a shared directory without changing the files that others see in the base file system. For example, two agents can each edit the same file in a separate layer. After you review the results, you can merge one layer into the base file system and delete the other.
 
 File system layers are independent of Git branches and do not require a Git repository.
 
-For commands to create, inspect, fork, checkpoint, commit, or roll back layers, see [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md).
+For step-by-step instructions, see [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 > **Note:**
 >
 > TiDB Cloud Filesystem is currently in public preview. Its features and interfaces are subject to change without notice.
 
-## Core concepts
-
-- **Base file system:** the shared file system state outside a layer. A layer records changes over a base path without immediately modifying this state.
-- **Layer:** a writable set of changes over a base path. Until the layer is committed, its changes remain separate from the base file system.
-- **Checkpoint:** a named point in a layer's durable history. Creating a checkpoint preserves that point in the layer history but does not apply the layer's changes to the base file system.
-- **Fork:** a new writable child layer created from the current state of another layer or from one of its checkpoints. Changes made after the fork are independent between the parent and child layers.
-- **Commit:** applies the effective changes in a layer to the base file system.
-- **Rollback:** discards the layer's uncommitted changes without applying them to the base file system. Rollback does not reset a layer to an earlier checkpoint.
-
 ## Layers and the base file system
 
-Changes made in a layer are visible through that layer but are not visible in the base file system until the layer is committed.
+The base file system is the shared file system that you access when you do not select a layer. When you create a layer, you specify the base path that the layer covers. Changes you make through the layer are visible in that layer and remain separate from the base until you merge them.
 
-Operations that do not specify a layer access the base file system. This means that an uncommitted layer does not change what other users or applications see when they access the base directly.
+Creating a layer does not take a snapshot of the directory. For example, suppose you edit `proposal.md` in a layer but still read `notes.md` from the base file system. If someone updates `notes.md` in the base file system, you can see that update in the layer.
 
-A layer is an overlay on a base path rather than a complete snapshot of the file system. A fork or checkpoint preserves the relevant layer history, but it does not freeze the entire base file system. Data that continues to be resolved from the base can therefore reflect later changes to the base.
+## Fork a layer
 
-## Forks and checkpoints
+To try an alternative without changing your current work, fork the layer before you start the experiment. The new writable child layer inherits the current state of the parent layer. After the fork, changes in the parent and child layers are independent.
 
-A checkpoint preserves a point in one layer's durable history. It does not create another writable layer and does not publish changes to the base file system.
+For example, you can prepare a draft in the parent layer and edit it in a child layer. If you decide to keep the original draft, delete the child layer and continue working in the parent.
 
-A checkpoint can be accessed as a read-only view. To continue making changes from a checkpoint, fork a new writable layer from it.
+## Merge or discard changes
 
-A fork preserves the parent layer history at the point where the fork is created. After that, new changes in the parent and child layers are independent.
+When you merge a layer, the base file system receives all the changes in that layer. You cannot select individual files to merge. If you merge a child layer, its changes go directly to the base file system, not to the parent layer. If the changes conflict with changes in the base file system, the merge fails.
 
-For operational requirements when creating checkpoints or working with mounted layers, see [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md).
-
-## Commit and rollback
-
-Committing a layer applies all of its effective changes to the base file system. A commit is not a Git commit and does not selectively publish individual files.
-
-A commit applies changes to the base file system, not to the layer's parent layer. If the base file system contains conflicting changes, the commit can fail rather than automatically merging the changes.
-
-Rolling back a layer discards its uncommitted changes instead of publishing them. It does not reset the layer to an earlier checkpoint.
+To discard an experiment, delete the unmerged layer. Deleting a layer does not undo changes already merged into the base file system.
 
 ## Boundaries and limitations
 
-Layers provide change isolation, but they are not full file system snapshots, backups, or authorization boundaries. To restrict access to file system paths or operations, use [scoped tokens](/tidb-cloud-filesystem/filesystem-authorization.md#scoped-tokens).
-
-The current layer model has the following limitations:
-
+- Do not use layers to back up files or control who can access them. To restrict access to file system paths or operations, use [scoped tokens](/tidb-cloud-filesystem/filesystem-authorization.md#scoped-tokens).
 - Git-style merge and rebase operations are not supported.
-- A layer cannot be reset in place to a checkpoint. To continue from a checkpoint, fork a new layer.
-- Committing a child layer does not merge its changes into its parent layer.
-- Deleting a layer logically abandons it, but history referenced by descendant layers might remain available while those descendants depend on it.
-- Complex histories involving repeated changes to layer-created files or inherited metadata might have limitations during public preview.
+- With TiDB Cloud CLI v0.2.12 or later and LayerFS v36, you can fork only from the current state of a parent layer. You cannot create or mount a checkpoint or roll back a layer.
 
 For command syntax, flags, and output fields, see the [`ti fs` command reference](/ai/ti/reference/ti-filesystem.md).

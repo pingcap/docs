@@ -1,6 +1,7 @@
 ---
 title: TiDB Cloud Filesystem CLI Command Reference
 summary: Reference every `ti fs` command for file system resources, files, layers, packs, and mounts.
+aliases: ['/ai/ti-fs-create-layer-checkpoint/', '/ai/ti-fs-diff-layer/', '/ai/ti-fs-list-layer-chain/', '/ai/ti-fs-rollback-layer/']
 ---
 
 # TiDB Cloud Filesystem CLI Command Reference
@@ -61,18 +62,20 @@ These commands configure optional providers for extracting content from media fi
 
 ## Layer and portability commands
 
-The layer commands below apply to `ti` v0.2.12 and the LayerFS v36 runtime.
+The layer commands below apply to `ti` v0.2.12 or later with the LayerFS v36 runtime.
 
 | Command | Description |
 | --- | --- |
 | [`create-layer`](/ai/ti/reference/ti-fs-create-layer.md) | Creates an isolated writable layer. |
 | [`list-layers`](/ai/ti/reference/ti-fs-list-layers.md) | Lists layers in a file system. |
-| [`fork-layer`](/ai/ti/reference/ti-fs-fork-layer.md) | Forks a child layer from a current state of a parent layer. |
+| [`fork-layer`](/ai/ti/reference/ti-fs-fork-layer.md) | Creates a child layer from the current state of its parent. |
 | [`describe-layer`](/ai/ti/reference/ti-fs-describe-layer.md) | Describes a layer by ID, unique name, or tag. |
 | [`delete-layer`](/ai/ti/reference/ti-fs-delete-layer.md) | Deletes a layer. |
 | [`merge-layer`](/ai/ti/reference/ti-fs-merge-layer.md) | Applies a layer's changes to the base file system. |
 | [`pack-file-system`](/ai/ti/reference/ti-fs-pack-file-system.md) | Archives selected local overlay state to the file system. |
 | [`unpack-file-system`](/ai/ti/reference/ti-fs-unpack-file-system.md) | Restores local overlay state from an archive. |
+
+To try an alternative, fork the layer before making changes. Use `describe-layer` to identify the parent of a child layer. To inspect the files, mount the layer and use local tools. To discard unmerged changes, delete the layer. For more information, see [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 ### Layer references
 
@@ -98,7 +101,7 @@ A local overlay stores files that a mount profile keeps on the local machine ins
 
 ## Command aliases
 
-The following `ti fs` commands have Unix-style aliases. For example, `ti fs cp` is equivalent to `ti fs copy-file`. Commands not listed in the table, including `pack-file-system` and `unpack-file-system`, do not have aliases.
+The following `ti fs` commands have aliases. For example, `ti fs cp` is equivalent to `ti fs copy-file`. Commands not listed in the table, including `pack-file-system` and `unpack-file-system`, do not have aliases.
 
 | Alias | Canonical command |
 | --- | --- |
@@ -127,7 +130,7 @@ Aliases use the same options, authentication, output, query, and error behavior 
 - [Configure AI Providers for a File System](/tidb-cloud-filesystem/configure-filesystem-ai-providers.md)
 - [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md)
 - [Work with Files and Directories](/tidb-cloud-filesystem/work-with-filesystem-data.md)
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md)
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md)
 - [Manage Git Workspaces on TiDB Cloud Filesystem](/tidb-cloud-filesystem/manage-git-workspaces.md)
 - [Use Journals in a File System](/tidb-cloud-filesystem/use-filesystem-journals.md)

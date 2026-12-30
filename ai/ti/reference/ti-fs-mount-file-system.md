@@ -25,6 +25,7 @@ ti fs mount-file-system
   [--cache-dir <string>]
   [--driver <string>]
   [--dry-run]
+  [--durability <string>]
   [--file-system-id <string>]
   [--fs-token <string>]
   [--help]
@@ -50,6 +51,12 @@ ti fs mount-file-system
 - `--cache-dir <string>`: Local FUSE cache directory. If omitted, uses `~/.ti/cache/mounts/<mount-hash>`.
 - `--driver <string>`: Mount driver: `auto`, `fuse`, or `webdav`. \[default: auto]
 - `--dry-run`: Validate the request without applying changes.
+- `--durability <string>`: Control when FUSE writes reach the service. WebDAV accepts only `auto`.
+    - `auto`: Let the runtime select the write policy based on network latency.
+    - `interactive` (FUSE default): Save writes locally and upload them in the background after a flush.
+    - `fsync`: When the application calls `fsync`, wait for the service to save the changes before returning.
+    - `close-sync`: Wait for the service to save the changes before the file close operation completes.
+    - `write-sync`: Wait for the service to save each write before the write operation completes.
 - `--file-system-id <string>`: Select the file system. You can also set `TI_FS_FILE_SYSTEM_ID`.
 - `--fs-token <string>`: Set the file system token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--help`: Display help information.
@@ -66,7 +73,7 @@ ti fs mount-file-system
 - `--remote-path <string>`: The file system root path to mount. \[default: /]
 - `--unpack-archive-path <string>`: Restore the pack archive before mounting.
 - `--version`: Display version information.
-- `--write-back-cache`: Persist FUSE writes locally before writing them to the file system on flush. This behavior is enabled by default; specify `--write-back-cache=false` to disable it. \[default: true]
+- `--write-back-cache`: Legacy alias for `--durability`. For FUSE mounts, `true` selects `interactive` (the default), and `false` selects `auto`. In `auto` mode, the runtime can still buffer writes locally.
 
 For options shared by all commands, see [Global options](/ai/ti/reference/ti-cli-reference.md#global-options).
 

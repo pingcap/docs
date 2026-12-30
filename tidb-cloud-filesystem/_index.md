@@ -11,7 +11,7 @@ summary: TiDB Cloud Filesystem provides persistent, shared file storage for appl
 
 [Introduction](/tidb-cloud-filesystem/filesystem-intro.md)
 
-[Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md)
+[Layers](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md)
 
 </LearningPath>
 

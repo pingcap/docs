@@ -26,7 +26,7 @@ The available mount method depends on your environment:
 
 Native file system mounting is not supported on Windows. On Windows, use direct commands such as `ti fs copy-file`, `ti fs read-file`, and `ti fs list-files` instead.
 
-On macOS, WebDAV is sufficient for general file access and does not require additional mount software. FUSE is required for features such as mounting layers or checkpoints, creating a local read-only mount with `--read-only`, and using `drain-file-system`.
+On macOS, WebDAV is sufficient for general file access and does not require additional mount software. FUSE is required for features such as mounting layers, creating a local read-only mount with `--read-only`, and using `drain-file-system`.
 
 ## Use a token without configuring a profile
 
@@ -51,29 +51,66 @@ By default, a mount exposes the file system root `/`. Use `--remote-path` to exp
 
 Use `--driver fuse --read-only` to prevent writes through a FUSE mount. WebDAV does not support this option. To enforce read-only access across mounts and CLI commands, use a scoped token with only `read` and `list` permissions. The mount option does not change token permissions.
 
-### Mount layers and checkpoints
+### Mount a layer
 
-Layers and checkpoints require FUSE. Checkpoint mounts are always read-only.
+To work with files in a layer, specify `--driver fuse` and set `--layer-ref` to the layer ID. WebDAV does not support layer mounts.
 
-For layer and checkpoint workflows, see [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md).
+For more information, see [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 ## Verify a mount before using it
 
-A successful mount command or directory listing does not confirm that file reads and writes work. Read a known small file uploaded through `ti fs copy-file`. For a writable mount, write a new test file, close it, and unmount successfully. Then read the file through `ti fs read-file` to confirm that the write reached the service. For complete examples, follow the [Linux verification steps](/tidb-cloud-filesystem/filesystem-mount-linux.md#mount-and-verify-the-file-system) or the [macOS WebDAV verification steps](/tidb-cloud-filesystem/filesystem-mount-macos.md#mount-with-webdav).
+A successful mount command or directory listing does not confirm that file reads and writes work. Read a small file with known content through the mount. If the read takes more than 30 seconds, interrupt it and follow [Mount succeeds but file access hangs](/tidb-cloud-filesystem/filesystem-troubleshooting.md#mount-succeeds-but-file-access-hangs).
 
-If a small-file check has not returned after 30 seconds, interrupt it and follow [Mount succeeds but file access hangs](/tidb-cloud-filesystem/filesystem-troubleshooting.md#mount-succeeds-but-file-access-hangs). Do not start applications on the mount until verification passes.
+For a writable mount, create a new file such as `test.txt` in the mounted directory and write a unique message to it. Avoid directories that your [mount profile](/ai/ti/reference/ti-filesystem.md#mount-profiles-and-local-overlays) stores only on your machine, such as `.git` with the `coding-agent` profile. Close the file and unmount successfully. Then check that the service received the write:
+
+- For a base file system mount, use `ti fs read-file` to read the test file and compare its contents with what you wrote. For complete examples, see the [Linux verification steps](/tidb-cloud-filesystem/filesystem-mount-linux.md#mount-and-verify-the-file-system) or the [macOS WebDAV verification steps](/tidb-cloud-filesystem/filesystem-mount-macos.md#mount-with-webdav).
+- For a layer mount, [verify the layer after unmounting](#verify-a-layer-after-unmounting). The base file system does not show unmerged changes.
+
+After you verify the write, mount the file system again with the original options before starting your applications.
+
+### Verify a layer after unmounting
+
+If you remount the layer at a different path on the same machine, you might still read a cached copy. To check what the service has stored, use another machine or a fresh environment, such as a new virtual machine. Make sure it has never mounted the layer and does not share the original cache or local overlay.
+
+1. In the verification environment, [set up FUSE](#choose-a-mount-method) and [select the same file system](/tidb-cloud-filesystem/access-filesystem.md). Use credentials that allow you to read the affected files.
+
+2. Mount the layer read-only. Use the same `--remote-path` as the original mount and replace `<layer-id>` with the ID of the layer you wrote to.
+
+    ```shell
+    verify_mount="$(mktemp -d "$HOME/ti-fs-verify.XXXXXX")"
+    ti fs mount-file-system \
+      --mount-path "$verify_mount" \
+      --remote-path "<remote-path>" \
+      --layer-ref "<layer-id>" \
+      --driver fuse --read-only --mount-profile none
+    ```
+
+3. After the mount succeeds, read each file you want to verify. For example, if you wrote `test.txt` at the root of the mount, run:
+
+    ```shell
+    cat "$verify_mount/test.txt"
+    ```
+
+    Compare the contents with what you wrote. If the mount fails, a file is missing, or the contents differ, keep the original machine and its cache available. Do not merge or delete the layer until you resolve the discrepancy.
+
+4. Unmount the verification mount and remove its empty directory:
+
+    ```shell
+    ti fs unmount-file-system --mount-path "$verify_mount" &&
+      rmdir "$verify_mount"
+    ```
 
 ## Finish safely
 
 ### Unmount when you are finished
 
-Stop applications from writing to the mounted directory, close open files, and follow your platform guide to run `ti fs unmount-file-system`. Normal FUSE unmount drains pending writes before stopping the mount. Before removing the machine or its local cache, verify required files through direct CLI reads. Unmounting removes the local mount but does not delete the file system or its data.
+Stop applications from writing to the mounted directory, close open files, and follow your platform guide to run `ti fs unmount-file-system`. Normal FUSE unmount drains pending writes before stopping the mount. Before removing the machine or its local cache, verify that the service has received all required writes. Unmounting removes the local mount but does not delete the file system or its data.
 
 ### FUSE write behavior
 
 FUSE mounts can buffer writes locally before sending them to the service. Normal unmount includes a drain, so you do not need to run `drain-file-system` first. If the mount log reports `force_quit` or pending writes after unmount, follow [Unmount returns success but the mount process exits abnormally](/tidb-cloud-filesystem/filesystem-troubleshooting.md#unmount-returns-success-but-the-mount-process-exits-abnormally).
 
-Use `drain-file-system` only when you need pending writes to reach the file system while keeping the mount running, such as before creating a checkpoint or making updated files available to another environment.
+Use `drain-file-system` only when you need pending writes to reach the file system while keeping the mount running, for example, to make updated files available to another environment.
 
 WebDAV mounts do not support `drain-file-system`.
 

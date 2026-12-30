@@ -138,7 +138,7 @@ The scoped token enforces read-only access at the service. The FUSE `--read-only
 
 For later workflows that write through a mount, close the files and [finish the writes safely](/tidb-cloud-filesystem/filesystem-mount.md#finish-safely) before handing them to another user. For FUSE, drain the mount or unmount it successfully. For WebDAV, unmount normally; drain is not supported. Verify the updated file with a direct `ti fs read-file` request.
 
-Avoid concurrent writes to the same file: changes are not automatically merged. Use [Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md) when users need isolated workspaces.
+Avoid concurrent writes to the same file: changes are not automatically merged. Use [Layers](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md) when users need isolated workspaces.
 
 ## Stop sharing access
 
@@ -190,5 +190,5 @@ Revocation leaves the file system and other tokens intact. It cannot erase files
 ## What's next
 
 - [Manage File System Tokens](/tidb-cloud-filesystem/manage-filesystem-tokens.md) to create, rotate, disable, or revoke tokens.
-- [TiDB Cloud Filesystem Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md) to make changes independently before applying them to the base file system.
+- [TiDB Cloud Filesystem Layers](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md) to make changes independently before applying them to the base file system.
 - [Automation and AI Agent Workflows](/tidb-cloud-filesystem/use-filesystem-for-automation-and-ai-agents.md) for workflows that use shared file system data.

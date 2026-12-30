@@ -10,7 +10,7 @@
 - [Quick Start via CLI](/tidb-cloud-filesystem/filesystem-quick-start.md)
 - Key Concepts
   - [Authorization](/tidb-cloud-filesystem/filesystem-authorization.md)
-  - [Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md)
+  - [Layers](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md)
 
 ## GUIDES
 
@@ -25,7 +25,7 @@
 - [Work with Files and Directories](/tidb-cloud-filesystem/work-with-filesystem-data.md)
 - [Share a File System](/tidb-cloud-filesystem/filesystem-sharing.md)
 - [Manage Usage Limits](/tidb-cloud-filesystem/manage-filesystem-limits.md)
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md)
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md)
 - [Manage Git Workspaces](/tidb-cloud-filesystem/manage-git-workspaces.md)
 - [Use Journals in a File System](/tidb-cloud-filesystem/use-filesystem-journals.md)
 - [Manage Vault Secrets for a File System](/tidb-cloud-filesystem/manage-filesystem-vault-secrets.md)

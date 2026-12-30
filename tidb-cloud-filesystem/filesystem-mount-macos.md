@@ -8,9 +8,9 @@ summary: Learn how to mount a TiDB Cloud file system on macOS using WebDAV or ma
 On macOS, you can mount a TiDB Cloud file system as a local directory and access its files with your usual applications and tools. Choose one of the following mount methods:
 
 - **WebDAV**: Recommended for most workflows. It requires no additional mount software.
-- **macFUSE**: Supports mounting layers or checkpoints, creating a local read-only mount, and flushing pending writes without unmounting the file system. It requires you to install [macFUSE](https://macfuse.github.io/).
+- **macFUSE**: Supports mounting layers, creating a local read-only mount, and flushing pending writes without unmounting the file system. It requires you to install [macFUSE](https://macfuse.github.io/).
 
-If you do not specify the `--driver` option, TiDB Cloud CLI (`ti`) mounts the file system with WebDAV on macOS, even when macFUSE is installed. To use FUSE, specify `--driver fuse`. Layer and checkpoint mounts always require FUSE. The examples in this guide specify `--driver` explicitly so that you know which mount method is used.
+If you do not specify the `--driver` option, TiDB Cloud CLI (`ti`) mounts the file system with WebDAV on macOS, even when macFUSE is installed. To use FUSE, specify `--driver fuse`. Layer mounts always require FUSE. The examples in this guide specify `--driver` explicitly so that you know which mount method is used.
 
 > **Note:**
 >
@@ -142,7 +142,7 @@ If you need the local mount itself to be read-only, use macFUSE with `--driver f
 
 Use FUSE instead of WebDAV when you need the following FUSE features:
 
-- Mount a layer or checkpoint.
+- Mount a layer.
 - Create a local read-only mount.
 - Flush pending writes with `drain-file-system` while keeping the mount running.
 
@@ -198,7 +198,7 @@ To mount a file system with macFUSE on macOS, take the following steps:
       --read-only
     ```
 
-    Layer and checkpoint mounts require FUSE, and checkpoint mounts are always read-only. For details, see [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md).
+    To mount a layer, specify `--layer-ref` with `--driver fuse`. For more information, see [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 4. When you are finished, stop applications from writing to the mount, close open files, and unmount it:
 
@@ -262,5 +262,5 @@ For additional mount errors, see [Troubleshoot TiDB Cloud Filesystem](/tidb-clou
 ## What's next
 
 - [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) for read-only mounts, mounting only part of a file system, and other common mount options.
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md) to work with layers and checkpoints through FUSE.
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md) to work with layers through FUSE.
 - [Share a File System Across Machines](/tidb-cloud-filesystem/filesystem-sharing.md) to give another user or environment access to the file system.

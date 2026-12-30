@@ -60,7 +60,7 @@ ti fs copy-file
 - `--from-stdin`: Read from stdin and write to `--to-remote`.
 - `--fs-token <string>`: Set the file system token. If omitted, the command uses the `TI_FS_TOKEN` environment variable. If neither is provided, the command uses the local token stored for the selected file system.
 - `--help`: Display help information.
-- `--layer-id <string>`: Write the copied files into the selected layer. Combine with `--recursive` to copy a directory tree.
+- `--layer-id <string>`: Copy files within the selected layer. To copy a directory tree, also specify `--recursive`. You cannot combine `--layer-id` with `--append` or `--description`.
 - `--overwrite`: Replace an existing destination file.
 - `--recursive`: Copy directory structure recursively.
 - `--resume`: Resume an active copy operation.

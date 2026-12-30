@@ -218,6 +218,6 @@ For help checking whether AppArmor caused the failure, see [Ubuntu 26.04 rejects
 
 ## What's next
 
-- [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) for read-only mounts, mounting layers or checkpoints, and other common mount options.
-- [Manage File System Layers and Checkpoints](/tidb-cloud-filesystem/manage-filesystem-layers.md) to mount and work with layers or checkpoints.
+- [Mount a File System](/tidb-cloud-filesystem/filesystem-mount.md) for read-only mounts, mounting layers, and other common mount options.
+- [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md) to mount and work with layers.
 - [Share a File System Across Machines](/tidb-cloud-filesystem/filesystem-sharing.md) to give another user or environment access to the file system.

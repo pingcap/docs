@@ -7,6 +7,8 @@ summary: Find files in a file system.
 
 Finds remote paths by name, type, tag, size, or modification time. The command alias is `ti fs find`.
 
+To search within a layer, [mount the layer](/tidb-cloud-filesystem/manage-filesystem-layers.md#mount-a-writable-layer) and use local tools.
+
 > **Note:**
 >
 > TiDB Cloud CLI (`ti`) is currently in public preview. Its features and command-line interface are subject to change without notice.

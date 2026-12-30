@@ -144,7 +144,7 @@ When a background mount starts successfully, the CLI prints the result without r
 - The FUSE prerequisites or WebDAV helper are installed.
 - The remote region is reachable.
 
-On macOS, `ti` uses WebDAV by default, even when macFUSE is installed. Layer and checkpoint mounts require FUSE. To explicitly request FUSE for a file system mount:
+On macOS, `ti` uses WebDAV by default, even when macFUSE is installed. Layer mounts require FUSE. To explicitly request FUSE for a file system mount:
 
 ```bash
 ti fs mount-file-system \
@@ -162,7 +162,7 @@ For a known small test file, use the following procedure:
 
 1. If the mounted read or write has not returned after 30 seconds, interrupt the command with Ctrl+C. If it remains blocked, open another terminal outside the mount for diagnosis. Do not start additional workloads on the mount.
 2. Read the same file through `ti fs read-file --path "<remote-file-path>"`, using the same token and region. If the mount uses `--remote-path`, include that prefix in the remote file path. If this read also fails, resolve the reported authentication, region, or service error first. If it succeeds, focus diagnosis on the local mount path.
-3. Record `ti --version`, the OS version, the selected driver, elapsed time, and the mount diagnostic log when available. Do not include tokens or file contents. On macOS, file system mounts use WebDAV by default, even when macFUSE is installed; specify `--driver webdav` or `--driver fuse` when reproducing the problem. Layer and checkpoint mounts require FUSE.
+3. Record `ti --version`, the OS version, the selected driver, elapsed time, and the mount diagnostic log when available. Do not include tokens or file contents. On macOS, file system mounts use WebDAV by default, even when macFUSE is installed; specify `--driver webdav` or `--driver fuse` when reproducing the problem. Layer mounts require FUSE.
 4. Stop applications using the mount, close open files, and change the working directory of any shell inside the mount to a path outside it. Then try normal unmount:
 
     ```bash
@@ -225,7 +225,7 @@ In `ti v0.2.6`, a layer or checkpoint mount can return `unmounted` after approxi
 
 This issue is also present in bundled runtime `60b63d6`, used with `ti` v0.2.7. The CLI and bundled runtime have separate versions, so the CLI version alone does not determine whether a mount is affected. For the status of the fix, see [the bundled mount runtime fix (Drive9 #1002)](https://github.com/mem9-ai/drive9/pull/1002).
 
-Before relying on a layer or checkpoint unmount, inspect its background mount log. In `ti` v0.2.7, a successful `mount-file-system` command does not display the log path. By default, you can find the logs with:
+Before relying on a layer unmount, inspect its background mount log. In `ti` v0.2.7, a successful `mount-file-system` command does not display the log path. By default, you can find the logs with:
 
 ```bash
 find "$HOME/.ti/drive9-home" -type f -path '*/drive9/mount-logs/mount-*.log'
@@ -236,8 +236,8 @@ On Linux, if `XDG_CACHE_HOME` is set, check `$XDG_CACHE_HOME/drive9/mount-logs` 
 If any of these appear:
 
 1. Treat the result as an abnormal shutdown and keep the machine and local cache available.
-2. With CLI v0.2.12 and LayerFS v36, remount the layer and read its files through the mount. For committed changes, read the base file system without selecting a layer. On an older runtime that supports checkpoints, mount the checkpoint at a new local path with the same `--layer-ref` and `--checkpoint-id` and read its required files again. You can also remount a writable layer at a new path to verify its contents independently of the previous mount.
-3. Do not commit or discard the layer, or delete local state, until verification completes. Include the CLI version and redacted mount log when reporting the problem.
+2. For unmerged changes, [verify the layer from a fresh environment](/tidb-cloud-filesystem/filesystem-mount.md#verify-a-layer-after-unmounting) and compare each affected file with the expected contents. Changing only the local mount path can reuse cached data. For merged changes, use `ti fs read-file` to check the files in the base file system.
+3. If you cannot verify the writes or the contents differ, preserve the original machine and its cache. Do not merge or delete the layer. Report the problem with the CLI version and redacted mount log.
 
 ## Exit codes
 

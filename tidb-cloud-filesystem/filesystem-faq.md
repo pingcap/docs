@@ -1,6 +1,6 @@
 ---
 title: TiDB Cloud Filesystem FAQ
-summary: Find answers about TiDB Cloud Filesystem usage, shared writes, regions, mounts, SDKs, search, checkpoints, preview policies, and pricing.
+summary: Find answers about TiDB Cloud Filesystem usage, shared writes, regions, mounts, SDKs, search, layers, preview policies, and pricing.
 ---
 
 # TiDB Cloud Filesystem FAQ
@@ -65,7 +65,7 @@ For setup, see [Configure AI Providers for a File System](/tidb-cloud-filesystem
 
 ## Does the public preview support checkpoints and rollback?
 
-TiDB Cloud CLI v0.2.12 with LayerFS v36 supports forks from the current parent layer. To preserve an experiment, fork before making changes. Merge the chosen layer or delete it to discard the experiment. The v36 CLI has no checkpoint or rollback commands. See [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
+No. TiDB Cloud CLI v0.2.12 or later with LayerFS v36 does not support checkpoints or rollback. To try a change without modifying the parent layer, fork the parent before making the change. You can then merge the child layer into the base file system or delete it to discard the experiment. For more information, see [Manage File System Layers](/tidb-cloud-filesystem/manage-filesystem-layers.md).
 
 ## Is a service-level agreement (SLA) available during public preview?
 

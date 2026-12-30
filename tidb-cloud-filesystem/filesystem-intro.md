@@ -53,9 +53,9 @@ For more information, see [TiDB Cloud Filesystem Authorization](/tidb-cloud-file
 
 To let multiple tasks work from the same files without modifying the shared base, you can create file system layers.
 
-Each layer provides an isolated view where changes can be made independently. You can create checkpoints for a layer and later commit selected changes to the base file system.
+Each layer provides an isolated view of the files. You can fork a layer to try different approaches and merge the chosen layer into the base file system.
 
-For more information, see [Layers and Checkpoints](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md).
+For more information, see [Layers](/tidb-cloud-filesystem/filesystem-layers-checkpoints.md).
 
 ## Get started
 
