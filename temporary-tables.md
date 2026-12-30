@@ -13,7 +13,7 @@ summary: 了解 TiDB 中的临时表功能，学习如何使用临时表存储�
 
 你可以在以下场景中使用 TiDB 临时表：
 
-- 缓存应用的中间临时数据。计算完成后，将数据导出到普通表，临时表会自动释放。
+- 缓存中间结果，并在计算完成后将其转移到普通表中。
 - 在短时间内对同一数据进行多次 DML 操作。例如，在电商购物车应用中，添加、修改、删除商品，完成支付，以及删除购物车信息。
 - 快速批量导入中间临时数据，以提升导入临时数据的性能。
 - 批量更新数据。批量导入数据到临时表，完成修改后导出到文件。
@@ -32,10 +32,10 @@ TiDB 中的本地临时表语义与 MySQL 临时表一致，具有以下特性�
 - 本地临时表的表定义不具备持久性。仅对创建该临时表的会话可见，其他会话无法访问。
 - 可以在不同会话中创建同名的本地临时表，每个会话只读写自己创建的临时表。
 - 本地临时表的数据对会话中的所有事务可见。
-- 会话结束后，创建的本地临时表会自动删除。
+- 会话结束时，TiDB 会自动删除在该会话中创建的所有本地临时表。即使你提前删除了表，TiDB 也只能在会话结束后回收[用于存储其数据的内存](#limit-the-memory-usage-of-temporary-tables)。
 - 本地临时表可以与普通表同名。在这种情况下，在 DDL 和 DML 语句中，普通表会被隐藏，直到临时表被删除。
 
-要创建本地临时表，可以使用 `CREATE TEMPORARY TABLE` 语句。删除本地临时表，可以使用 `DROP TABLE` 或 `DROP TEMPORARY TABLE` 语句。
+你可以使用 `CREATE TEMPORARY TABLE` SQL 语句创建本地临时表，并使用 `DROP TABLE` 或 `DROP TEMPORARY TABLE` SQL 语句删除它。
 
 不同于 MySQL，TiDB 中的本地临时表全部为外部表，执行 SQL 语句时不会自动创建内部临时表。
 
@@ -161,7 +161,7 @@ TiDB 中的本地临时表在以下方面与 MySQL 临时表不兼容：
 - 全局临时表的数据仅在当前事务中可见。事务结束后，数据会自动清除。
 - 全局临时表不能与普通表同名。
 
-创建全局临时表，可以使用 `CREATE GLOBAL TEMPORARY TABLE` 语句，后跟 `ON COMMIT DELETE ROWS`。删除全局临时表，可以使用 `DROP TABLE` 或 `DROP GLOBAL TEMPORARY TABLE`。
+创建全局临时表时，使用 `CREATE GLOBAL TEMPORARY TABLE` SQL 语句，并在语句末尾包含 `ON COMMIT DELETE ROWS`。删除全局临时表，可以使用 `DROP TABLE` 或 `DROP GLOBAL TEMPORARY TABLE`。
 
 ### 全局临时表的使用示例
 
@@ -255,7 +255,13 @@ Empty set (0.00 sec)
 
 无论声明哪种存储引擎，定义表时，本地临时表和全局临时表的数据都只存储在 TiDB 实例的内存中，不会持久化。
 
-为了避免内存溢出，可以使用 [`tidb_tmp_table_max_size`](/system-variables.md#tidb_tmp_table_max_size-new-in-v530) 系统变量限制每个临时表的大小。一旦临时表超过该阈值，TiDB 会报错。`tidb_tmp_table_max_size` 的默认值为 `64MB`。
+> **注意：**
+>
+> TiDB 只能在会话结束后回收用于存储本地临时表数据的内存。在同一会话中执行 `DELETE`、`TRUNCATE TABLE`、`DROP TABLE` 或 `DROP TEMPORARY TABLE` SQL 语句不会释放这部分内存。
+>
+> 如果你在同一会话中反复使用本地临时表来缓存较大的中间结果，内存使用量可能会持续增长。建议你在任务完成后及时关闭数据库连接，或将负载切分到多个较短的会话中。如果你使用连接池，将连接返回到连接池并不一定会结束 TiDB 会话。
+
+你可以使用 [`tidb_tmp_table_max_size`](/system-variables.md#tidb_tmp_table_max_size-new-in-v530) 系统变量来限制每个临时表的大小（默认值：`64MB`）。如果临时表超过此限制，TiDB 会返回错误。该变量不会限制本地临时表在整个会话过程中消耗的总内存。
 
 例如，将临时表最大大小设置为 `256MB`：
 

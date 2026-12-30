@@ -8,6 +8,20 @@ aliases: ['/zh/tidbcloud/supported-tidb-versions','/zh/tidbcloud/release-notes',
 
 本页面列出了 [TiDB Cloud](https://www.pingcap.com/tidb-cloud/) 在 2026 年的发布说明。
 
+## 2026 年 12 月 29 日 {#december-29-2026}
+
+**常规变更**
+
+- **TiDB Cloud Premium**
+
+    - TiDB Cloud Premium 现在支持您在需要时启用 TiFlash，并为分析型工作负载选择其计算容量。
+
+        - **启用并配置 TiFlash**：对于新的 TiDB Cloud Premium 实例，TiFlash 默认处于禁用状态。在创建或更新 TiDB Cloud Premium 实例时，您可以启用 **TiFlash (Columnar) Storage** 并以容量单位（CU）指定其计算容量。在移除所有 TiFlash 副本后，您还可以在控制台中禁用 TiFlash。
+        - **按所配置的容量付费**：当您为 TiFlash 配置固定计算容量（CU）时，将根据所配置的容量及其处于活动状态的时长，按容量单位小时（CU-hours）计费。这使 TiFlash 的计算成本更具可预测性。符合条件的现有实例如果使用的是 Elastic（RCU 计费），则可以继续使用。切换到固定计算容量后，您将无法再切换回 Elastic（RCU 计费）。行存储 RCU 计费和列式存储费用保持不变。
+        - **未来的数据复制费用**：未来的更新将引入单独的费用，基于复制到 TiFlash 的数据的 **billable** 量收取，包括初始副本创建以及后续数据变更。这些费用将适用于基于 CU 和基于 RCU 的 TiFlash 配置，但受适用豁免条件约束。价格和生效日期将在开始计费前公布。
+
+      更多信息，请参见 [在 TiDB Cloud Premium 中管理 TiFlash 容量](https://docs.pingcap.com/tidbcloud/manage-tiflash-capacity/?plan=premium)。
+
 ## 2026 年 12 月 15 日 {#december-15-2026}
 
 **常规变更**

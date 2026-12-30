@@ -40,6 +40,7 @@
   - [从 {{{ .premium }}} 导出数据](/tidb-cloud/premium/premium-export.md)
   - 使用 TiFlash 实现 HTAP
     - [TiFlash 简介](/tiflash/tiflash-overview.md)
+    - [管理 TiFlash 容量](/tidb-cloud/premium/manage-tiflash-capacity.md)
     - [构建 TiFlash 副本](/tiflash/create-tiflash-replicas.md)
     - [使用 TiDB 读取 TiFlash](/tiflash/use-tidb-to-read-tiflash.md)
     - [使用 MPP 模式](/tiflash/use-tiflash-mpp-mode.md)

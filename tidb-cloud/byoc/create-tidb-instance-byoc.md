@@ -49,18 +49,56 @@ TiDB Cloud BYOC（Bring Your Own Cloud）将控制面保留在 TiDB Cloud 中，
 
     仅显示与所选云服务商和 Region 匹配且状态为 **Active** 的资源池。如果没有可用的合适资源池，并且你是 `Organization Owner`，请点击 **Create Resource Pool** 创建一个资源池。资源池变为活动状态后，会自动为新实例选中该资源池。
 
-    请确保选择具有足够 vCPU 容量的资源池。否则，可能会出现以下问题：
+    检查资源池是否具有足够的可用 vCPU 容量来承载你的实例。
 
-    - 如果所选资源池设置了 Pool vCPU Limit，且其当前已分配的 vCPU 大于或等于该限制，TiDB Cloud 会显示警告，并且你无法在该资源池中创建 {{{ .byoc }}} 实例。要继续操作，请前往该资源池的 **Resource Pool** 详情页面，提高或关闭 Pool vCPU Limit，或者选择其他资源池。
-   - 即使当前已分配的 vCPU 低于 Pool vCPU Limit，创建新实例也可能导致总已分配 vCPU 超过该限制。这可能会限制资源扩展，并影响该资源池中所有实例的性能。如有必要，请提高或关闭 Pool vCPU Limit，或者选择其他资源池。
+7. 在 **Nodes Configuration** 区域，配置 TiDB 和 TiProxy 节点。
 
-7. 在 **Capacity** 区域，为你的实例设置 Request Capacity Units (RCUs) 的最大数量。RCU 表示为你的工作负载预配的计算资源。TiDB Cloud 会根据需求在此范围内自动扩展你的实例。
+    | 组件 | 设置 | 说明 |
+    |---|---|---|
+    | TiDB | **vCPU, RAM** | 分配给每个 TiDB 节点的计算和内存资源。 |
+    | TiDB | **Min nodes** | TiDB 节点的最小数量。实例初始会预配此数量的节点。 |
+    | TiDB | **Max nodes** | 实例可扩容到的 TiDB 节点最大数量。该值必须大于或等于 **Min nodes**。 |
+    | TiProxy | **vCPU, RAM** | 分配给每个 TiProxy 节点的计算和内存资源。 |
+    | TiProxy | **Nodes** | TiProxy 节点的数量。默认值为两个节点。 |
+
+    TiDB 会根据工作负载需求，在配置的最小值和最大值之间自动调整节点数量，但受 **Pool vCPU Limit** 约束。你可以手动修改 TiDB 节点规格。TiProxy 使用固定的节点数量，你可以手动修改。
+
+    初始 vCPU 需求按如下方式计算。
+
+    **初始实例 vCPU = 每个节点的 TiDB vCPU × Min nodes + 每个节点的 TiProxy vCPU × Nodes**
+
+    仅当实例的初始 vCPU 需求在 **Pool vCPU Limit** 范围内时，才能创建该实例。
 
 8. 对于 {{{ .byoc }}} 实例，高可用模式继承自所选资源池。如果资源池使用区域级高可用，实例也使用区域级高可用；如果资源池使用可用区级高可用，实例也使用可用区级高可用。创建 BYOC 实例时，你无法配置高可用模式。更多信息，请参见 [TiDB Cloud BYOC 架构](/tidb-cloud/architecture-concepts.md#tidb-cloud-byoc)。
 
-9. 点击 **Create**。
+9. 在 **Summary** 中检查节点配置，然后点击 **Create**。
 
     实例创建过程随即开始。预配时间可能因你选择的 Region、容量和云服务商而异。
+
+## 查看节点配置 {#view-the-node-configuration}
+
+1. 在 [TiDB Cloud console](https://tidbcloud.com/) 中，进入 **My TiDB**，然后点击你的 BYOC 实例名称。
+2. 在 **Overview** 页面，查看 **Capacity** 部分。
+
+该部分会显示以下配置：
+
+- **TiDB** — 每个节点的 vCPU 和 RAM、最小节点数以及最大节点数。
+- **TiProxy** — 每个节点的 vCPU 和 RAM，以及已配置的节点数。
+
+## 修改节点配置 {#update-the-node-configuration}
+
+你可以修改 TiDB 节点规格、最小和最大节点数，以及 TiProxy 节点规格和节点数。
+
+1. 在实例的 **Overview** 页面中，点击 **Capacity** 部分中的 **Update**。
+2. 在 **Update Capacity** 页面中，修改 **Nodes Configuration** 下的设置：
+    - 对于 **TiDB**，选择 **vCPU, RAM** 并配置 **Min nodes** 和 **Max nodes**。**Max nodes** 必须大于或等于 **Min nodes**。
+    - 对于 **TiProxy**，选择 **vCPU, RAM** 并配置 **Nodes**。
+3. 在 **Summary** 中检查配置，然后点击 **Update Capacity**。
+4. 当实例返回 **Active** 状态后，在 **Capacity** 部分验证配置。
+
+增加 TiDB 节点规格或最小节点数可能需要额外的 vCPU。增加 **Max nodes** 可在工作负载需求增长时支持进一步自动扩展。
+
+仅当修改后的 vCPU 使用量保持在 **Pool vCPU Limit** 范围内时，才能修改节点配置。
 
 ## 后续操作 {#what-s-next}
 
