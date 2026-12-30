@@ -7,6 +7,10 @@ summary: Permanently revoke a file system token so it can no longer authenticate
 
 Permanently revokes a file system token. The token stops authenticating after the change propagates and no longer appears in list results. An owner token can revoke either token kind in the same file system; a scoped token cannot use this command.
 
+Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
+
+Revoking an owner token does not affect scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials. To revoke these scoped tokens, delete them separately.
+
 > **Note:**
 >
 > TiDB Cloud CLI (`ti`) is currently in public preview. Its features and command-line interface are subject to change without notice.
