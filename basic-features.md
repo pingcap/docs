@@ -1,7 +1,7 @@
 ---
 title: TiDB Features
 summary: Learn about the feature overview of TiDB.
-aliases: ['/tidb/v6.5/experimental-features','/tidb/stable/experimental-features']
+aliases: ['/tidb/v6.5/experimental-features']
 ---
 
 # TiDB Features
