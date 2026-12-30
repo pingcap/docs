@@ -235,13 +235,15 @@ To deploy TiCDC nodes in the new architecture using TiUP, take the following ste
         newarch: true
     ```
 
+    If any `cdc_servers` entry sets `newarch: false` under `config`, change the value to `true` or remove the `newarch` setting so the node inherits the global value.
+
 6. Run [`tiup cluster reload`](/tiup/tiup-component-cluster-reload.md) to apply the configuration and restart the TiCDC nodes:
 
     ```shell
     tiup cluster reload <cluster-name> -R cdc
     ```
 
-7. After the reload succeeds, [resume the changefeeds](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task) you paused in step 3:
+7. After the reload succeeds, [resume replication](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task) by running the following command once for each changefeed you paused in step 3:
 
     ```shell
     # The default server port of TiCDC is 8300.
