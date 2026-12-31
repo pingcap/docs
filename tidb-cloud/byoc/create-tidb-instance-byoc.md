@@ -56,8 +56,8 @@ TiDB Cloud BYOC（Bring Your Own Cloud）将控制面保留在 TiDB Cloud 中，
     | 组件 | 设置 | 说明 |
     |---|---|---|
     | TiDB | **vCPU, RAM** | 分配给每个 TiDB 节点的计算和内存资源。 |
-    | TiDB | **Min nodes** | TiDB 节点的最小数量。实例初始会预配此数量的节点。 |
-    | TiDB | **Max nodes** | 实例可扩容到的 TiDB 节点最大数量。该值必须大于或等于 **Min nodes**。 |
+    | TiDB | **Min nodes** | TiDB 节点的最小数量。创建实例时会按此数量分配节点。 |
+    | TiDB | **Max nodes** | 实例扩容时允许的最大 TiDB 节点数。该值必须大于或等于 **Min nodes**。 |
     | TiProxy | **vCPU, RAM** | 分配给每个 TiProxy 节点的计算和内存资源。 |
     | TiProxy | **Nodes** | TiProxy 节点的数量。默认值为两个节点。 |
 
@@ -65,7 +65,7 @@ TiDB Cloud BYOC（Bring Your Own Cloud）将控制面保留在 TiDB Cloud 中，
 
     初始 vCPU 需求按如下方式计算。
 
-    **初始实例 vCPU = 每个节点的 TiDB vCPU × Min nodes + 每个节点的 TiProxy vCPU × Nodes**
+    **实例初始所需的 vCPU 数 = 每个 TiDB 节点的 vCPU 数 × Min nodes + 每个 TiProxy 节点的 vCPU 数 × Nodes**
 
     仅当实例的初始 vCPU 需求在 **Pool vCPU Limit** 范围内时，才能创建该实例。
 
@@ -96,7 +96,7 @@ TiDB Cloud BYOC（Bring Your Own Cloud）将控制面保留在 TiDB Cloud 中，
 3. 在 **Summary** 中检查配置，然后点击 **Update Capacity**。
 4. 当实例返回 **Active** 状态后，在 **Capacity** 部分验证配置。
 
-增加 TiDB 节点规格或最小节点数可能需要额外的 vCPU。增加 **Max nodes** 可在工作负载需求增长时支持进一步自动扩展。
+提高 TiDB 节点规格或增加最小节点数可能需要额外的 vCPU。调高 **Max nodes** 后，实例可以在负载增加时自动添加更多 TiDB 节点。
 
 仅当修改后的 vCPU 使用量保持在 **Pool vCPU Limit** 范围内时，才能修改节点配置。
 

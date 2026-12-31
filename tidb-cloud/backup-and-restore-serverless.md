@@ -119,7 +119,7 @@ TiDB Cloud 支持对你的 TiDB Cloud Starter 或 Essential 实例进行快照�
 
 TiDB Cloud 支持将数据恢复到新的 TiDB Cloud Starter 或 Essential 实例。
 
-对于运行 TiDB 版本 `CLOUD.202603.x` 或更高版本且托管在 AWS 上的 {{{ .essential }}} 实例，您还可以将备份快照恢复到新的 {{{ .premium }}} 实例。更多信息，请参见[将不同套餐类型的备份恢复到 Premium](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)。
+如果你的 {{{ .essential }}} 实例托管在 AWS 上且运行 TiDB `CLOUD.202603.x` 或更高版本，你还可以将备份快照恢复到新的 {{{ .premium }}} 实例。更多信息，请参见[将不同套餐类型的备份恢复到 Premium](https://docs.pingcap.com/tidbcloud/backup-and-restore-premium/?plan=premium#restore-backups-from-a-different-plan-type)。
 
 ### 恢复超时
 

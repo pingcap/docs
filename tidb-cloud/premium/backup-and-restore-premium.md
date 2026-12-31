@@ -238,7 +238,7 @@ TiDB Cloud 支持将数据恢复到新实例。
     - **TiDB** — 选择每个节点的 vCPU 和 RAM，并设置 **Min nodes** 和 **Max nodes**。
     - **TiProxy** — 选择每个节点的 vCPU 和 RAM，并设置节点数。
 
-    有关这些设置的详细信息，请参见 [Create a BYOC Instance](/tidb-cloud/byoc/create-tidb-instance-byoc.md)。
+    有关这些设置的详细信息，请参见[创建 BYOC 实例](/tidb-cloud/byoc/create-tidb-instance-byoc.md)。
 
     确保资源池在其 **Pool vCPU Limit** 范围内有足够的可用 vCPU 容量用于恢复。
 
@@ -396,7 +396,7 @@ TiDB Cloud 支持将数据恢复到新实例。
     - **TiDB** — 选择每个节点的 vCPU 和 RAM，并设置 **Min nodes** 和 **Max nodes**。
     - **TiProxy** — 选择每个节点的 vCPU 和 RAM，并设置节点数。
 
-    有关这些设置的详细信息，请参见 [Create a BYOC Instance](/tidb-cloud/byoc/create-tidb-instance-byoc.md)。
+    有关这些设置的详细信息，请参见[创建 BYOC 实例](/tidb-cloud/byoc/create-tidb-instance-byoc.md)。
 
     确保资源池在其 **Pool vCPU Limit** 范围内有足够的可用 vCPU 容量用于恢复。
 

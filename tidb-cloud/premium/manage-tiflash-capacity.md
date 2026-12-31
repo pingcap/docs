@@ -7,7 +7,7 @@ summary: 了解如何在 TiDB Cloud Premium 中启用、调整和禁用 TiFlash�
 
 [TiFlash](/tiflash/tiflash-overview.md) 是一种列式存储引擎，可加速分析型查询，例如大规模聚合和连接。它使你能够在同一个 TiDB 实例上，同时运行实时分析型工作负载和事务型工作负载。
 
-在新的 TiDB Cloud Premium 实例中，TiFlash 默认处于禁用状态。你可以在创建实例时启用它，也可以在之后的任意时间启用。启用 TiFlash 后，你可以使用 SQL 语句指定将哪些表复制到 TiFlash。
+在新的 TiDB Cloud Premium 实例中，TiFlash 默认处于禁用状态。你可以在创建实例时启用它，也可以在之后的任意时间启用。启用 TiFlash 后，你可以使用 SQL 语句指定将哪些表同步到 TiFlash。
 
 如果你的工作负载主要是事务型的，可以保持 TiFlash 为禁用状态，以避免额外的计算费用。
 
@@ -53,7 +53,7 @@ TiDB Cloud Premium 支持以下 TiFlash 容量选项：
 
 1. 登录 [TiDB Cloud console](https://tidbcloud.com/)。
 
-2. 在 **My TiDB** 页面，点击目标实例名称，进入其实例的 **Overview** 页面。
+2. 在 **My TiDB** 页面，点击目标实例名称，进入该实例的 **Overview** 页面。
 
 3. 在 **Capacity** 部分，点击 **Update Capacity**。
 
@@ -65,15 +65,15 @@ TiDB Cloud Premium 支持以下 TiFlash 容量选项：
 
 > **Note:**
 >
-> 如果由于实例版本属于以下版本而无法配置 TiFlash，请联系 [TiDB Cloud 支持](/tidb-cloud/tidb-cloud-support.md) 申请升级。
+> 如果因实例版本较旧而无法配置 TiFlash，请联系 [TiDB Cloud 支持](/tidb-cloud/tidb-cloud-support.md) 申请升级。
 
 ## 创建并验证 TiFlash 副本 {#create-and-verify-tiflash-replicas}
 
-启用 TiFlash 会配置计算容量，但不会自动开始数据复制。你需要为要分析的表创建 TiFlash 副本。
+启用 TiFlash 后，系统会分配计算容量。数据同步不会自动开始。你需要为要分析的表创建 TiFlash 副本。
 
 详细说明请参见[创建 TiFlash 副本](/tiflash/create-tiflash-replicas.md)。
 
-要检查复制进度，请执行以下 SQL 语句：
+要检查同步进度，请执行以下 SQL 语句：
 
 ```sql
 SELECT TABLE_SCHEMA, TABLE_NAME, AVAILABLE, PROGRESS
@@ -81,7 +81,7 @@ FROM information_schema.tiflash_replica;
 ```
 
 - `AVAILABLE` 表示表的 TiFlash 副本是否可用。`1` 表示可用，`0` 表示不可用。
-- `PROGRESS` 表示复制进度，取值范围为 `0` 到 `1`。
+- `PROGRESS` 表示同步进度，取值范围为 `0` 到 `1`。
 
 当 TiFlash 副本可用后，你可以[从 TiFlash 读取数据](/tiflash/use-tidb-to-read-tiflash.md)。
 
@@ -144,13 +144,13 @@ FROM information_schema.tiflash_replica;
 
 TiFlash 计算容量会根据预配置容量以及配置持续时间单独计费。
 
-**TiFlash 计算费用 = Provisioned CUs × Hours provisioned × 每个 Region 的每 CU-hour 单价**
+**TiFlash 计算费用 = 已配置的 CU 数 × 该容量的持续时间（小时）× 所在云区域的 CU-hour 单价**
 
-例如，如果你配置了 4 CU 持续 10 小时，然后配置了 8 CU 持续 2 小时，则总用量为 56 CU-hours（4 × 10 + 8 × 2）。
+例如，如果你先将容量设为 4 CU 并保持 10 小时，再将容量调至 8 CU 并保持 2 小时，则总用量为 56 CU-hours（4 × 10 + 8 × 2）。
 
 - 即使没有运行分析型查询，只要已配置容量，就会持续计费。
 - 当你修改容量时，新容量会在变更生效后用于计费。
-- 移除所有 TiFlash 副本不会停止容量费用。只有在禁用 TiFlash 生效后，费用才会停止。
+- 移除所有 TiFlash 副本后，系统仍会收取容量费用。禁用 TiFlash 的操作生效后，系统才会停止收取容量费用。
 
 列式存储会单独计费。有关定价详情，请参见 [TiDB Cloud Premium Pricing Details](https://www.pingcap.com/tidb-cloud-premium-pricing-details/)。
 
@@ -164,4 +164,4 @@ TiFlash 计算容量会根据预配置容量以及配置持续时间单独计费
 
 4. 展开 **TiDB Cloud Premium** > **TiFlash**，查看 **TiFlash Capacity** 费用。
 
-你也可以使用 [Cost Explorer](/tidb-cloud/tidb-cloud-billing.md#cost-explorer)，通过按 **Cluster** 和 **Service** 进行筛选，查看特定实例的 TiFlash 费用。
+你也可以在 [Cost Explorer](/tidb-cloud/tidb-cloud-billing.md#cost-explorer) 中按 **Cluster** 和 **Service** 进行筛选，查看特定实例的 TiFlash 费用。

@@ -52,13 +52,13 @@ summary: 了解如何查看和管理 TiDB Cloud BYOC 的资源池。
 
 ### 查看资源池拓扑结构 {#view-the-resource-pool-topology}
 
-在 **Resource Pool Details** 页面中，展开 **Pool vCPU Usage** 部分中的 **View Breakdown**，查看 vCPU 如何在整个资源池中进行配置。
+在 **Resource Pool Details** 页面中，展开 **Pool vCPU Usage** 部分中的 **View Breakdown**，查看资源池中 vCPU 的分配情况。
 
 - **Instance Resources** 显示每个实例中正在运行的 TiDB 和 TiProxy 节点，包括每个节点的 vCPU 数量和节点数。
-- **Shared Infrastructure** 显示 vCPU 如何在资源池中的共享资源之间进行配置，包括 **Core Database Components**、**Worker Nodes** 和 **Management Nodes** 等类别。
-- **Other Nodes** 显示为备份恢复、变更数据捕获 (CDC) 和数据迁移等操作所使用的临时和按需节点配置的 vCPU 总数。
+- **Shared Infrastructure** 显示资源池中各类共享资源的 vCPU 分配情况，包括 **Core Database Components**、**Worker Nodes** 和 **Management Nodes** 等类别。
+- **Other Nodes** 显示为临时节点和按需节点分配的 vCPU 总数，这些节点用于备份恢复、变更数据捕获 (CDC) 和数据迁移等操作。
 
-例如，一个实例包含三个 TiDB 节点（每个 4 个 vCPU）和两个 TiProxy 节点（每个 2 个 vCPU），则会为 **Current vCPU Provision** 贡献 16 个 vCPU。
+例如，如果一个实例包含 3 个 TiDB 节点（每个节点配置 4 个 vCPU）和 2 个 TiProxy 节点（每个节点配置 2 个 vCPU），则该实例有 16 个 vCPU 计入 **Current vCPU Provision**。
 
 **Free Additional Infrastructure** 显示为可观测性节点和管理节点配置的 vCPU。**Pool vCPU Usage** 部分会在 **Additional vCPU Provision (Free)** 下单独显示这些 vCPU。PingCAP 不会对这些 vCPU 收取 BYOC 服务费。它们不计入 **Current vCPU Provision**，也不计入 **Pool vCPU Limit**。
 
