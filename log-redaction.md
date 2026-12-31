@@ -69,7 +69,7 @@ To enable log redaction in the PD side, set the value of [`security.redact-info-
 
 ## BR log redaction
 
-Starting from v8.5.9 and v9.0.0, the default value of the [BR command-line parameter](/br/use-br-command-line-tool.md#common-options) `--redact-info-log` changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
+Starting from v8.5.9, the default value of the [BR command-line parameter](/br/use-br-command-line-tool.md#common-options) `--redact-info-log` changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
 
 ## Log redaction in TiFlash side
 
