@@ -606,7 +606,7 @@ Configuration items related to performance.
 
 + Controls whether to enable the memory quota for the statistics cache. When the quota is enabled, you can adjust it using the [`tidb_stats_cache_mem_quota`](/system-variables.md#tidb_stats_cache_mem_quota-new-in-v610) system variable.
 + Default value: `true`
-+ Starting from v8.5.9, the value `false` is deprecated for this configuration item. You can still disable the memory quota by setting this configuration item to `false`, but TiDB writes a warning to the server log at startup stating that the value `false` is deprecated.
++ Starting from v8.5.9, you can still disable the memory quota by setting this configuration item to `false`, but TiDB writes a warning to the server log at startup stating that the value `false` is deprecated.
 
 ### `stats-load-concurrency` <span class="version-mark">New in v5.4.0</span>
 
