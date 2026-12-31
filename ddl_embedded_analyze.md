@@ -12,6 +12,8 @@ This document describes the `ANALYZE` feature embedded in the following two type
 
 When this feature is enabled, TiDB automatically runs an `ANALYZE` (statistics collection) operation before the new or reorganized index becomes visible to users. This prevents inaccurate optimizer estimates and potential plan changes caused by temporarily unavailable statistics after index creation or reorganization.
 
+Starting from v9.0.0, when you execute these two types of DDL statements, TiDB waits until the embedded `ANALYZE` finishes, with no time limit, and uses the value of [`tidb_distsql_scan_concurrency`](/system-variables.md#tidb_distsql_scan_concurrency) as the scan concurrency of `ANALYZE`.
+
 ## Usage scenarios
 
 In scenarios where DDL operations alternately add or modify indexes, existing stable queries might suffer from estimation bias because the new index lacks statistics, causing the optimizer to choose suboptimal plans. For more information, see [Issue #57948](https://github.com/pingcap/tidb/issues/57948).
@@ -47,7 +49,11 @@ Starting from v8.5.0, TiDB has improved heuristic comparisons between indexes an
 
 When `tidb_stats_update_during_ddl` is `ON`, executing [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) automatically runs an embedded `ANALYZE` operation after the Reorg phase finishes. This `ANALYZE` operation collects statistics for the newly created index before the index becomes visible to users, and then `ADD INDEX` proceeds with its remaining phases.
 
-Considering that `ANALYZE` can take time, TiDB sets a timeout threshold based on the execution time of the first Reorg. If `ANALYZE` times out, `ADD INDEX` stops waiting synchronously for `ANALYZE` to finish and continues the subsequent process, making the index visible earlier to users. This means the index statistics will be updated after `ANALYZE` completes asynchronously.
+Starting from v9.0.0, `ADD INDEX` waits until `ANALYZE` finishes, with no time limit. On large tables, `ADD INDEX` therefore takes longer. Even if `ANALYZE` fails, TiDB continues to execute `ADD INDEX`. In this case, the new index might still lack statistics after it becomes visible.
+
+If you successfully cancel the DDL job with [`ADMIN CANCEL DDL JOBS`](/sql-statements/sql-statement-admin-cancel-ddl.md) during this wait, TiDB stops the embedded `ANALYZE` and rolls back the whole `ADD INDEX`.
+
+As its scan concurrency, the embedded `ANALYZE` uses the [`tidb_distsql_scan_concurrency`](/system-variables.md#tidb_distsql_scan_concurrency) value that the session has when you submit the DDL statement.
 
 For example:
 
@@ -114,7 +120,8 @@ From the `ADD INDEX` example, when `tidb_stats_update_during_ddl` is `ON`, you c
 When `tidb_stats_update_during_ddl` is `ON`, executing [`MODIFY COLUMN`](/sql-statements/sql-statement-modify-column.md) or [`CHANGE COLUMN`](/sql-statements/sql-statement-change-column.md) that reorganizes an index will also run an embedded `ANALYZE` operation after the Reorg phase completes. The mechanism is the same as for `ADD INDEX`:
 
 - Start collecting statistics before the index becomes visible.
-- If `ANALYZE` times out, [`MODIFY COLUMN`](/sql-statements/sql-statement-modify-column.md) and [`CHANGE COLUMN`](/sql-statements/sql-statement-change-column.md) stops waiting synchronously for `ANALYZE` to finish and continues the subsequent process, making the index visible earlier to users. This means that the index statistics will be updated when `ANALYZE` finishes asynchronously.
+- TiDB waits until the embedded `ANALYZE` finishes, with no time limit, and then makes the reorganized index visible.
+- If `ANALYZE` fails, TiDB continues to execute the DDL statement, but the reorganized index might lack statistics.
 
 For example:
 
