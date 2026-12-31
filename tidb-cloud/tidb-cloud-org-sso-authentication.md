@@ -51,7 +51,7 @@ TiDB Cloud は、Cloud Organization SSO に次の認証方法を提供します�
 
 Cloud Organization SSO を有効にすると、最初の 4つの認証方法がデフォルトで有効になります。組織で SSO の使用を強制したい場合は、ユーザー名とパスワードによる認証方法を無効にできます。
 
-ユーザー名とパスワードによる認証を有効のままにしておく場合は、[組織レベルの MFA を強制](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization)して、カスタムログインページでのパスワードサインインに MFA を必須にすることもできます。Google、GitHub、Microsoft、OIDC、SAML によるサインインでは、TiDB Cloud から追加の MFA プロンプトは表示されません。これらの ID プロバイダ側で MFA を設定してください。
+ユーザー名とパスワードによる認証を有効のままにしておく場合は、[組織レベルの MFA を強制](/tidb-cloud/tidb-cloud-password-authentication.md#enforce-multi-factor-authentication-for-an-organization)して、カスタムログインページでのパスワードサインインに MFA を必須にすることもできます。Google、GitHub、Microsoft、OIDC、SAML によるサインインでは、TiDB Cloud から追加の MFA プロンプトは表示されません。これらの ID プロバイダー側で MFA を設定してください。
 
 有効になっているすべての認証方法はカスタムTiDB Cloudログインページに表示されるため、事前に有効または無効にする認証方法を決定する必要があります。
 
