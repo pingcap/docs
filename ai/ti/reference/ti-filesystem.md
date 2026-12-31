@@ -32,6 +32,10 @@ In command syntax, square brackets (`[]`) enclose optional items. Parentheses gr
 
 When an owner token authorizes token management, it can list tokens, create scoped tokens, and revoke either owner or scoped tokens. It can enable or disable scoped tokens only. TiDB Cloud API credentials can enable, disable, or revoke either token kind.
 
+Revoking an owner token also revokes the scoped tokens it issued, including disabled ones. Revoking any owner token in the same file system also revokes older scoped tokens with no recorded issuer.
+
+Revoking an owner token does not affect scoped tokens created in the TiDB Cloud console or with TiDB Cloud API credentials. To revoke these scoped tokens, delete them separately.
+
 ## AI provider configuration commands
 
 These commands configure optional providers for extracting content from media files and generating embeddings. Ordinary file system resource and file operations do not require AI provider configuration.

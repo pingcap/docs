@@ -9,7 +9,7 @@ This guide shows how to configure the TiDB MCP Server in the Cursor editor.
 
 For one-click installation, click the following button:
 
-<p><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=TiDB&amp;config=eyJjb21tYW5kIjoidXZ4IC0tZnJvbSBweXRpZGJbbWNwXSB0aWRiLW1jcC1zZXJ2ZXIiLCJlbnYiOnsiVElEQl9IT1NUIjoibG9jYWxob3N0IiwiVElEQl9QT1JUIjoiNDAwMCIsIlRJREJfVVNFUk5BTU0iOiJyb290IiwiVElEQl9QQVNTV09SRCI6IiIsIlRJREJfREFUQUJBU0UiOiJ0ZXN0In19"><img alt="Install TiDB MCP Server" src="https://cursor.com/deeplink/mcp-install-dark.svg"></img></a></p>
+<p><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=TiDB&amp;config=eyJjb21tYW5kIjoidXZ4IC0tZnJvbSBweXRpZGJbbWNwXT09MC4wLjE1IHRpZGItbWNwLXNlcnZlciIsImVudiI6eyJUSURCX0hPU1QiOiJsb2NhbGhvc3QiLCJUSURCX1BPUlQiOiI0MDAwIiwiVElEQl9VU0VSTkFNRSI6InJvb3QiLCJUSURCX1BBU1NXT1JEIjoiIiwiVElEQl9EQVRBQkFTRSI6InRlc3QifX0="><img alt="Install TiDB MCP Server" src="https://cursor.com/deeplink/mcp-install-dark.svg"></img></a></p>
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ If you prefer manual setup, add the following configuration to your `.cursor/mcp
 {
   "mcpServers": {
     "TiDB": {
-      "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+      "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",
