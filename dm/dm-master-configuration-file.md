@@ -97,7 +97,7 @@ This section introduces the configuration parameters of DM-master.
 
 #### `cert-allowed-cn`
 
-- Specifies the allowed Common Name (CN) list of peer certificates. When DM-master verifies a client certificate, it matches only the first CN in the list. Put the CN of the DM-master certificate itself first. For configuration examples, see [Verify component caller's identity](/dm/dm-enable-tls.md#verify-component-callers-identity).
+- Specifies the list of allowed Common Names (CNs) for peer certificates. When DM-master verifies a client certificate, it matches only the first CN in the list. Put the CN of the DM-master certificate itself first. For configuration examples, see [Verify component caller's identity](/dm/dm-enable-tls.md#verify-component-callers-identity).
 
 #### `secret-key-path`
 
