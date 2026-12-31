@@ -59,9 +59,17 @@ This section introduces how to enable encrypted data transmission between DM-mas
 
 ### Verify component caller's identity
 
-The Common Name is used for caller verification. In general, the callee needs to verify the caller's identity, in addition to verifying the key, the certificates, and the CA provided by the caller. For example, DM-worker can only be accessed by DM-master, and other visitors are blocked even though they have legitimate certificates.
+DM-master and DM-worker can act as either servers that verify client certificates or clients that verify server certificates.
 
-To verify component caller's identity, you need to mark the certificate user identity using `Common Name` (CN) when generating the certificate, and to check the caller's identity by configuring the `Common Name` list for the callee.
+To verify the identity of both communicating parties, use `Common Name` (CN) to identify each component when you generate certificates. Then, configure the `cert-allowed-cn` lists of DM-master and DM-worker to specify the CNs of the peer certificates that are allowed to communicate with them.
+
+For example, when DM-master actively connects to DM-worker, the list on DM-master should contain the CN of the DM-worker server certificate, and the list on DM-worker should contain the CN of the DM-master client certificate.
+
+When you configure `cert-allowed-cn` on DM-master, place the CN of the DM-master certificate itself first in the list. When DM-master verifies a client certificate, it matches only the first CN in the list. Therefore, when another DM-master, DM-worker, or dmctl connects to this DM-master, the client certificate it uses must have the same CN as the first CN in the list.
+
+Use the CN of the peer leaf certificate, and make sure that this CN differs from the CN of any intermediate CA or root CA in the certificate chain. Otherwise, when DM-master connects to DM-worker, both sides might accept other certificates issued by that CA because they match the CA CN.
+
+The following example assumes that the certificate CNs of DM-master, DM-worker, and dmctl are all `dm`. In this configuration, DM-worker cannot distinguish DM-master from dmctl by CN alone, so a valid dmctl client certificate can also pass the CN check on DM-worker.
 
 - DM-master
 

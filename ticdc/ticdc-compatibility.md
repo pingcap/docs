@@ -43,6 +43,10 @@ Currently, when you use TiCDC to replicate tables to a downstream TiDB cluster, 
 
 TiCDC relies on TiDB, TiKV, and PD to provide upstream change data and related interfaces. As TiDB and related components continue to evolve, these data formats and interfaces might change. For example, features such as parallel DDL and fast table creation in TiDB can change related logic and data processing workflows, and TiCDC needs corresponding adaptations. Therefore, the **TiCDC classic architecture does not guarantee official forward or backward compatibility in mixed TiDB/TiKV/PD deployments across versions**. The TiCDC new architecture provides **backward compatibility** for TiDB clusters of v7.5.0 and later.
 
+Starting from v8.5.9 and v9.0.0, both TiCDC architectures match only the CNs of client leaf certificates. If you previously relied on the CN of an intermediate CA or root CA certificate for identity verification, before upgrading, add the leaf certificate CNs of all clients that need to connect to TiCDC to the [`security.cert-allowed-cn`](/ticdc/ticdc-server-config.md#cert-allowed-cn) list. Otherwise, these clients might fail to connect to TiCDC.
+
+If you specify `--cert-allowed-cn` when starting TiCDC, this parameter overrides `security.cert-allowed-cn` in the configuration file. In this case, add the preceding client leaf certificate CNs to the list specified by this parameter.
+
 ### Upgrade recommendations for the TiCDC classic architecture
 
 Before upgrading TiCDC from the classic architecture to the new architecture, pause all changefeeds. For more information, see [TiCDC new architecture upgrade guide](/ticdc/ticdc-architecture.md#upgrade-guide).
