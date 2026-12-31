@@ -1,6 +1,7 @@
 ---
 title: Backup Storages
 summary: TiDB supports backup storage to Amazon S3, Google Cloud Storage, Azure Blob Storage, and NFS. You can specify the URI and authentication for different storage services. BR sends credentials to TiKV by default when using S3, GCS, or Azure Blob Storage. You can disable this for cloud environments. The URI format for each storage service is specified, along with authentication methods. Server-side encryption is supported for Amazon S3 and Azure Blob Storage. BR v6.3.0 also supports AWS S3 Object Lock.
+aliases: ['/tidb/stable/backup-storage-S3/', '/tidb/stable/backup-storage-azblob/', '/tidb/stable/backup-storage-gcs/', '/tidb/stable/external-storage/']
 ---
 
 # Backup Storages
