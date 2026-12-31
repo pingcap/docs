@@ -144,7 +144,9 @@ This section introduces the BR compatibility information for all [Long-Term Supp
 > **Note:**
 >
 > - Known issue: Starting from v7.2.0, some system table fields in newly created clusters are case-insensitive. However, for clusters that are **upgraded online** from versions earlier than v7.2.0 to v7.2.0 or later, the corresponding system table fields remain case-sensitive. Backup and restore operations involving system tables between these two types of clusters might fail. For more details, see [Issue #43717](https://github.com/pingcap/tidb/issues/43717).
-> - Starting from v8.5.5, BR supports checking collation compatibility when restoring system tables by using the `--sys-check-collation` parameter. During restore, BR checks whether case conflicts exist under the target cluster collation. If the data is compatible with the target collation, BR can successfully restore backups from earlier versions. Otherwise, BR reports an error and terminates the restore.
+> - Starting from v8.5.5, you can use the `--sys-check-collation` parameter to check whether privilege table data is compatible with the collation of the target cluster. Starting from v8.5.9 and v9.0.0, the default value of this parameter changes from `false` to `true`. If the relevant columns in the backed-up privilege tables use `utf8mb4_bin` and the corresponding columns in the target cluster use `utf8mb4_general_ci`, the value of this parameter determines how BR handles the difference:
+>     - `true`: BR checks for conflicts in the privilege table data under the target collation. For example, database names that differ only in letter case might be treated as identical. If there are no conflicts, BR allows you to restore the data. If BR detects a conflict, it reports an error and terminates the restore.
+>     - `false`: BR automatically treats the two collations as incompatible.
 
 The following table lists the compatibility matrix for full backups. Note that all information in the table applies to newly created clusters. For clusters upgraded from a version earlier than v7.2.0 to v7.2.0 or later, their behavior is consistent with that of backups from v7.1.0.
 

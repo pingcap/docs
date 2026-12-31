@@ -67,6 +67,10 @@ To enable log redaction in the TiKV side, set the value of [`security.redact-inf
 
 To enable log redaction in the PD side, set the value of [`security.redact-info-log`](/pd-configuration-file.md#redact-info-log-new-in-v50) to `true` or `"marker"`. This configuration value defaults to `false`, which means that log redaction is disabled.
 
+## BR log redaction
+
+Starting from v8.5.9 and v9.0.0, the default value of the [BR command-line parameter](/br/use-br-command-line-tool.md#common-options) `--redact-info-log` changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
+
 ## Log redaction in TiFlash side
 
 To enable log redaction in the TiFlash side, set both the [`security.redact_info_log`](/tiflash/tiflash-configuration.md#configure-the-tiflashtoml-file) value in tiflash-server and the [`security.redact-info-log`](/tiflash/tiflash-configuration.md#configure-the-tiflash-learnertoml-file) value in tiflash-learner to `true` or `"marker"`. Both configuration values default to `false`, which means that log redaction is disabled.
