@@ -127,7 +127,7 @@ export TI_REGION_CODE="<filesystem-region-code>"
 ti fs list-files --path /workspace
 ```
 
-`--allow` 的值使用 `<path>:<comma-separated-operations>` 格式。支持的操作包括 `read`、`list`、`search`、`write` 和 `delete`；其中 `search` 需要 `read`。在此示例中，该 Token 允许对 `/workspace` 下执行 `read`、`list` 和 `write` 操作。
+`--allow` 的值使用 `<path>:<comma-separated-operations>` 格式。支持的操作包括 `read`、`list`、`search`、`write` 和 `delete`；其中 `search` 需要 `read`。在此示例中，该 Token 允许在 `/workspace` 下执行 `read`、`list` 和 `write` 操作。每个范围受限 Token 最多可包含 100 个不同的路径前缀，每个前缀都需要用一个单独的 `--allow` 选项指定。即使为同一个前缀指定多个操作（例如 `--allow /workspace:read,list,write`），也只算作一个条目。Token 的有效期最长为 7 天。
 
 要使用此 Token 挂载该目录，请指定 `--remote-path /workspace`。限制为 `/workspace` 的 Token 不能挂载文件系统根目录 `/`。
 
@@ -182,6 +182,14 @@ ti fs list-file-system-tokens \
 
 要轮转 Token，请使用 CLI，因为 TiDB Cloud 控制台不提供 `refresh-file-system-token` 操作。要回收 Token，可以使用 CLI 或控制台。
 
+> **Warning:**
+>
+> 回收所有者 Token 时，系统也会回收它签发的所有范围受限 Token，包括已禁用的范围受限 Token。回收同一文件系统中的任意所有者 Token 时，系统还会回收较早签发且未记录签发者的范围受限 Token。
+>
+> 回收所有者 Token 不会影响在 TiDB Cloud 控制台中创建的范围受限 Token，或使用 TiDB Cloud API 凭证创建的范围受限 Token。要回收这些范围受限 Token，请分别删除它们。
+>
+> 为了保留访问权限，请先[生成新的所有者 Token](#generate-an-owner-token)，再用它签发新的范围受限 Token 以替换旧 Token。在回收旧所有者 Token 之前，请先将应用切换到新 Token，并确认应用能正常访问文件系统。对于受影响的挂载点，请先停止所有写入程序、关闭文件并卸载文件系统，确认卸载成功后再使用新 Token 重新挂载。
+
 <SimpleTab groupId="console-cli">
 
 <div label="Console" value="console">
@@ -200,6 +208,8 @@ ti fs list-file-system-tokens \
 
 当你刷新本地存储的 Token 时，CLI 会自动更新本地凭证。当你刷新通过 `--fs-token` 或 `TI_FS_TOKEN` 提供的 Token 时，CLI 会在命令输出中返回新的 Token，而不会将其存储到本地。
 
+刷新后，Token ID 和权限保持不变。默认情况下，旧 Token 值会立即失效，没有宽限期。你可以在范围受限 Token 的有效期内刷新它，每次刷新后的有效期最长为 7 天。
+
 > **Note:**
 >
 > 如果刷新请求超时，服务可能已经轮转了 Token，但没有将新值返回给你。不要使用旧 Token 重试。请使用 TiDB Cloud API 凭证生成新的所有者 Token。
@@ -216,7 +226,7 @@ ti fs delete-file-system-token \
 
 如果被删除的 Token 与本地存储的 Token 匹配，CLI 会自动移除本地凭证。Token 变更可能需要一些时间才能传播到授权缓存中。
 
-禁用或回收所有者 Token 不会自动回收基于它生成的范围受限 Token。必要时，请单独检查并回收这些范围受限 Token。
+回收范围受限 Token 仅影响该 Token 本身。
 
 </div>
 

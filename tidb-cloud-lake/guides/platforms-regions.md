@@ -14,6 +14,7 @@ summary: 了解 TiDB Cloud Lake 支持的云平台和 Region。
 | AWS            | US East (N. Virginia)    | us-east-1      |
 | AWS            | Asia Pacific (Singapore) | ap-southeast-1 |
 | AWS            | Asia Pacific (Mumbai)    | ap-south-1     |
+| AWS            | Europe (Frankfurt)       | eu-central-1   |
 | Alibaba Cloud  | Japan (Tokyo)            | ap-northeast-1 |
 | Alibaba Cloud  | Singapore                | ap-southeast-1 |
 
