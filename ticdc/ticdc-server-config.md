@@ -21,7 +21,7 @@ The following are descriptions of options available in a `cdc server` command:
 - `log-level`: The log level when the TiCDC process is running. The default value is `"info"`.
 - `ca`: Specifies the path of the CA certificate file in PEM format for TLS connection (optional).
 - `cert`: Specifies the path of the certificate file in PEM format for TLS connection (optional).
-- `cert-allowed-cn`: Specifies the path of the common name in PEM format for TLS connection (optional).
+- `cert-allowed-cn`: Specifies the allowed Common Names (CNs) of client certificates, separated by commas. This parameter is optional, and you can find the matching rules in [`security.cert-allowed-cn`](#cert-allowed-cn).
 - `key`: Specifies the path of the private key file in PEM format for TLS connection (optional).
 - `tz`: Time zone used by the TiCDC service. TiCDC uses this time zone when it internally converts time data types such as `TIMESTAMP` or when it replicates data to the downstream. The default is the local time zone in which the process runs. Note that the `time-zone` parameter in `sink-uri` only takes effect for `mysql` and `tidb` sinks, and is used to set the time zone of the downstream connection session. If both the `tz` parameter and the `time-zone` parameter are specified, ensure that both parameters use the same time zone, because TiCDC processes internally use the time zone specified by `tz`, while MySQL and TiDB sinks use the time zone specified by `time-zone` when executing downstream operations.
 - `cluster-id`: (optional) The ID of the TiCDC cluster. The default value is `default`. `cluster-id` is the unique identifier of a TiCDC cluster. TiCDC nodes with the same `cluster-id` belong to the same cluster. The length of a `cluster-id` is 128 characters at most. `cluster-id` must follow the pattern of `^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$` and cannot be one of the following: `owner`, `capture`, `task`, `changefeed`, `job`, and `meta`.
@@ -90,6 +90,12 @@ The following describes the configuration file specified by the `config` option 
 
 - Example: `""`
 
+#### `cert-allowed-cn`
+
+- Specifies the list of allowed Common Names (CNs) for client certificates.
+- When TLS is enabled and this list is non-empty, TiCDC requires clients to provide certificates and verifies their identities even if `mtls` is set to `false`.
+- Starting from v8.5.9, TiCDC matches only the CNs of client leaf certificates and no longer matches the CNs of intermediate CA or root CA certificates. If you previously relied on a CA certificate CN for identity verification, make sure this list includes the leaf certificate CNs of all required clients before you upgrade.
+
 #### `mtls`
 
 - Controls whether to enable the TLS client authentication.
@@ -110,7 +116,9 @@ The following describes the configuration file specified by the `config` option 
 #### `redact-info-log` <span class="version-mark">New in v8.5.6</span>
 
 - Controls log redaction. This parameter is supported only in the [TiCDC new architecture](/ticdc/ticdc-architecture.md).
-- Default value: `false`, which disables log redaction
+- Default value: `true`. Before v8.5.9, the default value is `false`.
+- If this parameter is omitted, log redaction is enabled, including after an upgrade. To keep logs unredacted, set this parameter to `false`.
+- This configuration item cannot be changed online. Restart TiCDC after changing it.
 - Set the value to `true` to replace sensitive values in logs with `?`, or set it to `"marker"` to enclose sensitive values in `‹` and `›` while preserving their original values.
 
 ### `capture-session-ttl`
