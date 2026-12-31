@@ -21,6 +21,10 @@ For both of the preceding methods, TiDB Cloud provides the following options for
 - Cluster: connect your TiDB Cloud cluster to your Vercel project with direct connections or [serverless driver](/develop/serverless-driver.md).
 - [Data App](/tidb-cloud/data-service-manage-data-app.md): access data of your TiDB Cloud cluster through a collection of HTTP endpoints.
 
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. Data Service will be discontinued on March 31, 2027. For more information, see [Data Service Overview](/tidb-cloud/data-service-overview.md).
+
 ## Prerequisites
 
 Before connection, make sure the following prerequisites are met.
@@ -56,7 +60,11 @@ One TiDB Cloud cluster can connect to multiple Vercel projects.
 
 ### A Data App and endpoints
 
-If you want to connect to your TiDB Cloud cluster via a [Data App](/tidb-cloud/data-service-manage-data-app.md), you are expected to have the target Data App and endpoints in TiDB Cloud in advance. If you do not have any, refer to the following to create one:
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. If you already have a Data App and endpoints, skip the creation steps below.
+
+If you want to connect to your TiDB Cloud cluster via a [Data App](/tidb-cloud/data-service-manage-data-app.md), you are expected to have the target Data App and endpoints in TiDB Cloud in advance. The original setup steps are included here for reference only:
 
 1. In the [TiDB Cloud console](https://tidbcloud.com), go to the [**Data Service**](https://tidbcloud.com/project/data-service) page of your project.
 2. [Create a Data App](/tidb-cloud/data-service-manage-data-app.md#create-a-data-app) for your project.
@@ -244,6 +252,10 @@ You can get the information of `<User>`, `<Password>`, `<Endpoint>`, `<Port>`, a
 
 </div>
 <div label="Data App">
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. If you already have a Data App and endpoints, skip step 1.
 
 1. Follow the steps in [Manage a Data APP](/tidb-cloud/data-service-manage-data-app.md) and [Manage an Endpoint](/tidb-cloud/data-service-manage-endpoint.md) to create a Data App and its endpoints if you have not done that.
 

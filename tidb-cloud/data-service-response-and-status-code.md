@@ -5,6 +5,15 @@ summary: This document describes the response and HTTP status codes of Data Serv
 
 # Response and HTTP Status Codes of Data Service
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 When you call an API endpoint defined in [Data Service](/tidb-cloud/data-service-overview.md), Data Service returns an HTTP response. Understanding the structure of this response and the meaning of status codes is essential for interpreting data returned by a Data Service endpoint.
 
 This document describes the response and status codes of Data Service in TiDB Cloud.

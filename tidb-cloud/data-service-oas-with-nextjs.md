@@ -5,6 +5,15 @@ summary: Learn how to use the OpenAPI Specification of a Data App to generate cl
 
 # Use the OpenAPI Specification of a Data App with Next.js
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 This document introduces how to use the OpenAPI Specification of a [Data App](/tidb-cloud/tidb-cloud-glossary.md#data-app) to generate client code and develop a Next.js application.
 
 ## Before you begin
@@ -44,6 +53,10 @@ VALUES ('tidb', 'https://github.com/pingcap/tidb'),
 ```
 
 ## Step 2. Create a Data App
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. Use an existing Data App for the API key and endpoint in this example.
 
 After the data is inserted, navigate to the [**Data Service**](https://tidbcloud.com/project/data-service) page in the [TiDB Cloud console](https://tidbcloud.com). Create a Data App that links to your {{{ .starter }}} instance or {{{ .dedicated }}} cluster, create an API key for the Data App, and then create a `GET /repositories` endpoint in the Data App. The corresponding SQL statement for this endpoint is as follows, which fetches all rows from the `test.repository` table:
 

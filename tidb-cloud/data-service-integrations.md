@@ -5,6 +5,15 @@ summary: Learn how to integrate a TiDB Cloud Data App with third-party tools, su
 
 # Integrate a Data App with Third-Party Tools
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 Integrating third-party tools with your Data App enhances your applications with advanced natural language processing and artificial intelligence (AI) capabilities provided by third-party tools. This integration enables your applications to perform more complex tasks and deliver intelligent solutions.
 
 This document describes how to integrate a Data App with third-party tools, such as GPTs and Dify, in the TiDB Cloud console.

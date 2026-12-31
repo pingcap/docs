@@ -5,11 +5,24 @@ summary: Learn how to create, view, modify, and delete a Data App in the TiDB Cl
 
 # Manage a Data App
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 A Data App in Data Service (PREVIEW) is a collection of endpoints that you can use to access data for a specific application. You can configure authorization settings using API keys to restrict access to endpoints in a Data App.
 
 This document describes how to manage your Data Apps in the TiDB Cloud console. On the [**Data Service**](https://tidbcloud.com/project/data-service) page, you can manage all Data Apps, endpoints, and API keys.
 
 ## Create a Data App
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. The following steps are provided for reference only.
 
 To create a Data App for your project, perform the following steps:
 

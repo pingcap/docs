@@ -24,6 +24,10 @@ After your {{{ .starter }}} or {{{ .essential }}} instance is created on TiDB Cl
 
   TiDB Cloud provides a Data Service feature that enables you to connect to your {{{ .starter }}} instance hosted on AWS via an HTTPS request using a custom API endpoint. Unlike direct connections, Data Service accesses your {{{ .starter }}} or Essential instance data via a RESTful API rather than raw SQL.
 
+  > **Note:**
+  >
+  > Starting from January 5, 2027, creating new Data Apps is no longer supported. Data Service will be discontinued on March 31, 2027.
+
 - [Serverless Driver (PREVIEW)](/develop/serverless-driver.md)
 
   TiDB Cloud provides a serverless driver for JavaScript, which allows you to connect to your {{{ .starter }}} or {{{ .essential }}} instance in edge environments with the same experience as direct connections.

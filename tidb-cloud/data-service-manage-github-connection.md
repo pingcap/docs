@@ -5,6 +5,15 @@ summary: Learn how to deploy your Data App automatically with GitHub.
 
 # Deploy Data App Automatically with GitHub
 
+> **Note:**
+>
+> TiDB Cloud is retiring Data Service in two stages:
+>
+> - **January 5, 2027:** Creating new Data Apps is no longer supported. Existing Data Apps remain available during the transition period.
+> - **March 31, 2027:** Data Service will be discontinued. All existing Data Apps and their associated API endpoints will no longer be accessible.
+>
+> To avoid service interruptions, migrate your workloads before March 31, 2027.
+
 TiDB Cloud provides a Configuration as Code (CaC) approach to represent your entire Data App configurations as code using the JSON syntax.
 
 By connecting your Data App to GitHub, TiDB Cloud can use the CaC approach and push your Data App configurations as [configuration files](/tidb-cloud/data-service-app-config-files.md) to your preferred GitHub repository and branch.
@@ -113,6 +122,10 @@ After [modifying your Data App endpoints](/tidb-cloud/data-service-manage-endpoi
 If the deployment is successful, the changes made in the TiDB Cloud console will be pushed to GitHub automatically.
 
 ## Import configurations of an existing Data App
+
+> **Note:**
+>
+> Starting from January 5, 2027, creating new Data Apps is no longer supported. The following steps for importing configurations into a new Data App are provided for reference only.
 
 To import configurations of an existing Data App to a new Data App, take the following steps:
 
