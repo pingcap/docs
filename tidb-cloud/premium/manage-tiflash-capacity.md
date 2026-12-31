@@ -1,25 +1,25 @@
 ---
-title: TiDB Cloud Premium で TiFlash Capacity を管理する
-summary: TiDB Cloud Premium で TiFlash を有効化、リサイズ、無効化する方法と、TiFlash capacity の課金方法について説明します。
+title: TiDB Cloud Premium で TiFlash の容量を管理する
+summary: TiDB Cloud Premium で TiFlash を有効化・無効化する方法、容量を変更する方法、および容量に応じた課金の仕組みについて説明します。
 ---
 
-# TiDB Cloud Premium で TiFlash Capacity を管理する
+# TiDB Cloud Premium で TiFlash の容量を管理する
 
-[TiFlash](/tiflash/tiflash-overview.md) は、大規模な集計や結合などの分析クエリを高速化するカラム指向ストレージエンジンです。これにより、同じ TiDB インスタンス上で、リアルタイム分析ワークロードをトランザクション ワークロードと並行して実行できます。
+[TiFlash](/tiflash/tiflash-overview.md) は、大規模な集計や結合などの分析クエリを高速化するカラム指向ストレージエンジンです。これにより、同じ TiDB インスタンス上で、リアルタイム分析ワークロードをトランザクションワークロードと並行して実行できます。
 
 新しい TiDB Cloud Premium インスタンスでは、TiFlash はデフォルトで無効になっています。インスタンス作成時、または作成後の任意のタイミングで有効化できます。TiFlash を有効化した後は、SQL ステートメントを使用して、どのテーブルを TiFlash にレプリケートするかを指定できます。
 
-ワークロードが主にトランザクション中心である場合は、追加のコンピュート料金を避けるために TiFlash を無効のままにしておくことができます。
+トランザクション処理がワークロードの中心である場合は、追加のコンピュート料金を避けるために TiFlash を無効のままにしておくことができます。
 
-## capacity を選択する {#choose-a-capacity}
+## 容量を選択する {#choose-a-capacity}
 
-TiFlash のコンピュート capacity は Capacity Unit（CU）で測定されます。1 CU は 1 vCPU に相当します。
+TiFlash のコンピューティング容量は Capacity Unit（CU）で表します。1 CU は 1 vCPU に相当します。
 
-TiDB Cloud Premium は、次の TiFlash capacity オプションをサポートしています。
+TiDB Cloud Premium で設定できる TiFlash の容量は次のとおりです。
 
-| プロビジョニング済み capacity | コンピュート capacity |
+| 設定する容量 | コンピューティング容量 |
 |---|---|
-| 4 CU (default) | 4 vCPUs |
+| 4 CU（デフォルト） | 4 vCPUs |
 | 8 CU | 8 vCPUs |
 | 16 CU | 16 vCPUs |
 | 32 CU | 32 vCPUs |
@@ -27,17 +27,17 @@ TiDB Cloud Premium は、次の TiFlash capacity オプションをサポート�
 | 64 CU | 64 vCPUs |
 | 96 CU | 96 vCPUs |
 
-分析ワークロードの要件に応じて、TiFlash capacity を増減できます。プロビジョニング済みの TiFlash capacity は、クエリ需要に応じて自動的にはスケールしません。
+分析ワークロードの要件に応じて、TiFlash の容量を増減できます。設定した TiFlash の容量は、クエリの負荷に応じて自動的に増減することはありません。
 
-料金の詳細については、[Billing](#billing) を参照してください。
+料金の詳細については、[課金](#billing) を参照してください。
 
 ## TiFlash を有効化する {#enable-tiflash}
 
-TiDB Cloud Premium インスタンスの作成時、または既存インスタンスの capacity を更新することで、TiFlash を有効化できます。
+TiDB Cloud Premium インスタンスの作成時、または既存インスタンスの容量を変更する際に、TiFlash を有効化できます。
 
 ### インスタンス作成時 {#when-you-create-an-instance}
 
-1. [Create a TiDB Cloud Premium Instance](/tidb-cloud/premium/create-tidb-instance-premium.md) の手順に従います。
+1. [TiDB Cloud Premium インスタンスを作成する](/tidb-cloud/premium/create-tidb-instance-premium.md) の手順に従います。
 
 2. **Capacity** セクションで、**TiFlash (Columnar) Storage** をオンにします。
 
@@ -47,11 +47,11 @@ TiDB Cloud Premium インスタンスの作成時、または既存インスタ�
 
 > **Note:**
 >
-> **Summary** セクションに表示される見積もりコストには、TiFlash のプロビジョニング済み capacity の料金は含まれていません。これらの料金は、選択した capacity と、その capacity がプロビジョニングされている期間に基づいて別途請求されます。
+> **Summary** セクションに表示される見積もりコストには、TiFlash に割り当てた容量の料金は含まれません。この料金は、選択した容量とその容量が割り当てられている時間に基づいて別途請求されます。
 
 ### 既存インスタンスの場合 {#for-an-existing-instance}
 
-1. [TiDB Cloud console](https://tidbcloud.com/) にログインします。
+1. [TiDB Cloud コンソール](https://tidbcloud.com/) にログインします。
 
 2. **My TiDB** ページで対象インスタンスの名前をクリックし、その **Overview** ページに移動します。
 
@@ -65,11 +65,11 @@ TiDB Cloud Premium インスタンスの作成時、または既存インスタ�
 
 > **Note:**
 >
-> 以前のバージョンが原因でインスタンスの TiFlash 設定を利用できない場合は、[TiDB Cloudサポート](/tidb-cloud/tidb-cloud-support.md) に連絡してアップグレードを依頼してください。
+> インスタンスのバージョンが古いために TiFlash を設定できない場合は、[TiDB Cloudサポート](/tidb-cloud/tidb-cloud-support.md) に連絡してアップグレードを依頼してください。
 
 ## TiFlash レプリカを作成して確認する {#create-and-verify-tiflash-replicas}
 
-TiFlash を有効化すると、コンピュート capacity がプロビジョニングされます。データレプリケーションは自動的には開始されません。分析したいテーブルに対して TiFlash レプリカを作成する必要があります。
+TiFlash を有効化すると、コンピューティング容量が割り当てられます。データレプリケーションは自動的には開始されません。分析したいテーブルに対して TiFlash レプリカを作成する必要があります。
 
 詳細な手順については、[TiFlashレプリカを作成する](/tiflash/create-tiflash-replicas.md) を参照してください。
 
@@ -85,9 +85,9 @@ FROM information_schema.tiflash_replica;
 
 TiFlash レプリカが利用可能になったら、[TiFlash からデータを読み取る](/tiflash/use-tidb-to-read-tiflash.md) ことができます。
 
-## TiFlash capacity を変更する {#change-tiflash-capacity}
+## TiFlash の容量を変更する {#change-tiflash-capacity}
 
-分析ワークロードの変化に応じて、プロビジョニング済みの TiFlash capacity を調整できます。
+分析ワークロードの変化に応じて、TiFlash に割り当てた容量を調整できます。
 
 1. **My TiDB** ページで、対象インスタンスの名前をクリックします。
 
@@ -101,7 +101,7 @@ TiFlash レプリカが利用可能になったら、[TiFlash からデータを
 
 ## TiFlash を無効化する {#disable-tiflash}
 
-TiFlash が不要になった場合は、TiFlash を無効化して、TiFlash のプロビジョニング済み capacity に対する課金を停止できます。
+TiFlash が不要になった場合は、TiFlash を無効化して、割り当てた容量に対する課金を停止できます。
 
 TiFlash を無効化する前に、インスタンスからすべての TiFlash レプリカを削除する必要があります。
 
@@ -134,29 +134,29 @@ TiFlash を無効化する前に、インスタンスからすべての TiFlash 
 
 スナップショットを新しい TiDB Cloud Premium インスタンスに復元する場合、ソースインスタンスで TiFlash が有効になっていても、新しいインスタンスでは TiFlash はデフォルトで無効です。
 
-復元プロセス中に、TiFlash を有効化し、プロビジョニング済み capacity を個別に選択できます。
+復元時には、ソースインスタンスの設定に関係なく、TiFlash を有効化して割り当てる容量を選択できます。
 
-詳細については、[Back Up and Restore TiDB Cloud Premium Data](/tidb-cloud/premium/backup-and-restore-premium.md) を参照してください。
+詳細については、[TiDB Cloud Premium のデータをバックアップおよび復元する](/tidb-cloud/premium/backup-and-restore-premium.md) を参照してください。
 
-## Billing {#billing}
+## 課金 {#billing}
 
-### TiFlash capacity の料金 {#tiflash-capacity-charges}
+### TiFlash の容量に対する料金 {#tiflash-capacity-charges}
 
-TiFlash のコンピュート capacity は、プロビジョニング済み capacity と、その capacity がプロビジョニングされている期間に基づいて個別に課金されます。
+TiFlash のコンピュート料金は、割り当てた容量とその容量を確保していた時間に基づいて別途請求されます。
 
-**TiFlash compute charge = Provisioned CUs × Hours provisioned × Regional price per CU-hour**
+**TiFlash のコンピュート料金 = 割り当てた CU 数 × 容量を確保していた時間（h） × 対象リージョンの 1 CU-hour あたりの単価**
 
 たとえば、4 CU を 10 時間、その後 8 CU を 2 時間プロビジョニングした場合、合計使用量は 56 CU-hours（4 × 10 + 8 × 2）です。
 
-- 分析クエリが実行されていない場合でも、capacity がプロビジョニングされている間は課金が継続されます。
-- capacity を変更すると、変更が有効になった時点から新しい capacity が課金に適用されます。
-- すべての TiFlash レプリカを削除しても、capacity の課金は停止しません。TiFlash の無効化が有効になった時点で課金が停止します。
+- 分析クエリが実行されていない場合でも、容量が割り当てられている間は課金が継続されます。
+- 容量を変更すると、変更が反映された時点から新しい容量に基づいて課金されます。
+- すべての TiFlash レプリカを削除しても、容量に対する課金は継続されます。課金は、TiFlash の無効化が反映された時点で停止します。
 
 カラム指向ストレージは別途課金されます。料金の詳細については、[TiDB Cloud Premium Pricing Details](https://www.pingcap.com/tidb-cloud-premium-pricing-details/) を参照してください。
 
 ### TiFlash の料金を確認する {#view-tiflash-charges}
 
-1. [TiDB Cloud console](https://tidbcloud.com) で、左上隅のコンボボックスを使用して対象の組織に切り替えます。
+1. [TiDB Cloud コンソール](https://tidbcloud.com) で、左上隅のコンボボックスを使用して対象の組織に切り替えます。
 
 2. 左側のナビゲーションペインで **Billing** をクリックします。**Billing** ページでは、デフォルトで **Bills** タブが表示されます。
 

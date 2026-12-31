@@ -235,7 +235,7 @@ TiUPを使用して新しいアーキテクチャにTiCDCノードをデプロ�
         newarch: true
     ```
 
-    `cdc_servers` 内のいずれかのノードで `config` の下に `newarch` が `false` に設定されている場合は、それを `true` に設定するか、そのノードの `newarch` 設定を削除してグローバル設定を継承するようにします。
+    `cdc_servers` 内のいずれかのノードの `config` で `newarch` が `false` に設定されている場合は、それを `true` に設定するか、そのノードの `newarch` 設定を削除してグローバル設定を継承するようにします。
 
 6. [`tiup cluster reload`](/tiup/tiup-component-cluster-reload.md) を実行して設定を適用し、TiCDC ノードを再起動します。
 
@@ -243,7 +243,7 @@ TiUPを使用して新しいアーキテクチャにTiCDCノードをデプロ�
     tiup cluster reload <cluster-name> -R cdc
     ```
 
-7. ロードが成功したら、手順 3 で一時停止した各 changefeed に対して次のコマンドを 1 回ずつ実行し、[レプリケーションを再開](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task)します。
+7. 設定の再読み込みに成功したら、手順 3 で一時停止したチェンジフィードごとに次のコマンドを 1 回ずつ実行し、[レプリケーションを再開](/ticdc/ticdc-manage-changefeed.md#resume-a-replication-task)します。
 
     ```shell
     # The default server port of TiCDC is 8300.

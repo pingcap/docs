@@ -58,7 +58,7 @@ summary: TiDB Cloud BYOC のリソースプールを表示および管理する�
 - **Shared Infrastructure** には、プール内の共有リソース全体で vCPU がどのようにプロビジョニングされているかが表示され、**Core Database Components**、**Worker Nodes**、**Management Nodes** などのカテゴリが含まれます。
 - **Other Nodes** には、バックアップのリストア、change data capture (CDC)、データ移行などの操作に使用される一時ノードおよびオンデマンドノード向けにプロビジョニングされた vCPU の合計が表示されます。
 
-たとえば、各 4 vCPU の TiDB ノードが 3 つ、各 2 vCPU の TiProxy ノードが 2 つあるインスタンスは、**Current vCPU Provision** に 16 vCPU を加算します。
+たとえば、4 vCPU の TiDB ノード 3 台と 2 vCPU の TiProxy ノード 2 台で構成されるインスタンスの場合、**Current vCPU Provision** に 16 vCPU が加算されます。
 
 **Free Additional Infrastructure** には、可観測性ノードと管理ノード向けにプロビジョニングされた vCPU が表示されます。**Pool vCPU Usage** セクションでは、これらの vCPU は **Additional vCPU Provision (Free)** の下に分けて表示されます。PingCAP はこれらの vCPU に対して BYOC サービス料金を請求しません。これらは **Current vCPU Provision** から除外され、**Pool vCPU Limit** にもカウントされません。
 

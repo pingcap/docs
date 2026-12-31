@@ -240,7 +240,7 @@ TiDB Cloudは、新しいインスタンスへのデータ復元をサポート�
 
     これらの設定の詳細については、[BYOC インスタンスを作成する](/tidb-cloud/byoc/create-tidb-instance-byoc.md)を参照してください。
 
-    リソースプールの **Pool vCPU Limit** 内で、復元に十分な利用可能 vCPU キャパシティがあることを確認してください。
+    リソースプールの **Pool vCPU Limit** を超えずに、復元に必要な数の vCPU を確保できることを確認してください。
 
     </CustomContent>
 
@@ -398,7 +398,7 @@ TiDB Cloudは、新しいインスタンスへのデータ復元をサポート�
 
     これらの設定の詳細については、[BYOC インスタンスを作成する](/tidb-cloud/byoc/create-tidb-instance-byoc.md)を参照してください。
 
-    リソースプールの **Pool vCPU Limit** 内で、復元に十分な利用可能 vCPU キャパシティがあることを確認してください。
+    リソースプールの **Pool vCPU Limit** を超えずに、復元に必要な数の vCPU を確保できることを確認してください。
 
     </CustomContent>
 

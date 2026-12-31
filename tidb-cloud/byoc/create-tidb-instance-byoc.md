@@ -49,7 +49,7 @@ BYOC 環境の準備ができていない場合、**Create Resource** ページ�
 
     選択したクラウドプロバイダーとリージョンに一致し、**Active** ステータスのリソースプールのみが表示されます。適切なリソースプールがなく、`Organization Owner` である場合は、**Create Resource Pool** をクリックして作成します。リソースプールがアクティブになると、新しいインスタンス用に自動的に選択されます。
 
-    インスタンスに十分な使用可能 vCPU キャパシティがリソースプールにあることを確認してください。
+    リソースプールにインスタンスの作成に必要な数の空き vCPU があることを確認してください。
 
 7. **Nodes Configuration** エリアで、TiDB ノードと TiProxy ノードを設定します。
 
@@ -61,11 +61,11 @@ BYOC 環境の準備ができていない場合、**Create Resource** ページ�
     | TiProxy | **vCPU, RAM** | 各 TiProxy ノードに割り当てられるコンピュートリソースとメモリリソース。 |
     | TiProxy | **Nodes** | TiProxy ノードの数。デフォルトは 2 ノードです。 |
 
-    TiDB は、**Pool vCPU Limit** に従って、ワークロードの需要に基づき、設定された最小値と最大値の範囲内でノード数を自動的に調整します。TiDB ノードサイズは手動で変更できます。TiProxy は固定ノード数を使用し、手動で更新できます。
+    TiDB は **Pool vCPU Limit** を超えないように、設定された最小ノード数と最大ノード数の範囲内で、負荷に応じてノード数を自動的に調整します。TiDB ノードのサイズは手動で変更できます。TiProxy のノード数は固定ですが、手動で変更できます。
 
     初期 vCPU 要件は次のように計算されます。
 
-    **初期インスタンス vCPU 数 = TiDB のノードあたり vCPU 数 × Min nodes + TiProxy のノードあたり vCPU 数 × Nodes**
+    **インスタンスの作成時に必要な vCPU 数 = TiDB ノード 1 台あたりの vCPU 数 × Min nodes + TiProxy ノード 1 台あたりの vCPU 数 × Nodes**
 
     初期 vCPU 要件が **Pool vCPU Limit** 内に収まる場合にのみ、インスタンスを作成できます。
 
@@ -75,7 +75,7 @@ BYOC 環境の準備ができていない場合、**Create Resource** ページ�
 
     インスタンスの作成プロセスが開始されます。プロビジョニング時間は、選択したリージョン、キャパシティ、およびクラウドプロバイダーによって異なる場合があります。
 
-## ノード設定をビューする {#view-the-node-configuration}
+## ノード設定を確認する {#view-the-node-configuration}
 
 1. [TiDB Cloud コンソール](https://tidbcloud.com/) で **My TiDB** に移動し、BYOC インスタンスの名前をクリックします。
 2. **Overview** ページで、**Capacity** セクションを確認します。
