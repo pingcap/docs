@@ -94,7 +94,7 @@ The following describes the configuration file specified by the `config` option 
 
 - Specifies the list of allowed Common Names (CNs) for client certificates.
 - When TLS is enabled and this list is non-empty, TiCDC requires clients to provide certificates and verifies their identities even if `mtls` is set to `false`.
-- Starting from v8.5.9 and v9.0.0, TiCDC matches only the CNs of client leaf certificates and no longer matches the CNs of intermediate CA or root CA certificates. If you previously relied on a CA certificate CN for identity verification, make sure this list includes the leaf certificate CNs of all required clients before you upgrade.
+- Starting from v8.5.9, TiCDC matches only the CNs of client leaf certificates and no longer matches the CNs of intermediate CA or root CA certificates. If you previously relied on a CA certificate CN for identity verification, make sure this list includes the leaf certificate CNs of all required clients before you upgrade.
 
 #### `mtls`
 
