@@ -64,7 +64,7 @@ Cursor を TiDB の MCP クライアントとして構成するには、次の�
     {
       "mcpServers": {
         "TiDB": {
-          "command": "uvx --from pytidb[mcp] tidb-mcp-server",
+          "command": "uvx --from pytidb[mcp]==0.0.15 tidb-mcp-server",
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -90,7 +90,7 @@ Claude Code を TiDB の MCP クライアントとして構成するには、次
       --env TIDB_USERNAME='<YOUR_TIDB_USERNAME>' \
       --env TIDB_PASSWORD='<YOUR_TIDB_PASSWORD>' \
       --env TIDB_DATABASE='<YOUR_TIDB_DATABASE>' \
-      -- uvx --from 'pytidb[mcp]' 'tidb-mcp-server'
+      -- uvx --from 'pytidb[mcp]==0.0.15' 'tidb-mcp-server'
     ```
 
 - **方法2** ：プロジェクトレベル`.mcp.json`ファイルに以下の設定を追加します。詳細については、 [Claude Codeのドキュメント](https://code.claude.com/docs/en/mcp#project-scope)を参照してください。
@@ -101,7 +101,7 @@ Claude Code を TiDB の MCP クライアントとして構成するには、次
         "TiDB": {
           "type": "stdio",
           "command": "uvx",
-          "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+          "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -123,11 +123,11 @@ VS Code を TiDB の MCP クライアントとして構成するには、次の�
 
     ```json
     {
-      "mcpServers": {
+      "servers": {
         "TiDB": {
           "type": "stdio",
           "command": "uvx",
-          "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+          "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
           "env": {
             "TIDB_HOST": "<YOUR_TIDB_HOST>",
             "TIDB_PORT": "<YOUR_TIDB_PORT>",
@@ -149,7 +149,7 @@ TiDB MCPプラグインをWindsurfに追加するには、 `mcp_config.json`フ�
   "mcpServers": {
     "TiDB": {
       "command": "uvx",
-      "args": ["--from", "pytidb[mcp]", "tidb-mcp-server"],
+      "args": ["--from", "pytidb[mcp]==0.0.15", "tidb-mcp-server"],
       "env": {
         "TIDB_HOST": "<YOUR_TIDB_HOST>",
         "TIDB_PORT": "<YOUR_TIDB_PORT>",

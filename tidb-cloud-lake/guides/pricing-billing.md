@@ -45,6 +45,7 @@ Warehouse のサイズとは、同時に処理できるクエリの最大数を�
 | AWS            | Asia Pacific (Tokyo)     | ap-northeast-1 | $0.025                  |
 | AWS            | Asia Pacific (Singapore) | ap-southeast-1 | $0.025                  |
 | AWS            | Asia Pacific (Mumbai)    | ap-south-1     | $0.025                  |
+| AWS            | Europe (Frankfurt)       | eu-central-1   | $0.0245                 |
 | Alibaba Cloud  | Japan (Tokyo)            | ap-northeast-1 | $0.020                  |
 | Alibaba Cloud  | Singapore                | ap-southeast-1 | $0.020                  |
 

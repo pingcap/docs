@@ -1,6 +1,6 @@
 ---
 title: TiDB Lightning Prechecks
-summary: このドキュメントでは、TiDB Lightningがデータ移行タスクを実行する前に実行するチェックについて説明します。これらの事前チェックにより、 TiDB Lightningはタスクをスムーズに実行できます。
+summary: このドキュメントでは、TiDB Lightning がデータ移行タスクの開始前に行うチェックについて説明します。これらの事前チェックにより、TiDB Lightning はタスクをスムーズに実行できます。
 ---
 
 # TiDB Lightning事前チェック {#tidb-lightning-prechecks}

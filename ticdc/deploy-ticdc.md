@@ -127,7 +127,7 @@ TiCDCクラスターをアップグレードする際には、以下の点に注
         gc-ttl: 172800
     ```
 
-    上記のコマンドでは、 `gc-ttl`が 48時間に設定されています。
+    `cdc_servers`内の個々のインスタンスに設定された`gc-ttl`の値は、 `server_configs.cdc.gc-ttl`を上書きします。すべての TiCDC ノードで`gc-ttl`を 48 時間に設定するには、各インスタンスの`gc-ttl`を`172800`に設定するか、インスタンスレベルの`gc-ttl`設定を削除します。
 
 3. `tiup cluster reload <cluster-name> -R cdc`コマンドを実行して設定を再読み込みします。
 

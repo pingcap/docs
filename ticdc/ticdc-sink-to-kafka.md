@@ -439,7 +439,7 @@ v7.3.0以降、TiCDC Kafkaシンクは、メッセージサイズが制限を超
 # large-message-handle-option is introduced in v7.3.0.
 # Defaults to "none". When the message size exceeds the limit, the changefeed fails.
 # When set to "handle-key-only", if the message size exceeds the limit, only the handle key is sent in the data field. If the message size still exceeds the limit, the changefeed fails.
-large-message-handle-option = "claim-check"
+large-message-handle-option = "handle-key-only"
 ```
 
 ### ハンドルキーのみでメッセージを消費する {#consume-messages-with-handle-keys-only}
@@ -478,7 +478,13 @@ large-message-handle-option = "claim-check"
 }
 ```
 
-Kafkaコンシューマーはメッセージを受信すると、まず`onlyHandleKey`フィールドをチェックします。このフィールドが存在し、値が`true`の場合、メッセージには完全なデータのハンドルキーのみが含まれていることを意味します。この場合、完全なデータを取得するには、上流のTiDBにクエリを実行し、 [履歴データを読み取るための`tidb_snapshot`](/read-historical-data.md)を使用する必要があります。
+KafkaコンシューマーがCanal-JSONメッセージを受信すると、まず`onlyHandleKey`フィールドをチェックします。このフィールドが存在し、値が`true`の場合、メッセージには完全なデータのハンドルキーのみが含まれていることを意味します。この場合、完全なデータを取得するには、上流のTiDBにクエリを実行し、 [履歴データを読み取るための`tidb_snapshot`](/read-historical-data.md)を使用する必要があります。
+
+KafkaコンシューマーがOpen Protocolメッセージを受信すると、メッセージキー内の`ohk`フィールドをチェックします。このフィールドが`true`の場合、メッセージには完全なデータのハンドルキーのみが含まれています。完全なデータを取得するには、上記と同じ方法を使用します。
+
+Canal-JSONメッセージでは、`tidb_snapshot`として`_tidb.commitTs`を使用します。Open Protocolメッセージでは、`tidb_snapshot`としてメッセージキー内の`ts`を使用します。挿入データまたは更新後のデータを読み取るには、そのトランザクションタイムスタンプでクエリを実行します。削除データまたは更新前のデータを読み取るには、そのタイムスタンプから1を引いた値（`commitTs - 1`または`ts - 1`）でクエリを実行します。
+
+これらのTSO値については、コンシューマーが情報を失わずに解析し、正確な整数演算で減算を行うようにしてください。言語によっては、これらの値が標準的なJSON数値型の安全な整数範囲を超える場合があります。
 
 > **Warning:**
 >
@@ -568,6 +574,7 @@ Kafkaコンシューマーは、外部ストレージ内の大きなメッセー
 構成例は次のとおりです。
 
 ```toml
+[sink]
 protocol = "simple"
 
 [sink.kafka-config.large-message-handle]

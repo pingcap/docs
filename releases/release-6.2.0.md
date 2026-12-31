@@ -343,7 +343,7 @@ TiDB v6.2.0以降、 BRを使用したRawKVのバックアップと復元は非�
 
     - ログ出力の一部を簡略化 [#36011](https://github.com/pingcap/tidb/issues/36011) @[dveeden](https://github.com/dveeden)
 
-    - コプロセッサー通信プロトコルを最適化します。これにより、TiDB プロセスがデータを読み取る際のメモリ消費量を大幅に削減し、Dumplingによるテーブルのスキャンとデータのエクスポートのシナリオにおける OOM 問題をさらに軽減できます。システム変数`tidb_enable_paging`を導入し、この通信プロトコルを有効にするかどうか (SESSION または GLOBAL のスコープで) を制御します。このプロトコルはデフォルトでは無効になっています。有効にするには、変数の値を`true`に設定します。 [#35633](https://github.com/pingcap/tidb/issues/35633) @[tiancaiamao](https://github.com/tiancaiamao)@[wshwsh12](https://github.com/wshwsh12)
+    - コプロセッサー通信プロトコルを最適化します。これにより、TiDB プロセスがデータを読み取る際のメモリ消費量を大幅に削減し、Dumplingによるテーブルのスキャンとデータのエクスポートのシナリオにおける OOM 問題をさらに軽減できます。システム変数`tidb_enable_paging`を導入し、この通信プロトコルを有効にするかどうか (SESSION または GLOBAL のスコープで) を制御します。このプロトコルはデフォルトでは無効になっています。有効にするには、変数の値を`true`に設定します。 [#35633](https://github.com/pingcap/tidb/issues/35633) @[tiancaiamao](https://github.com/tiancaiamao) @[wshwsh12](https://github.com/wshwsh12)
 
     - 一部の演算子 (HashJoin、HashAgg、Update、Delete) のメモリ追跡の精度を最適化しました ( [#35634](https://github.com/pingcap/tidb/issues/35634) 、 [#35631](https://github.com/pingcap/tidb/issues/35631) 、 [#35635](https://github.com/pingcap/tidb/issues/35635) @[wshwsh12](https://github.com/wshwsh12) ) ( [#34096](https://github.com/pingcap/tidb/issues/34096) @[ekexium](https://github.com/ekexium))
 
