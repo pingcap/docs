@@ -22,6 +22,7 @@ DESC data_lock_waits;
 | CURRENT_HOLDING_TRX_ID | bigint(21) unsigned | NO   |      | NULL    |       |
 | SQL_DIGEST             | varchar(64)         | YES  |      | NULL    |       |
 | SQL_DIGEST_TEXT        | text                | YES  |      | NULL    |       |
+| REQUESTED_LOCK_MODE    | varchar(4)          | YES  |      | NULL    |       |
 +------------------------+---------------------+------+------+---------+-------+
 ```
 
@@ -33,6 +34,7 @@ The meaning of each column field in the `DATA_LOCK_WAITS` table is as follows:
 * `CURRENT_HOLDING_TRX_ID`: The ID of the transaction that currently holds the lock. This ID is also the `start_ts` of the transaction.
 * `SQL_DIGEST`: The digest of the SQL statement that is currently blocked in the lock-waiting transaction.
 * `SQL_DIGEST_TEXT`: The normalized SQL statement (the SQL statement without arguments and formats) that is currently blocked in the lock-waiting transaction. It corresponds to `SQL_DIGEST`.
+* `REQUESTED_LOCK_MODE`: The lock mode requested by the waiting transaction. `S` indicates a shared lock, `X` an exclusive lock, and `S->X` an upgrade from a shared lock to an exclusive lock. The value is `NULL` if an older TiKV node does not report the mode or if TiDB is resolving the lock locally.
 
 > **Warning:**
 >
@@ -81,6 +83,7 @@ select * from information_schema.data_lock_waits\G
 CURRENT_HOLDING_TRX_ID: 426790590082449409
             SQL_DIGEST: 38b03afa5debbdf0326a014dbe5012a62c51957f1982b3093e748460f8b00821
        SQL_DIGEST_TEXT: update `t` set `v` = `v` + ? where `id` = ?
+   REQUESTED_LOCK_MODE: X
 1 row in set (0.01 sec)
 ```
 

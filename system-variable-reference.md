@@ -1782,7 +1782,6 @@ Referenced in:
 - [SELECT](/sql-statements/sql-statement-select.md)
 - [SHOW [GLOBAL|SESSION] VARIABLES](/sql-statements/sql-statement-show-variables.md)
 - [System Variables](/system-variables.md#tidb_enable_noop_functions-new-in-v40)
-- [TiDB Pessimistic Transaction Mode](/pessimistic-transaction.md)
 - [TiDB 5.3 Release Notes](/releases/release-5.3.0.md)
 - [TiDB 5.1 Release Notes](/releases/release-5.1.0.md)
 - [TiDB 5.0 Release Notes](/releases/release-5.0.0.md)
@@ -1975,12 +1974,20 @@ Referenced in:
 - [TiDB 7.5.1 Release Notes](/releases/release-7.5.1.md)
 - [TiDB 7.1.0 Release Notes](/releases/release-7.1.0.md)
 
+### tidb_enable_select_for_share
+
+Referenced in:
+
+- [Constraints](/constraints.md)
+- [SELECT](/sql-statements/sql-statement-select.md)
+- [System Variables](/system-variables.md#tidb_enable_select_for_share)
+- [TiDB Pessimistic Transaction Mode](/pessimistic-transaction.md)
+
 ### tidb_enable_shared_lock_promotion
 
 Referenced in:
 
 - [System Variables](/system-variables.md#tidb_enable_shared_lock_promotion-new-in-v830)
-- [TiDB Pessimistic Transaction Mode](/pessimistic-transaction.md)
 - [TiDB 8.3.0 Release Notes](/releases/release-8.3.0.md)
 
 ### tidb_enable_slow_log

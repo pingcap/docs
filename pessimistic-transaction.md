@@ -86,6 +86,28 @@ Pessimistic transactions in TiDB behave similarly to those in MySQL. See the min
 
 - TiDB supports the `FOR UPDATE OF TABLES` syntax. For a statement that joins multiple tables, TiDB only applies pessimistic locks on the rows that are associated with the tables in `OF TABLES`.
 
+## Shared locking reads
+
+On TiDB Classic, enable `tidb_enable_select_for_share` to let multiple transactions read the same rows while preventing other transactions from modifying them. Before enabling the variable, check the [upgrade prerequisites](/system-variables.md#tidb_enable_select_for_share).
+
+In this example, `id` is the primary key of table `t`. The transaction holds a shared lock on the row with `id = 1` until it commits.
+
+```sql
+SET SESSION tidb_enable_select_for_share = ON;
+BEGIN PESSIMISTIC;
+SELECT * FROM t WHERE id = 1 FOR SHARE;
+COMMIT;
+```
+
+`FOR SHARE` reads the latest committed data and locks the same rows as `FOR UPDATE` for the same access path and isolation level. Multiple transactions can hold shared locks on the same row. By default, a conflicting `FOR UPDATE`, `UPDATE`, or `DELETE` waits for the shared locks to be released. `LOCK IN SHARE MODE` is equivalent to plain `FOR SHARE`.
+
+- Use `BEGIN PESSIMISTIC` or set `tidb_txn_mode = 'pessimistic'` and start a transaction. Only `REPEATABLE READ` and `READ COMMITTED` are supported. The locking read returns error `1235` in an optimistic transaction. It also fails with this error if you bypass the isolation level check and use `SERIALIZABLE`. With autocommit enabled outside a transaction, a standalone `SELECT ... FOR SHARE` does not lock rows.
+- A shared locking read requires only the `SELECT` privilege. `FOR UPDATE` and `FOR SHARE` promoted to `FOR UPDATE` additionally require one of `UPDATE`, `DELETE`, or `LOCK TABLES` on the tables to lock. If the target database is read-only (`ALTER DATABASE ... READ ONLY = 1`), a locking read returns error `3989` unless the user can bypass the read-only restriction.
+- If the same transaction later uses `FOR UPDATE` or writes to the row, TiDB upgrades its shared lock to an exclusive lock after other holders release their locks. If another transaction is already waiting to upgrade its lock on that row, TiDB rolls back your transaction with deadlock error `1213`. If the shared lock is lost during the upgrade, TiDB rolls back the transaction with error `9015`. In either case, retry the entire transaction.
+- After a transaction acquires a shared lock, TiDB disables fair locking, one-phase commit (1PC), and Async Commit for that transaction. Pipelined DML does not support shared locks.
+
+To identify transactions waiting to acquire or upgrade a lock, check `REQUESTED_LOCK_MODE` in [`INFORMATION_SCHEMA.DATA_LOCK_WAITS`](/information-schema/information-schema-data-lock-waits.md).
+
 ## Differences from MySQL InnoDB
 
 1. When TiDB executes DML or `SELECT FOR UPDATE` statements that use range in the WHERE clause, concurrent DML statements within the range are not blocked.
@@ -113,11 +135,7 @@ Pessimistic transactions in TiDB behave similarly to those in MySQL. See the min
 
     This behavior is because TiDB does not currently support _gap locking_.
 
-2. TiDB does not support `SELECT LOCK IN SHARE MODE`.
-
-    TiDB does not support the `SELECT LOCK IN SHARE MODE` syntax by default. You can enable [`tidb_enable_noop_functions`](/system-variables.md#tidb_enable_noop_functions-new-in-v40) to make TiDB compatible with the `SELECT LOCK IN SHARE MODE` syntax. Executing `SELECT LOCK IN SHARE MODE` has the same effect as that without the lock, so it does not block read or write operations of other transactions.
-
-    Starting from v8.3.0, TiDB supports using the [`tidb_enable_shared_lock_promotion`](/system-variables.md#tidb_enable_shared_lock_promotion-new-in-v830) system variable to enable the `SELECT LOCK IN SHARE MODE` statement to add locks. However, note that the lock added at this time is not a true shared lock, but an exclusive lock, which is consistent with `SELECT FOR UPDATE`. If you want to block writes to prevent data from being modified by write transactions in parallel during reads while keeping TiDB compatible with the `SELECT LOCK IN SHARE MODE` syntax, you can enable this variable. Enabling this variable takes effect on the `SELECT LOCK IN SHARE MODE` statement, regardless of whether [`tidb_enable_noop_functions`](/system-variables.md#tidb_enable_noop_functions-new-in-v40) is enabled or not.
+2. By default, TiDB returns an error for `FOR SHARE` and `LOCK IN SHARE MODE`. To use [shared locking reads](#shared-locking-reads), enable [`tidb_enable_select_for_share`](/system-variables.md#tidb_enable_select_for_share).
 
 3. DDL may result in failure of the pessimistic transaction commit.
 
@@ -131,7 +149,7 @@ Pessimistic transactions in TiDB behave similarly to those in MySQL. See the min
 
     The autocommit `SELECT FOR UPDATE` statement does not wait for lock.
 
-6. The data read by `EMBEDDED SELECT` in the statement is not locked.
+6. TiDB does not automatically lock rows read by an embedded `SELECT` (such as in `INSERT ... SELECT`, `UPDATE`, `DELETE`, or a subquery inside a locking `SELECT`). To lock those rows, specify a locking clause in the inner `SELECT`.
 
 7. Open transactions in TiDB do not block garbage collection (GC). By default, this limits the maximum execution time of pessimistic transactions to 1 hour. You can modify this limit by editing `max-txn-ttl` under `[performance]` in the TiDB configuration file.
 

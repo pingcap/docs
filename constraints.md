@@ -252,6 +252,8 @@ ERROR 1062 (23000): Duplicate entry 'bill' for key 'users.username'
 
 To achieve better performance of pessimistic transactions, you can set the [`tidb_constraint_check_in_place_pessimistic`](/system-variables.md#tidb_constraint_check_in_place_pessimistic-new-in-v630) variable to `OFF`, which allows TiDB to defer the unique constraint check of a unique index (to the next time when this index requires a lock or to the time when the transaction is committed) and skip the corresponding pessimistic lock. When using this variable, pay attention to the following:
 
+- If [`tidb_enable_select_for_share`](/system-variables.md#tidb_enable_select_for_share) is `ON` or the current transaction has already requested shared locks with `FOR SHARE` or `LOCK IN SHARE MODE`, TiDB checks for duplicate keys when it acquires locks, even if `tidb_constraint_check_in_place_pessimistic` is `OFF`.
+
 - Due to the deferred unique constraint check, TiDB might read results that do not meet the unique constraints and return a `Duplicate entry` error when you commit a pessimistic transaction. When this error occurs, TiDB rolls back the current transaction.
 
     The following example skips the lock to `bill`, so TiDB might get results that do not satisfy the uniqueness constraints.
