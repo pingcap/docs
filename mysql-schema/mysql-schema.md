@@ -60,6 +60,8 @@ Currently, the `help_topic` is NULL.
 - `column_stats_usage`: the usage of column statistics
 - `analyze_jobs`: the ongoing statistics collection tasks and the history task records within the last 7 days
 
+Starting from v9.0.0, the historical statistics feature is removed. TiDB retains the `stats_history` and `stats_meta_history` tables and their existing data but no longer writes historical statistics to these tables or automatically deletes historical records from them. To free up storage space, manually delete these records.
+
 ## Execution plan-related system tables
 
 - `bind_info`: the binding information of execution plans

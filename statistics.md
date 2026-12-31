@@ -528,11 +528,9 @@ The interface to export statistics is as follows:
     curl -s http://127.0.0.1:10080/stats/dump/test/t1 -o /tmp/t1.json
     ```
 
-+ To obtain the JSON format statistics of the `${table_name}` table in the `${db_name}` database at specific time:
-
-    ```
-    http://${tidb-server-ip}:${tidb-server-status-port}/stats/dump/${db_name}/${table_name}/${yyyyMMddHHmmss}
-    ```
+> **Note:**
+>
+> Starting from v9.0.0, the historical statistics feature is removed, and TiDB no longer supports exporting statistics for a specified point in time through the `/stats/dump/{db}/{table}/{snapshot}` API. Use the preceding `/stats/dump/{db}/{table}` API to export the current statistics.
 
 ### Import statistics
 
