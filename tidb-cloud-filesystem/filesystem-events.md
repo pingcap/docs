@@ -66,8 +66,9 @@ ti fs list-file-system-events \
 
 You can narrow the results further by adding filters:
 
-- To show a specific type of operation, use `--type` with an `Event` prefix before the type listed in [Logged events](#logged-events). For example, `--type EventGenerateFilesystemToken` shows token generation events.
-- To show events triggered by a specific user, use `--author "user@example.com"` to match the recorded email address exactly, or `--author-contains "example.com"` to match part of it without regard to case.
+- To show a specific type of operation, use `--type` with the full event type value, which is the name in [Logged events](#logged-events) with an `Event` prefix. For example, `--type EventGenerateFilesystemToken` shows token generation events. A value the service does not recognize is rejected by the service, not by the CLI.
+- To filter by status, use the lowercase value, such as `--status skipped`. The CLI rejects the capitalized forms shown in [Event details](#event-details).
+- To show events triggered by a specific caller, use `--author` with the author exactly as it was recorded. The recorded form depends on how that caller authenticated: `apikey-<public-key>` for TiDB Cloud API keys, an email address such as `user@example.com` for console users, `workspace_token` for workspace tokens, and `system` for operations completed by a background job. Operations you perform with the CLI are recorded under `apikey-<public-key>`, because this command requires API keys. Use `--author-contains` to match part of an author without regard to case.
 
 To retrieve all matching events instead of only the first page, add `--all` to your command.
 
@@ -82,7 +83,7 @@ ti fs list-file-system-events \
   --output text
 ```
 
-Specify the date and time as shown in the example: `T` separates the date from the time, and `Z` means UTC. To use another time zone, replace `Z` with its offset. For example, `2026-12-01T08:00:00+08:00` represents the same time as `2026-12-01T00:00:00Z`.
+Specify the date and time as shown in the example: `T` separates the date from the time, and `Z` means UTC. To use another time zone, replace `Z` with its offset. For example, `2026-12-01T08:00:00+08:00` represents the same time as `2026-12-01T00:00:00Z`. Fractional seconds are accepted, so a timestamp copied from a log, such as `2026-12-01T00:00:00.123Z`, works as is.
 
 Use `--start-time` alone to view events at or after a specific time, or `--end-time` alone to view events at or before a specific time. When you specify both, the start time must not be later than the end time.
 
@@ -94,7 +95,7 @@ For the full list of filters, page size options, and manual pagination instructi
 
 ## Logged events
 
-TiDB Cloud Filesystem logs the following types of events:
+TiDB Cloud Filesystem logs the following types of events. New types can be added, so a type in your results that is not listed here is newer than this page.
 
 | Event Type | Description |
 | :--- | :--- |
@@ -107,6 +108,10 @@ TiDB Cloud Filesystem logs the following types of events:
 | UpdateFilesystemEmbeddingConfig | Update the embedding configuration |
 | UpdateFilesystemObjectNamespace | Set or change the object namespace that the file system uses |
 | DeleteFilesystemObjectNamespace | Remove the object namespace binding from the file system |
+| CreateBackup | Create a backup of the file system |
+| DeleteBackup | Delete a backup |
+| RestoreBackup | Restore a backup. The started event is recorded on the source file system and the final event is recorded by the worker that runs the restore |
+| UpdateBackupSetting | Update the backup setting |
 | GenerateFilesystemToken | Generate a file system token |
 | RevokeFilesystemToken | Revoke a file system token |
 | ActivateFilesystemToken | Activate a file system token |
@@ -137,4 +142,4 @@ For each event, the following information is logged:
 
 ## Event retention policy
 
-Event data for an existing file system is kept for 90 days. After you delete a file system, you can no longer view its **Events** page in the console.
+Event data for an existing file system is kept for 90 days. After you delete a file system, its **Events** page is no longer available in the console, but the event history, including the deletion itself, stays readable with `ti fs list-file-system-events` for 30 days.
