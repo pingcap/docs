@@ -54,12 +54,12 @@ To avoid the situation that modifying data on a small table frequently triggers 
 
 Currently, TiDB collects statistics as a full collection. You can execute the `ANALYZE TABLE` statement to collect statistics.
 
-You can perform full collection using the following syntax.
+In the following syntax examples, `AnalyzeOptionList` is a comma-separated list of options. For more information, see the [`ANALYZE` syntax](/sql-statements/sql-statement-analyze-table.md#synopsis).
 
 + To collect statistics of all the tables in `TableNameList`:
 
     ```sql
-    ANALYZE TABLE TableNameList [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableNameList [WITH AnalyzeOptionList];
     ```
 
 + `WITH NUM BUCKETS` specifies the maximum number of buckets in the generated histogram.
@@ -70,6 +70,8 @@ You can perform full collection using the following syntax.
 + `WITH FLOAT_NUM SAMPLERATE` specifies the sampling rate.
 
 `WITH NUM SAMPLES` and `WITH FLOAT_NUM SAMPLERATE` correspond to two different algorithms of collecting samples.
+
+Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number for `BUCKETS`, `TOPN`, `SAMPLES`, and `SAMPLERATE`. When `ANALYZE` configuration persistence is enabled, this also resets the saved value of the specified option. For more information, see [Reset persisted configurations](#reset-persisted-configurations).
 
 See [Histograms](#histogram), [Top-N](#top-n) and [CMSketch](#count-min-sketch) (Count-Min Sketch) for detailed explanations. For `SAMPLES`/`SAMPLERATE`, see [Improve collection performance](#improve-collection-performance).
 
@@ -123,7 +125,7 @@ This section describes how to collect statistics selectively.
 To collect statistics on all indexes in `IndexNameList` in `TableName`, use the following syntax:
 
 ```sql
-ANALYZE TABLE TableName INDEX [IndexNameList] [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+ANALYZE TABLE TableName INDEX [IndexNameList] [WITH AnalyzeOptionList];
 ```
 
 When `IndexNameList` is empty, this syntax collects statistics on all indexes in `TableName`.
@@ -146,7 +148,7 @@ If a table has many columns, collecting statistics on all the columns can cause 
 - To collect statistics on specific columns, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName COLUMNS ColumnNameList [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName COLUMNS ColumnNameList [WITH AnalyzeOptionList];
     ```
 
     In the syntax, `ColumnNameList` specifies the name list of the target columns. If you need to specify more than one column, use comma `,` to separate the column names. For example, `ANALYZE table t columns a, b`. Besides collecting statistics on the specific columns in a specific table, this syntax collects statistics on the indexed columns and all indexes in that table at the same time.
@@ -154,7 +156,7 @@ If a table has many columns, collecting statistics on all the columns can cause 
 - To collect statistics on `PREDICATE COLUMNS`, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName PREDICATE COLUMNS [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName PREDICATE COLUMNS [WITH AnalyzeOptionList];
     ```
 
     <CustomContent platform="tidb">
@@ -179,7 +181,7 @@ If a table has many columns, collecting statistics on all the columns can cause 
 - To collect statistics on all columns and indexes, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName ALL COLUMNS [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName ALL COLUMNS [WITH AnalyzeOptionList];
     ```
 
 ### Collect statistics on partitions
@@ -187,19 +189,19 @@ If a table has many columns, collecting statistics on all the columns can cause 
 - To collect statistics on all partitions in `PartitionNameList` in `TableName`, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName PARTITION PartitionNameList [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName PARTITION PartitionNameList [WITH AnalyzeOptionList];
     ```
 
 - To collect index statistics on all partitions in `PartitionNameList` in `TableName`, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName PARTITION PartitionNameList INDEX [IndexNameList] [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName PARTITION PartitionNameList INDEX [IndexNameList] [WITH AnalyzeOptionList];
     ```
 
 - If you only need to [collect statistics on some columns](/statistics.md#collect-statistics-on-some-columns) of some partitions in a table, use the following syntax:
 
     ```sql
-    ANALYZE TABLE TableName PARTITION PartitionNameList [COLUMNS ColumnNameList|PREDICATE COLUMNS|ALL COLUMNS] [WITH NUM BUCKETS|TOPN|CMSKETCH DEPTH|CMSKETCH WIDTH]|[WITH NUM SAMPLES|WITH FLOATNUM SAMPLERATE];
+    ANALYZE TABLE TableName PARTITION PartitionNameList [COLUMNS ColumnNameList|PREDICATE COLUMNS|ALL COLUMNS] [WITH AnalyzeOptionList];
     ```
 
 #### Collect statistics of partitioned tables in dynamic pruning mode
@@ -301,6 +303,39 @@ SELECT sample_num, sample_rate, buckets, topn, column_choice, column_ids FROM my
 ```
 
 TiDB will overwrite the previously recorded persistent configuration using the new configurations specified by the latest `ANALYZE` statement. For example, if you run `ANALYZE TABLE t WITH 200 TOPN;`, it will set the top 200 values in the `ANALYZE` statement. Subsequently, executing `ANALYZE TABLE t WITH 0.1 SAMPLERATE;` will set both the top 200 values and a sampling rate of 0.1 for auto `ANALYZE` statements, similar to `ANALYZE TABLE t WITH 200 TOPN, 0.1 SAMPLERATE;`.
+
+### Reset persisted configurations
+
+When `ANALYZE` configuration persistence is enabled, TiDB keeps the saved values of options you omit from an `ANALYZE` statement. Starting from v8.5.9 and v9.0.0, you can specify `DEFAULT` instead of a number to reset `BUCKETS`, `TOPN`, `SAMPLES`, or `SAMPLERATE`.
+
+For example, the following statement resets the sampling rate for table `t`:
+
+```sql
+ANALYZE TABLE t WITH DEFAULT SAMPLERATE;
+```
+
+With persistence enabled, TiDB clears the saved sampling rate for `t` in `mysql.analyze_options`. Unless a fixed sample count is also saved, TiDB automatically determines the sampling rate for this and subsequent `ANALYZE` operations, including automatic updates.
+
+A saved sample count takes precedence over the sampling rate. If you previously set a fixed sample count, use `WITH DEFAULT SAMPLES, DEFAULT SAMPLERATE` to reset both options and let TiDB determine the sampling rate.
+
+You can reset one option and set another in the same statement. For example, the following statement restores the default bucket count and sets the maximum number of Top-N values to 200:
+
+```sql
+ANALYZE TABLE t WITH DEFAULT BUCKETS, 200 TOPN;
+```
+
+`WITH DEFAULT TOPN` restores the system default for Top-N collection, whereas `WITH 0 TOPN` disables Top-N collection. TiDB returns an error if you specify `WITH 0 BUCKETS` or `WITH 0 SAMPLES`.
+
+> **Note:**
+>
+> If `ANALYZE` configuration persistence is disabled, `DEFAULT` applies only to the current operation. TiDB leaves previously saved options unchanged.
+
+With persistence enabled, resetting an option for an entire partitioned table clears the saved value of that option for the table and all its partitions.
+
+If you specify a partition, for example, `ANALYZE TABLE t PARTITION p0 WITH DEFAULT BUCKETS;`, the behavior with persistence enabled depends on [`tidb_partition_prune_mode`](/system-variables.md#tidb_partition_prune_mode-new-in-v51):
+
+- In `static` mode, the reset affects only `p0`. If the table has a saved bucket count, TiDB uses that value and saves it for `p0` in `mysql.analyze_options`. Otherwise, TiDB clears the saved bucket count for `p0` and uses the system default.
+- In `dynamic` mode (the default), TiDB ignores the partition-level options and issues a warning.
 
 ### Disable ANALYZE configuration persistence
 
