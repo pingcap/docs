@@ -23,7 +23,7 @@ DEFAULT_ADMIN_PASSWORD_EXAMPLES = (
 
 assert "stats auth admin:pingcap123" not in HAPROXY
 assert "bind <management-ip>:8080" in HAPROXY
-assert "stats auth <admin-user>:<strong-password>" in HAPROXY
+assert "stats auth '<admin-user>:<strong-password>'" in HAPROXY
 assert "Do not expose the HAProxy Stats page directly to the internet" in HAPROXY
 assert not re.search(
     r"^\s*stats\s+admin\s+if\s+TRUE\b", HAPROXY, re.IGNORECASE | re.MULTILINE

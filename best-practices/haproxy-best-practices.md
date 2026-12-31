@@ -183,7 +183,7 @@ listen admin_stats                         # The name of the Stats page reportin
    stats refresh 30s                       # Automatically refreshes the Stats page every 30 seconds.
    stats uri /haproxy                      # The URL of the Stats page.
    stats realm HAProxy                     # The authentication realm of the Stats page.
-   stats auth <admin-user>:<strong-password> # User name and password for the Stats page. Replace the placeholders before startup.
+   stats auth '<admin-user>:<strong-password>' # User name and password for the Stats page. Replace the placeholders before startup.
    stats hide-version                      # Hides the version information of HAProxy on the Stats page.
 
 listen tidb-cluster                        # Database load balancing.
@@ -198,6 +198,7 @@ listen tidb-cluster                        # Database load balancing.
 > **Warning:**
 >
 > - Before starting HAProxy, replace `<management-ip>`, `<admin-user>`, and `<strong-password>` with actual values. Set a unique strong password for the Stats page. Do not use a sample, default, or reused password.
+> - When replacing the placeholders in `stats auth`, keep the single quotes around the entire `username:password` argument so HAProxy preserves any `#` characters. With this syntax, use a user name and password that contain no single quotes.
 > - Use a firewall or security group to restrict port `8080` to trusted management networks. Do not expose the HAProxy Stats page directly to the internet. Because `stats auth` uses HTTP Basic Authentication, access the page only through Transport Layer Security (TLS) or another protected management channel; otherwise, another party on the network might intercept the user name and password.
 > - This example keeps the Stats page read-only. Do not grant every authenticated account permission to enable or disable backend servers.
 
