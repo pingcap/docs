@@ -1088,6 +1088,15 @@ Referenced in:
 - [System Variables](/system-variables.md#tidb_checksum_table_concurrency)
 - [TiDB Lightning Configuration](/tidb-lightning/tidb-lightning-configuration.md)
 
+### tidb_cloud_storage_allowed_endpoints
+
+Referenced in:
+
+- [IMPORT INTO](/sql-statements/sql-statement-import-into.md)
+- [LOAD DATA](/sql-statements/sql-statement-load-data.md)
+- [System Variables](/system-variables.md#tidb_cloud_storage_allowed_endpoints)
+- [URI Formats of External Storage Services](/external-storage-uri.md)
+
 ### tidb_cloud_storage_uri
 
 Referenced in:
