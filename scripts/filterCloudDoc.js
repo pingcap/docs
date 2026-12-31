@@ -40,6 +40,10 @@ const tocCopyTargets = [
     src: "TOC-tidb-cloud-premium.md",
     dest: "./tmp/TOC-tidb-cloud-premium.md",
   },
+  {
+    src: "TOC-tidb-cloud-premium-reserved.md",
+    dest: "./tmp/TOC-tidb-cloud-premium-reserved.md",
+  },
 ];
 const tocFiles = tocCopyTargets.map(({ src }) => src);
 
