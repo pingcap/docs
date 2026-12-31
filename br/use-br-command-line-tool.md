@@ -57,11 +57,13 @@ A `tiup br` command consists of multiple layers of sub-commands. Currently, br c
 * `--cert`: specifies the path to the SSL certificate in the PEM format.
 * `--key`: specifies the path to the SSL certificate key in the PEM format.
 * `--status-addr`: specifies the listening address through which `br` provides statistics to Prometheus.
+* `--redact-info-log`: controls whether to redact sensitive information in BR logs. Starting from v8.5.9, the default value changes from `false` to `true`. For more information, see [BR log redaction](/log-redaction.md#br-log-redaction).
 * `--concurrency`: controls how backup tasks are split into multiple requests and sent concurrently to the same TiKV node. This parameter primarily affects the granularity of request splitting from BR to TiKV, and no longer directly determines overall backup throughput. In most cases, you do not need to change this value. To improve backup performance, you should tune [`tikv.backup.num-threads`](/tikv-configuration-file.md#num-threads-1) instead.
 * `--pitr-concurrency`: the number of concurrent tasks during log restore.
 * `--tikv-max-restore-concurrency`: the maximum number of concurrent tasks per TiKV node during snapshot restore.
 * `--compression`: determines the compression algorithm used for generating backup files. It supports `lz4`, `snappy`, and `zstd`, with the default being `zstd` (usually no need to modify). For guidance on choosing different compression algorithms, refer to [this document](https://github.com/EighteenZi/rocksdb_wiki/blob/master/Compression.md).
 * `--compression-level`: sets the compression level corresponding to the chosen compression algorithm for backup. The default compression level for `zstd` is 3. In most cases there is no need to set this option.
+* `--rename`: maps databases and tables in the backup data to different target database and table names during restore. The format is `source-database:target-database` or `source-database.source-table:target-database.target-table`. You can specify multiple mappings. Table-level rules take precedence over database-level rules, and database and table name matching is case-insensitive. When using this parameter, you must set `--with-sys-table=false`. This parameter is not supported for `restore raw`, `restore txn`, incremental snapshot restore, or restore based on EBS snapshots. Currently, this feature is an experimental feature and is not recommended for use in the production environment. For more information, see [Restore to a different database or table name](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name).
 
 ## Commands of full backup
 
@@ -93,4 +95,5 @@ To restore cluster data, run the `tiup br restore` command. You can add the `ful
 - [Restore a database](/br/br-snapshot-manual.md#restore-a-database)
 - [Restore a table](/br/br-snapshot-manual.md#restore-a-table)
 - [Restore multiple tables with table filter](/br/br-snapshot-manual.md#restore-multiple-tables-with-table-filter)
+- [Restore to a different database or table name](/br/br-snapshot-manual.md#restore-to-a-different-database-or-table-name)
 - [Restore encrypted snapshots](/br/br-snapshot-manual.md#restore-encrypted-snapshots)

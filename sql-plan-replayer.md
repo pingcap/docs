@@ -35,6 +35,10 @@ If historical statistics are [enabled](/system-variables.md#tidb_enable_historic
 
 If there are no historical statistics before the specified time, TiDB exports the latest statistics, which is consistent with the behavior when no time is specified. In addition, TiDB prints the error messages in the `errors.txt` file within the exported `ZIP` file.
 
+> **Warning:**
++>
++> Starting from v8.5.9, the historical statistics feature is deprecated and will be removed in a future version. When you execute the `PLAN REPLAYER DUMP` statement with the `WITH STATS AS OF TIMESTAMP` clause, TiDB returns a deprecation warning. To export current statistics, omit this clause.
+
 > **Note:**
 >
 > `PLAN REPLAYER` **DOES NOT** export any table data.
@@ -296,7 +300,10 @@ After `PLAN REPLAYER CONTINUOUS CAPTURE` is enabled, TiDB asynchronously records
 
 ### Enable `PLAN REPLAYER CONTINUOUS CAPTURE`
 
-`PLAN REPLAYER CONTINUOUS CAPTURE` is controlled by the system variable [`tidb_enable_plan_replayer_continuous_capture`](/system-variables.md#tidb_enable_plan_replayer_continuous_capture-new-in-v700). To enable `PLAN REPLAYER CONTINUOUS CAPTURE`, set the value of the system variable to `ON`.
+In the v8.5 series, `PLAN REPLAYER CONTINUOUS CAPTURE` depends on historical statistics. To enable this feature, set the system variables in the following order:
+
+1. Set the global system variable [tidb_enable_historical_stats](/system-variables.md#tidb_enable_historical_stats) to `ON`. Starting from v8.5.9, when you set this variable, TiDB returns a deprecation warning, but the setting still takes effect.
+2. Set the system variable [`tidb_enable_plan_replayer_continuous_capture`](/system-variables.md#tidb_enable_plan_replayer_continuous_capture-new-in-v700) to `ON`.
 
 ### View the capture results
 
