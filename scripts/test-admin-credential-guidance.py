@@ -48,12 +48,47 @@ assert '--web.listen-address="127.0.0.1:9090"' in GRAFANA
 assert "--web.enable-admin-api" not in GRAFANA
 assert "leaves the Prometheus admin API disabled" in GRAFANA
 assert "set `--web.external-url`" in GRAFANA
+assert "`http://127.0.0.1:9090`" in GRAFANA
+assert "For **Access**, select **Server**" in GRAFANA
 
 assert not re.search(r"systemctl\s+(?:stop|disable)\b[^\n]*\bfirewalld\b", FIREWALL)
 assert not re.search(r"--set-default-zone(?:=|\s+)trusted\b", FIREWALL)
 assert "allow only trusted sources to access the required ports" in FIREWALL
 assert "--add-rich-rule" in FIREWALL
 assert "<management-network-cidr>" in FIREWALL
+assert "<prometheus-ip>/32" in FIREWALL
+assert (
+    'source address="<tidb-node-ip>/32" port port="20292" protocol="tcp" accept'
+    in FIREWALL
+)
+assert all(
+    f'port port="{port}"' in FIREWALL
+    for port in (
+        "2379",
+        "2380",
+        "8300",
+        "9094",
+        "10080",
+        "20180",
+    )
+)
+assert all(
+    port in FIREWALL
+    for port in (
+        "3000",
+        "3930",
+        "8234",
+        "9000",
+        "9090",
+        "9093",
+        "9100",
+        "9115",
+        "12020",
+        "20170",
+        "20292",
+    )
+)
+assert "NgMonitoring" in FIREWALL
 assert "firewall-cmd --reload" in FIREWALL
 
 print("admin credential guidance checks passed")

@@ -175,7 +175,7 @@ Some operations in TiDB require writing temporary files to the server, so it is 
 
 ## Check the firewall service of target machines
 
-In a TiDB cluster, the required ports between nodes must be open so that read and write requests, data heartbeats, and other information can be transmitted. At the same time, keep a host firewall or equivalent network access control, such as a cloud security group, enabled. Follow the [network requirements](/hardware-and-software-requirements.md#network-requirements) and allow only trusted sources to access the required ports. Do not stop or disable the firewall, and do not use a zone that allows all traffic by default. In particular, restrict component status, monitoring, and administration ports to trusted management networks.
+In a TiDB cluster, the required ports between nodes must be open so that read and write requests, data heartbeats, and other information can be transmitted. At the same time, keep a host firewall or equivalent network access control, such as a cloud security group, enabled. Follow the [network requirements](/hardware-and-software-requirements.md#network-requirements) and allow only trusted sources to access the required ports. Do not stop or disable the firewall, and do not use a zone that allows all traffic by default. Restrict component status and monitoring ports to trusted sources that need access, such as the management network and Prometheus instances. Restrict administration ports to trusted management networks.
 
 Check the `firewalld` status. The following example uses CentOS Linux release 7.7.1908 (Core):
 
@@ -184,51 +184,102 @@ sudo firewall-cmd --state
 sudo systemctl status firewalld.service
 ```
 
-If `firewalld` is the selected host firewall and is not running, start it and enable it at boot. If the host uses another firewall or equivalent network access control, do not run the following command. Configure the same source and port restrictions in the existing control instead:
+If `firewalld` is the selected host firewall and is not running, start it and enable it at boot. If the host uses another firewall or equivalent network access control, configure the same source and port restrictions in that control and skip the following command:
 
 ```bash
 sudo systemctl enable --now firewalld.service
 ```
 
-To configure the firewall for TiDB cluster components, use the following commands. These IPv4 examples use rich rules to restrict source addresses. Before running them, replace `<application-network-cidr>`, `<cluster-network-cidr>`, and `<management-network-cidr>` with the actual trusted networks. If you use IPv6, configure equivalent IPv6 rules.
+These IPv4 examples use rich rules to restrict source addresses. Before running the commands, replace `<application-network-cidr>`, `<cluster-network-cidr>`, `<management-network-cidr>`, and `<prometheus-ip>` with the actual trusted networks or IP addresses. If you use IPv6, configure equivalent IPv6 rules.
 
-Allow the application network to access the TiDB SQL port, and allow only the management network to access the TiDB status port:
+The examples cover the default components listed in the [network port table](/hardware-and-software-requirements.md#network-requirements). Your deployment might use only some of these components or use non-default ports. Open the required ports for each deployed component according to your topology, and make sure that the Prometheus host can reach the metrics ports on each node.
+
+Allow the application network to access the TiDB SQL port. Allow the management network and the Prometheus host to access the TiDB status port:
 
 ```bash
 sudo firewall-cmd --permanent --zone=public \
   --add-rich-rule='rule family="ipv4" source address="<application-network-cidr>" port port="4000" protocol="tcp" accept'
 sudo firewall-cmd --permanent --zone=public \
   --add-rich-rule='rule family="ipv4" source address="<management-network-cidr>" port port="10080" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<prometheus-ip>/32" port port="10080" protocol="tcp" accept'
 ```
 
-Allow the cluster network to access the TiKV service port, and allow only the management network to access the TiKV status port:
+Allow the cluster network to access the TiKV service port. Allow the management network and the Prometheus host to access the TiKV status port:
 
 ```bash
 sudo firewall-cmd --permanent --zone=public \
   --add-rich-rule='rule family="ipv4" source address="<cluster-network-cidr>" port port="20160" protocol="tcp" accept'
 sudo firewall-cmd --permanent --zone=public \
   --add-rich-rule='rule family="ipv4" source address="<management-network-cidr>" port port="20180" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<prometheus-ip>/32" port port="20180" protocol="tcp" accept'
 ```
 
-Allow only the cluster network to access the PD client and peer ports:
+On each PD host, allow the cluster network to access the PD client and peer ports. Allow the management network and the Prometheus host to access the PD client port for TiDB Dashboard access and PD metrics collection, respectively:
 
 ```bash
 sudo firewall-cmd --permanent --zone=public \
-  --add-rich-rule='rule family="ipv4" source address="<cluster-network-cidr>" port port="2379-2380" protocol="tcp" accept'
+  --add-rich-rule='rule family="ipv4" source address="<cluster-network-cidr>" port port="2379" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<cluster-network-cidr>" port port="2380" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<management-network-cidr>" port port="2379" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<prometheus-ip>/32" port port="2379" protocol="tcp" accept'
 ```
 
-Allow only the management network to access Prometheus:
+On each TiFlash host, allow the cluster network to access the TiFlash service ports and the Prometheus host to access the TiFlash metrics ports. TiDB nodes also need access to the TiFlash Proxy status port `20292/tcp` to check replica synchronization progress. Replace `<tidb-node-ip>` with the IP address of a TiDB node and add the corresponding rule for each TiDB node.
+
+```bash
+for port in 9000 3930 20170; do
+  sudo firewall-cmd --permanent --zone=public \
+    --add-rich-rule="rule family=\"ipv4\" source address=\"<cluster-network-cidr>\" port port=\"${port}\" protocol=\"tcp\" accept"
+done
+for port in 20292 8234; do
+  sudo firewall-cmd --permanent --zone=public \
+    --add-rich-rule="rule family=\"ipv4\" source address=\"<prometheus-ip>/32\" port port=\"${port}\" protocol=\"tcp\" accept"
+done
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<tidb-node-ip>/32" port port="20292" protocol="tcp" accept'
+```
+
+Allow the cluster network to access the TiCDC communication port and the Prometheus host to scrape TiCDC metrics on the same port:
 
 ```bash
 sudo firewall-cmd --permanent --zone=public \
-  --add-rich-rule='rule family="ipv4" source address="<management-network-cidr>" port port="12020" protocol="tcp" accept'
+  --add-rich-rule='rule family="ipv4" source address="<cluster-network-cidr>" port port="8300" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<prometheus-ip>/32" port port="8300" protocol="tcp" accept'
 ```
 
-Allow only the management network to access Grafana:
+Allow the Prometheus host to access the Node Exporter and Blackbox Exporter ports on each node:
+
+```bash
+for port in 9100 9115; do
+  sudo firewall-cmd --permanent --zone=public \
+    --add-rich-rule="rule family=\"ipv4\" source address=\"<prometheus-ip>/32\" port port=\"${port}\" protocol=\"tcp\" accept"
+done
+```
+
+Allow the management network to access the Prometheus, Alertmanager, NgMonitoring, and Grafana web ports. On each Alertmanager host, also allow the Prometheus host to access `9093/tcp` so that Prometheus can send alerts to every Alertmanager instance:
+
+```bash
+for port in 9090 9093 12020 3000; do
+  sudo firewall-cmd --permanent --zone=public \
+    --add-rich-rule="rule family=\"ipv4\" source address=\"<management-network-cidr>\" port port=\"${port}\" protocol=\"tcp\" accept"
+done
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<prometheus-ip>/32" port port="9093" protocol="tcp" accept'
+```
+
+If you deploy multiple Alertmanager instances, allow inbound access to `9094/tcp` and `9094/udp` on each Alertmanager host only from its Alertmanager peers for synchronization. Replace `<alertmanager-peer-ip>` with a peer IP address and run the commands for each peer. If you enable [TLS transport for the Alertmanager cluster](https://prometheus.io/docs/alerting/latest/high_availability/#common-pitfalls), allow only `9094/tcp`.
 
 ```bash
 sudo firewall-cmd --permanent --zone=public \
-  --add-rich-rule='rule family="ipv4" source address="<management-network-cidr>" port port="3000" protocol="tcp" accept'
+  --add-rich-rule='rule family="ipv4" source address="<alertmanager-peer-ip>/32" port port="9094" protocol="tcp" accept'
+sudo firewall-cmd --permanent --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="<alertmanager-peer-ip>/32" port port="9094" protocol="udp" accept'
 ```
 
 After adding all permanent rules, reload `firewalld` to apply them immediately:
