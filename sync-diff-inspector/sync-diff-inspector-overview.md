@@ -96,7 +96,7 @@ Below is the description of a complete configuration file:
 # The number of goroutines created to check data. The number of connections between sync-diff-inspector and upstream/downstream databases is slightly greater than this value.
 check-thread-count = 4
 
-# Starting from v8.5.9 and v9.0.0, you can specify the strategy for splitting chunks.
+# Starting from v8.5.9 and v9.0.0, you can specify how to split data into chunks.
 # Available values are "auto" (default), "random", and "limit".
 # splitter-strategy = "auto"
 
@@ -343,11 +343,11 @@ REPLACE INTO `sbtest`.`sbtest99`(`id`,`k`,`c`,`pad`) VALUES (3700000,2501808,'he
     - Auto-populated TIMESTAMP columns (such as `DEFAULT CURRENT_TIMESTAMP` or `ON UPDATE CURRENT_TIMESTAMP`) can introduce noise when schemas are loaded at different times or when comparing data with slight timing variations.
 - If you validate datasets that include auto-populated timestamp columns, consider setting deterministic TIMESTAMP values for validation data rather than relying on `DEFAULT CURRENT_TIMESTAMP`, or use `ignore-columns` to exclude auto-populated TIMESTAMP columns if their exact values are not critical to your validation goals.
 - If the primary key differs between upstream and downstream tables, sync-diff-inspector does not use the original primary key column to divide chunks. For example, when sharded tables in MySQL are merged into TiDB using a composite primary key that includes the original primary key and a shard key. In this case, configure the original primary key column using `index-fields` and set `check-data-only` to `true`.
-- Starting from v8.5.9 and v9.0.0, you can use the top-level `splitter-strategy` configuration item to specify how sync-diff-inspector splits chunks.
+- Starting from v8.5.9 and v9.0.0, you can use the top-level `splitter-strategy` configuration item to specify how sync-diff-inspector splits data into chunks.
 
-    - `"auto"` (default): when sync-diff-inspector checks a TiDB table by chunks, it tries to use histogram buckets in statistics first. If bucket statistics are unavailable, it falls back to random sampling. When sync-diff-inspector checks a MySQL table by chunks or uses the TiDB global checksum mode, it uses random sampling directly. To keep statistics accurate, you can manually run `ANALYZE TABLE {table_name}` when the TiDB server workload is light.
+    - `"auto"` (default): when sync-diff-inspector checks a TiDB table in chunks, it first tries to use histogram buckets from the table statistics. If bucket statistics are unavailable, it falls back to random sampling. When sync-diff-inspector checks a MySQL table in chunks or uses the TiDB global checksum mode, it uses random sampling directly. To keep statistics accurate, you can manually run `ANALYZE TABLE {table_name}` when the TiDB server workload is light.
     - `"random"`: uses random sampling directly to determine chunk boundaries.
-    - `"limit"`: sorts by the splitting columns and uses `LIMIT` to determine chunk boundaries. If a large table does not have bucket statistics, this strategy can make the row counts of chunks more even and reduce the risk of validation timeouts. This strategy requires extra queries to determine chunk boundaries, so it might increase database load.
+    - `"limit"`: sorts by the splitting columns and uses `LIMIT` to determine chunk boundaries. If a large table does not have bucket statistics, this strategy can distribute rows more evenly across chunks and reduce the risk of validation timeouts. This strategy requires extra queries to determine chunk boundaries, so it might increase database load.
 
     If the validation task has already generated a checkpoint, you cannot resume validation from the original checkpoint after changing `splitter-strategy`. Set `output-dir` to a new output directory, and then run the validation again.
 
