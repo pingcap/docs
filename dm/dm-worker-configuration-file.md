@@ -102,4 +102,4 @@ cert-allowed-cn = ["dm"]
 
 #### `cert-allowed-cn`
 
-- Common Name list.
+- Specifies the list of allowed Common Names (CNs) for peer certificates. For configuration examples, see [Verify component caller's identity](/dm/dm-enable-tls.md#verify-component-callers-identity).
