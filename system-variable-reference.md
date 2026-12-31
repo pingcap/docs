@@ -3890,6 +3890,7 @@ Referenced in:
 
 Referenced in:
 
+- [TiDB Configuration File Descriptions](/tidb-configuration-file.md#enable-stats-cache-mem-quota-new-in-v610)
 - [Best Practices for Handling Millions of Tables in SaaS Multi-Tenant Scenarios](/best-practices/saas-best-practices.md)
 - [System Variables](/system-variables.md#tidb_stats_cache_mem_quota-new-in-v610)
 - [Troubleshoot TiDB OOM Issues](/troubleshoot-tidb-oom.md)
