@@ -77,7 +77,7 @@ The TSO and Scheduling services use the same default for `security.redact-info-l
 
 ## BR log redaction
 
-Starting from v8.5.9 and v9.0.0, the default value of the [`--redact-info-log`](/br/use-br-command-line-tool.md#common-options) BR command-line parameter changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
+Starting from v8.5.9 and v9.0.0, the default value of the [BR command-line parameter](/br/use-br-command-line-tool.md#common-options) `--redact-info-log` changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
 
 ## Log redaction in TiFlash side
 
