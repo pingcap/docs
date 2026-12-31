@@ -75,6 +75,10 @@ This configuration item cannot be changed online. Restart PD after changing it.
 
 The TSO and Scheduling services use the same default for `security.redact-info-log` in their configuration files. See [TSO](/tso-configuration-file.md#redact-info-log) and [Scheduling](/scheduling-configuration-file.md#redact-info-log).
 
+## BR log redaction
+
+Starting from v8.5.9, the default value of the [BR command-line parameter](/br/use-br-command-line-tool.md#common-options) `--redact-info-log` changes from `false` to `true`. BR redacts sensitive information in logs by default. To disable log redaction, specify `--redact-info-log=false` when you run a BR command.
+
 ## Log redaction in TiFlash side
 
 Starting from v8.5.9, both the [`security.redact_info_log`](/tiflash/tiflash-configuration.md#configure-the-tiflashtoml-file) value in tiflash-server and the [`security.redact-info-log`](/tiflash/tiflash-configuration.md#configure-the-tiflash-learnertoml-file) value in tiflash-learner default to `true`. If either item is omitted, that component redacts user data in its logs, including after an upgrade. Set an item to `false` or `"off"` to disable log redaction for that component, or set it to `"marker"` to enclose sensitive values in `‹` and `›` while preserving their original values. Before v8.5.9, both default values are `false`.
