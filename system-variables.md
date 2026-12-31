@@ -1524,13 +1524,13 @@ mysql> SELECT job_info FROM mysql.analyze_jobs ORDER BY end_time DESC LIMIT 1;
 - Type: String
 - Default value: `''` (empty string) on new clusters
 - This variable specifies additional cloud storage hosts that [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) and remote [`LOAD DATA`](/sql-statements/sql-statement-load-data.md) can access through the `endpoint` URI parameter. It also applies to the `CLOUD_STORAGE_URI` option in `IMPORT INTO`. Changes take effect for existing sessions.
-- With an empty string, you can use provider defaults and the [built-in exceptions for S3 access to GCS and OSS](/external-storage-uri.md#endpoint-restrictions-for-data-imports). To allow additional hosts, specify a comma-separated list of hostnames, IP addresses, or wildcard domains. Omit the scheme, port, and path.
+- With an empty string, you can use the default endpoints of cloud storage providers and the [built-in exceptions for S3 access to GCS and OSS](/external-storage-uri.md#endpoint-restrictions-for-data-imports). To allow additional hosts, specify a comma-separated list of hostnames, IP addresses, or wildcard domains. Omit the scheme, port, and path.
     - TiDB matches hostnames case-insensitively and ignores the port. For example, `db-tc` allows `http://db-tc:9000` but does not match `db-tc.default.svc.cluster.local`.
     - `*.example.com` matches subdomains at any depth and excludes `example.com` itself. The suffix after `*.` must contain at least one dot.
     - `*` alone or anywhere in the list allows all valid hosts, including private IP addresses. TiDB still validates every list entry and endpoint URL. Even with `*`, TiDB rejects hostnames that end in a dot. For example, use `storage.example.com` instead of `storage.example.com.` in the endpoint URL.
 - When [Security Enhanced Mode (SEM)](#tidb_enable_enhanced_security) is enabled, you need the `RESTRICTED_VARIABLES_ADMIN` privilege to view or change this variable.
 
-The following example allows a Kubernetes Service named `db-tc`, a storage host, and all subdomains of `internal.example`.
+The following example allows a Kubernetes Service named `db-tc`, the cloud storage host `storage.example.com`, and all subdomains of `internal.example`.
 
 ```sql
 SET GLOBAL tidb_cloud_storage_allowed_endpoints = 'db-tc,storage.example.com,*.internal.example';
@@ -1538,7 +1538,7 @@ SET GLOBAL tidb_cloud_storage_allowed_endpoints = 'db-tc,storage.example.com,*.i
 
 > **Warning:**
 >
-> During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. This setting preserves backward compatibility by allowing existing import jobs to continue using custom storage endpoints. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access. If SEM is enabled and the value defaults to `''` after upgrading, previously allowed explicit endpoints, such as Amazon S3 endpoints, might be rejected. Before resuming imports, omit explicit endpoints where provider defaults are sufficient, or add the required endpoint hosts to this variable.
+> During an upgrade, TiDB preserves any existing value, including `''`. If the variable is absent, TiDB uses `'*'` only for clusters that use the [classic TiDB architecture](/tidb-architecture.md) with SEM disabled. This setting preserves backward compatibility by allowing existing import jobs to continue using custom cloud storage endpoints. All other clusters use `''`. After upgrading, review the value and replace `'*'` with the hosts you need or `''` to restrict access. If SEM is enabled and the value defaults to `''` after upgrading, previously allowed explicit endpoints, such as Amazon S3 endpoints, might be rejected. Before resuming imports, omit the `endpoint` parameter if the default endpoint of your cloud storage provider meets your needs, or add the required endpoint hosts to this variable.
 
 ### tidb_committer_concurrency <span class="version-mark">New in v6.1.0</span>
 
