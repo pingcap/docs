@@ -527,6 +527,10 @@ The interface to export statistics is as follows:
     http://${tidb-server-ip}:${tidb-server-status-port}/stats/dump/${db_name}/${table_name}/${yyyyMMddHHmmss}
     ```
 
+    > **Warning:**
+    >
+    > Starting from v8.5.9, the feature of exporting statistics at a specified time is deprecated and will be removed in a future version. It is recommended to use the `/stats/dump/{db}/{table}` API to export current statistics.
+
 ### Import statistics
 
 > **Note:**
