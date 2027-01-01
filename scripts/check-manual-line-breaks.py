@@ -39,6 +39,7 @@ def check_manual_break(filename):
     ctoggle = 0
     stoggle = 0
     mathtoggle = 0
+    in_comment = False
     lineNum = 0
     mark = 0
 
@@ -61,6 +62,16 @@ def check_manual_break(filename):
                 continue
 
             if metadata == 2:
+                # A comment block separates paragraphs. Ignore its contents
+                # before they can toggle code fences or other block markers.
+                if in_comment:
+                    in_comment = '-->' not in line
+                    continue
+                if not (toggle or ctoggle or stoggle or mathtoggle) and line.lstrip().startswith('<!--'):
+                    two_lines.clear()
+                    in_comment = '-->' not in line
+                    continue
+
                 # Skip tables and notes.
                 if re.match(r'(\s|\t)*(\||>)\s*\w*',line):
                     continue
