@@ -39,7 +39,7 @@ gh() {
         */attempts/2)
             printf '{"triggering_actor":{"login":"rerunner","id":%s}}' "$RERUN_ID"
             ;;
-        */collaborators/renamed/permission)
+        */collaborators/renamed/permission|*/collaborators/ti-chi-bot/permission)
             printf '{"user":{"id":%s},"permission":"%s"}' "$API_ID" "$ROLE"
             ;;
         */collaborators/rerunner/permission)
@@ -49,7 +49,21 @@ gh() {
     esac
 }
 """
+        bot = {"ACTOR_ID": "108142056", "GITHUB_ACTOR": "ti-chi-bot[bot]"}
+        push = {"GITHUB_EVENT_NAME": "push"}
+        schedule = {"GITHUB_EVENT_NAME": "schedule"}
+        links = {
+            **schedule, "GITHUB_ACTOR": "ti-chi-bot", "ACTOR_ID": "71242396", "API_ID": "71242396",
+            "GITHUB_WORKFLOW_REF": "pingcap/docs/.github/workflows/link.yaml@refs/heads/master",
+        }
         cases = (
+            ("links service account", links, True),
+            ("read-only links account", {**links, "ROLE": "read"}, False),
+            ("links account on another schedule", {**links, "GITHUB_WORKFLOW_REF": "other"}, False),
+            ("translation dispatch", {
+                **push, "GITHUB_REF": "refs/heads/i18n-zh-release-8.5",
+                "GITHUB_WORKFLOW_REF": "pingcap/docs/.github/workflows/dispatch.yml@refs/heads/i18n-zh-release-8.5",
+            }, True),
             ("authorized renamed commenter", {}, True),
             ("authorized manual dispatch", {"GITHUB_EVENT_NAME": "workflow_dispatch"}, True),
             ("authorized repository dispatch", {"GITHUB_EVENT_NAME": "repository_dispatch"}, True),
@@ -81,10 +95,30 @@ gh() {
             ("non-master dispatch", {
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/test",
             }, False),
-            ("first scheduled run", {"GITHUB_EVENT_NAME": "schedule", "ACTOR_ID": "42"}, True),
-            ("authorized scheduled rerun", {
-                "GITHUB_EVENT_NAME": "schedule", "GITHUB_RUN_ATTEMPT": "2", "ACTOR_ID": "42",
+            ("scheduled maintainer", schedule, True),
+            ("scheduled merge app", {**schedule, **bot}, True),
+            ("unknown scheduler", {**schedule, "ACTOR_ID": "42"}, False),
+            ("former scheduler", {**schedule, "ROLE": "read"}, False),
+            ("unprotected schedule", {**schedule, "GITHUB_REF_PROTECTED": "false"}, False),
+            ("merge app push", {**push, **bot}, True),
+            ("maintainer release push", {
+                **push, "GITHUB_REF": "refs/heads/release-8.5",
+                "GITHUB_WORKFLOW_REF": "pingcap/docs/.github/workflows/media.yml@refs/heads/release-8.5",
             }, True),
+            ("unknown pusher", {**push, "ACTOR_ID": "42"}, False),
+            ("unprotected push", {**push, **bot, "GITHUB_REF_PROTECTED": "false"}, False),
+            ("fork push", {**push, **bot, "GITHUB_REPOSITORY": "fork/docs-cn"}, False),
+            ("unrelated workflow", {**push, **bot, "GITHUB_WORKFLOW_REF": "other"}, False),
+            ("tag push", {
+                **push, **bot, "GITHUB_REF": "refs/tags/master",
+                "GITHUB_WORKFLOW_REF": "pingcap/docs/.github/workflows/dispatch.yml@refs/tags/master",
+            }, False),
+            ("mismatched app login", {**push, "ACTOR_ID": "108142056"}, False),
+            ("manual app dispatch", {**bot, "GITHUB_EVENT_NAME": "workflow_dispatch"}, False),
+            ("unauthorized push rerun", {
+                **push, **bot, "GITHUB_RUN_ATTEMPT": "2", "RERUN_ID": "108142056",
+            }, False),
+            ("authorized scheduled rerun", {**schedule, "GITHUB_RUN_ATTEMPT": "2"}, True),
             ("non-master scheduled run", {
                 "GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/test",
             }, False),
@@ -94,7 +128,7 @@ gh() {
             ("tag dispatch", {
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/tags/master",
             }, False),
-            ("unexpected event", {"GITHUB_EVENT_NAME": "push"}, False),
+            ("unexpected event", {"GITHUB_EVENT_NAME": "pull_request"}, False),
             ("authorized rerun", {"GITHUB_RUN_ATTEMPT": "2"}, True),
             ("unauthorized rerun", {"GITHUB_RUN_ATTEMPT": "2", "RERUN_ROLE": "read"}, False),
             ("original actor loses access", {"GITHUB_RUN_ATTEMPT": "2", "ROLE": "read"}, False),
@@ -117,6 +151,8 @@ gh() {
                         "GITHUB_REF": "refs/heads/master",
                         "GITHUB_EVENT_NAME": "issue_comment",
                         "GITHUB_ACTOR": "renamed",
+                        "GITHUB_REF_PROTECTED": "true",
+                        "GITHUB_WORKFLOW_REF": "pingcap/docs/.github/workflows/dispatch.yml@refs/heads/master",
                         "GITHUB_RUN_ID": "123",
                         "GITHUB_RUN_ATTEMPT": "1",
                         "GITHUB_OUTPUT": str(output),
@@ -174,6 +210,8 @@ gh() {
 
     def test_privileged_jobs_require_the_shared_authorization_workflow(self):
         for filename, job_name in (
+            ("dispatch.yml", "trigger"),
+            ("media.yml", "upload"),
             ("doc_review.yml", "review"),
             ("translation-zh.yaml", "translate"),
             ("translation-cron.yml", "translate-ja"),
@@ -195,6 +233,11 @@ gh() {
                     workflow["jobs"][job_name]["if"],
                     "needs.authorize.outputs.attempt == github.run_attempt",
                 )
+
+    def test_cdn_refresh_requires_current_authorization_and_upload(self):
+        job = load_job("media.yml", "cdn-refresh")
+        self.assertCountEqual(job["needs"], ["authorize", "upload"])
+        self.assertEqual(job["if"], "needs.authorize.outputs.attempt == github.run_attempt")
 
     def test_keywords_uses_branch_data_without_switching_worktrees(self):
         workflow = load_workflow("keywords.yaml")
