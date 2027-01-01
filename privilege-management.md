@@ -274,6 +274,7 @@ Dynamic privileges include:
 * `SYSTEM_VARIABLES_ADMIN`
 * `ROLE_ADMIN`
 * `CONNECTION_ADMIN`
+* `APPLICATION_PASSWORD_ADMIN` allows privilege owners to use the `RETAIN CURRENT PASSWORD` and `DISCARD OLD PASSWORD` clauses on their own account. For details, see [Dual password policy](/password-management.md#dual-password-policy).
 * `PLACEMENT_ADMIN` allows privilege owners to create, modify, and remove placement policies.
 * `CREATE MASKING POLICY` allows privilege owners to create [masking policies](/column-masking-policy.md).
 * `ALTER MASKING POLICY` allows privilege owners to modify, enable, and disable masking policies.
