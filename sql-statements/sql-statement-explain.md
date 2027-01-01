@@ -203,6 +203,7 @@ To specify the format of the `EXPLAIN` output, you can use the `FORMAT = xxx` sy
 | `verbose`      | The `EXPLAIN` statement outputs results in the `row` format, with an additional `estCost` column for the estimated cost of the query in the results. For more information about how to use this format, see [SQL Plan Management](/sql-plan-management.md). |
 | `plan_cache`   | The `EXPLAIN` statement outputs results in the `row` format, with the [Plan Cache](/sql-non-prepared-plan-cache.md#diagnostics) information as a warning. |
 | `cost_trace`   | The `EXPLAIN` statement outputs results in an extended `row` format, with two additional columns: `estCost` for the estimated cost and `costFormula` for the cost formula. |
+| `vars`         | Instead of the execution plan, the `EXPLAIN` statement outputs the optimizer system variables and [optimizer fix controls](/optimizer-fix-controls.md) that are relevant to the statement, with their current and default values. |
 
 <SimpleTab>
 
@@ -334,6 +335,52 @@ EXPLAIN FORMAT = "tidb_json" SELECT id FROM t WHERE a = 1;
 ```
 
 In the output, `id`, `estRows`, `taskType`, `accessObject`, and `operatorInfo` have the same meaning as the columns in the default format. `subOperators` is an array that stores the sub-nodes. The fields and meanings of the sub-nodes are the same as the parent node. If a field is missing, it means that the field is empty.
+
+</div>
+
+<div label="vars">
+
+To list the optimizer settings that TiDB consults when it optimizes a statement, specify `FORMAT = "vars"` in the `EXPLAIN` statement. This format does not output the execution plan. You can use it to find out which optimizer system variables and [optimizer fix controls](/optimizer-fix-controls.md) can affect the plan of a specific statement, and which of them are not at their default values.
+
+The following is an example:
+
+```sql
+CREATE TABLE t2 (a INT, b INT, c INT, KEY(a), KEY(b));
+SET tidb_opt_index_scan_cost_factor = 2;
+EXPLAIN FORMAT = "vars" SELECT * FROM t2 WHERE b = 1 ORDER BY a LIMIT 5;
+```
+
+```sql
++-------------+-------------------------------------------+-------+---------+
+| type        | name                                      | value | default |
++-------------+-------------------------------------------+-------+---------+
+| variable    | tidb_opt_index_lookup_cost_factor         | 1     | 1       |
+| variable    | tidb_opt_index_scan_cost_factor           | 2     | 1       |
+| variable    | tidb_opt_ordering_index_selectivity_ratio | 0.01  | 0.01    |
+| variable    | tidb_opt_prefer_range_scan                | ON    | ON      |
+| variable    | tidb_opt_table_range_scan_cost_factor     | 1     | 1       |
+| variable    | tidb_opt_table_rowid_scan_cost_factor     | 1     | 1       |
+| variable    | tidb_opt_topn_cost_factor                 | 1     | 1       |
+| fix_control | 52869                                     | ON    | ON      |
++-------------+-------------------------------------------+-------+---------+
+8 rows in set (0.00 sec)
+```
+
+The output contains the following columns:
+
+| Column name | Description |
+|:------------|:------------|
+| `type`      | `variable` for a system variable, or `fix_control` for an optimizer fix control. |
+| `name`      | The name of the system variable, or the number of the fix control. |
+| `value`     | The value that takes effect in the current session. For a fix control that is not set in [`tidb_opt_fix_control`](/system-variables.md#tidb_opt_fix_control-new-in-v653-and-v710), this is its default value. |
+| `default`   | The default value. A few fix controls use different default values in different parts of the optimizer. If the statement is affected by more than one of them, the default values are separated by commas, for example `OFF,ON`. |
+
+Note the following when you use this format:
+
+- The list depends on the statement. A setting is listed only if TiDB consults it when optimizing this statement.
+- The list does not cover every setting that can affect a plan. TiDB reports only the settings that it tracks.
+- The format name is case-insensitive, and you can specify it with or without quotation marks, for example `FORMAT = "vars"` or `FORMAT = VARS`.
+- This format cannot be used with `EXPLAIN ANALYZE` or `EXPLAIN FOR CONNECTION`.
 
 </div>
 
