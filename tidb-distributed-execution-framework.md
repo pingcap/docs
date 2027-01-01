@@ -40,7 +40,7 @@ Currently, the DXF supports the distributed execution of the [`ADD INDEX`](/sql-
 
 ## Limitation
 
-The DXF can only schedule up to 16 tasks (including [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) tasks and [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) tasks) simultaneously.
+By default, DXF can schedule up to 16 tasks across the cluster (including [`ADD INDEX`](/sql-statements/sql-statement-add-index.md) tasks and [`IMPORT INTO`](/sql-statements/sql-statement-import-into.md) tasks) simultaneously.
 
 ## Prerequisites
 
@@ -90,6 +90,42 @@ Adjust the following system variables related to Fast Online DDL:
     * [`tidb_ddl_reorg_priority`](/system-variables.md#tidb_ddl_reorg_priority)
     * [`tidb_ddl_error_count_limit`](/system-variables.md#tidb_ddl_error_count_limit)
     * [`tidb_ddl_reorg_batch_size`](/system-variables.md#tidb_ddl_reorg_batch_size): use the default value. The recommended maximum value is `1024`.
+
+### Build indexes concurrently during an offline maintenance window
+
+Starting from v9.0.0, on TiDB clusters that use the Classic architecture, both [`tidb_dxf_task_concurrency_limit`](/system-variables.md#tidb_dxf_task_concurrency_limit-new-in-v900) and [`tidb_ddl_reorg_task_concurrency_limit`](/system-variables.md#tidb_ddl_reorg_task_concurrency_limit-new-in-v900) limit concurrent index builds that use DXF.
+
+> **Warning:**
+>
+> Raise these limits only after stopping all application traffic. First, check that no other DDL reorganization jobs or DXF tasks are running or queued.
+
+This example uses 16 TiDB nodes eligible for DXF, each with 64 CPU cores. Record the original values of both limits from `mysql.global_variables`. If a variable has no row, use its default value of `0`.
+
+Run the following statements in each dedicated connection that submits index builds and repeat them after reconnecting. Verify that both flags are `1` on every submitting connection before proceeding. This example uses [`tidb_max_dist_task_nodes`](/system-variables.md#tidb_max_dist_task_nodes-new-in-v856-and-v900) to limit each task to one node.
+
+```sql
+SELECT @@GLOBAL.tidb_ddl_enable_fast_reorg, @@GLOBAL.tidb_enable_dist_task;
+SET SESSION tidb_ddl_reorg_worker_cnt = 16;
+SET SESSION tidb_max_dist_task_nodes = 1;
+```
+
+Build one index first. During backfill, run `ADMIN SHOW DDL JOBS` and verify that `COMMENTS` contains both `ingest` and `DXF`. Monitor CPU, memory, and disk usage as you gradually raise the DXF limit and then the DDL limit.
+
+```sql
+SET GLOBAL tidb_dxf_task_concurrency_limit = 64;
+SET GLOBAL tidb_ddl_reorg_task_concurrency_limit = 64;
+```
+
+Use multiple connections to submit index builds on different tables concurrently. This example targets 64 concurrent builds across the cluster, or four per node on average. Actual task distribution can vary.
+
+When the batch finishes or resources run low, stop submitting jobs and restore the original values. This example assumes both were `0`.
+
+```sql
+SET GLOBAL tidb_ddl_reorg_task_concurrency_limit = 0;
+SET GLOBAL tidb_dxf_task_concurrency_limit = 0;
+```
+
+Wait for all jobs to finish and the restored settings to take effect across the cluster before resuming application traffic.
 
 ## Task scheduling
 
