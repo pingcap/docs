@@ -146,6 +146,18 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         For TiDB Cloud Essential instances running TiDB v8.5.3 or earlier, use the [v1beta1 API](https://docs.pingcap.com/tidbcloud/api/v1beta1/serverless/) instead.
 
+## October 30, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support partitioning Fuse tables with `PARTITION BY` to improve query pruning in [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/).
+
+        You can partition a table by time, by a column with a small set of values, or by a hash of a high-cardinality column using the `BUCKET()` function. TiDB Cloud Lake stores data from different partitions separately and skips the partitions that cannot match a query predicate.
+
+        For more information, see [Partitioning Fuse Tables](https://docs.pingcap.com/tidbcloudlake/partition-by/) and [BUCKET](https://docs.pingcap.com/tidbcloudlake/bucket/).
+
 ## October 27, 2026
 
 **General changes**
@@ -288,6 +300,18 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
       For more information, see [Create a TiDB Cloud Premium instance](https://docs.pingcap.com/tidbcloud/create-tidb-instance-premium/?plan=premium).
 
+## September 30, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) now supports TiDB integration tasks (Preview), which replicate full data and incremental changes from TiDB to TiDB Cloud Lake.
+
+        A TiDB integration task first loads a full snapshot of the source data from object storage, and then can continuously replicate row changes so that the data in TiDB Cloud Lake stays up to date. You can also choose to load only the snapshot or only the incremental changes.
+
+        For more information, see [TiDB Data Source](https://docs.pingcap.com/tidbcloudlake/tidb-data-source/) and [TiDB Integration Task](https://docs.pingcap.com/tidbcloudlake/integrate-with-tidb/).
+
 ## September 29, 2026
 
 **General changes**
@@ -322,6 +346,16 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
         For more information, see [Use IPv6 connectivity over a private endpoint](https://docs.pingcap.com/tidbcloud/set-up-private-endpoint-connections#use-ipv6-connectivity-over-a-private-endpoint).
 
+## September 17, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) is now available on AWS in Europe (Frankfurt) (`eu-central-1`).
+
+        For more supported regions, see [Platforms & Regions](https://docs.pingcap.com/tidbcloudlake/platforms-regions/).
+
 ## September 15, 2026
 
 **General changes**
@@ -334,7 +368,33 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
 
   For more information, see [Get Started with TiDB Cloud CLI](/ai/ti/ti-quick-start.md) and [TiDB Cloud CLI (`ti`) Overview](/ai/ti/ti-overview.md).
 
+## September 10, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support materialized views in [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/).
+
+        A materialized view physically stores the result of a query on a single base table, including filters and common aggregations. Queries return consistent results even when the source table has changes that have not been refreshed yet.
+
+        For more information, see [Materialized View](https://docs.pingcap.com/tidbcloudlake/materialized-view/).
+
 ## September 8, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - Support private connections to [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) through Alibaba Cloud PrivateLink.
+
+        For more information, see [Connect to TiDB Cloud Lake with Alibaba Cloud PrivateLink](https://docs.pingcap.com/tidbcloudlake/connect-with-alibaba-cloud-privatelink/).
+
+    - Support data lineage in TiDB Cloud Lake.
+
+        Data lineage records how data moves between tables, views, and stages at both the object level and the column level. You can use it to understand dependencies, assess the impact of a change, and trace a derived column back to its source. You can explore lineage on the **Lineage** tab of a table for supported warehouses, or query it using the `GET_LINEAGE` function.
+
+        For more information, see [Data Lineage](https://docs.pingcap.com/tidbcloudlake/data-lineage/).
 
 **Console changes**
 
@@ -353,6 +413,16 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
         You can use these endpoints to create, list, get, delete, pause, resume, and scale changefeeds for real-time data replication to downstream systems, including Apache Kafka, MySQL, Amazon S3, and Alibaba Cloud OSS.
 
         For more information, see [Changefeed API v1beta2 Reference](https://docs.pingcap.com/tidbcloud/api/v1beta2/#tag/Changefeed).
+
+## September 4, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) is now available on Alibaba Cloud in Singapore (`ap-southeast-1`).
+
+        For more supported regions, see [Platforms & Regions](https://docs.pingcap.com/tidbcloudlake/platforms-regions/).
 
 ## September 1, 2026
 
@@ -620,6 +690,16 @@ This page lists the release notes of [TiDB Cloud](https://www.pingcap.com/tidb-c
         You can use these endpoints to create, list, get, delete, pause, resume, and scale changefeeds for real-time data replication to downstream systems, including Apache Kafka, MySQL, Amazon S3, Google Cloud Storage (GCS), and Azure Blob Storage.
 
         For more information, see [Changefeed API v1beta1 Reference](https://docs.pingcap.com/tidbcloud/api/v1beta1/dedicated/#tag/Changefeed).
+
+## July 6, 2026
+
+**General changes**
+
+- **TiDB Cloud Lake**
+
+    - [TiDB Cloud Lake](https://docs.pingcap.com/tidbcloudlake/) is now available on AWS in Asia Pacific (Mumbai) (`ap-south-1`).
+
+        For more supported regions, see [Platforms & Regions](https://docs.pingcap.com/tidbcloudlake/platforms-regions/).
 
 ## June 30, 2026
 
