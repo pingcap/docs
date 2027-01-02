@@ -524,6 +524,24 @@
         - [update](/tidb-cloud/ticloud-serverless-audit-log-filter-rule-update.md)
         - [template](/tidb-cloud/ticloud-serverless-audit-log-filter-rule-template.md)
       - [download](/tidb-cloud/ticloud-serverless-audit-log-download.md)
+  - essential-v2
+    - [--create](/tidb-cloud/ticloud-essential-v2-create.md)
+    - [--delete](/tidb-cloud/ticloud-essential-v2-delete.md)
+    - [--describe](/tidb-cloud/ticloud-essential-v2-describe.md)
+    - [--list](/tidb-cloud/ticloud-essential-v2-list.md)
+    - [--update](/tidb-cloud/ticloud-essential-v2-update.md)
+    - [region](/tidb-cloud/ticloud-essential-v2-region.md)
+    - [password](/tidb-cloud/ticloud-essential-v2-password.md)
+    - [shell](/tidb-cloud/ticloud-essential-v2-shell.md)
+    - public-endpoint
+      - [enable](/tidb-cloud/ticloud-essential-v2-public-endpoint-enable.md)
+      - [disable](/tidb-cloud/ticloud-essential-v2-public-endpoint-disable.md)
+    - private-endpoint
+      - [service](/tidb-cloud/ticloud-essential-v2-private-endpoint-service.md)
+      - [bind](/tidb-cloud/ticloud-essential-v2-private-endpoint-bind.md)
+      - [list](/tidb-cloud/ticloud-essential-v2-private-endpoint-list.md)
+      - [describe](/tidb-cloud/ticloud-essential-v2-private-endpoint-describe.md)
+      - [unbind](/tidb-cloud/ticloud-essential-v2-private-endpoint-unbind.md)
   - [completion](/tidb-cloud/ticloud-completion.md)
   - config
     - [create](/tidb-cloud/ticloud-config-create.md)

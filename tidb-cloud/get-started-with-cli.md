@@ -1,6 +1,6 @@
 ---
 title: TiDB Cloud CLI (`ticloud`) Quick Start
-summary: Learn how to manage {{{ .starter }}} and Essential instances through the ticloud CLI.
+summary: Learn how to install ticloud, create TiDB Cloud instances, and connect to Essential V2 and Premium instances through public or private endpoints.
 ---
 
 # TiDB Cloud CLI (`ticloud`) Quick Start
@@ -10,15 +10,15 @@ summary: Learn how to manage {{{ .starter }}} and Essential instances through th
 > TiDB Cloud currently provides two CLIs with different scopes: [`ti`](https://github.com/tidbcloud/ti-cli) and [`ticloud`](https://github.com/tidbcloud/tidbcloud-cli).
 >
 > - `ti` is recommended for new automation workflows with TiDB Cloud Starter when it supports the operations you need. You can also use `ti` to manage file systems in TiDB Cloud Filesystem. To get started, see [TiDB Cloud CLI (`ti`) Quick Start](/ai/ti/ti-quick-start.md).
-> - `ticloud` remains the CLI for TiDB Cloud Essential, Premium, and for operations that [`ti`](/ai/ti/ti-overview.md) does not yet support, such as data import, data export, and audit log operations.
+> - Use `ticloud` to manage TiDB Cloud Essential and Premium instances. You can also use `ticloud` for operations that [`ti`](/ai/ti/ti-overview.md) does not yet support, such as importing and exporting data on {{{ .starter }}} instances.
 >
 > For more information about when to use `ti` or `ticloud`, see [Differences between `ti` and `ticloud`](/ai/ti/ti-overview.md#differences-between-ti-and-ticloud).
 
-TiDB Cloud provides the command-line interface (CLI) [`ticloud`](https://github.com/tidbcloud/tidbcloud-cli) for you to interact with TiDB Cloud Starter, Essential and Premium from your terminal with a few lines of commands. For example, you can perform the following operations using `ticloud`:
+Use the [`ticloud` command-line interface (CLI)](https://github.com/tidbcloud/tidbcloud-cli) to manage TiDB Cloud instances from your terminal.
 
-- Create, delete, and list your {{{ .starter }}} or Essential or Premium instances.
-- Import data to your {{{ .starter }}} or Essential or Premium instances.
-- Export data from your {{{ .starter }}} or Essential or Premium instances.
+- Use `ticloud serverless` for {{{ .starter }}} instances and Essential instances running TiDB v8.5.3 or earlier.
+- Use `ticloud essential-v2` for Essential instances running TiDB `CLOUD.202603.x` or later (Essential V2).
+- Use `ticloud premium` for Premium instances.
 
 > **Note:**
 >
@@ -100,11 +100,11 @@ Install the MySQL command-line client if you do not have it. You can refer to th
 >
 > If you use TiUP, you can use `tiup cloud` instead of `ticloud`.
 
-[{{{ .starter }}}](/tidb-cloud/select-cluster-tier.md#starter) is the best way to get started with TiDB Cloud. In this section, you will learn how to create a {{{ .starter }}} instance with TiDB Cloud CLI.
+After you configure the CLI, follow the steps for [{{{ .starter }}}](#create-a-starter-instance), [Essential V2](#manage-an-essential-v2-instance), or [Premium](#manage-a-premium-instance).
 
 ### Create a user profile or log into TiDB Cloud
 
-Before creating a {{{ .starter }}}, Essential or Premium instance with TiDB Cloud CLI, you need to either create a user profile or log into TiDB Cloud.
+Before you create an instance, create a user profile or log in to TiDB Cloud.
 
 - Create a user profile with your [TiDB Cloud API key](https://docs.pingcap.com/tidbcloud/api/v1beta#section/Authentication/API-Key-Management):
 
@@ -128,7 +128,6 @@ Before creating a {{{ .starter }}}, Essential or Premium instance with TiDB Clou
 >
 > In the preceding two methods, the TiDB Cloud API key takes precedence over the OAuth token. If both are available, the API key will be used.
 
-
 ## Use the TiDB Cloud CLI
 
 View all commands available:
@@ -137,20 +136,21 @@ View all commands available:
 ticloud --help
 ```
 
-Verify that you are using the latest version:
+Check the installed CLI version.
 
 ```shell
 ticloud version
 ```
 
-If not, update to the latest version:
+If you installed the CLI using TiUP, run `tiup update cloud`. On Windows, manually install the latest version from the [releases](https://github.com/tidbcloud/tidbcloud-cli/releases/latest) page.
+
+If you installed the CLI on macOS or Linux without TiUP, run the following command to upgrade to the latest version.
 
 ```shell
-ticloud update
+ticloud upgrade
 ```
 
-
-### Create a {{{ .starter }}} instance
+### Create a {{{ .starter }}} instance {#create-a-starter-instance}
 
 To create a {{{ .starter }}} instance, enter the following command, and then follow the CLI prompts to provide the required information:
 
@@ -158,406 +158,349 @@ To create a {{{ .starter }}} instance, enter the following command, and then fol
 ticloud serverless create
 ```
 
+### Manage an Essential V2 instance
 
-### Managing an Essential instance with TiDB Cloud CLI
+#### Create the instance
 
-Before creating an Essential instance, you can check supported regions using the following command.
+List the regions available for Essential V2.
 
 ```shell
 ticloud essential-v2 region -o json
 ```
 
-> **Note:**
->
-> In the following examples, a project display name of essential-project, and region of aws-ap-northeast-1 have been used.
+Choose **one** of the following examples. Replace `PROJECT_ID` with the numeric ID from [`ticloud project list`](/tidb-cloud/ticloud-project-list.md) or `PROJECT_NAME` with the exact project name. Use a region ID from the preceding command.
 
-You can create an Essential instance with Max RCU or baseline RCU. For example to create an Essential instance with 2000 Max RCUs, enter the below command:
+Create an instance with a maximum of 2000 Request Capacity Units (RCUs).
 
 ```shell
-ticloud essential-v2 --create --project-id PROJECT_ID --display-name essential-project \
---region aws-ap-northeast-1 --max-rcu 2000 -o json
+ticloud essential-v2 --create --project-id PROJECT_ID --display-name essential-demo \
+  --region aws-ap-northeast-1 --max-rcu 2000 -o json
 ```
 
-To create an instance in a project with default encryption key, run the below command.
+Alternatively, select the project by name and enable dual-layer encryption with the TiDB Cloud default key.
 
 ```shell
-ticloud essential-v2 --create --project-name 'PROJECT_NAME' --display-name essential-project \
---region aws-ap-northeast-1 --max-rcu 2000 --encryption default-key -o json
+ticloud essential-v2 --create --project-name "PROJECT_NAME" --display-name essential-demo \
+  --region aws-ap-northeast-1 --max-rcu 2000 --encryption default-key -o json
 ```
 
-
-To create an Essential instance with 2000 baseline RCUs, enter the below command:
+In Elastic Mode, Essential V2 uses a fixed baseline of 2,000 RCUs. To select this mode, specify `--baseline-rcu 2000`.
 
 ```shell
-ticloud essential-v2 --create --project-id PROJECT_ID --display-name essential-project \
---region region-id --baseline-rcu 2000-count -o json
+ticloud essential-v2 --create --project-id PROJECT_ID --display-name essential-demo \
+  --region aws-ap-northeast-1 --baseline-rcu 2000 -o json
 ```
 
-Save the returned tidbId as ESSENTIAL_ID and run the below command to describe and check the status of the instance. When the status shows ACTIVE, it is ready to connect. If creation times out, check the instance list before retrying to avoid duplicates.
+In the following commands, replace `ESSENTIAL_ID` with the `tidbId` returned by `--create`. Wait until `state` is `ACTIVE`. If creation times out, use `--list` to check whether the instance already exists before you retry.
 
 ```shell
-ticloud essential-v2 --describe -c ESSENTIAL_ID -o json
 ticloud essential-v2 --list -o json
+ticloud essential-v2 --describe -c ESSENTIAL_ID -o json
 ```
 
-### Updating an essential instance with TiDB Cloud CLI
+#### Update the instance
 
-Update commands in ticloud CLI support updating name, capacity mode (Max RCU/Baseline RCU) and RCU count.
-
-To update the name of an essential instance, run the below command.
+Rename the instance without changing its capacity.
 
 ```shell
-ticloud essential-v2 --update -c ESSENTIAL_ID --display-name essential-project -o json
+ticloud essential-v2 --update -c ESSENTIAL_ID --display-name essential-demo-new -o json
 ```
 
-To switch to MAX_RCU mode, use --max-rcu and provide the RCU count. 
+To set the maximum to 4000 RCUs, use `--max-rcu`. This selects `MAX_RCU` mode and replaces any existing baseline.
 
 ```shell
 ticloud essential-v2 --update -c ESSENTIAL_ID --max-rcu 4000 -o json
-```
-
-After running the update command, run a describe command and wait for capacityMode=MAX_RCU, maxRcu=2000, and state=ACTIVE to confirm the update.
-
-```shell
 ticloud essential-v2 --describe -c ESSENTIAL_ID -o json
 ```
 
-## Use the TiDB Cloud CLI
+Check that `capacityMode` is `MAX_RCU`, `maxRcu` is `4000`, and `state` is `ACTIVE`. For more information about capacity changes, see [`ticloud essential-v2 --update`](/tidb-cloud/ticloud-essential-v2-update.md).
 
-View all commands available:
+#### Set the root password
 
-```shell
-ticloud --help
-```
-
-Verify that you are using the latest version:
-
-```shell
-ticloud version
-```
-
-If not, update to the latest version:
-
-```shell
-ticloud update
-```
-
-### Connecting to the database with public access
-
-You can use the below command to set a SQL root password on a new Essential instance. This command uses hidden input and asks to confirm password by entering twice.
+Enter the new SQL password twice at the hidden prompts. Use a password of 8 to 64 bytes.
 
 ```shell
 ticloud essential-v2 password -c ESSENTIAL_ID
 ```
 
-You can also choose to use a protected file containing the password. This is useful in building automation.
+For automation, read the password from a protected file. The `password` command accepts `--password-stdin` and reads to the end of the input. Avoid putting passwords in your shell history.
 
 ```shell
-ticloud essential-v2 password -c ESSENTIAL_ID --password-stdin < /absolute/path/to/password-file
+ticloud essential-v2 password -c ESSENTIAL_ID --password-stdin < /path/to/password-file
 ```
 
-Ordinary passwords must be 8–64 bytes. The password command does not accept --password. --password-stdin requires an instance ID and a file or pipe. It reads to EOF and removes one trailing LF or CRLF. 
+#### Connect through a public endpoint
 
-Do not put plaintext passwords in echo commands.
-
-
-To enable public access and connect, use the following command, first configure the console's IP allowlist to permit your client address. Then run the below command to enable public endpoint.
+If you only need private access, skip this step. Otherwise, add your client IP address to the IP allowlist in the TiDB Cloud console. Enable public access and check the `PUBLIC` endpoint.
 
 ```shell
 ticloud essential-v2 public-endpoint enable -c ESSENTIAL_ID
+ticloud essential-v2 --describe -c ESSENTIAL_ID -o json
 ```
 
-Run the describe command to ensure the instance is ACTIVE and the update succeeded. Check local DNS and network access, then connect by using the below command.
+When the endpoint is ready, connect as `root` and enter your password at the prompt. To connect as an existing SQL user, add `-u app_user`.
 
 ```shell
 ticloud essential-v2 shell -c ESSENTIAL_ID
 ```
 
-The default SQL user is root. To use an existing user, use the following command
+Run `SELECT 1;` to check the connection. Enter `\q` to exit.
 
-```shell
-ticloud essential-v2 shell -c ESSENTIAL_ID -u app_user
-```
-Enter the password at the hidden prompt. Then run SELECT 1;, and exit with \q.
+#### Connect through a private endpoint
 
-
-### Connecting to the database with private endpoint
-
-To connect using a private endpoint, create the cloud-provider Endpoint and configure networking and DNS separately. Availability depends on the plan, cloud, region, and permissions. If a usable ACTIVE connection already exists, skip creation and binding.
+If you already have an active connection, skip to `private-endpoint list`. Otherwise, get the Private Link service information for your instance.
 
 ```shell
 ticloud essential-v2 private-endpoint service -c ESSENTIAL_ID -o json
 ```
 
-Use the returned service name, availability zones, and other details to create an Endpoint in your cloud console or cloud CLI. Save its ID as CLOUD_ENDPOINT_ID (an AWS ID starts with vpce-).
+Wait for the instance and its Private Link service to be `ACTIVE`. Use the service identifier (`serviceName`) to create a private endpoint in your cloud account. If the response includes `availableZones`, choose a zone from that list. Replace `CLOUD_ENDPOINT_ID` with the ID assigned by your cloud provider.
 
-Then run the following commands to bind and inspect the connection.
+For Alibaba Cloud, add `--private-domain-name PRIVATE_DOMAIN_NAME` with the default domain name of the endpoint. For more information, see [`ticloud essential-v2 private-endpoint bind`](/tidb-cloud/ticloud-essential-v2-private-endpoint-bind.md).
 
 ```shell
 ticloud essential-v2 private-endpoint bind -c ESSENTIAL_ID --endpoint-id CLOUD_ENDPOINT_ID -o json
-
-ticloud private-endpoint list -c ESSENTIAL_ID -o json
-
 ```
 
-Save the returned privateEndpointConnectionId as CONNECTION_ID. It is different from the cloud-provider Endpoint ID. 
-
-The list command retrieves all pages automatically.For Alibaba Cloud, add --private-domain-name PRIVATE_DOMAIN_NAME to bind when needed. For Azure, add --private-ip-address PRIVATE_IPV4.
-
-Wait until both endpointState and privateLinkServiceState are ACTIVE, and complete routing, security rules, and DNS configuration. Inspect message on failure. After a timeout, query the connection before retrying the binding.
-
-You can run the below command to connect to the database using private endpoint.
-
-```shell
-ticloud essential-v2 shell -c ESSENTIAL_ID --connection-type private-endpoint
-```
-
-If multiple addresses are available, you can use the below sample command to choose an intended host and port (4000 is an example):
-
-```shell
-ticloud essential-v2 shell -c ESSENTIAL_ID --connection-type private-endpoint --endpoint 'ESSENTIAL_PRIVATE_HOST:4000'
-```
-
-### Unbinding 
-
-To unbind the connection, use the following command and enter 'yes' to confirm or Ctrl+C to cancel the execution.
-
-```shell
-ticloud essential-v2 private-endpoint unbind -c ESSENTIAL_ID --connection-id CONNECTION_ID
-```
-
-To use non-interactive execution, add --force.
-
-```shell
-ticloud essential-v2 private-endpoint unbind -c ESSENTIAL_ID --connection-id CONNECTION_ID --force
-```
-Unbinding interrupts the connection but does not delete the cloud-provider endpoint.
-
-To confirm, run the list command and wait for the connection to disappear from the paginated list output.
+List connections. The CLI retrieves all pages automatically.
 
 ```shell
 ticloud essential-v2 private-endpoint list -c ESSENTIAL_ID -o json
 ```
 
-### Cleanup
+Replace `CONNECTION_ID` with the `privateEndpointConnectionId` from the list. This ID is different from `CLOUD_ENDPOINT_ID`. Check the connection status.
 
-To disable public access run the below command and enter yes, or add --force for non-interactive execution. Disabling public access interrupts public connections. 
+```shell
+ticloud essential-v2 private-endpoint describe -c ESSENTIAL_ID --connection-id CONNECTION_ID -o json
+```
+
+Wait until `endpointState` and `privateLinkServiceState` are both `ACTIVE` and the response includes `host` and `port`. If the connection fails, check `message`. Configure routing, security rules, and DNS in your network before you connect.
+
+If only one private address is available, run the following command.
+
+```shell
+ticloud essential-v2 shell -c ESSENTIAL_ID --connection-type private-endpoint
+```
+
+If multiple private addresses are available and you specify `-c`, you must also specify `--endpoint`. Replace `PRIVATE_HOST` and `4000` with the host and port of the connection you want to use.
+
+```shell
+ticloud essential-v2 shell -c ESSENTIAL_ID --connection-type private-endpoint --endpoint PRIVATE_HOST:4000
+```
+
+#### Clean up
+
+In non-interactive mode, both `private-endpoint unbind` and `public-endpoint disable` require `--force`.
+
+If you bound a private endpoint for this exercise, unbind it and enter `yes` to confirm. Unbinding interrupts private traffic and leaves the endpoint in your cloud account. Check that the connection disappears from the list.
+
+```shell
+ticloud essential-v2 private-endpoint unbind -c ESSENTIAL_ID --connection-id CONNECTION_ID
+ticloud essential-v2 private-endpoint list -c ESSENTIAL_ID -o json
+```
+
+If you enabled public access, disable it to prevent new public connections. Enter `yes` to confirm.
 
 ```shell
 ticloud essential-v2 public-endpoint disable -c ESSENTIAL_ID
+ticloud essential-v2 --describe -c ESSENTIAL_ID -o json
 ```
 
+The request is asynchronous. If `--describe` still lists the `PUBLIC` endpoint, wait and run `--describe` again. To confirm that public access is disabled, check **Public Endpoint** on the **Networking** page in the TiDB Cloud console.
 
-To delete an Essential instance, run the below command and enter the instance name to confirm. 
+> **Warning:**
+>
+> The following command permanently deletes the instance. Verify the instance ID and enter the exact instance name when prompted.
 
 ```shell
 ticloud essential-v2 --delete -c ESSENTIAL_ID
 ```
 
-Alternatively, you can run the below command for non-interactive execution. You may also add --force with --confirm-name for force deletion. Using --confirm-name is  recommended.
+Alternatively, for non-interactive deletion, replace `EXACT_INSTANCE_NAME` with the current, case-sensitive instance name. The CLI verifies that the name matches the ID.
 
 ```shell
-ticloud --delete -c ESSENTIAL_ID --confirm-name 'EXACT_INSTANCE_NAME'
+ticloud essential-v2 --delete -c ESSENTIAL_ID --confirm-name "EXACT_INSTANCE_NAME"
 ```
 
-### Managing a Premium instance with TiDB Cloud CLI
+### Manage a Premium instance
 
-Before creating a Premium instance, you can check supported regions using the following command.
+#### Create the instance
+
+List the regions available for Premium.
 
 ```shell
 ticloud premium region -o json
 ```
 
-> **Note:**
->
-> In the following examples, a project display name of premium-project, and region of aws-ap-northeast-1 have been used.
+Choose **one** of the following examples. Replace `PROJECT_ID` with the numeric ID from [`ticloud project list`](/tidb-cloud/ticloud-project-list.md) or `PROJECT_NAME` with the exact project name. Use a region ID from the preceding command.
 
-You can create a Premium instance with Max RCU or baseline RCU. For example to create a Premium instance with 5000 Max RCUs, enter the below command:
+Create an instance with a maximum of 5000 Request Capacity Units (RCUs).
 
 ```shell
-ticloud premium --create --project-id PROJECT_ID --display-name premium-project \
+ticloud premium --create --project-id PROJECT_ID --display-name premium-demo \
   --region aws-ap-northeast-1 --max-rcu 5000 -o json
 ```
 
-To create an instance in a project with default encryption key, run the below command.
+Alternatively, select the project by name and enable dual-layer encryption with the TiDB Cloud default key.
 
 ```shell
-ticloud premium --create --project-name 'PROJECT_NAME' --display-name premium-project \
---region aws-ap-northeast-1 --max-rcu 5000 --encryption default-key -o json
+ticloud premium --create --project-name "PROJECT_NAME" --display-name premium-demo \
+  --region aws-ap-northeast-1 --max-rcu 5000 --encryption default-key -o json
 ```
 
-
-To create a Premium instance with 5000 baseline RCUs, enter the below command:
+For Premium instances in Elastic Mode, set `--baseline-rcu` to `5000`, `12500`, or `50000`. The following example uses 5,000 RCUs.
 
 ```shell
-ticloud premium --create --project-id PROJECT_ID --display-name premium-project \
---region aws-ap-northeast-1 --baseline-rcu 5000 -o json
+ticloud premium --create --project-id PROJECT_ID --display-name premium-demo \
+  --region aws-ap-northeast-1 --baseline-rcu 5000 -o json
 ```
 
-Save the returned tidbId as PREMIUM_ID and run the below command to describe and check the status of the instance. When the status shows ACTIVE, it is ready to connect. If creation times out, check the instance list before retrying to avoid duplicates.
+To use a customer-managed encryption key (CMEK) on AWS or Alibaba Cloud, first get the IAM principal for the target region. This example uses `aws-us-west-2`.
 
 ```shell
-ticloud premium --describe -c PREMIUM_ID -o json
+ticloud premium cmek principal --region aws-us-west-2 -o json
+```
+
+Follow the authorization steps for your cloud provider in [Enhanced Data Encryption](/tidb-cloud/premium/enhanced-data-encryption-premium.md#register-a-key). For this AWS example, include the returned `aws.externalId` in the key policy condition. For Alibaba Cloud prerequisites, see [`ticloud premium cmek principal`](/tidb-cloud/ticloud-premium-cmek-principal.md).
+
+Replace `KMS_KEY_ARN` with the ARN of the key in the same cloud and region as the instance.
+
+```shell
+ticloud premium --create --project-id PROJECT_ID --display-name premium-demo \
+  --region aws-us-west-2 --max-rcu 5000 \
+  --encryption cmek --cmek-key-arn KMS_KEY_ARN -o json
+```
+
+In the following commands, replace `PREMIUM_ID` with the `tidbId` returned by `--create`. Wait until `state` is `ACTIVE`. If creation times out, use `--list` to check whether the instance already exists before you retry.
+
+```shell
 ticloud premium --list -o json
+ticloud premium --describe -c PREMIUM_ID -o json
 ```
 
-### Updating a premium instance with TiDB Cloud CLI
+#### Update the instance
 
-Update commands in ticloud CLI support updating name, capacity mode (Max RCU/Baseline RCU) and RCU count.
-
-To update the name of a premium instance, run the below command.
+Rename the instance without changing its capacity.
 
 ```shell
-ticloud premium --update -c PREMIUM_ID --display-name premium-project -o json
+ticloud premium --update -c PREMIUM_ID --display-name premium-demo-new -o json
 ```
 
-To switch to MAX_RCU mode, use --max-rcu and provide the RCU count. 
+To set the maximum to 10000 RCUs, use `--max-rcu`. This selects `MAX_RCU` mode and replaces any existing baseline.
 
 ```shell
 ticloud premium --update -c PREMIUM_ID --max-rcu 10000 -o json
-```
-
-After running the update command, run a describe command and wait for capacityMode=MAX_RCU, maxRcu=10000, and state=ACTIVE to confirm the update.
-
-```shell
 ticloud premium --describe -c PREMIUM_ID -o json
 ```
 
+Check that `capacityMode` is `MAX_RCU`, `maxRcu` is `10000`, and `state` is `ACTIVE`. For more information about capacity changes, see [`ticloud premium --update`](/tidb-cloud/ticloud-premium-update.md).
 
+#### Set the root password
 
-### Connecting to the database with public access
-
-You can use the below command to set a SQL root password on a new Premium instance. This command uses hidden input and asks to confirm password by entering twice.
+Enter the new SQL password twice at the hidden prompts. Use a password of 8 to 64 bytes.
 
 ```shell
 ticloud premium password -c PREMIUM_ID
 ```
 
-You can also choose to use a protected file containing the password. This is useful in building automation.
+For automation, read the password from a protected file. The `password` command accepts `--password-stdin` and reads to the end of the input. Avoid putting passwords in your shell history.
 
 ```shell
-ticloud premium password -c PREMIUM_ID --password-stdin < /absolute/path/to/password-file
+ticloud premium password -c PREMIUM_ID --password-stdin < /path/to/password-file
 ```
 
-Ordinary passwords must be 8–64 bytes. The password command does not accept --password. --password-stdin requires an instance ID and a file or pipe. It reads to EOF and removes one trailing LF or CRLF. 
+#### Connect through a public endpoint
 
-Do not put plaintext passwords in echo commands.
-
-To enable public access and connect, use the following command, first configure the console's IP allowlist to permit your client address. Then run the below command to enable public endpoint.
+If you only need private access, skip this step. Otherwise, add your client IP address to the IP allowlist in the TiDB Cloud console. Enable public access and check the `PUBLIC` endpoint.
 
 ```shell
 ticloud premium public-endpoint enable -c PREMIUM_ID
+ticloud premium --describe -c PREMIUM_ID -o json
 ```
 
-Run the describe command to ensure the instance is ACTIVE and the update succeeded. Check local DNS and network access, then connect by using the below command.
+When the endpoint is ready, connect as `root` and enter your password at the prompt. To connect as an existing SQL user, add `-u app_user`.
 
 ```shell
 ticloud premium shell -c PREMIUM_ID
 ```
 
-The default SQL user is root. To use an existing user, use the following command
+Run `SELECT 1;` to check the connection. Enter `\q` to exit.
 
-```shell
-ticloud premium shell -c PREMIUM_ID -u app_user
-```
-Enter the password at the hidden prompt. Then run SELECT 1;, and exit with \q.
+#### Connect through a private endpoint
 
-
-### Connecting to the database with private endpoint
-
-To connect using a private endpoint, create the cloud-provider Endpoint and configure networking and DNS separately. Availability depends on the plan, cloud, region, and permissions. If a usable ACTIVE connection already exists, skip creation and binding.
+If you already have an active connection, skip to `private-endpoint list`. Otherwise, get the Private Link service information for your instance.
 
 ```shell
 ticloud premium private-endpoint service -c PREMIUM_ID -o json
 ```
 
-Use the returned service name, availability zones, and other details to create an Endpoint in your cloud console or cloud CLI. Save its ID as CLOUD_ENDPOINT_ID (an AWS ID starts with vpce-).
+Wait for the instance and its Private Link service to be `ACTIVE`. Use the service identifier (`serviceName`) to create a private endpoint in your cloud account. If the response includes `availableZones`, choose from the listed zones. On Alibaba Cloud, select at least two different zones and a vSwitch in each zone.
 
-Then run the following commands to bind and inspect the connection.
+Replace `CLOUD_ENDPOINT_ID` with the ID assigned by your cloud provider. For Alibaba Cloud, add `--private-domain-name PRIVATE_DOMAIN_NAME` with the default domain name of the endpoint. For more information, see [`ticloud premium private-endpoint bind`](/tidb-cloud/ticloud-premium-private-endpoint-bind.md).
 
 ```shell
 ticloud premium private-endpoint bind -c PREMIUM_ID --endpoint-id CLOUD_ENDPOINT_ID -o json
-
-ticloud private-endpoint list -c PREMIUM_ID -o json
-
 ```
 
-Save the returned privateEndpointConnectionId as CONNECTION_ID. It is different from the cloud-provider Endpoint ID. 
-
-The list command retrieves all pages automatically.For Alibaba Cloud, add --private-domain-name PRIVATE_DOMAIN_NAME to bind when needed. For Azure, add --private-ip-address PRIVATE_IPV4.
-
-Wait until both endpointState and privateLinkServiceState are ACTIVE, and complete routing, security rules, and DNS configuration. Inspect message on failure. After a timeout, query the connection before retrying the binding.
-
-You can run the below command to connect to the database using private endpoint.
-
-```shell
-ticloud premium shell -c PREMIUM_ID --connection-type private-endpoint
-```
-
-If multiple addresses are available, you can use the below sample command to choose an intended host and port (4000 is an example):
-
-```shell
-ticloud premium shell -c PREMIUM_ID --connection-type private-endpoint --endpoint 'PREMIUM_PRIVATE_HOST:4000'
-```
-
-### Unbinding 
-
-To unbind the connection, use the following command and enter 'yes' to confirm or Ctrl+C to cancel the execution.
-
-```shell
-ticloud premium private-endpoint unbind -c PREMIUM_ID --connection-id CONNECTION_ID
-```
-
-To use non-interactive execution, add --force.
-
-```shell
-ticloud premium private-endpoint unbind -c PREMIUM_ID --connection-id CONNECTION_ID --force
-```
-Unbinding interrupts the connection but does not delete the cloud-provider endpoint.
-
-To confirm, run the list command and wait for the connection to disappear from the paginated list output.
+List connections. The CLI retrieves all pages automatically.
 
 ```shell
 ticloud premium private-endpoint list -c PREMIUM_ID -o json
 ```
 
-### CMEK
-Premium supports CMEK in AWS / Alibaba Cloud regions. You can run the below commands to query the principal, configure the KMS key policy, and then create the instance. The below example uses the aws-us-west-2 region.
+Replace `CONNECTION_ID` with the `privateEndpointConnectionId` from the list. This ID is different from `CLOUD_ENDPOINT_ID`. Check the connection status.
 
 ```shell
-ticloud premium cmek principal --region aws-us-west-2 -o json
-
-ticloud premium --create --project-id PROJECT_ID --display-name premium-project \
-  --region aws-us-west-2 --max-rcu 5000 \
-  --encryption cmek --cmek-key-arn KMS_KEY_ARN -o json
+ticloud premium private-endpoint describe -c PREMIUM_ID --connection-id CONNECTION_ID -o json
 ```
 
-The KMS key ARN must match the target cloud and region. 
+Wait until `endpointState` and `privateLinkServiceState` are both `ACTIVE` and the response includes `host` and `port`. If the connection fails, check `message`. Configure routing, security rules, and DNS in your network before you connect.
 
+If only one private address is available, run the following command.
 
+```shell
+ticloud premium shell -c PREMIUM_ID --connection-type private-endpoint
+```
 
-### Cleanup
+If multiple private addresses are available and you specify `-c`, you must also specify `--endpoint`. Replace `PRIVATE_HOST` and `4000` with the host and port of the connection you want to use.
 
-To disable public access run the below command and enter yes, or add --force for non-interactive execution. Disabling public access interrupts public connections. 
+```shell
+ticloud premium shell -c PREMIUM_ID --connection-type private-endpoint --endpoint PRIVATE_HOST:4000
+```
+
+#### Clean up
+
+In non-interactive mode, both `private-endpoint unbind` and `public-endpoint disable` require `--force`.
+
+If you bound a private endpoint for this exercise, unbind it and enter `yes` to confirm. Unbinding interrupts private traffic and leaves the endpoint in your cloud account. Check that the connection disappears from the list.
+
+```shell
+ticloud premium private-endpoint unbind -c PREMIUM_ID --connection-id CONNECTION_ID
+ticloud premium private-endpoint list -c PREMIUM_ID -o json
+```
+
+If you enabled public access, disable it to prevent new public connections. Enter `yes` to confirm.
 
 ```shell
 ticloud premium public-endpoint disable -c PREMIUM_ID
+ticloud premium --describe -c PREMIUM_ID -o json
 ```
 
+The request is asynchronous. If `--describe` still lists the `PUBLIC` endpoint, wait and run `--describe` again. To confirm that public access is disabled, check **Public Endpoint** on the **Networking** page in the TiDB Cloud console.
 
-To delete a Premium instance, run the below command and enter the instance name to confirm. 
+> **Warning:**
+>
+> The following command permanently deletes the instance. Verify the instance ID and enter the exact instance name when prompted.
 
 ```shell
 ticloud premium --delete -c PREMIUM_ID
 ```
 
-Alternatively, you can run the below command for non-interactive execution. You may also add --force with --confirm-name for force deletion. Using --confirm-name is  recommended.
+Alternatively, for non-interactive deletion, replace `EXACT_INSTANCE_NAME` with the current, case-sensitive instance name. The CLI verifies that the name matches the ID.
 
 ```shell
-ticloud --delete -c PREMIUM_ID --confirm-name 'EXACT_INSTANCE_NAME'
+ticloud premium --delete -c PREMIUM_ID --confirm-name "EXACT_INSTANCE_NAME"
 ```
-
-
 
 ### Use the TiDB Cloud CLI through TiUP
 
@@ -581,18 +524,12 @@ Update to the latest version by TiUP:
 tiup update cloud
 ```
 
+### Troubleshoot Essential V2 and Premium commands
 
-### Troubleshooting
-
-- 401 / 403 / 404: Check whether API keys override OAuth in your profile, as well as the target organization/project, instance ID, and role permissions. 401 indicates an authentication problem, 403 indicates the request was denied, and 404 indicates the resource was not found or its existence is not disclosed. Keep the redacted status, method, path, and requestId when available. A 403 alone does not identify an RCU or encryption error.
-
-- Timeout: Each ordinary Cloud API request has a 30-second timeout. A change may already have taken effect. Query using list / describe commands before retrying.
-
-- Endpoint types: PUBLIC and PRIVATE_ENDPOINT entries may coexist, each with its own connectionReachability. Enabling public access preserves the existing IP allowlist and does not add your IP or replace private access. If no PUBLIC endpoint is present, enable it only if public access is intended and wait for readiness. Private access still needs its cloud endpoint, routing/security rules, and DNS.
-
-- DNS_NOT_REACHABLE / no such host: The API probe and your machine's DNS are separate checks. See the specific PUBLIC probe exception in the connection sections. Local DNS and networking must still work. A password reset cannot fix a DNS failure.
-
-- TLS failure: Check the CA, certificate chain, and hostname. Keep certificate verification enabled.
+- **HTTP errors**. For `401`, check your credentials. API keys in the active profile take precedence over OAuth tokens. For `403`, check your permissions. For `404`, verify the organization, project, and instance ID. If you contact support, include the `requestId` when available.
+- **Request timeout**. The CLI allows 30 seconds for each standard Cloud API request. A change might have taken effect even if the request timed out. Before retrying, check the instance with `--list` or `--describe`, or check the connection with `private-endpoint list` or `private-endpoint describe`.
+- **DNS errors**. Check DNS resolution and connectivity from your client. If the public endpoint reports `DNS_NOT_REACHABLE` or `DNS_PROBE_FAILED` while both the service and the endpoint are active, the CLI checks whether public access is enabled before attempting a TLS connection. Private connections require working private DNS and never fall back to a public endpoint.
+- **TLS errors**. Check the certificate authority, certificate chain, and hostname. Keep certificate verification enabled.
 
 ## What's next
 

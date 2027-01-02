@@ -12,6 +12,7 @@
 - Get Started
   - [Try Out TiDB Cloud](/tidb-cloud/tidb-cloud-quickstart.md)
   - [Try Out HTAP](/tidb-cloud/tidb-cloud-htap-quickstart.md)
+  - [Try Out TiDB Cloud CLI (ticloud)](/tidb-cloud/get-started-with-cli.md)
 - Key Concepts
   - [Overview](/tidb-cloud/key-concepts.md)
   - [Architecture](/tidb-cloud/architecture-concepts.md)
@@ -462,6 +463,45 @@
       - [`schema_unused_indexes`](/sys-schema/sys-schema-unused-indexes.md)
   - [Metadata Lock](/metadata-lock.md)
   - [TiDB Accelerated Table Creation](/accelerated-table-creation.md)
+- TiDB Cloud CLI (ticloud) Reference ![PREVIEW](/media/tidb-cloud/blank_transparent_placeholder.png)
+  - [Overview](/tidb-cloud/cli-reference.md)
+  - auth
+    - [login](/tidb-cloud/ticloud-auth-login.md)
+    - [logout](/tidb-cloud/ticloud-auth-logout.md)
+    - [whoami](/tidb-cloud/ticloud-auth-whoami.md)
+  - premium
+    - [--create](/tidb-cloud/ticloud-premium-create.md)
+    - [--delete](/tidb-cloud/ticloud-premium-delete.md)
+    - [--describe](/tidb-cloud/ticloud-premium-describe.md)
+    - [--list](/tidb-cloud/ticloud-premium-list.md)
+    - [--update](/tidb-cloud/ticloud-premium-update.md)
+    - [region](/tidb-cloud/ticloud-premium-region.md)
+    - [password](/tidb-cloud/ticloud-premium-password.md)
+    - [shell](/tidb-cloud/ticloud-premium-shell.md)
+    - public-endpoint
+      - [enable](/tidb-cloud/ticloud-premium-public-endpoint-enable.md)
+      - [disable](/tidb-cloud/ticloud-premium-public-endpoint-disable.md)
+    - private-endpoint
+      - [service](/tidb-cloud/ticloud-premium-private-endpoint-service.md)
+      - [bind](/tidb-cloud/ticloud-premium-private-endpoint-bind.md)
+      - [list](/tidb-cloud/ticloud-premium-private-endpoint-list.md)
+      - [describe](/tidb-cloud/ticloud-premium-private-endpoint-describe.md)
+      - [unbind](/tidb-cloud/ticloud-premium-private-endpoint-unbind.md)
+    - cmek
+      - [principal](/tidb-cloud/ticloud-premium-cmek-principal.md)
+  - [completion](/tidb-cloud/ticloud-completion.md)
+  - config
+    - [create](/tidb-cloud/ticloud-config-create.md)
+    - [delete](/tidb-cloud/ticloud-config-delete.md)
+    - [describe](/tidb-cloud/ticloud-config-describe.md)
+    - [edit](/tidb-cloud/ticloud-config-edit.md)
+    - [list](/tidb-cloud/ticloud-config-list.md)
+    - [set](/tidb-cloud/ticloud-config-set.md)
+    - [use](/tidb-cloud/ticloud-config-use.md)
+  - project
+    - [list](/tidb-cloud/ticloud-project-list.md)
+  - [upgrade](/tidb-cloud/ticloud-upgrade.md)
+  - [help](/tidb-cloud/ticloud-help.md)
 - General Reference
   - TiDB Classic Architecture
     - [Overview](/tidb-architecture.md)
