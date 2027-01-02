@@ -1,6 +1,6 @@
 ---
 title: TiDB Cloud CLI (ticloud) Reference (PREVIEW)
-summary: Provides an overview of the ticloud CLI for TiDB Cloud Starter and Essential.
+summary: Explore ticloud commands and flags for managing TiDB Cloud Starter, Essential, Essential V2, and Premium instances from your terminal.
 ---
 
 # TiDB Cloud CLI (ticloud) Reference (PREVIEW)
@@ -10,11 +10,15 @@ summary: Provides an overview of the ticloud CLI for TiDB Cloud Starter and Esse
 > TiDB Cloud currently provides two CLIs with different scopes: [`ti`](https://github.com/tidbcloud/ti-cli) and [`ticloud`](https://github.com/tidbcloud/tidbcloud-cli).
 >
 > - `ti` is recommended for new automation workflows with TiDB Cloud Starter when it supports the operations you need. You can also use `ti` to manage file systems in TiDB Cloud Filesystem. To get started, see [TiDB Cloud CLI (`ti`) Quick Start](/ai/ti/ti-quick-start.md).
-> - `ticloud` remains the CLI for TiDB Cloud Essential and for operations that [`ti`](/ai/ti/ti-overview.md) does not yet support, such as data import, data export, and audit log operations.
+> - Use `ticloud` to manage TiDB Cloud Essential and Premium instances. You can also use `ticloud` for operations that [`ti`](/ai/ti/ti-overview.md) does not yet support, such as importing and exporting data on {{{ .starter }}} instances.
 >
 > For more information about when to use `ti` or `ticloud`, see [Differences between `ti` and `ticloud`](/ai/ti/ti-overview.md#differences-between-ti-and-ticloud).
 
-The `ticloud` CLI is a command-line interface that lets you operate TiDB Cloud from your terminal. It manages {{{ .starter }}} and Essential instances, imports and exports data, and supports other CLI workflows.
+Use the `ticloud` command-line interface (CLI) to manage TiDB Cloud instances from your terminal. Choose the command for your instance based on its plan and TiDB version.
+
+- Use `ticloud serverless` for {{{ .starter }}} instances and Essential instances running TiDB v8.5.3 or earlier.
+- Use `ticloud essential-v2` for Essential instances running TiDB `CLOUD.202603.x` or later (Essential V2).
+- Use `ticloud premium` for Premium instances.
 
 > **Note:**
 >
@@ -22,15 +26,17 @@ The `ticloud` CLI is a command-line interface that lets you operate TiDB Cloud f
 
 ## Before you begin
 
-Make sure to first [set up your TiDB Cloud CLI environment](/tidb-cloud/get-started-with-cli.md). Once you have installed the `ticloud` CLI, you can use it to manage your {{{ .starter }}} and Essential instances from the command lines.
+[Set up your TiDB Cloud CLI environment](/tidb-cloud/get-started-with-cli.md) and log in to TiDB Cloud or create a user profile.
 
 ## Commands available
 
 The following table lists the commands available for the TiDB Cloud CLI.
 
-To use the `ticloud` CLI in your terminal, run `ticloud [command] [subcommand]`. If you are using [TiUP](https://docs.pingcap.com/tidb/stable/tiup-overview), use `tiup cloud [command] [subcommand]` instead.
+To use the `ticloud` CLI in your terminal, run `ticloud [command] [subcommand] [flags]`. If you are using [TiUP](https://docs.pingcap.com/tidb/stable/tiup-overview), use `tiup cloud [command] [subcommand] [flags]` instead.
 
-| Command               | Subcommand                                                            | Description                                    |
+For `essential-v2` and `premium`, use one action flag per command to create, list, describe, update, or delete instances. For example, `ticloud premium --list` lists instances and `ticloud premium region` lists regions. You can use `essential` as an alias for `essential-v2`.
+
+| Command               | Subcommand or action flag                                             | Description                                    |
 |-----------------------|-----------------------------------------------------------------------|------------------------------------------------|
 | auth                  | login, logout, whoami                                                 | Login and logout                               |
 | serverless (alias: s) | create, delete, describe, list, update, spending-limit, region, shell | Manage {{{ .starter }}} or {{{ .essential }}} instance          |
@@ -38,12 +44,19 @@ To use the `ticloud` CLI in your terminal, run `ticloud [command] [subcommand]`.
 | serverless import     | cancel, describe, list, start                                         | Manage import tasks for your {{{ .starter }}} or {{{ .essential }}} instance      |
 | serverless export     | create, describe, list, cancel, download                              | Manage export tasks for your {{{ .starter }}} or {{{ .essential }}} instance      |
 | serverless sql-user   | create, list, delete, update                                          | Manage SQL users for your {{{ .starter }}} or {{{ .essential }}} instance         |
-| serverless audit-log  | config, describe, filter-rule (alias: filter), download                                    | Manage database audit logging for your {{{ .starter }}} or {{{ .essential }}} instance         |
+| serverless audit-log  | config, describe, filter-rule (alias: filter), download                                    | Manage [database audit logging](/tidb-cloud/essential-database-audit-logging.md) for your {{{ .essential }}} instance (available upon request) |
+| essential-v2 | [`--create`](/tidb-cloud/ticloud-essential-v2-create.md), [`--delete`](/tidb-cloud/ticloud-essential-v2-delete.md), [`--describe`](/tidb-cloud/ticloud-essential-v2-describe.md), [`--list`](/tidb-cloud/ticloud-essential-v2-list.md), [`--update`](/tidb-cloud/ticloud-essential-v2-update.md), [`region`](/tidb-cloud/ticloud-essential-v2-region.md), [`password`](/tidb-cloud/ticloud-essential-v2-password.md), [`shell`](/tidb-cloud/ticloud-essential-v2-shell.md) | Manage Essential V2 instances |
+| essential-v2 public-endpoint | [`enable`](/tidb-cloud/ticloud-essential-v2-public-endpoint-enable.md), [`disable`](/tidb-cloud/ticloud-essential-v2-public-endpoint-disable.md) | Manage public access to Essential V2 instances |
+| essential-v2 private-endpoint | [`service`](/tidb-cloud/ticloud-essential-v2-private-endpoint-service.md), [`bind`](/tidb-cloud/ticloud-essential-v2-private-endpoint-bind.md), [`list`](/tidb-cloud/ticloud-essential-v2-private-endpoint-list.md), [`describe`](/tidb-cloud/ticloud-essential-v2-private-endpoint-describe.md), [`unbind`](/tidb-cloud/ticloud-essential-v2-private-endpoint-unbind.md) | Manage private endpoint connections for Essential V2 instances |
+| premium | [`--create`](/tidb-cloud/ticloud-premium-create.md), [`--delete`](/tidb-cloud/ticloud-premium-delete.md), [`--describe`](/tidb-cloud/ticloud-premium-describe.md), [`--list`](/tidb-cloud/ticloud-premium-list.md), [`--update`](/tidb-cloud/ticloud-premium-update.md), [`region`](/tidb-cloud/ticloud-premium-region.md), [`password`](/tidb-cloud/ticloud-premium-password.md), [`shell`](/tidb-cloud/ticloud-premium-shell.md) | Manage Premium instances |
+| premium public-endpoint | [`enable`](/tidb-cloud/ticloud-premium-public-endpoint-enable.md), [`disable`](/tidb-cloud/ticloud-premium-public-endpoint-disable.md) | Manage public access to Premium instances |
+| premium private-endpoint | [`service`](/tidb-cloud/ticloud-premium-private-endpoint-service.md), [`bind`](/tidb-cloud/ticloud-premium-private-endpoint-bind.md), [`list`](/tidb-cloud/ticloud-premium-private-endpoint-list.md), [`describe`](/tidb-cloud/ticloud-premium-private-endpoint-describe.md), [`unbind`](/tidb-cloud/ticloud-premium-private-endpoint-unbind.md) | Manage private endpoint connections for Premium instances |
+| premium cmek | [`principal`](/tidb-cloud/ticloud-premium-cmek-principal.md) | Get the IAM principal for a customer-managed encryption key |
 | completion            | bash, fish, powershell, zsh                                           | Generate completion script for specified shell |
 | config                | create, delete, describe, edit, list, set, use                        | Configure user profiles                        |
 | project               | list                                                                  | Manage projects                                |
 | upgrade               | -                                                                     | Update the CLI to the latest version           |
-| help                  | auth, config, serverless, project, upgrade, help, completion          | View help for any command                      |
+| help                  | auth, config, serverless, essential-v2, premium, project, upgrade, help, completion | View help for any command                      |
 
 ## Command modes
 
